@@ -16,12 +16,13 @@
   "type": "module",
   "main": "./dist/src/extension.js",
   "scripts": {
-    "build": "tsc -p tsconfig.host.json && tsc -p tsconfig.browser.json",
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.host.json && tsc -p tsconfig.browser.json",
+    "build:test": "npm run build && tsc -p tsconfig.test.json",
     "vscode:prepublish": "npm run build",
-    "test": "npm run build && vitest run dist/test/machine.test.js dist/src/minimaschine/assembler.test.js && node dist/test/run-integration.js",
-    "test:unit": "npm run build && vitest run dist/test/machine.test.js dist/src/minimaschine/assembler.test.js",
+    "test": "npm run build:test && vitest run .test-dist/test/machine.test.js .test-dist/src/minimaschine/assembler.test.js && node dist/test/run-integration.js",
+    "test:unit": "npm run build:test && vitest run .test-dist/test/machine.test.js .test-dist/src/minimaschine/assembler.test.js",
     "test:integration": "npm run build && node dist/test/run-integration.js",
-    "check": "npm run build",
+    "check": "npm run build && tsc -p tsconfig.test.json --noEmit",
     "format": "oxfmt --write ."
   },
   "devDependencies": {

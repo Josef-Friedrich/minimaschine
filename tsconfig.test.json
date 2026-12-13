@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.host.json",
+  "compilerOptions": {
+    "outDir": ".test-dist"
+  },
+  "exclude": ["src/minimaschine/CpuBilder.ts"]
+}

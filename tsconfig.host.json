@@ -11,5 +11,5 @@
     "types": ["node", "vscode"]
   },
   "include": ["src/**/*.ts", "test/**/*.ts"],
-  "exclude": ["src/minimaschine/CpuBilder.ts"]
+  "exclude": ["src/minimaschine/CpuBilder.ts", "**/*.test.ts"]
 }
