@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "None",
+    "outDir": "dist/media",
+    "rootDir": "media",
+    "strict": false,
+    "lib": ["ES2022", "DOM"],
+    "types": []
+  },
+  "include": ["media/**/*.ts"]
+}

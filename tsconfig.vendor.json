@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "None",
+    "outDir": "dist/vendor/minimaschine",
+    "rootDir": "vendor/minimaschine",
+    "strict": false,
+    "noCheck": true,
+    "lib": ["ES2022", "DOM"],
+    "types": []
+  },
+  "include": ["vendor/minimaschine/**/*.ts"]
+}

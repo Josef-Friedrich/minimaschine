@@ -1,4 +1,5 @@
 'use strict';
+export {};
 
 const { parentPort } = require('node:worker_threads');
 const fs = require('node:fs');
@@ -42,7 +43,7 @@ function failure(errors, generated = false) {
   };
 }
 
-function assemble(sourceText, clear, generated = false) {
+function assemble(sourceText: string, clear: boolean, generated = false): any {
   if (clear) memory.SpeicherLöschen();
   const errors = new lib.FehlerVerwaltung();
   new lib.Parser(new lib.Scanner(sourceText), memory, errors, extended).Parse();
@@ -51,7 +52,7 @@ function assemble(sourceText, clear, generated = false) {
   return error;
 }
 
-function translate(sourceText) {
+function translate(sourceText: string): any {
   const errors = new lib.FehlerVerwaltung();
   const parser = extended ? new lib.ParserErweitert(sourceText, errors) : new lib.ParserEinfach(sourceText, errors);
   const text = parser.Parse();
@@ -67,15 +68,15 @@ function translate(sourceText) {
   return { text, error };
 }
 
-function state() {
+function state(): any {
   const opcodes = [];
   for (let i = 0; i < 256; i++) opcodes.push(lib.assemblerbefehle.MnemonicGeben(i));
   return { memory: memory.speicher.slice(), display, enabled, detailed, extended, format, seconds, opcodes };
 }
 
-function handle(message) {
+function handle(message: any): any {
   cpuError = undefined;
-  let result = {};
+  let result: any = {};
   switch (message.type) {
     case 'state': break;
     case 'assemble': result.error = assemble(message.source, !message.keep); break;

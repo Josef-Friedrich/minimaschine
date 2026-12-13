@@ -1,4 +1,5 @@
 'use strict';
+export {};
 
 const vscode = require('vscode');
 const path = require('node:path');
@@ -33,7 +34,7 @@ function activate(context) {
     if (message.error) request.reject(new Error(message.error));
     else request.resolve(message.result);
   });
-  function send(message) {
+  function send(message): Promise<any> {
     if (workerFailure) return Promise.reject(workerFailure);
     return new Promise((resolve, reject) => {
       const id = ++nextId;
@@ -49,8 +50,8 @@ function activate(context) {
   }
   function html(webview, kind) {
     const css = resource(webview, 'media', 'style.css');
-    const script = resource(webview, 'media', `${kind}.js`);
-    const drawing = resource(webview, 'vendor', 'minimaschine', 'CpuBilder.js');
+    const script = resource(webview, 'dist', 'media', `${kind}.js`);
+    const drawing = resource(webview, 'dist', 'vendor', 'minimaschine', 'CpuBilder.js');
     const nonce = require('node:crypto').randomBytes(16).toString('base64');
     const content = kind === 'cpu' ? `
       <h1>CPU-Darstellung</h1>
@@ -90,7 +91,7 @@ function activate(context) {
     }
     panel = vscode.window.createWebviewPanel(`minimaschine.${kind}`, kind === 'cpu' ? 'Minimaschine: CPU' : 'Minimaschine: Speicher', { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true }, {
       enableScripts: true,
-      localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'media'), vscode.Uri.joinPath(context.extensionUri, 'vendor', 'minimaschine')]
+      localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'dist', 'media'), vscode.Uri.joinPath(context.extensionUri, 'dist', 'vendor', 'minimaschine')]
     });
     panels.set(kind, panel);
     panel.webview.html = html(panel.webview, kind);

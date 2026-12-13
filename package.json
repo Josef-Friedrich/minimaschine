@@ -5,24 +5,69 @@
   "version": "0.1.0",
   "publisher": "Josef-Friedrich",
   "license": "GPL-3.0-only",
-  "repository": { "type": "git", "url": "https://github.com/Josef-Friedrich/minimaschine-vscode-extension.git" },
-  "engines": { "vscode": "^1.85.0" },
-  "categories": ["Education", "Programming Languages"],
-  "main": "./src/extension.js",
-  "activationEvents": ["onLanguage:minimaschine"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Josef-Friedrich/minimaschine-vscode-extension.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Education",
+    "Programming Languages"
+  ],
+  "main": "./dist/src/extension.js",
+  "activationEvents": [
+    "onLanguage:minimaschine"
+  ],
   "contributes": {
-    "languages": [{ "id": "minimaschine", "aliases": ["Minimaschine"], "extensions": [".mia"] }],
+    "languages": [
+      {
+        "id": "minimaschine",
+        "aliases": [
+          "Minimaschine"
+        ],
+        "extensions": [
+          ".mia"
+        ]
+      }
+    ],
     "commands": [
-      { "command": "minimaschine.cpu", "title": "Minimaschine: CPU-Darstellung öffnen" },
-      { "command": "minimaschine.memory", "title": "Minimaschine: Speicheranzeige öffnen" },
-      { "command": "minimaschine.assemble", "title": "Minimaschine: Assemblieren" },
-      { "command": "minimaschine.assembleKeep", "title": "Minimaschine: Assemblieren und Speicher behalten" },
-      { "command": "minimaschine.translate", "title": "Minimaschine: Übersetzen" },
-      { "command": "minimaschine.showAssembler", "title": "Minimaschine: Assemblertext anzeigen" }
+      {
+        "command": "minimaschine.cpu",
+        "title": "Minimaschine: CPU-Darstellung öffnen"
+      },
+      {
+        "command": "minimaschine.memory",
+        "title": "Minimaschine: Speicheranzeige öffnen"
+      },
+      {
+        "command": "minimaschine.assemble",
+        "title": "Minimaschine: Assemblieren"
+      },
+      {
+        "command": "minimaschine.assembleKeep",
+        "title": "Minimaschine: Assemblieren und Speicher behalten"
+      },
+      {
+        "command": "minimaschine.translate",
+        "title": "Minimaschine: Übersetzen"
+      },
+      {
+        "command": "minimaschine.showAssembler",
+        "title": "Minimaschine: Assemblertext anzeigen"
+      }
     ]
   },
   "scripts": {
-    "test": "node --test test/*.test.js",
-    "check": "node --check src/extension.js && node --check src/worker.js && node --check media/cpu.js && node --check media/memory.js"
+    "build": "tsc -p tsconfig.host.json && tsc -p tsconfig.browser.json && tsc -p tsconfig.vendor.json",
+    "vscode:prepublish": "npm run build",
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "check": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/vscode": "^1.150.0",
+    "typescript": "^5.9.3"
   }
 }

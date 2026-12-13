@@ -1,11 +1,12 @@
 'use strict';
+export {};
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { Worker } = require('node:worker_threads');
 
-function machine(t) {
+function machine(t: any): (message: any) => Promise<any> {
   const worker = new Worker(path.join(__dirname, '..', 'src', 'worker.js'));
   let id = 0;
   const pending = new Map();

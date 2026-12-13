@@ -36,7 +36,7 @@ endeprogramm
 
 Ein vorhandenes VSIX-Paket über **Erweiterungen: Aus VSIX installieren** installieren. Zum lokalen Ausprobieren das Projekt in VS Code öffnen und mit F5 den Erweiterungsentwicklungs-Host starten. Ein VSIX lässt sich bei installiertem Node.js mit `npx @vscode/vsce package` erstellen.
 
-`npm test` führt die Maschinentests aus; `npm run check` prüft die Syntax. Für die Entwicklung sind keine npm-Abhängigkeiten erforderlich.
+`npm run build` kompiliert alle TypeScript-Quellen nach `dist/`. `npm test` führt den Build und die Maschinentests aus; `npm run check` prüft den vollständigen Build. Das VSIX wird über `vscode:prepublish` vor dem Paketieren gebaut.
 
 ## Herkunft und Lizenz
 

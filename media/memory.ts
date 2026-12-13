@@ -1,6 +1,7 @@
 'use strict';
 
-const vscode = acquireVsCodeApi();
+const vscodeMemory = acquireVsCodeApi();
+declare function acquireVsCodeApi(): { postMessage(message: unknown): void };
 const viewport = document.getElementById('memory');
 const rows = document.getElementById('rows');
 const space = document.getElementById('space');
@@ -49,18 +50,18 @@ function render() {
 }
 viewport.addEventListener('scroll', render);
 window.addEventListener('resize', render);
-format.addEventListener('change', () => vscode.postMessage({ type: 'format', value: Number(format.value) }));
+format.addEventListener('change', () => vscodeMemory.postMessage({ type: 'format', value: Number((format as HTMLSelectElement).value) }));
 document.getElementById('write').addEventListener('click', () => {
-  vscode.postMessage({
+  vscodeMemory.postMessage({
     type: 'write',
-    address: document.getElementById('address').valueAsNumber,
-    value: document.getElementById('value').valueAsNumber
+    address: (document.getElementById('address') as HTMLInputElement).valueAsNumber,
+    value: (document.getElementById('value') as HTMLInputElement).valueAsNumber
   });
 });
 window.addEventListener('message', event => {
   if (event.data.type !== 'state') return;
   state = event.data.state;
-  format.value = String(state.format);
+  (format as HTMLSelectElement).value = String(state.format);
   render();
 });
-vscode.postMessage({ type: 'state' });
+vscodeMemory.postMessage({ type: 'state' });
