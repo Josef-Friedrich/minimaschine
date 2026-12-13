@@ -1,17 +1,91 @@
 'use strict';
 export {};
 
-const { parentPort } = require('node:worker_threads');
-const fs = require('node:fs');
-const path = require('node:path');
+import { parentPort } from 'node:worker_threads';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+
+type WorkerRequest =
+  | { id: number; type: 'state' }
+  | { id: number; type: 'assemble'; source: string; keep: boolean }
+  | { id: number; type: 'translate'; source: string; showOnly: boolean }
+  | { id: number; type: 'run' | 'step' | 'micro' | 'reset' }
+  | { id: number; type: 'detail' | 'extended'; value: boolean }
+  | { id: number; type: 'format'; value: number }
+  | { id: number; type: 'limit'; value: number }
+  | { id: number; type: 'write'; address: number; value: number };
+type MachineError = { message: string; line: number; column: number; generated: boolean };
+type MachineState = {
+  memory: number[];
+  display?: unknown[];
+  enabled: boolean;
+  detailed: boolean;
+  extended: boolean;
+  format: number;
+  seconds: number;
+  opcodes: string[];
+};
+type WorkerResult = {
+  state?: MachineState;
+  error?: MachineError;
+  text?: string;
+  runtimeError?: string;
+};
+type MachineMemory = {
+  speicher: number[];
+  SpeicherLöschen(): void;
+  WortSetzen(address: number, value: number): void;
+};
+type ErrorManager = {
+  FehlerAufgetreten(): boolean;
+  FehlertextMelden(): string;
+  FehlerzeileMelden(): number;
+  FehlerpositionMelden(): number;
+};
+type CPU = {
+  mikroStatus: number;
+  pc: { WertGeben(): number };
+  sp: { WertGeben(): number };
+  Registrieren(observer: {
+    Befehlsmeldung(...args: unknown[]): void;
+    KnöpfeAktivieren(value: boolean): void;
+    Fehlermeldung(text: string): void;
+  }): void;
+  Ausführen(): void;
+  Schritt(): void;
+  MikroSchritt(): void;
+  ZurückSetzen(): void;
+  Übertragen(cpu: CPU): void;
+  ErweitertSetzen(value: boolean): void;
+  AbbruchSchrankeSetzen(value: number): void;
+  Melden(...values: unknown[]): void;
+  AnzeigeWiederholen(): void;
+  UnsigendSetzen(value: boolean): void;
+  HexaSetzen(value: boolean): void;
+};
+type AssemblerParser = { Parse(): void };
+type TranslateParser = { Parse(): string };
+type MachineLibrary = {
+  derSpeicher: MachineMemory;
+  FehlerVerwaltung: new () => ErrorManager;
+  Scanner: new (source: string) => unknown;
+  Parser: new (scanner: unknown, memory: MachineMemory, errors: ErrorManager, extended: boolean) => AssemblerParser;
+  ParserEinfach: new (source: string, errors: ErrorManager) => TranslateParser;
+  ParserErweitert: new (source: string, errors: ErrorManager) => TranslateParser;
+  CpuDetail: new (memory: MachineMemory) => CPU;
+  CpuEinfach: new (memory: MachineMemory) => CPU;
+  Cpu: { prototype: { Übertragen: (this: CPU, cpu: CPU) => void } };
+  MikroSchritte: { fetch_opcode: number };
+  assemblerbefehle: { MnemonicGeben(opcode: number): string };
+};
 
 const vendor = path.join(__dirname, '..', 'vendor', 'minimaschine');
 const files = ['CpuKonstanten.js', 'Speicher.js', 'FehlerVerwaltung.js', 'Assembler.js', 'Pseudocode.js', 'CPUs.js'];
-const source = files.map(file => fs.readFileSync(path.join(vendor, file), 'utf8')).join('\n');
+const source = files.map((file: string): string => fs.readFileSync(path.join(vendor, file), 'utf8')).join('\n');
 const createMachine = new Function(`${source}
   return { derSpeicher, FehlerVerwaltung, Scanner, Parser, ParserEinfach, ParserErweitert,
     Cpu, CpuDetail, CpuEinfach, MikroSchritte, assemblerbefehle };
-`);
+`) as () => MachineLibrary;
 const lib = createMachine();
 const memory = lib.derSpeicher;
 const detail = new lib.CpuDetail(memory);
@@ -21,19 +95,19 @@ let detailed = true;
 let extended = false;
 let format = 0;
 let seconds = 5;
-let display;
+let display: unknown[] | undefined;
 let enabled = true;
-let cpuError;
+let cpuError: string | undefined;
 const observer = {
-  Befehlsmeldung(...args) { display = structuredClone(args); },
-  KnöpfeAktivieren(value) { enabled = value; },
-  Fehlermeldung(text) { cpuError = text; }
+  Befehlsmeldung(...args: unknown[]): void { display = structuredClone(args); },
+  KnöpfeAktivieren(value: boolean): void { enabled = value; },
+  Fehlermeldung(text: string): void { cpuError = text; }
 };
 detail.Registrieren(observer);
 simple.Registrieren(observer);
 cpu.ZurückSetzen();
 
-function failure(errors, generated = false) {
+function failure(errors: ErrorManager, generated: boolean = false): MachineError | undefined {
   if (!errors.FehlerAufgetreten()) return undefined;
   return {
     message: errors.FehlertextMelden(),
@@ -43,7 +117,7 @@ function failure(errors, generated = false) {
   };
 }
 
-function assemble(sourceText: string, clear: boolean, generated = false): any {
+function assemble(sourceText: string, clear: boolean, generated: boolean = false): MachineError | undefined {
   if (clear) memory.SpeicherLöschen();
   const errors = new lib.FehlerVerwaltung();
   new lib.Parser(new lib.Scanner(sourceText), memory, errors, extended).Parse();
@@ -52,7 +126,7 @@ function assemble(sourceText: string, clear: boolean, generated = false): any {
   return error;
 }
 
-function translate(sourceText: string): any {
+function translate(sourceText: string): { text: string; error: MachineError | undefined } {
   const errors = new lib.FehlerVerwaltung();
   const parser = extended ? new lib.ParserErweitert(sourceText, errors) : new lib.ParserEinfach(sourceText, errors);
   const text = parser.Parse();
@@ -68,21 +142,24 @@ function translate(sourceText: string): any {
   return { text, error };
 }
 
-function state(): any {
-  const opcodes = [];
+function state(): MachineState {
+  const opcodes: string[] = [];
   for (let i = 0; i < 256; i++) opcodes.push(lib.assemblerbefehle.MnemonicGeben(i));
   return { memory: memory.speicher.slice(), display, enabled, detailed, extended, format, seconds, opcodes };
 }
 
-function handle(message: any): any {
+function handle(message: WorkerRequest): WorkerResult {
   cpuError = undefined;
-  let result: any = {};
+  let result: WorkerResult = {};
   switch (message.type) {
     case 'state': break;
     case 'assemble': result.error = assemble(message.source, !message.keep); break;
     case 'translate': {
       result = translate(message.source);
-      if (!result.error && !message.showOnly) result.error = assemble(result.text, true, true);
+      if (!result.error && !message.showOnly) {
+        if (result.text === undefined) throw new Error('Übersetzung lieferte keinen Text');
+        result.error = assemble(result.text, true, true);
+      }
       break;
     }
     case 'run': cpu.Ausführen(); break;
@@ -129,16 +206,19 @@ function handle(message: any): any {
       memory.WortSetzen(message.address, message.value);
       cpu.AnzeigeWiederholen();
       break;
-    default: throw new Error(`Unbekannte Aktion: ${message.type}`);
+    default: throw new Error('Unbekannte Aktion');
   }
   if (cpuError) result.runtimeError = cpuError;
   return { ...result, state: state() };
 }
 
-parentPort.on('message', message => {
+const port = parentPort;
+if (!port) throw new Error('Worker-Port ist nicht verfügbar');
+
+port.on('message', (message: WorkerRequest): void => {
   try {
-    parentPort.postMessage({ id: message.id, result: handle(message) });
-  } catch (error) {
-    parentPort.postMessage({ id: message.id, error: error instanceof Error ? error.message : String(error), state: state() });
+    port.postMessage({ id: message.id, result: handle(message) });
+  } catch (error: unknown) {
+    port.postMessage({ id: message.id, error: error instanceof Error ? error.message : String(error), state: state() });
   }
 });

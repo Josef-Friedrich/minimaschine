@@ -1,8 +1,15 @@
 // Minimaschine, copyright (c) 2026 Albert Wiedemann
 //
 
+interface SpeicherBeobachter {
+	SpeicherGeändertMelden(adresse: number): void;
+}
+
 class Speicher
 {
+	declare beobachter: SpeicherBeobachter[];
+	declare geändert: number;
+	declare speicher: number[];
 	constructor()
 	{
 		this.beobachter = [];
@@ -11,12 +18,12 @@ class Speicher
 		this.SpeicherLöschen();
 	}
 
-	Registrieren(beobachter)
+	Registrieren(beobachter: SpeicherBeobachter): void
 	{
 		this.beobachter.push(beobachter);
 	}
 
-	Melden()
+	Melden(): void
 	{
 		for (const b of this.beobachter)
 		{
@@ -24,7 +31,7 @@ class Speicher
 		}
 	}
 
-	SpeicherLöschen()
+	SpeicherLöschen(): void
 	{
 		for (let i = 0; i < 65536; i++)
 		{
@@ -35,7 +42,7 @@ class Speicher
 		this.Melden();
 	}
 
-	WortSetzen(adresse, wert)
+	WortSetzen(adresse: number, wert: number): void
 	{
 		if (wert > 32767)
 		{
@@ -50,7 +57,7 @@ class Speicher
 		this.Melden();
 	}
 
-	WortOhneVorzeichenGeben(adresse)
+	WortOhneVorzeichenGeben(adresse: number): number
 	{
 		let wert = this.WortMitVorzeichenGeben (adresse);
 		if (wert < 0)
@@ -60,7 +67,7 @@ class Speicher
 		return wert;
 	}
 
-	WortMitVorzeichenGeben(adresse)
+	WortMitVorzeichenGeben(adresse: number): number
 	{
 		if (adresse < 0)
 		{
@@ -69,7 +76,7 @@ class Speicher
 		return this.speicher[adresse];
 	}
 
-	static SpeicherGeben()
+	static SpeicherGeben(): Speicher
 	{
 		return derSpeicher;
 	}

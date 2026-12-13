@@ -1,19 +1,32 @@
 // Minimaschine, copyright (c) 2026 Albert Wiedemann
 //
 
+interface CpuBeobachter {
+	Befehlsmeldung(
+		datenWert: string, adressWert: string, alu1: string, alu2: string, alu3: string,
+		ac: string, sp: string, eqflag: boolean, ltflag: boolean, ovflag: boolean, crflag: boolean,
+		ir1: string | undefined, ir2: string, pc: string, progadr: string[], progmem: string[],
+		dataadr: string[], datamem: string[], stackadr: string[], stackmem: string[],
+		mikro: string, steuerbusanzeige: string, aluOp: string
+	): void;
+	KnöpfeAktivieren(value: boolean): void;
+	Fehlermeldung(text: string): void;
+}
+
 class Register
 {
+	declare wert: number;
 	constructor()
 	{
 		this.wert = 0;
 	}
 	
-	WertGeben()
+	WertGeben(): number
 	{
 		return this.wert;
 	}
 	
-	WertSetzen (neuerWert)
+	WertSetzen (neuerWert: number): void
 	{
 		while (neuerWert >= 32768)
 		{
@@ -26,7 +39,7 @@ class Register
 		this.wert = neuerWert;
 	}
 	
-	Inkrementieren(inc)
+	Inkrementieren(inc: number): void
 	{
 		this.wert += inc;
 		if (this.wert > 32767)
@@ -35,7 +48,7 @@ class Register
 		}
 	}
 	
-	Dekrementieren(dec)
+	Dekrementieren(dec: number): void
 	{
 		this.wert -= dec;
 		if (this.wert < -32268)
@@ -45,10 +58,47 @@ class Register
 	}
 }
 
-class Cpu
+abstract class Cpu
 {
+	declare a: Register;
+	declare adressWert_letzter: string;
+	declare adresse: number;
+	declare adressmodus: number;
+	declare adressmodusStart: number;
+	declare alu1_letzter: string;
+	declare alu2_letzter: string;
+	declare alu3_letzter: string;
+	declare aluOp_Letzter: string;
+	declare befehlscode: number;
+	declare beobachter: CpuBeobachter[];
+	declare crflag: boolean;
+	declare dataAdrAlt: number;
+	declare dataadr: string[];
+	declare datamem: string[];
+	declare datenWert_letzter: string;
+	declare eqflag: boolean;
+	declare erweitert: boolean;
+	declare hexaAnzeige: boolean;
+	declare letzterDa: boolean;
+	declare ltflag: boolean;
+	declare mikro_letzter: string;
+	declare mnemos: AssemblerBefehle;
+	declare opMnemo_letzter: boolean;
+	declare ovflag: boolean;
+	declare pc: Register;
+	declare progAdrAlt: number;
+	declare progadr: string[];
+	declare progmem: string[];
+	declare schranke: number;
+	declare sp: Register;
+	declare speicher: Speicher;
+	declare stackAdrAlt: number;
+	declare stackadr: string[];
+	declare stackmem: string[];
+	declare steuerbusAnzeige: string;
+	declare unsignedAnzeige: boolean;
 				
-	constructor(s)
+	constructor(s: Speicher)
 	{
 		this.ltflag = false;
 		this.eqflag = false;
@@ -91,50 +141,50 @@ class Cpu
 		this.ZurückSetzen();
 	}
 				
-	Registrieren(beobachter)
+	Registrieren(beobachter: CpuBeobachter): void
 	{
 		this.beobachter.push(beobachter);
 	}
 	
-	HexaSetzen(hexa)
+	HexaSetzen(hexa: boolean): void
 	{
 		this.hexaAnzeige = hexa;
 		this.AnzeigeWiederholen();
 	}
 	
-	UnsigendSetzen(unsigend)
+	UnsigendSetzen(unsigend: boolean): void
 	{
 		this.unsignedAnzeige = unsigend;
 		this.AnzeigeWiederholen();
 	}
 	
-	ErweitertSetzen(erweitert)
+	ErweitertSetzen(erweitert: boolean): void
 	{
 		this.erweitert = erweitert;
 	}
 
-	HexaString(dez)
+	HexaString(dez: number | string): string
 	{
-		dez = new Number(dez);
-		if (dez < 0)
+		let wert = Number(dez);
+		if (wert < 0)
 		{
-			dez += 65536;
+			wert += 65536;
 		}
-		let res = "0000" + dez.toString(16);
+		let res = "0000" + wert.toString(16);
 		return res.substring(res.length - 4, res.length);
 	}
 
-	UnsigendString(dez)
+	UnsigendString(dez: number | string): string
 	{
-		dez = new Number(dez);
-		if (dez < 0)
+		let wert = Number(dez);
+		if (wert < 0)
 		{
-			dez += 65536;
+			wert += 65536;
 		}
-		return "" + dez;
+		return "" + wert;
 	}
 	
-	NachVorzeichenlosKonvertieren(zahl)
+	NachVorzeichenlosKonvertieren(zahl: number): number
 	{
 		if (zahl >= 0)
 		{
@@ -146,7 +196,7 @@ class Cpu
 		}
 	}
 			
-	Melden(datenWert, adressWert, alu1, alu2, alu3, opMnemo, progAdrNeu, dataAdrNeu, stackAdrNeu, mikro, aluOp)
+	Melden(datenWert: string, adressWert: string, alu1: string, alu2: string, alu3: string, opMnemo: boolean, progAdrNeu: number, dataAdrNeu: number, stackAdrNeu: number, mikro: string, aluOp: string): void
 	{
 		this.letzterDa = true;
 		this.datenWert_letzter = datenWert;
@@ -292,7 +342,7 @@ class Cpu
 		}
 	}
 	
-	AnzeigeWiederholen()
+	AnzeigeWiederholen(): void
 	{
 		if (this.letzterDa)
 		{
@@ -300,7 +350,7 @@ class Cpu
 		}
 	}
 	
-	Fehlermeldung(text)
+	Fehlermeldung(text: string): void
 	{
 		for (const b of this.beobachter)
 		{
@@ -308,7 +358,7 @@ class Cpu
 		}
 	}
 				
-	OpcodeTesten()
+	OpcodeTesten(): void
 	{
 		switch (this.befehlscode)
 		{
@@ -405,7 +455,7 @@ class Cpu
 		}
 	}
 	
-	Ausführen()
+	Ausführen(): void
 	{
         const endZeit = Date.now() + this.schranke * 1000;
 		do
@@ -429,7 +479,7 @@ class Cpu
 	abstract MikroSchritt();
 	 */
 
-	OperandenwertGeben(adresse, adressmodus)
+	OperandenwertGeben(adresse: number, adressmodus: number): number
 	{
 		this.steuerbusAnzeige = "lesen";
 		switch (adressmodus)
@@ -451,7 +501,7 @@ class Cpu
 		return 0;
 	}
 	
-	ZurückSetzen()
+	ZurückSetzen(): void
 	{
 		this.pc.WertSetzen(0);
 		this.a.WertSetzen(0);
@@ -490,7 +540,7 @@ class Cpu
 		}
 	}
 	
-	Übertragen(ziel)
+	Übertragen(ziel: Cpu): void
 	{
 		if (this != ziel)
 		{
@@ -548,18 +598,20 @@ class Cpu
 	}
      */
 
-	AbbruchSchrankeSetzen(schrankeNeu)
+	AbbruchSchrankeSetzen(schrankeNeu: number): void
 	{
 		this.schranke = schrankeNeu;
 	}
 
-	SpeicherbeobachterSetzen(beobachter)
+	SpeicherbeobachterSetzen(beobachter: SpeicherBeobachter): void
 	{
-		speicher.Registrieren(beobachter);
+		this.speicher.Registrieren(beobachter);
 	}
+
+	abstract Schritt(): void;
 }
 
-const MikroSchritte = {};
+const MikroSchritte: Record<string, number> = {};
 MikroSchritte.komplett = 0;
 MikroSchritte.fetch_opcode = 1;
 MikroSchritte.fetch_adressteil = 2;
@@ -570,8 +622,14 @@ MikroSchritte.execute_2 = 6;
 
 class CpuDetail extends Cpu
 {
+	declare mikroStatus: number;
+	declare op: number;
+	declare op1: number;
+	declare op2: number;
+	declare pcAlt: number;
+	declare res: number;
 	
-	constructor(s)
+	constructor(s: Speicher)
 	{
 		super(s);
 		this.op1 = 0;
@@ -583,14 +641,14 @@ class CpuDetail extends Cpu
 	}
 	
 	
-	ZurückSetzen()
+	ZurückSetzen(): void
 	{
 		this.mikroStatus = MikroSchritte.fetch_opcode;
 		this.pcAlt = 0;
 		super.ZurückSetzen();
 	}
 	
-	Schritt()
+	Schritt(): void
 	{
 		do
 		{
@@ -600,7 +658,7 @@ class CpuDetail extends Cpu
 		this.Melden ("", "", "", "", "", true, this.pc.WertGeben(), -1, this.sp.WertGeben (), "", "");
 	}
 	
-	MikroSchritt()
+	MikroSchritt(): void
 	{
 		switch (this.mikroStatus)
 		{
@@ -691,7 +749,7 @@ class CpuDetail extends Cpu
 		}
 	}
 
-	Excecute1()
+	Excecute1(): void
 	{
 		let alt = 0;
 		this.steuerbusAnzeige = "";
@@ -994,7 +1052,7 @@ class CpuDetail extends Cpu
 		}
 	}
 	
-	Excecute2()
+	Excecute2(): void
 	{
 		this.steuerbusAnzeige = "";
 		switch (this.befehlscode)
@@ -1249,7 +1307,7 @@ class CpuDetail extends Cpu
 		}
 	}
 	
-	Übertragen(ziel)
+	Übertragen(ziel: Cpu): void
 	{
 		if (this != ziel)
 		{
@@ -1265,12 +1323,12 @@ class CpuDetail extends Cpu
 class CpuEinfach extends Cpu
 {
 	
-	constructor(s)
+	constructor(s: Speicher)
 	{
 		super(s);
 	}
 
-	Schritt()
+	Schritt(): void
 	{
 	  let op1, op2, res;
 	  let ende = false;
@@ -1687,7 +1745,7 @@ class CpuEinfach extends Cpu
 						  this.sp.Inkrementieren(1);
 						  this.ovflag = false;
 						  this.crflag = false;
-						  this.res = this.a.WertGeben();
+						  res = this.a.WertGeben();
 						  this.ltflag = res < 0;
 						  this.eqflag = res == 0;
 						  break;
@@ -1733,7 +1791,7 @@ class CpuEinfach extends Cpu
 	  }
   }
   
-	MikroSchritt()
+	MikroSchritt(): void
 	{
 		// nichts
 	}

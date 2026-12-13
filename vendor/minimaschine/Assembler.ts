@@ -4,7 +4,26 @@
 
 class Scanner
 {
-	constructor(quelle)
+	declare at: number;
+	declare bezeichner: number;
+	declare ch: string;
+	declare doppelpunkt: number;
+	declare eof: number;
+	declare illegal: number;
+	declare klammerauf: number;
+	declare klammerzu: number;
+	declare minus: number;
+	declare name: string;
+	declare plus: number;
+	declare pos: number;
+	declare posStart: number;
+	declare quelle: string;
+	declare raute: number;
+	declare trennung: number;
+	declare zahl: number;
+	declare zahlenwert: number;
+	declare zeile: number;
+	constructor(quelle: string)
 	{
 		this.eof = 0;
 		this.illegal = 1;
@@ -28,7 +47,7 @@ class Scanner
 		this.NächstesZeichen();
 	}
 	
-	NächstesZeichen()
+	NächstesZeichen(): void
 	{
 		if (this.pos < this.quelle.length)
 		{
@@ -40,7 +59,7 @@ class Scanner
 		}
 	}
 	
-	Bezeichner()
+	Bezeichner(): void
 	{
 		let start = this.pos - 1;
 		let länge = 0;
@@ -54,7 +73,7 @@ class Scanner
 		this.name = this.quelle.substring(start, start + länge);
 	}
 	
-	Zahl()
+	Zahl(): void
 	{
 		this.zahlenwert = 0;
 		while (('0' <= this.ch) && (this.ch <= '9'))
@@ -64,7 +83,7 @@ class Scanner
 		}
 	}
 	
-	HexZahl()
+	HexZahl(): boolean
 	{
 		this.zahlenwert = 0;
 		if (('0' <= this.ch) && (this.ch <= '9') || ('A' <= this.ch) && (this.ch <= 'F') || ('a' <= this.ch) && (this.ch <= 'f'))
@@ -82,7 +101,7 @@ class Scanner
 		}
 	}
 	
-	NächstesToken()
+	NächstesToken(): number
 	{
 		while ((this.ch == ' ') || (this.ch == '\t'))
 		{
@@ -91,7 +110,7 @@ class Scanner
 		if (this.ch == '#')
 		{
 			this.NächstesZeichen();
-			while ((this.ch != '\r') && (this.ch != '\n') && (this.ch != ''))
+			while (((this.ch as string) != '\r') && ((this.ch as string) != '\n') && ((this.ch as string) != ''))
 			{
 				this.NächstesZeichen();
 			}
@@ -124,7 +143,7 @@ class Scanner
 		else if (this.ch == '\r')
 		{
 			this.NächstesZeichen();
-			if (this.ch == '\n')
+			if ((this.ch as string) == '\n')
 			{
 				this.NächstesZeichen();
 			}
@@ -187,27 +206,27 @@ class Scanner
 		return this.illegal;
 	}
 	
-	BezeichnerGeben()
+	BezeichnerGeben(): string
 	{
 		return this.name;
 	}
 	
-	ZahlGeben()
+	ZahlGeben(): number
 	{
 		return this.zahlenwert;
 	}
 	
-	PositionGeben()
+	PositionGeben(): number
 	{
 		return this.pos;
 	}
 	
-	ZeileGeben()
+	ZeileGeben(): number
 	{
 		return this.zeile;
 	}
 	
-	PositionInZeileGeben()
+	PositionInZeileGeben(): number
 	{
 		return this.pos - this.posStart;
 	}
@@ -215,7 +234,16 @@ class Scanner
 
 class Parser
 {
-	constructor(sc, sp, f, erweitert)
+	declare adresse: number;
+	declare aktToken: number;
+	declare erweitert: boolean;
+	declare fehler: FehlerVerwaltung;
+	declare fixierungen: Map<number, string>;
+	declare marken: Map<string, number>;
+	declare pc: number;
+	declare scanner: Scanner;
+	declare speicher: Speicher;
+	constructor(sc: Scanner, sp: Speicher, f: FehlerVerwaltung, erweitert: boolean)
 	{
 		this.scanner = sc;
 		this.speicher = sp;
@@ -227,7 +255,7 @@ class Parser
 		this.aktToken = this.scanner.NächstesToken ();
 	}
 
-	Überspringen()
+	Überspringen(): void
 	{
 		while ((this.aktToken != this.scanner.eof) && (this.aktToken != this.scanner.trennung))
 		{
@@ -235,7 +263,7 @@ class Parser
 		}
 	}
 
-	Parse()
+	Parse(): void
 	{
 		let name = "";
 		let opcode = 0;
@@ -289,7 +317,11 @@ class Parser
 				}
 				if (assemblerbefehle.BezeichnerTesten(name))
 				{
-					opcode = assemblerbefehle.OpcodeGeben(name);
+					const gefundenerOpcode = assemblerbefehle.OpcodeGeben(name);
+					if (gefundenerOpcode === undefined) {
+						throw new Error(`Opcode für ${name} fehlt trotz bekanntem Bezeichner`);
+					}
+					opcode = gefundenerOpcode;
 					adrmodus = CpuAdrArten.keineadr;
 					if (opcode < 0)             // Datenablagebefehl
 					{
@@ -314,7 +346,7 @@ class Parser
 							name = this.scanner.BezeichnerGeben();
 							if (this.marken.has(name))
 							{
-								this.speicher.WortSetzen(this.pc, this.marken.get(name));
+								this.speicher.WortSetzen(this.pc, this.marken.get(name)!);
 							}
 							else
 							{
@@ -341,7 +373,7 @@ class Parser
 							name = this.scanner.BezeichnerGeben();
 							if (this.marken.has(name))
 							{
-								adresse = this.marken.get(name);
+								adresse = this.marken.get(name)!;
 							}
 							else
 							{
@@ -395,7 +427,7 @@ class Parser
 								{
 									if (this.marken.has(name))
 									{
-										this.adresse = this.marken.get(name);
+										this.adresse = this.marken.get(name)!;
 									}
 									else
 									{
@@ -428,7 +460,7 @@ class Parser
 							name = this.scanner.BezeichnerGeben();
 							if (this.marken.has(name))
 							{
-								this.adresse = this.marken.get(name);
+								this.adresse = this.marken.get(name)!;
 							}
 							else
 							{
@@ -482,7 +514,7 @@ class Parser
 								name = this.scanner.BezeichnerGeben();
 								if (this.marken.has(name))
 								{
-									this.adresse = this.marken.get(name);
+									this.adresse = this.marken.get(name)!;
 								}
 								else
 								{
@@ -707,10 +739,10 @@ class Parser
 		
 		for (const pc of this.fixierungen.keys())
 		{
-			const name = this.fixierungen.get(pc);
+			const name = this.fixierungen.get(pc)!;
 			if (this.marken.has(name))
 			{
-				this.speicher.WortSetzen(pc, this.marken.get(name));
+				this.speicher.WortSetzen(pc, this.marken.get(name)!);
 			}
 			else
 			{

@@ -3,6 +3,9 @@
 
 class FehlerVerwaltung
 {
+	declare meldungen: string[];
+	declare positionen: number[];
+	declare zeilen: number[];
 	constructor()
 	{
 		this.meldungen = [];
@@ -10,29 +13,29 @@ class FehlerVerwaltung
 		this.positionen = [];
 	}
 	
-	FehlerEintragen(meldung, zeile, position)
+	FehlerEintragen(meldung: string, zeile: number, position: number): void
 	{
 		this.meldungen.push(meldung);
 		this.zeilen.push(zeile);
 		this.positionen.push(position);
 	}
 	
-	FehlerAufgetreten()
+	FehlerAufgetreten(): boolean
 	{
 		return this.meldungen.length != 0;
 	}
 	
-	FehlertextMelden()
+	FehlertextMelden(): string | undefined
 	{
 		return this.meldungen[0];
 	}
 	
-	FehlerzeileMelden()
+	FehlerzeileMelden(): number | undefined
 	{
 		return this.zeilen[0];
 	}
 	
-	FehlerpositionMelden()
+	FehlerpositionMelden(): number | undefined
 	{
 		return this.positionen[0];
 	}

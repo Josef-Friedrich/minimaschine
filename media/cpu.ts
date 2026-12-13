@@ -14,26 +14,41 @@ declare class CpuBildEinfach {
   KnöpfeAktivieren(value: boolean): void;
 }
 
+type CpuState = {
+  detailed: boolean;
+  extended: boolean;
+  seconds: number;
+  display?: unknown[];
+  enabled: boolean;
+};
+type CpuStateMessage = { type: 'state'; state: CpuState };
+
+function getCpuElement<T extends HTMLElement>(id: string): T {
+  const element = document.getElementById(id);
+  if (!element) throw new Error(`Element nicht gefunden: ${id}`);
+  return element as T;
+}
+
 const vscodeCpu = acquireVsCodeApi();
 const detailPicture = new CpuBildDetail();
 const simplePicture = new CpuBildEinfach();
-const detail = document.getElementById('detail');
-const extended = document.getElementById('extended');
-const limit = document.getElementById('limit');
+const detail = getCpuElement<HTMLInputElement>('detail');
+const extended = getCpuElement<HTMLInputElement>('extended');
+const limit = getCpuElement<HTMLInputElement>('limit');
 
-document.querySelectorAll('[data-action]').forEach(button => {
-  button.addEventListener('click', () => vscodeCpu.postMessage({ type: (button as HTMLElement).dataset.action }));
+document.querySelectorAll<HTMLElement>('[data-action]').forEach((button: HTMLElement): void => {
+  button.addEventListener('click', (): void => vscodeCpu.postMessage({ type: button.dataset.action }));
 });
-detail.addEventListener('change', () => vscodeCpu.postMessage({ type: 'detail', value: (detail as HTMLInputElement).checked }));
-extended.addEventListener('change', () => vscodeCpu.postMessage({ type: 'extended', value: (extended as HTMLInputElement).checked }));
-document.getElementById('setLimit').addEventListener('click', () => vscodeCpu.postMessage({ type: 'limit', value: (limit as HTMLInputElement).valueAsNumber }));
+detail.addEventListener('change', (): void => vscodeCpu.postMessage({ type: 'detail', value: detail.checked }));
+extended.addEventListener('change', (): void => vscodeCpu.postMessage({ type: 'extended', value: extended.checked }));
+getCpuElement<HTMLButtonElement>('setLimit').addEventListener('click', (): void => vscodeCpu.postMessage({ type: 'limit', value: limit.valueAsNumber }));
 
-window.addEventListener('message', event => {
+window.addEventListener('message', (event: MessageEvent<CpuStateMessage>): void => {
   if (event.data.type !== 'state') return;
   const state = event.data.state;
-  (detail as HTMLInputElement).checked = state.detailed;
-  (extended as HTMLInputElement).checked = state.extended;
-  (limit as HTMLInputElement).value = String(state.seconds);
+  detail.checked = state.detailed;
+  extended.checked = state.extended;
+  limit.value = String(state.seconds);
   const picture = state.detailed ? detailPicture : simplePicture;
   picture.erweitert = state.extended;
   if (state.display) picture.Befehlsmeldung(...state.display);

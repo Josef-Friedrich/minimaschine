@@ -4,7 +4,7 @@
     "module": "None",
     "outDir": "dist/media",
     "rootDir": "media",
-    "strict": false,
+    "strict": true,
     "lib": ["ES2022", "DOM"],
     "types": []
   },

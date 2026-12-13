@@ -2,16 +2,26 @@
 
 const vscodeMemory = acquireVsCodeApi();
 declare function acquireVsCodeApi(): { postMessage(message: unknown): void };
-const viewport = document.getElementById('memory');
-const rows = document.getElementById('rows');
-const space = document.getElementById('space');
-const format = document.getElementById('format');
+type MemoryState = { memory: number[]; format: number; opcodes: string[] };
+type MemoryStateMessage = { type: 'state'; state: MemoryState };
+
+function getMemoryElement<T extends HTMLElement>(id: string): T {
+  const element = document.getElementById(id);
+  if (!element) throw new Error(`Element nicht gefunden: ${id}`);
+  return element as T;
+}
+
+const viewport = getMemoryElement<HTMLDivElement>('memory');
+const rows = getMemoryElement<HTMLDivElement>('rows');
+const space = getMemoryElement<HTMLDivElement>('space');
+const format = getMemoryElement<HTMLSelectElement>('format');
 const rowHeight = 24;
 const rowCount = 6554;
-let state;
+let state: MemoryState | undefined;
 space.style.height = `${rowCount * rowHeight}px`;
 
-function valueAt(address) {
+function valueAt(address: number): string {
+  if (!state) return '';
   const value = state.memory[address];
   const unsigned = value < 0 ? value + 65536 : value;
   switch (state.format) {
@@ -25,7 +35,7 @@ function valueAt(address) {
     default: return String(value);
   }
 }
-function render() {
+function render(): void {
   if (!state) return;
   const first = Math.max(0, Math.floor(viewport.scrollTop / rowHeight) - 2);
   const last = Math.min(rowCount, first + Math.ceil(viewport.clientHeight / rowHeight) + 5);
@@ -48,20 +58,20 @@ function render() {
   }
   rows.replaceChildren(fragment);
 }
-viewport.addEventListener('scroll', render);
-window.addEventListener('resize', render);
-format.addEventListener('change', () => vscodeMemory.postMessage({ type: 'format', value: Number((format as HTMLSelectElement).value) }));
-document.getElementById('write').addEventListener('click', () => {
+viewport.addEventListener('scroll', (): void => render());
+window.addEventListener('resize', (): void => render());
+format.addEventListener('change', (): void => vscodeMemory.postMessage({ type: 'format', value: Number(format.value) }));
+getMemoryElement<HTMLButtonElement>('write').addEventListener('click', (): void => {
   vscodeMemory.postMessage({
     type: 'write',
-    address: (document.getElementById('address') as HTMLInputElement).valueAsNumber,
-    value: (document.getElementById('value') as HTMLInputElement).valueAsNumber
+    address: getMemoryElement<HTMLInputElement>('address').valueAsNumber,
+    value: getMemoryElement<HTMLInputElement>('value').valueAsNumber
   });
 });
-window.addEventListener('message', event => {
+window.addEventListener('message', (event: MessageEvent<MemoryStateMessage>): void => {
   if (event.data.type !== 'state') return;
   state = event.data.state;
-  (format as HTMLSelectElement).value = String(state.format);
+  format.value = String(state.format);
   render();
 });
 vscodeMemory.postMessage({ type: 'state' });

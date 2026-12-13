@@ -7,6 +7,10 @@
 
 class Codeablage
 {
+	declare adressteile: string[];
+	declare befehle: string[];
+	declare marken: string[];
+	declare markennummer: number;
 	constructor()
 	{
         this.marken = [];
@@ -15,29 +19,29 @@ class Codeablage
         this.markennummer = 0;
 	}
 	
-	MarkeEintragen(marke)
+	MarkeEintragen(marke: any): void
     {
 		this.MarkeUndBefehlEintragen(marke, "", "");
     }
     
-	BefehlEintragen(befehl, adresse)
+	BefehlEintragen(befehl: any, adresse: any): void
     {
 		this.MarkeUndBefehlEintragen("", befehl, adresse);
     }
     
-	MarkeUndBefehlEintragen(marke, befehl, adresse)
+	MarkeUndBefehlEintragen(marke: string, befehl: string, adresse: string): void
     {
         this.marken.push(marke);
         this.befehle.push(befehl);
         this.adressteile.push(adresse);
     }
     
-	CodepositionGeben()
+	CodepositionGeben(): number
     {
         return this.befehle.length - 1;
     }
     
-	SprungInvertieren(pos)
+	SprungInvertieren(pos: any): void
     {
         switch (this.befehle[pos])
         {
@@ -71,18 +75,18 @@ class Codeablage
         }
     }
     
-	AdressteilSetzen(pos, adressteil)
+	AdressteilSetzen(pos: any, adressteil: any): void
     {
         this.adressteile[pos] = adressteil;
     }
     
-	MarkennummerGeben()
+	MarkennummerGeben(): number
     {
         this.markennummer += 1;
         return this.markennummer;
     }
     
-	AssemblerGeben()
+	AssemblerGeben(): string
     {
 		if (this.marken.length == 0)
 		{
@@ -112,84 +116,84 @@ class Codeablage
 
 class StackVerwaltung
 {
+	declare lokaleLänge: number;
+	declare offset: number;
     constructor()
     {
         this.offset = 0;
         this.lokaleLänge = 0;
     }
     
-    Dekrementieren()
+    Dekrementieren(): void
     {
 		this.offset -= 1;
     }
     
-	Inkrementieren()
+	Inkrementieren(): void
     {
 		this.offset += 1;
     }
     
-	Dekrementieren2(länge)
+	Dekrementieren2(länge: any): void
     {
 		this.offset -= länge;
     }
     
-	Inkrementieren2(länge)
+	Inkrementieren2(länge: number): void
     {
 		this.offset += länge;
     }
     
-	OffsetGeben()
+	OffsetGeben(): number
     {
         return this.offset;
     }
 
-	LokalenPlatzBelegen(länge)
+	LokalenPlatzBelegen(länge: number): void
     {
 		this.lokaleLänge = länge;
 		this.offset -= länge;
     }
     
-	LokalenPlatzGeben()
+	LokalenPlatzGeben(): number
     {
         return this.lokaleLänge;
     }
     
-	OffsetFürNeueVariableGeben(länge)
+	OffsetFürNeueVariableGeben(länge: any): number
     {
 		this.offset -= länge;
         return this.offset;
     }
 }
 
-const Typ = {};
+const Typ: Record<string, number> = {};
 Typ.ganzzahl = 0;
 Typ.wahrheitswert = 1;
 Typ.feld = 2;
 Typ.leer = 3;
 
-class TypenBeschreibung
+abstract class TypenBeschreibung
 {
-    //abstract Typ TypGeben();
-    
-    //abstract int SpeicherbedarfGeben();
-    
-    //abstract boolean TypIstGleich(TypenBeschreibung typ);
+	abstract TypGeben(): number;
+	abstract SpeicherbedarfGeben(): number;
+	abstract TypIstGleich(typ: TypenBeschreibung): boolean;
 }
 
 class TypGanzzahl extends TypenBeschreibung
 {
     
-    TypGeben()
+    TypGeben(): number
     {
         return Typ.ganzzahl;
     }
     
-    SpeicherbedarfGeben()
+    SpeicherbedarfGeben(): number
     {
         return 1;
     }
 
-    TypIstGleich(typ)
+    TypIstGleich(typ: any): boolean
     {
         return typ.TypGeben() == Typ.ganzzahl;
     }
@@ -197,17 +201,17 @@ class TypGanzzahl extends TypenBeschreibung
 
 class TypWahrheitswert extends TypenBeschreibung
 {
-    TypGeben()
+    TypGeben(): number
     {
         return Typ.wahrheitswert;
     }
     
-    SpeicherbedarfGeben()
+    SpeicherbedarfGeben(): number
     {
         return 1;
     }
 
-    TypIstGleich(typ)
+    TypIstGleich(typ: any): boolean
     {
         return typ.TypGeben() == Typ.wahrheitswert;
     }
@@ -215,31 +219,33 @@ class TypWahrheitswert extends TypenBeschreibung
 
 class TypFeld extends TypenBeschreibung
 {
-    constructor(anz, element)
+	declare anzahl: number;
+	declare elementTyp: TypenBeschreibung;
+    constructor(anz: number, element: TypGanzzahl)
     {
         super();
 		this.anzahl = anz;
         this.elementTyp = element;
     }
     
-    TypGeben()
+    TypGeben(): number
     {
         return Typ.feld;
     }
     
-    SpeicherbedarfGeben()
+    SpeicherbedarfGeben(): number
     {
         return this.anzahl;
     }
     
-    ElementTypGeben()
+    ElementTypGeben(): TypenBeschreibung
     {
         return this.elementTyp;
     }
 
-    TypIstGleich(typ)
+    TypIstGleich(typ: any): boolean
     {
-        if (typ.TypGeben() == Typ.feld)
+        if (typ instanceof TypFeld)
         {
             return (this.elementTyp.TypIstGleich(typ.ElementTypGeben()) && (this.SpeicherbedarfGeben() == typ.SpeicherbedarfGeben()));
         }
@@ -252,26 +258,28 @@ class TypFeld extends TypenBeschreibung
 
 class TypLeer extends TypenBeschreibung
 {
-	TypGeben()
+	TypGeben(): number
     {
         return Typ.leer;
     }
     
-    SpeicherbedarfGeben()
+    SpeicherbedarfGeben(): number
     {
         return 0;
     }
 
-	TypIstGleich(typ)
+	TypIstGleich(typ: any): boolean
     {
         return typ.TypGeben() == Typ.leer;
     }
 }
 
-class Attribut
+abstract class Attribut
 {
+	declare t: any;
+	declare typ: TypenBeschreibung;
 
-    constructor(t, typ)
+    constructor(t: any, typ: TypWahrheitswert)
     {
         this.t = t;
         this.typ = typ;
@@ -283,31 +291,36 @@ class Attribut
     
     //abstract void AdresseLaden(boolean addieren);
     
-	TypGeben()
+	TypGeben(): TypenBeschreibung
     {
         return this.typ;
     }
+
+	abstract Laden(): void;
+	abstract Operation(operand: string): void;
+	abstract AdresseLaden(addieren: boolean): void;
 }
 
 class AttributGeladen extends Attribut
 {
-    constructor(t, typ)
+	declare t: any;
+    constructor(t: any, typ: TypFeld | TypGanzzahl | TypGanzzahl | TypWahrheitswert)
     {
         super(t, typ);
     }
 
-    Laden()
+    Laden(): void
     {
         // Ist schon im Akkumulator
     }
 
-    Operation(operand)
+    Operation(operand: string): void
     {
         //geht nicht
 		this.t.BefehlEintragen(operand + "ill", null);
     }
     
-    AdresseLaden(addieren)
+    AdresseLaden(addieren: any): void
     {
         //geht nicht
 		this.t.BefehlEintragen("ill", null);
@@ -316,29 +329,31 @@ class AttributGeladen extends Attribut
 
 class AttributKonstante extends Attribut
 {
-    constructor(t, typ, wert)
+	declare t: any;
+	declare wert: number;
+    constructor(t: any, typ: TypFeld | TypGanzzahl | TypGanzzahl, wert: number)
     {
         super(t, typ);
         this.wert = wert;
     }
 
-    Laden()
+    Laden(): void
     {
 		this.t.BefehlEintragen("LOADI", "" + this.wert);
     }
 
-    Operation(operand)
+    Operation(operand: any): void
     {
 		this.t.BefehlEintragen(operand + "I", "" + this.wert);
     }
     
-    AdresseLaden(addieren)
+    AdresseLaden(addieren: any): void
     {
         //geht nicht
 		this.t.BefehlEintragen("ill", null);
     }
     
-    WertGeben()
+    WertGeben(): number
     {
     	return this.wert;
 	}
@@ -346,23 +361,25 @@ class AttributKonstante extends Attribut
 
 class AttributVariable extends Attribut
 {
-    constructor(t, typ, name)
+	declare name: string;
+	declare t: any;
+    constructor(t: any, typ: TypFeld | TypGanzzahl | TypGanzzahl, name: string)
     {
         super(t, typ);
         this.name = name;
     }
 
-    Laden()
+    Laden(): void
     {
 		this.t.BefehlEintragen("LOAD", this.name);
     }
 
-    Operation(operand)
+    Operation(operand: string): void
     {
 		this.t.BefehlEintragen(operand, this.name);
     }
     
-    AdresseLaden(addieren)
+    AdresseLaden(addieren: boolean): void
     {
         if (addieren)
         {
@@ -377,7 +394,11 @@ class AttributVariable extends Attribut
 
 class AttributStack extends Attribut
 {
-    constructor(t, typ, stack, offset, indirekt)
+	declare indirekt: boolean;
+	declare offset: number;
+	declare stack: any;
+	declare t: any;
+    constructor(t: any, typ: TypFeld | TypGanzzahl | TypGanzzahl, stack: any, offset: number, indirekt: boolean)
     {
         super(t, typ);
         this.offset = offset;
@@ -385,22 +406,22 @@ class AttributStack extends Attribut
         this.stack = stack;
     }
     
-    AdressteilGeben()
+    AdressteilGeben(): string
     {
         return (this.indirekt ? "@" : "") + (this.offset - this.stack.OffsetGeben()) + "(SP)";
     }
 
-    Laden()
+    Laden(): void
     {
 		this.t.BefehlEintragen("LOAD", this.AdressteilGeben());
     }
 
-    Operation(operand)
+    Operation(operand: string): void
     {
 		this.t.BefehlEintragen(operand, this.AdressteilGeben());
     }
     
-    AdresseLaden(addieren)
+    AdresseLaden(addieren: any): void
     {
 		this.t.BefehlEintragen(addieren ? "ADD" : "LOAD", (this.indirekt ? "" : "$") + (this.offset - this.stack.OffsetGeben()) + "(SP)");
     }
@@ -408,8 +429,12 @@ class AttributStack extends Attribut
 
 class AttributBedingung extends Attribut
 {
+	declare codeindex: any;
+	declare falsch: any;
+	declare t: any;
+	declare wahr: any;
 
-    constructor(t, codeindex)
+    constructor(t: any, codeindex: any)
     {
         super(t, new TypWahrheitswert());
         this.wahr = [];
@@ -417,7 +442,7 @@ class AttributBedingung extends Attribut
         this.codeindex = codeindex;
     }
 
-    Laden()
+    Laden(): void
     {
         this.SprüngeFixieren(this.wahr);
         this.t.SprungInvertieren(this.codeindex);
@@ -432,19 +457,19 @@ class AttributBedingung extends Attribut
         this.t.AdressteilSetzen(index, "M$" + markennummer);
     }
 
-    Operation(operand)
+    Operation(operand: any): void
     {
         //geht nicht
 		this.t.BefehlEintragen(operand + "ill", null);
     }
     
-    AdresseLaden(addieren)
+    AdresseLaden(addieren: any): void
     {
         //geht nicht
 		this.t.BefehlEintragen("ill", null);
     }
     
-    SprunglisteFixierenundGeben(wahrListe)
+    SprunglisteFixierenundGeben(wahrListe: boolean): number[]
     {
         if (wahrListe)
         {
@@ -461,7 +486,7 @@ class AttributBedingung extends Attribut
         }
     }
     
-	SprüngeAnfügen(wahrListe, sprünge)
+	SprüngeAnfügen(wahrListe: boolean, sprünge: any): void
     {
         if (wahrListe)
         {
@@ -473,7 +498,7 @@ class AttributBedingung extends Attribut
         }
     }
     
-	SprüngeFixieren(sprünge)
+	SprüngeFixieren(sprünge: any): void
     {
         const markennummer = this.t.MarkennummerGeben();
         for (const i of sprünge)
@@ -483,7 +508,7 @@ class AttributBedingung extends Attribut
         this.t.MarkeEintragen("M$" + markennummer);
     }
     
-	SprüngeVertauschen()
+	SprüngeVertauschen(): void
     {
         const hilf = this.wahr;
         this.wahr = this.falsch;
@@ -491,7 +516,7 @@ class AttributBedingung extends Attribut
         this.t.SprungInvertieren(this.codeindex);
     }
     
-    SprüngeFixierenAnMarke(sprünge, markennummer)
+    SprüngeFixierenAnMarke(sprünge: any, markennummer: any): void
     {
         for (const i of sprünge)
         {
@@ -499,7 +524,7 @@ class AttributBedingung extends Attribut
         }
     }
     
-    static BedingungErzeugen(attribut, c)
+    static BedingungErzeugen(attribut: any, c: any): AttributBedingung
     {
         if (attribut instanceof AttributBedingung)
         {
@@ -526,7 +551,7 @@ class AttributBedingung extends Attribut
     }
 }
 
-const Bezeichnerart = {};
+const Bezeichnerart: Record<string, number> = {};
 Bezeichnerart.konstante = 0;
 Bezeichnerart.variable = 1;
 Bezeichnerart.typ = 2;
@@ -534,24 +559,27 @@ Bezeichnerart.methode = 3;
 
 class Bezeichner
 {
-    constructor(name, art, typ)
+	declare art: number;
+	declare name: string;
+	declare typ: TypFeld | TypGanzzahl | TypWahrheitswert;
+    constructor(name: string, art: number, typ: TypFeld | TypGanzzahl | TypGanzzahl | TypWahrheitswert)
     {
         this.name = name;
         this.art = art;
         this.typ = typ;
     }
     
-	ArtGeben()
+	ArtGeben(): number
     {
         return this.art;
     }
     
-	NamenGeben()
+	NamenGeben(): string
     {
         return this.name;
     }
     
-	TypGeben()
+	TypGeben(): TypFeld | TypWahrheitswert | TypGanzzahl
     {
         return this.typ;
     }
@@ -559,13 +587,14 @@ class Bezeichner
 
 class BezeichnerKonstante extends Bezeichner
 {
-    constructor(name, wert, typ)
+	declare wert: number;
+    constructor(name: string, wert: number, typ: TypWahrheitswert)
     {
         super(name, Bezeichnerart.konstante, typ);
         this.wert = wert;
     }
     
-	WertGeben()
+	WertGeben(): number
     {
         return this.wert;
     }
@@ -573,18 +602,19 @@ class BezeichnerKonstante extends Bezeichner
 
 class BezeichnerFrame extends Bezeichner
 {
-    constructor(name, art, typ, offset)
+	declare offset: number;
+    constructor(name: any, art: number, typ: TypGanzzahl, offset: number)
     {
         super(name, art, typ);
         this.offset = offset;
     }
     
-	OffsetGeben()
+	OffsetGeben(): number
     {
         return this.offset;
     }
     
-	OffestErhöhen(delta)
+	OffestErhöhen(delta: number): void
     {
         this.offset += delta;
     }
@@ -592,7 +622,11 @@ class BezeichnerFrame extends Bezeichner
 
 class BezeichnerMethode extends Bezeichner
 {
-    constructor(name, länge, typ, bezeichner, parameterliste, anweisungen)
+	declare anweisungen: any;
+	declare bezeichner: any;
+	declare länge: number;
+	declare parameterliste: BezeichnerFrame[];
+    constructor(name: string, länge: number, typ: TypLeer, bezeichner: Map<any, any>, parameterliste: BezeichnerFrame[], anweisungen: any)
     {
         super(name, Bezeichnerart.methode, typ);
         this.länge = länge;
@@ -601,28 +635,28 @@ class BezeichnerMethode extends Bezeichner
         this.anweisungen = anweisungen;
     }
     
-	FramegrößeGeben()
+	FramegrößeGeben(): number
     {
         return this.länge;
     }
     
-    LokaleVariableGeben()
+    LokaleVariableGeben(): Map<string, BezeichnerFrame>
     {
         return this.bezeichner;
     }
     
-    ParameterlisteGeben()
+    ParameterlisteGeben(): BezeichnerFrame[]
     {
         return this.parameterliste;
     }
     
-    AnweisungenGeben()
+    AnweisungenGeben(): Anweisung[]
     {
         return this.anweisungen;
     }
 }
 
-const ScannerToken = {};
+const ScannerToken: Record<string, number> = {};
 ScannerToken.eof = 0;
 ScannerToken.illegal = 1;
 ScannerToken.bezeichner = 2;
@@ -683,7 +717,14 @@ ScannerToken.return_token = 104;
 
 class ScannerPeudo
 {
-	constructor(q, erweitert)
+	declare ch: any;
+	declare erweitert: any;
+	declare name: string;
+	declare pos: number;
+	declare quelle: any;
+	declare zahlenwert: number;
+	declare zeilenNummer: number;
+	constructor(q: any, erweitert: boolean)
 	{
 		this.quelle = q;
 		this.pos = 0;
@@ -695,7 +736,7 @@ class ScannerPeudo
 		this.NächstesZeichen();
 	}
 	
-	NächstesZeichen()
+	NächstesZeichen(): void
 	{
 		if (this.pos < this.quelle.length)
 		{
@@ -712,7 +753,7 @@ class ScannerPeudo
 		}
 	}
 	
-	Bezeichner()
+	Bezeichner(): number | undefined
 	{
 		let start = this.pos - 1;
 		let länge = 0;
@@ -734,7 +775,7 @@ class ScannerPeudo
 		}
 	}
 	
-	Kommentar()
+	Kommentar(): void
 	{
 		while (this.ch != '\n' && this.ch != '')
 		{
@@ -743,7 +784,7 @@ class ScannerPeudo
 		this.NächstesZeichen();
 	}
 
-	Zahl()
+	Zahl(): void
 	{
 		this.zahlenwert = 0;
 		while (('0' <= this.ch) && (this.ch <= '9'))
@@ -753,7 +794,7 @@ class ScannerPeudo
 		}
 	}
 	
-	NächstesToken()
+	NächstesToken(): number | undefined
 	{
 		while ((this.ch == ' ') || (this.ch == '\t') || (this.ch == '\r'))
 		{
@@ -917,22 +958,22 @@ class ScannerPeudo
 		return ScannerToken.illegal;
 	}
 	
-	BezeichnerGeben()
+	BezeichnerGeben(): string
 	{
 		return this.name;
 	}
 	
-	ZahlGeben()
+	ZahlGeben(): number
 	{
 		return this.zahlenwert;
 	}
 	
-	PositionGeben()
+	PositionGeben(): number
 	{
 		return this.pos;
 	}
 	
-	ZeileGeben()
+	ZeileGeben(): number
 	{
 		return this.zeilenNummer;
 	}
@@ -940,6 +981,7 @@ class ScannerPeudo
 
 class TextToken
 {
+	declare tokentabelle: Map<string, number>;
 	constructor()
 	{
 		this.tokentabelle = new Map();
@@ -978,12 +1020,13 @@ class TextToken
 		this.tokentabelle.set("return", ScannerToken.return_token);
 	}
 	
-	BezeichnerTesten(name, erweitert)
+	BezeichnerTesten(name: string, erweitert: boolean): boolean
 	{
-		return this.tokentabelle.has(name) && (erweitert || this.tokentabelle.get(name) < ScannerToken.methoden_token);
+		const token = this.tokentabelle.get(name);
+		return token !== undefined && (erweitert || token < ScannerToken.methoden_token);
 	}
 	
-	TokenwertGeben(name)
+	TokenwertGeben(name: string): number | undefined
 	{
 		return this.tokentabelle.get(name);
 	}
@@ -993,7 +1036,13 @@ const tokenListe = new TextToken();
 
 class ParserPseudo
 {
-	constructor(text, f, erweitert)
+	declare aktToken: any;
+	declare ausgabe: Codeablage;
+	declare bezeichner: Map<string, Bezeichner | BezeichnerKonstante>;
+	declare fehler: any;
+	declare programmname: string;
+	declare scanner: ScannerPeudo;
+	constructor(text: string, f: FehlerVerwaltung, erweitert: boolean)
 	{
 		this.ausgabe = new Codeablage();
 		this.scanner = new ScannerPeudo(text, erweitert);
@@ -1009,7 +1058,7 @@ class ParserPseudo
 	
 	//public abstract String Parse();
 
-	BlockendeTesten()
+	BlockendeTesten(): boolean
 	{
 		return (this.aktToken == ScannerToken.sonst_token) || (this.aktToken == ScannerToken.sonstfalls_token) || (this.aktToken == ScannerToken.endefalls_token) ||
 			(this.aktToken == ScannerToken.endewiederhole_token) || (this.aktToken == ScannerToken.endezähle_token) || (this.aktToken == ScannerToken.bis_token) ||
@@ -1017,7 +1066,7 @@ class ParserPseudo
 			(this.aktToken == ScannerToken.endemethoden_token) || (this.aktToken == ScannerToken.endeprogramm_token);
 	}
 	
-	SkipBisZeile()
+	SkipBisZeile(): void
 	{
 		while ((this.aktToken != ScannerToken.zeile) && (this.aktToken != ScannerToken.eof))
 		{
@@ -1028,7 +1077,19 @@ class ParserPseudo
 
 class ParserEinfach extends ParserPseudo
 {
-	constructor(text, f)
+	declare BlockendeTesten: any;
+	declare SkipBisZeile: any;
+	declare aktToken: any;
+	declare akthilfsplatz: number;
+	declare ausgabe: any;
+	declare bezeichner: any;
+	declare fehler: any;
+	declare hilfsStack: any;
+	declare hilfsbezeichner: Set<string>;
+	declare maxhilfsplatz: number;
+	declare programmname: any;
+	declare scanner: any;
+	constructor(text: any, f: any)
 	{
 		super(text, f, false);
 		this.akthilfsplatz = 0;
@@ -1037,14 +1098,14 @@ class ParserEinfach extends ParserPseudo
 		this.hilfsStack = [];
 	}
 	
-	Parse()
+	Parse(): string
 	{
 		this.Programm();
 		this.VariableAusgeben();
 		return this.ausgabe.AssemblerGeben();
 	}
 	
-	BezeichnerSuchen(name)
+	BezeichnerSuchen(name: string): Bezeichner | null | undefined
 	{
 		for (let i = 0; i < this.hilfsStack.length; i += 1)
 		{
@@ -1062,7 +1123,7 @@ class ParserEinfach extends ParserPseudo
 		return null;
 	}
 	
-	Programm()
+	Programm(): void
 	{
 		if (this.aktToken == ScannerToken.programm_token)
 		{
@@ -1123,7 +1184,7 @@ class ParserEinfach extends ParserPseudo
 		this.ausgabe.BefehlEintragen("HALT", "");
 	}
 	
-	Variablenvereinbarung()
+	Variablenvereinbarung(): void
 	{
 		let name;
 		let namen = [];
@@ -1265,7 +1326,7 @@ class ParserEinfach extends ParserPseudo
 		}
 	}
 	
-	Block()
+	Block(): void
 	{
 		while (!this.BlockendeTesten() && (this.aktToken != ScannerToken.eof))
 		{
@@ -1321,7 +1382,7 @@ class ParserEinfach extends ParserPseudo
 		}
 	}
 	
-	Zuweisung()
+	Zuweisung(): void
 	{
 		let ergebnisName = this.scanner.BezeichnerGeben();
 		this.aktToken = this.scanner.NächstesToken();
@@ -1340,17 +1401,18 @@ class ParserEinfach extends ParserPseudo
 		}
 		let res = new AttributVariable(this.ausgabe, ergebnis.TypGeben(), ergebnis.NamenGeben());
 		let indiziert = this.aktToken == ScannerToken.eckigeauf;
-		let elementtyp = null;
+		let elementtyp: TypenBeschreibung = new TypGanzzahl();
 
 		if (indiziert)
 		{
-			if (ergebnis.TypGeben().TypGeben() != Typ.feld)
+			const ergebnisTyp = ergebnis.TypGeben();
+			if (!(ergebnisTyp instanceof TypFeld))
 			{
 				this.fehler.FehlerEintragen("Feld erwartet", this.scanner.ZeileGeben(), this.scanner.PositionGeben());
 			}
 			else
 			{
-				elementtyp = ergebnis.TypGeben().ElementTypGeben();
+				elementtyp = ergebnisTyp.ElementTypGeben();
 			}
 			this.aktToken = this.scanner.NächstesToken();
 			let indexwert = this.Ausdruck();
@@ -1402,7 +1464,7 @@ class ParserEinfach extends ParserPseudo
 		}
 		else
 		{
-			if (res.TypGeben().TypGeben() == Typ.feld)
+			if (res.TypGeben() instanceof TypFeld)
 			{
 				let resTyp = res.TypGeben();
 				if (wert.TypGeben().TypGeben() != Typ.feld)
@@ -1463,7 +1525,7 @@ class ParserEinfach extends ParserPseudo
 		}
 	}
 
-	Ausdruck()
+	Ausdruck(): Attribut
 	{
 		let vergleich = this.AusdruckUnd();
 		if (this.aktToken == ScannerToken.oder)
@@ -1472,24 +1534,25 @@ class ParserEinfach extends ParserPseudo
 			{
 				this.fehler.FehlerEintragen("Wahrheitswert erwartet", this.scanner.ZeileGeben(), this.scanner.PositionGeben());
 			}
-			vergleich = AttributBedingung.BedingungErzeugen(vergleich, this.ausgabe);
+			let bedingung = AttributBedingung.BedingungErzeugen(vergleich, this.ausgabe);
 			while (this.aktToken == ScannerToken.oder)
 			{
 				this.aktToken = this.scanner.NächstesToken();
-				const andereListe = vergleich.SprunglisteFixierenundGeben(false);  //linker Operand falsch
+				const andereListe = bedingung.SprunglisteFixierenundGeben(false);  //linker Operand falsch
 				vergleich = this.AusdruckUnd();
 				if (vergleich.TypGeben().TypGeben() != Typ.wahrheitswert)
 				{
 					this.fehler.FehlerEintragen("Wahrheitswert erwartet", this.scanner.ZeileGeben(), this.scanner.PositionGeben());
 				}
-				vergleich = AttributBedingung.BedingungErzeugen(vergleich, this.ausgabe);
-				vergleich.SprüngeAnfügen(true, andereListe);  //Liste für wahr an rechten Operanden anfügen
+				bedingung = AttributBedingung.BedingungErzeugen(vergleich, this.ausgabe);
+				bedingung.SprüngeAnfügen(true, andereListe);  //Liste für wahr an rechten Operanden anfügen
 			}
+			return bedingung;
 		}
 		return vergleich;
 	}
 
-	AusdruckUnd()
+	AusdruckUnd(): Attribut
 	{
 		let vergleich = this.AusdruckVergleich();
 		if (this.aktToken == ScannerToken.und)
@@ -1498,24 +1561,25 @@ class ParserEinfach extends ParserPseudo
 			{
 				this.fehler.FehlerEintragen("Wahrheitswert erwartet", this.scanner.ZeileGeben(), this.scanner.PositionGeben());
 			}
-			vergleich = AttributBedingung.BedingungErzeugen(vergleich, this.ausgabe);
+			let bedingung = AttributBedingung.BedingungErzeugen(vergleich, this.ausgabe);
 			while (this.aktToken == ScannerToken.und)
 			{
 				this.aktToken = this.scanner.NächstesToken();
-				const andereListe = vergleich.SprunglisteFixierenundGeben(true);  //linker Operand wahr
+				const andereListe = bedingung.SprunglisteFixierenundGeben(true);  //linker Operand wahr
 				vergleich = this.AusdruckVergleich();
 				if (vergleich.TypGeben().TypGeben() != Typ.wahrheitswert)
 				{
 					this.fehler.FehlerEintragen("Wahrheitswert erwartet", this.scanner.ZeileGeben(), this.scanner.PositionGeben());
 				}
-				vergleich = AttributBedingung.BedingungErzeugen(vergleich, this.ausgabe);
-				vergleich.SprüngeAnfügen(false, andereListe);  //Liste für falsch an rechten Operanden anfügen
+				bedingung = AttributBedingung.BedingungErzeugen(vergleich, this.ausgabe);
+				bedingung.SprüngeAnfügen(false, andereListe);  //Liste für falsch an rechten Operanden anfügen
 			}
+			return bedingung;
 		}
 		return vergleich;
 	}
 	
-	AusdruckVergleich()
+	AusdruckVergleich(): Attribut
 	{
 		let ausdruck1 = this.AusdruckStrich();
 		let operand = "";
@@ -1593,7 +1657,7 @@ class ParserEinfach extends ParserPseudo
 		return ausdruck1;
 	}
 	
-	AusdruckStrich()
+	AusdruckStrich(): Attribut
 	{
 		let summand1 = this.AusdruckPunkt();
 		while ((this.aktToken == ScannerToken.plus) || (this.aktToken == ScannerToken.minus))
@@ -1651,7 +1715,7 @@ class ParserEinfach extends ParserPseudo
 		return summand1;
 	}
 	
-	AusdruckPunkt()
+	AusdruckPunkt(): Attribut
 	{
 		let faktor1 = this.Faktor();
 		while ((this.aktToken == ScannerToken.mal) || (this.aktToken == ScannerToken.geteilt) || (this.aktToken == ScannerToken.rest))
@@ -1713,7 +1777,7 @@ class ParserEinfach extends ParserPseudo
 		return faktor1;
 	}
 	
-	Faktor()
+	Faktor(): Attribut
 	{
 		let ergebnis;
 		if (this.aktToken == ScannerToken.bezeichner)
@@ -1754,7 +1818,7 @@ class ParserEinfach extends ParserPseudo
 			this.aktToken = this.scanner.NächstesToken();
 			if (this.aktToken == ScannerToken.eckigeauf)
 			{
-				if (typ.TypGeben() == Typ.feld)
+				if (typ instanceof TypFeld)
 				{
 					typ = typ.ElementTypGeben();
 				}
@@ -1772,7 +1836,7 @@ class ParserEinfach extends ParserPseudo
 				else
 				{
 					this.fehler.FehlerEintragen("']' erwartet", this.scanner.ZeileGeben(), this.scanner.PositionGeben());
-					if (!this.BlockendeTesten() && (this.aktToken != ScannerDToken.zeile))
+					if (!this.BlockendeTesten() && (this.aktToken != ScannerToken.zeile))
 					{
 						this.aktToken = this.scanner.NächstesToken(); // Skip, um die Quelle abzuarbeiten.
 					}
@@ -1878,7 +1942,7 @@ class ParserEinfach extends ParserPseudo
 		return ergebnis;
 	}
 	
-	BedingteAnweisung()
+	BedingteAnweisung(): void
 	{
 		let markeEnde = this.ausgabe.MarkennummerGeben();
 		this.aktToken = this.scanner.NächstesToken(); // Skip falls
@@ -1887,8 +1951,8 @@ class ParserEinfach extends ParserPseudo
 		{
 			this.fehler.FehlerEintragen("Wahrheitswert erwartet", this.scanner.ZeileGeben(), this.scanner.PositionGeben());
 		}
-		let bed = AttributBedingung.BedingungErzeugen(bedingung, this.ausgabe);
-		const weiter = bed.SprunglisteFixierenundGeben(true);
+		let 				bed = AttributBedingung.BedingungErzeugen(bedingung, this.ausgabe);
+		let weiter = bed.SprunglisteFixierenundGeben(true);
 		if (this.aktToken == ScannerToken.dann_token)
 		{
 			this.aktToken = this.scanner.NächstesToken();
@@ -1919,7 +1983,7 @@ class ParserEinfach extends ParserPseudo
 			{
 				this.fehler.FehlerEintragen("Wahrheitswert erwartet", this.scanner.ZeileGeben(), this.scanner.PositionGeben());
 			}
-			bed = AttributBedingung.BedingungErzeugen(bedingung, ausgabe);
+			bed = AttributBedingung.BedingungErzeugen(bedingung, this.ausgabe);
 			weiter = bed.SprunglisteFixierenundGeben(true);
 			if (this.aktToken == ScannerToken.dann_token)
 			{
@@ -1938,7 +2002,7 @@ class ParserEinfach extends ParserPseudo
 				this.fehler.FehlerEintragen("Zeilenwechsel erwartet", this.scanner.ZeileGeben(), this.scanner.PositionGeben());
 			}
 			this.Block();
-			if ((this.aktToken == ScannerToken.sonstfalls_token) || (aktToken == ScannerToken.sonst_token))
+			if ((this.aktToken == ScannerToken.sonstfalls_token) || (this.aktToken == ScannerToken.sonst_token))
 			{
 				this.ausgabe.BefehlEintragen("JMP", "M$" + markeEnde);      //Hinter den Rest des Statements springen
 			}
@@ -1965,7 +2029,7 @@ class ParserEinfach extends ParserPseudo
 		this.aktToken = this.scanner.NächstesToken();
 	}
 	
-	MehrfachAuswahl()
+	MehrfachAuswahl(): void
 	{
 		let minLabel = Number.MAX_SAFE_INTEGER;
 		let maxLabel = Number.MIN_SAFE_INTEGER;
@@ -2142,7 +2206,7 @@ class ParserEinfach extends ParserPseudo
 		this.ausgabe.MarkeEintragen("M$" + endeMarke);
 	}
 
-	WiederholungEingang()
+	WiederholungEingang(): void
 	{
 		let markeStart = this.ausgabe.MarkennummerGeben();
 		this.ausgabe.MarkeEintragen("M$" + markeStart);
@@ -2174,7 +2238,7 @@ class ParserEinfach extends ParserPseudo
 		}
 	}
 
-	WiederholungEnde()
+	WiederholungEnde(): void
 	{
 		let markeStart = this.ausgabe.MarkennummerGeben();
 		this.ausgabe.MarkeEintragen("M$" + markeStart);
@@ -2213,7 +2277,7 @@ class ParserEinfach extends ParserPseudo
 		}
 	}
 
-	WiederholungZaehl()
+	WiederholungZaehl(): void
 	{
 		const markeStart = this.ausgabe.MarkennummerGeben();
 		const markeEnde = this.ausgabe.MarkennummerGeben();
@@ -2348,12 +2412,12 @@ class ParserEinfach extends ParserPseudo
 		}
 	}
 
-	WiederholungAlle()
+	WiederholungAlle(): void
 	{
 		const markeStart = this.ausgabe.MarkennummerGeben();
 		const markeEnde = this.ausgabe.MarkennummerGeben();
 		let elementName;
-		let typ;
+		let typ: TypFeld;
 		this.akthilfsplatz += 1;
 		if (this.akthilfsplatz > this.maxhilfsplatz)
 		{
@@ -2389,9 +2453,10 @@ class ParserEinfach extends ParserPseudo
 			this.fehler.FehlerEintragen("'in' erwartet", this.scanner.ZeileGeben(), this.scanner.PositionGeben());
 		}
 		let wert = this.Ausdruck();
-		if (wert.TypGeben().TypGeben() == Typ.feld)
+		const wertTyp = wert.TypGeben();
+		if (wertTyp instanceof TypFeld)
 		{
-			typ = wert.TypGeben();
+			typ = wertTyp;
 		}
 		else
 		{
@@ -2449,7 +2514,7 @@ class ParserEinfach extends ParserPseudo
 		}
 	}
 
-	VariableAusgeben()
+	VariableAusgeben(): void
 	{
 		for (let bez of this.bezeichner.values())
 		{
@@ -2478,17 +2543,18 @@ class ParserEinfach extends ParserPseudo
 
 class Ausdruck
 {
-    constructor(dateiPosition)
+	declare dateiPosition: any;
+    constructor(dateiPosition: any)
     {
         this.dateiPosition = dateiPosition;
     }
     
-	DateiPositionGeben()
+	DateiPositionGeben(): number
     {
         return this.dateiPosition;
     }
     
-    Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
+    Abarbeiten(ausgabe: any, stack: any, global: any, lokal: any, hilfsStack: any, f: any): Attribut | null
 	{
 		return null;
 	}
@@ -2496,19 +2562,22 @@ class Ausdruck
 
 class AufrufAusdruck extends Ausdruck
 {
-    constructor(dateiPosition, methodenName, parameter)
+	declare dateiPosition: any;
+	declare methodenName: any;
+	declare parameter: any;
+    constructor(dateiPosition: any, methodenName: any, parameter: any[])
     {
         super(dateiPosition);
         this.methodenName = methodenName;
         this.parameter = parameter;
     }
 
-	Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
+	Abarbeiten(ausgabe: any, stack: any, global: any, lokal: any, hilfsStack: any, f: any): AttributGeladen
     {
         return this.Abarbeiten2(ausgabe, stack, global, lokal, hilfsStack, f, null);
     }
 
-	Abarbeiten2(ausgabe, stack, global, lokal, hilfsStack, f, ergebnisfeld)
+	Abarbeiten2(ausgabe: any, stack: any, global: any, lokal: any, hilfsStack: any, f: any, ergebnisfeld: AttributGeladen | AttributKonstante | AttributVariable | AttributStack | null): AttributGeladen
     {
         let methode = null;
         if (!global.has(this.methodenName))
@@ -2541,7 +2610,7 @@ class AufrufAusdruck extends Ausdruck
             {
                 if (nummer >= formaleParameter.length)
                 {
-                    parameter[nummer].Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f);     // Ausdrücke nur abarbeiten
+                    this.parameter[nummer].Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f);     // Ausdrücke nur abarbeiten
                 }
                 else
                 {
@@ -2561,7 +2630,7 @@ class AufrufAusdruck extends Ausdruck
                         {
                             f.FehlerEintragen("Typ des formalen und aktuellen Parameters " + (nummer + 1) + " unterschiedlich", this.dateiPosition);
                         }
-                        if (wert.TypGeben().TypGeben() == Typ.feld)
+                        if (wert.TypGeben() instanceof TypFeld)
                         {
                             const länge = wert.TypGeben().SpeicherbedarfGeben();
                             ausgabe.BefehlEintragen("RSV", "$" + länge);
@@ -2630,7 +2699,11 @@ class AufrufAusdruck extends Ausdruck
 
 class BezeichnerAusdruck extends Ausdruck
 {
-    constructor(dateiPosition, bezeichner, index)
+	declare bezeichner: any;
+	declare dateiPosition: any;
+	declare index: any;
+	declare istZiel: boolean;
+    constructor(dateiPosition: any, bezeichner: any, index: any)
     {
         super(dateiPosition);
         this.bezeichner = bezeichner;
@@ -2638,17 +2711,17 @@ class BezeichnerAusdruck extends Ausdruck
         this.istZiel = false;
     }
     
-	IstZielSetzen()
+	IstZielSetzen(): void
     {
         this.istZiel = true;
     }
     
-	HatIndex()
+	HatIndex(): boolean
     {
         return this.index != null;
     }
     
-    BezeichnerSuchen(name, global, lokal, hilfsStack)
+    BezeichnerSuchen(name: string, global: Map<string, Bezeichner>, lokal: Map<string, BezeichnerFrame>, hilfsStack: BezeichnerFrame[]): Bezeichner | null | undefined
     {
         for (let i = 0; i < hilfsStack.length; i += 1)
         {
@@ -2668,7 +2741,7 @@ class BezeichnerAusdruck extends Ausdruck
         return null;
     }
     
-    Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
+    Abarbeiten(ausgabe: any, stack: any, global: any, lokal: any, hilfsStack: any, f: any): AttributGeladen | AttributKonstante | AttributVariable | AttributStack
     {
         let ergebnis;
         let typ = this.index != null ? new TypFeld(10, new TypGanzzahl()) : new TypGanzzahl();
@@ -2713,7 +2786,7 @@ class BezeichnerAusdruck extends Ausdruck
         }
         if (this.index != null)
         {
-            if (typ.TypGeben() == Typ.feld)
+            if (typ instanceof TypFeld)
             {
                 typ = typ.ElementTypGeben();
             }
@@ -2744,7 +2817,11 @@ class BezeichnerAusdruck extends Ausdruck
 
 class BinaerAusdruck extends Ausdruck
 {
-    constructor(dateiPosition, operator, linkerOperand, rechterOperand)
+	declare dateiPosition: any;
+	declare linkerOperand: any;
+	declare operator: number;
+	declare rechterOperand: any;
+    constructor(dateiPosition: any, operator: number, linkerOperand: any, rechterOperand: any)
     {
         super(dateiPosition);
         this.operator = operator;
@@ -2752,7 +2829,7 @@ class BinaerAusdruck extends Ausdruck
         this.rechterOperand = rechterOperand;
     }
     
-    Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
+    Abarbeiten(ausgabe: any, stack: any, global: any, lokal: any, hilfsStack: any, f: any): AttributGeladen | AttributBedingung
     {
         let operatorBefehl;
         switch (this.operator)
@@ -2862,7 +2939,7 @@ class BinaerAusdruck extends Ausdruck
             links = this.linkerOperand.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f);
             if (links.TypGeben().TypGeben() != Typ.wahrheitswert)
             {
-                f.FehlerEintragen("Wahrheitswert erwartet", dateiPosition);
+                f.FehlerEintragen("Wahrheitswert erwartet", this.dateiPosition);
             }
             links = AttributBedingung.BedingungErzeugen(links, ausgabe);
             const andereListe = links.SprunglisteFixierenundGeben(this.operator == ScannerToken.und);  //linker Operand wahr für 'und' und falsch für 'oder'
@@ -2880,18 +2957,19 @@ class BinaerAusdruck extends Ausdruck
 
 class KonstantenAusdruck extends Ausdruck
 {
-    constructor(dateiPosition, zahl)
+	declare zahl: number;
+    constructor(dateiPosition: any, zahl: number)
     {
         super(dateiPosition);
         this.zahl = zahl;
     }
 
-	ZahlGeben()
+	ZahlGeben(): number
     {
-        return zahl;
+        return this.zahl;
     }
     
-    Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
+    Abarbeiten(ausgabe: any, stack: any, global: any, lokal: any, hilfsStack: any, f: any): AttributKonstante
     {
         return new AttributKonstante(ausgabe, new TypGanzzahl(), this.zahl);
     }
@@ -2899,14 +2977,17 @@ class KonstantenAusdruck extends Ausdruck
 
 class UnaerAusdruck extends Ausdruck
 {
-    constructor(dateiPosition, operator, operand)
+	declare dateiPosition: any;
+	declare operand: any;
+	declare operator: number;
+    constructor(dateiPosition: any, operator: number, operand: any)
     {
         super(dateiPosition);
         this.operator = operator;
         this.operand = operand;
     }
     
-    Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
+    Abarbeiten(ausgabe: any, stack: any, global: any, lokal: any, hilfsStack: any, f: any): Attribut
     {
         let ergebnis = this.operand.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f);
         if (this.operator == ScannerToken.nicht)
@@ -2961,13 +3042,15 @@ class UnaerAusdruck extends Ausdruck
 
 class Anweisung
 {
-    constructor(dateiPosition, zeilenNummer)
+	declare dateiPosition: any;
+	declare zeilenNummer: any;
+    constructor(dateiPosition: any, zeilenNummer: any)
     {
         this.dateiPosition = dateiPosition;
         this.zeilenNummer = zeilenNummer;
     }
     
-	Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
+	Abarbeiten(ausgabe: any, stack: any, global: any, lokal: any, hilfsStack: any, f: any): void
     {
         ausgabe.MarkeEintragen("#Zeile " + this.zeilenNummer);
     }
@@ -2975,7 +3058,13 @@ class Anweisung
 
 class BedingteAnweisung extends Anweisung
 {
-    constructor(dateiPosition, zeilenNummer, bedingungFalls, anweisungenFalls, bedingungenSonstFalls, anweisungenSonstFalls, anweisungenSonst)
+	declare anweisungenFalls: any;
+	declare anweisungenSonst: any;
+	declare anweisungenSonstFalls: any;
+	declare bedingungFalls: any;
+	declare bedingungenSonstFalls: any;
+	declare dateiPosition: any;
+    constructor(dateiPosition: number, zeilenNummer: number, bedingungFalls: Ausdruck, anweisungenFalls: Anweisung[], bedingungenSonstFalls: Ausdruck[], anweisungenSonstFalls: Anweisung[][], anweisungenSonst: Anweisung[])
     {
         super(dateiPosition, zeilenNummer);
         this.bedingungFalls = bedingungFalls;
@@ -2985,7 +3074,7 @@ class BedingteAnweisung extends Anweisung
         this.anweisungenSonst = anweisungenSonst;
     }
     
-    Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
+    Abarbeiten(ausgabe: any, stack: any, global: any, lokal: any, hilfsStack: any, f: any): void
     {
         super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f);
         const markeEnde = ausgabe.MarkennummerGeben();
@@ -3037,7 +3126,12 @@ class BedingteAnweisung extends Anweisung
 
 class MehrfachAuswahl extends Anweisung
 {
-    constructor(dateiPosition, zeilenNummer, selektor, label, anweisungen, anweisungenSonst)
+	declare anweisungen: any;
+	declare anweisungenSonst: any;
+	declare dateiPosition: any;
+	declare label: number[][];
+	declare selektor: any;
+    constructor(dateiPosition: number, zeilenNummer: number, selektor: Ausdruck, label: number[][], anweisungen: Anweisung[][], anweisungenSonst: Anweisung[])
     {
         super(dateiPosition, zeilenNummer);
         this.selektor = selektor;
@@ -3046,7 +3140,7 @@ class MehrfachAuswahl extends Anweisung
         this.anweisungenSonst = anweisungenSonst;
     }
     
-    Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
+    Abarbeiten(ausgabe: any, stack: any, global: any, lokal: any, hilfsStack: any, f: any): void
     {
         super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f);
         let minLabel = Number.MAX_SAFE_INTEGER;
@@ -3136,14 +3230,17 @@ class MehrfachAuswahl extends Anweisung
 
 class ProzedurAufruf extends Anweisung
 {
-    constructor(dateiPosition, zeilenNummer, methodenName, parameter)
+	declare dateiPosition: any;
+	declare methodenName: any;
+	declare parameter: any;
+    constructor(dateiPosition: any, zeilenNummer: any, methodenName: any, parameter: any[])
     {
         super(dateiPosition, zeilenNummer);
         this.methodenName = methodenName;
         this.parameter = parameter;
     }    
     
-    Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
+    Abarbeiten(ausgabe: any, stack: any, global: any, lokal: any, hilfsStack: any, f: any): void
     {
         super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f);
         let methode = null;
@@ -3240,21 +3337,23 @@ class ProzedurAufruf extends Anweisung
 }
 
 let RueckkehrAnweisung_aussprungMarke = -1;
-let RueckkehrAnweisung_resTyp = null;
+let RueckkehrAnweisung_resTyp: TypenBeschreibung | null = null;
 class RueckkehrAnweisung extends Anweisung
 {
-    constructor(dateiPosition, zeilenNummer, wert)
+	declare dateiPosition: any;
+	declare wert: any;
+    constructor(dateiPosition: any, zeilenNummer: any, wert: any)
     {
         super(dateiPosition, zeilenNummer);
         this.wert = wert;
     }    
     
-    Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
+    Abarbeiten(ausgabe: any, stack: any, global: any, lokal: any, hilfsStack: any, f: any): void
     {
         super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f);
         if (this.wert == null)
         {
-            if (RueckkehrAnweisung_resTyp.TypGeben() != Typ.leer)
+            if (RueckkehrAnweisung_resTyp?.TypGeben() != Typ.leer)
             {
                 f.FehlerEintragen("Ergebniswert erwartet", this.dateiPosition);
             }
@@ -3262,14 +3361,14 @@ class RueckkehrAnweisung extends Anweisung
         }
         const wert = this.wert.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f);
         const berechnungstyp = wert.TypGeben();
-        if (!berechnungstyp.TypIstGleich(RueckkehrAnweisung_resTyp))
+        if (RueckkehrAnweisung_resTyp && !berechnungstyp.TypIstGleich(RueckkehrAnweisung_resTyp))
         {
             f.FehlerEintragen("Ausdruck hat nicht den erwarteten Rückgabetyp", this.dateiPosition);
         }
-        if (berechnungstyp.TypGeben() == Typ.feld)
+        if (berechnungstyp instanceof TypFeld && RueckkehrAnweisung_resTyp instanceof TypFeld)
         {
-			resT = RueckkehrAnweisung_resTyp;
-			wertT = berechnungstyp;
+			const resT = RueckkehrAnweisung_resTyp;
+			const wertT = berechnungstyp;
             if (resT.ElementTypGeben().TypIstGleich(wertT.ElementTypGeben()) && (resT.SpeicherbedarfGeben() == wertT.SpeicherbedarfGeben()))
             {
 
@@ -3306,7 +3405,11 @@ class RueckkehrAnweisung extends Anweisung
 
 class WiederholungAlle extends Anweisung
 {
-    constructor(dateiPosition, zeilenNummer, werteName, werte, anweisungen)
+	declare anweisungen: any;
+	declare dateiPosition: any;
+	declare werte: any;
+	declare werteName: any;
+    constructor(dateiPosition: any, zeilenNummer: any, werteName: any, werte: any, anweisungen: any)
     {
         super(dateiPosition, zeilenNummer);
         this.werteName = werteName;
@@ -3314,7 +3417,7 @@ class WiederholungAlle extends Anweisung
         this.anweisungen = anweisungen;
     }
     
-	Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
+	Abarbeiten(ausgabe: any, stack: any, global: any, lokal: any, hilfsStack: any, f: any): void
     {
         super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f);
         const markeStart = ausgabe.MarkennummerGeben();
@@ -3366,14 +3469,17 @@ class WiederholungAlle extends Anweisung
 
 class WiederholungEingang extends Anweisung
 {
-    constructor(dateiPosition, zeilenNummer, bedingung, anweisungen)
+	declare anweisungen: any;
+	declare bedingung: any;
+	declare dateiPosition: any;
+    constructor(dateiPosition: number, zeilenNummer: number, bedingung: Ausdruck, anweisungen: Anweisung[])
     {
         super(dateiPosition, zeilenNummer);
         this.bedingung = bedingung;
         this.anweisungen = anweisungen;
     }
     
-    Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
+    Abarbeiten(ausgabe: any, stack: any, global: any, lokal: any, hilfsStack: any, f: any): void
     {
         super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f);
         const markeStart = ausgabe.MarkennummerGeben();
@@ -3396,14 +3502,16 @@ class WiederholungEingang extends Anweisung
 
 class WiederholungEnde extends Anweisung
 {
-    constructor(dateiPosition, zeilenNummer, bedingung, anweisungen)
+	declare anweisungen: any;
+	declare bedingung: any;
+    constructor(dateiPosition: any, zeilenNummer: any, bedingung: any, anweisungen: any)
     {
         super(dateiPosition, zeilenNummer);
         this.bedingung = bedingung;
         this.anweisungen = anweisungen;
     }
     
-    Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
+    Abarbeiten(ausgabe: any, stack: any, global: any, lokal: any, hilfsStack: any, f: any): void
     {
         super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f);
         const markeStart = ausgabe.MarkennummerGeben();
@@ -3425,7 +3533,13 @@ class WiederholungEnde extends Anweisung
 
 class WiederholungZaehler extends Anweisung
 {
-    constructor(dateiPosition, zeilenNummer, zählerName, startWert, endWert, schrittweite, anweisungen)
+	declare anweisungen: any;
+	declare dateiPosition: any;
+	declare endWert: any;
+	declare schrittweite: any;
+	declare startWert: any;
+	declare zählerName: any;
+    constructor(dateiPosition: any, zeilenNummer: any, zählerName: any, startWert: any, endWert: any, schrittweite: any, anweisungen: any)
     {
         super(dateiPosition, zeilenNummer);
         this.zählerName = zählerName;
@@ -3435,7 +3549,7 @@ class WiederholungZaehler extends Anweisung
         this.anweisungen = anweisungen;
     }
     
-    Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
+    Abarbeiten(ausgabe: any, stack: any, global: any, lokal: any, hilfsStack: any, f: any): void
     {
         super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f);
         const markeStart = ausgabe.MarkennummerGeben();
@@ -3489,14 +3603,17 @@ class WiederholungZaehler extends Anweisung
 
 class Zuweisung extends Anweisung
 {
-    constructor(dateiPosition, zeilenNummer, ziel, rechts)
+	declare dateiPosition: any;
+	declare rechts: any;
+	declare ziel: BezeichnerAusdruck;
+    constructor(dateiPosition: any, zeilenNummer: any, ziel: BezeichnerAusdruck, rechts: any)
     {
         super(dateiPosition, zeilenNummer);
         this.ziel = ziel;
         this.rechts = rechts;
     }    
     
-    Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
+    Abarbeiten(ausgabe: any, stack: any, global: any, lokal: any, hilfsStack: any, f: any): void
     {
         super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f);
         const res = this.ziel.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f);
@@ -3588,7 +3705,19 @@ class Zuweisung extends Anweisung
 
 class ParserErweitert extends ParserPseudo
 {
-    constructor(text, f)
+	declare BlockendeTesten: any;
+	declare SkipBisZeile: any;
+	declare aktTiefe: number;
+	declare aktToken: any;
+	declare anweisungenRumpf: any;
+	declare ausgabe: any;
+	declare bezeichner: any;
+	declare fehler: any;
+	declare maxTiefe: number;
+	declare maxTiefeProgramm: number;
+	declare programmname: any;
+	declare scanner: any;
+    constructor(text: string, f: FehlerVerwaltung)
     {
         super(text, f, true);
         this.aktTiefe = 0;
@@ -3597,7 +3726,7 @@ class ParserErweitert extends ParserPseudo
         this.anweisungenRumpf = [];
     }
     
-    Parse()
+    Parse(): string
     {
         this.Pass1();
         if (!this.fehler.FehlerAufgetreten())
@@ -3608,12 +3737,12 @@ class ParserErweitert extends ParserPseudo
         return this.ausgabe.AssemblerGeben();
     }
 
-    Pass1()
+    Pass1(): void
     {
         this.Programm();
     }
     
-    Programm()
+    Programm(): void
     {
         if (this.aktToken == ScannerToken.programm_token)
         {
@@ -3699,7 +3828,7 @@ class ParserErweitert extends ParserPseudo
         }
     }
     
-    NamenslisteAuswerten(lokaleBezeichner)
+    NamenslisteAuswerten(lokaleBezeichner: Map<string, BezeichnerFrame>): string[]
     {
         let name;
         let namen = [];
@@ -3734,7 +3863,7 @@ class ParserErweitert extends ParserPseudo
         return namen;
     }
     
-    TypenangabeAuswerten()
+    TypenangabeAuswerten(): TypGanzzahl
     {
         let name;
         let typ = new TypGanzzahl();
@@ -3828,12 +3957,12 @@ class ParserErweitert extends ParserPseudo
         return typ;
     }
     
-    MethodenVereinbarung()
+    MethodenVereinbarung(): BezeichnerMethode
     {
-        let parameterliste = [];
-        let lokaleBezeichner = new Map();
+        let parameterliste: BezeichnerFrame[] = [];
+        let lokaleBezeichner = new Map<string, BezeichnerFrame>();
         let restyp = new TypLeer();
-        let anweisungen = [];
+        let anweisungen: Anweisung[] = [];
         let methodenname = "dummy";
         
         this.aktToken = this.scanner.NächstesToken();     //skip 'methode'
@@ -3931,11 +4060,11 @@ class ParserErweitert extends ParserPseudo
         {
             if (this.aktToken == ScannerToken.var_token)
             {
-                let namen = NamenslisteAuswerten(lokaleBezeichner);
+                let namen = this.NamenslisteAuswerten(lokaleBezeichner);
                 if (this.aktToken == ScannerToken.doppelpunkt)
                 {
                     this.aktToken = this.scanner.NächstesToken(); //Skip ':'
-                    const typ = TypenangabeAuswerten();
+                    const typ = this.TypenangabeAuswerten();
                     for (const n of namen)
                     {
                         lokaleBezeichner.set(n, new BezeichnerFrame(n, Bezeichnerart.variable, typ, aktOffset));
@@ -3970,7 +4099,7 @@ class ParserErweitert extends ParserPseudo
         return new BezeichnerMethode(methodenname, -aktOffset + this.maxTiefe - 1, restyp, lokaleBezeichner, parameterliste, anweisungen);
     }
     
-    Block()
+    Block(): Anweisung[]
     {
         let anweisungen = [];
         while (!this.BlockendeTesten() && (this.aktToken != ScannerToken.eof))
@@ -4035,7 +4164,7 @@ class ParserErweitert extends ParserPseudo
         return anweisungen;
     }
     
-    Zuweisung(ergebnisName)
+    Zuweisung(ergebnisName: any): Zuweisung
     {
         let index = null;
         if (this.aktToken == ScannerToken.eckigeauf)
@@ -4071,7 +4200,7 @@ class ParserErweitert extends ParserPseudo
         return new Zuweisung(pos, zeile, ziel, wert);
     }
     
-    Prozeduraufruf(methodenName)
+    Prozeduraufruf(methodenName: any): ProzedurAufruf
     {
         const pos = this.scanner.PositionGeben();
         const zeile = this.scanner.ZeileGeben();
@@ -4083,7 +4212,7 @@ class ParserErweitert extends ParserPseudo
             while (this.aktToken == ScannerToken.komma)
             {
                 this.aktToken = this.scanner.NächstesToken();         //Skip ','
-                parameter.add(this.AusdruckOder());
+                parameter.push(this.AusdruckOder());
             }
         }
         if (this.aktToken != ScannerToken.klammerzu)
@@ -4098,7 +4227,7 @@ class ParserErweitert extends ParserPseudo
         return new ProzedurAufruf(pos, zeile, methodenName, parameter);
     }
 
-    AusdruckOder()
+    AusdruckOder(): Ausdruck
     {
         let vergleich = this.AusdruckUnd();
         while (this.aktToken == ScannerToken.oder)
@@ -4109,7 +4238,7 @@ class ParserErweitert extends ParserPseudo
         return vergleich;
     }
 
-    AusdruckUnd()
+    AusdruckUnd(): Ausdruck
     {
         let vergleich = this.AusdruckVergleich();
         while (this.aktToken == ScannerToken.und)
@@ -4120,7 +4249,7 @@ class ParserErweitert extends ParserPseudo
         return vergleich;
     }
     
-    AusdruckVergleich()
+    AusdruckVergleich(): Ausdruck
     {
         let ausdruck1 = this.AusdruckStrich();
         if ((this.aktToken >= ScannerToken.gleich) && (this.aktToken <= ScannerToken.größergleich))
@@ -4134,7 +4263,7 @@ class ParserErweitert extends ParserPseudo
         return ausdruck1; 
     }
     
-    AusdruckStrich()
+    AusdruckStrich(): Ausdruck
     {
         let summand1 = this.AusdruckPunkt();
         while ((this.aktToken == ScannerToken.plus) || (this.aktToken == ScannerToken.minus))
@@ -4148,7 +4277,7 @@ class ParserErweitert extends ParserPseudo
         return summand1;
     }
     
-    AusdruckPunkt()
+    AusdruckPunkt(): Ausdruck
     {
         let faktor1 = this.Faktor();
         while ((this.aktToken == ScannerToken.mal) || (this.aktToken == ScannerToken.geteilt) || (this.aktToken == ScannerToken.rest))
@@ -4162,7 +4291,7 @@ class ParserErweitert extends ParserPseudo
         return faktor1;
     }
     
-    Faktor()
+    Faktor(): Ausdruck
     {
         let ergebnis;
         if (this.aktToken == ScannerToken.bezeichner)
@@ -4265,7 +4394,7 @@ class ParserErweitert extends ParserPseudo
         return ergebnis;
     }
     
-    BedingteAnweisung()
+    BedingteAnweisung(): Anweisung
     {
         this.aktToken = this.scanner.NächstesToken(); // Skip falls
         const pos = this.scanner.PositionGeben();
@@ -4288,8 +4417,8 @@ class ParserErweitert extends ParserPseudo
             this.fehler.FehlerEintragen("Zeilenwechsel erwartet", this.scanner.PositionGeben());
         }
         const anweisungenFalls = this.Block();
-        let anweisungenSonstFalls = [[]];
-        let bedingungenSonstFalls = [];
+        let anweisungenSonstFalls: Anweisung[][] = [[]];
+        let bedingungenSonstFalls: Ausdruck[] = [];
         while (this.aktToken == ScannerToken.sonstfalls_token)
         {
             this.aktToken = this.scanner.NächstesToken(); // Skip sonstfalls
@@ -4312,7 +4441,7 @@ class ParserErweitert extends ParserPseudo
             }
             anweisungenSonstFalls.push(this.Block());
         }
-        let anweisungenSonst = [];
+        let anweisungenSonst: Anweisung[] = [];
         if (this.aktToken == ScannerToken.sonst_token)
         {
             this.aktToken = this.scanner.NächstesToken();
@@ -4335,11 +4464,11 @@ class ParserErweitert extends ParserPseudo
                                      bedingungenSonstFalls, anweisungenSonstFalls, anweisungenSonst);
     }
     
-    MehrfachAuswahl()
+    MehrfachAuswahl(): Anweisung
     {
-        let label = [[]];
-        let anweisungen = [[]];
-        let anweisungenSonst = [];
+        let label: number[][] = [[]];
+        let anweisungen: Anweisung[][] = [[]];
+        let anweisungenSonst: Anweisung[] = [];
         this.aktToken = this.scanner.NächstesToken();     //Skip unterscheide
         const pos = this.scanner.PositionGeben();
         const zeile = this.scanner.ZeileGeben();
@@ -4457,7 +4586,7 @@ class ParserErweitert extends ParserPseudo
         return new MehrfachAuswahl(pos, zeile, selektor, label, anweisungen, anweisungenSonst);
     }
 
-    WiederholungEingang()
+    WiederholungEingang(): Anweisung
     {
         const pos = this.scanner.PositionGeben();
         const zeile = this.scanner.ZeileGeben();
@@ -4482,7 +4611,7 @@ class ParserErweitert extends ParserPseudo
         return new WiederholungEingang(pos, zeile, bedingung, anweisungen);
     }
 
-    WiederholungEnde()
+    WiederholungEnde(): Anweisung
     {
         const anweisungen = this.Block();
         if (this.aktToken == ScannerToken.bis_token)
@@ -4499,7 +4628,7 @@ class ParserErweitert extends ParserPseudo
         return new WiederholungEnde(pos, zeile, bedingung, anweisungen);
     }
 
-    WiederholungZaehl()
+    WiederholungZaehl(): Anweisung
     {
         let schritt;
         let zählerName;
@@ -4597,7 +4726,7 @@ class ParserErweitert extends ParserPseudo
         return new WiederholungZaehler(pos, zeile, zählerName, start, ende, schritt, anweisungen);
     }
 
-    WiederholungAlle()
+    WiederholungAlle(): Anweisung
     {
         let werteName;
 		this.aktTiefe += 1;
@@ -4653,7 +4782,7 @@ class ParserErweitert extends ParserPseudo
         return new WiederholungAlle(pos, zeile, werteName, werte, anweisungen);
     }
     
-    RückkehrAnweisung()
+    RückkehrAnweisung(): RueckkehrAnweisung
     {
         this.aktToken = this.scanner.NächstesToken();         // Skip 'return'
         const pos = this.scanner.PositionGeben();
@@ -4666,7 +4795,7 @@ class ParserErweitert extends ParserPseudo
         return new RueckkehrAnweisung(pos, zeile, wert);
     }
 
-    VariableAusgeben()
+    VariableAusgeben(): void
     {
         for (const bez of this.bezeichner.values())
         {
@@ -4684,7 +4813,7 @@ class ParserErweitert extends ParserPseudo
         }
     }
 
-    Pass2()
+    Pass2(): void
     {
         let stack;
 		this.ausgabe.BefehlEintragen("JMP", "M$Start");

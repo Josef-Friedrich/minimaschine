@@ -1,8 +1,30 @@
 // Minimaschine, copyright (c) 2026 Albert Wiedemann
 //
 
-class CpuBild
+function getButton(id: string): HTMLButtonElement {
+	const button = document.getElementById(id);
+	if (!(button instanceof HTMLButtonElement)) {
+		throw new Error(`Schaltfläche nicht gefunden: ${id}`);
+	}
+	return button;
+}
+
+abstract class CpuBild
 {
+	declare ac: string;
+	declare ctx: CanvasRenderingContext2D;
+	declare dataadr: string[];
+	declare datamem: string[];
+	declare erweitert: boolean;
+	declare ir1: string;
+	declare ir2: string;
+	declare myCanvas: HTMLCanvasElement;
+	declare pc: string;
+	declare progadr: string[];
+	declare progmem: string[];
+	declare sp: string;
+	declare stackadr: string[];
+	declare stackmem: string[];
 	constructor()
 	{
 		this.ac = "0";
@@ -17,32 +39,71 @@ class CpuBild
 		this.datamem = ["", ""];
 		this.stackadr = ["", "", ""];
 		this.stackmem = ["", "", ""];
-		this.myCanvas = document.getElementById("cpubild");
-		this.ctx = this.myCanvas.getContext("2d");
+		const canvas = document.getElementById("cpubild");
+		if (!(canvas instanceof HTMLCanvasElement)) {
+			throw new Error("CPU-Zeichenfläche nicht gefunden");
+		}
+		const context = canvas.getContext("2d");
+		if (!context) throw new Error("2D-Zeichenkontext ist nicht verfügbar");
+		this.myCanvas = canvas;
+		this.ctx = context;
 	}
+
+	abstract Zeichnen(): void;
 	
-	Fehlermeldung(text)
+	Fehlermeldung(text: string): void
 	{
 		window.alert(text);
 	}
 	
-	ErweitertSetzen(erweitert)
+	ErweitertSetzen(erweitert: boolean): void
 	{
 		this.erweitert = erweitert;
 		this.Zeichnen();
 	}
 	
-	KnöpfeAktivieren(aktivieren)
+	KnöpfeAktivieren(aktivieren: boolean): void
 	{
-		document.getElementById("cpuausführen").disabled = !aktivieren;
-		document.getElementById("cpuschritt").disabled = !aktivieren;
-		document.getElementById("cpumikro").disabled = !aktivieren;
+		getButton("cpuausführen").disabled = !aktivieren;
+		getButton("cpuschritt").disabled = !aktivieren;
+		getButton("cpumikro").disabled = !aktivieren;
 	}
 
 }
 
 class CpuBildDetail extends CpuBild
  {
+	declare ac: string;
+	declare adressWert: string;
+	declare alu1: string;
+	declare alu2: string;
+	declare alu3: string;
+	declare aluOp: string;
+	declare breiteCpu: number;
+	declare breiteKasten: number;
+	declare breiteSpeicher: number;
+	declare ctx: CanvasRenderingContext2D;
+	declare dataadr: string[];
+	declare datamem: string[];
+	declare datenWert: string;
+	declare erweitert: boolean;
+	declare höheCpu: number;
+	declare höheKasten: number;
+	declare höheSpeicher: number;
+	declare ir1: string;
+	declare ir2: string;
+	declare mikroschritt: string;
+	declare myCanvas: HTMLCanvasElement;
+	declare pc: string;
+	declare progadr: string[];
+	declare progmem: string[];
+	declare sp: string;
+	declare sr: string;
+	declare stackadr: string[];
+	declare stackmem: string[];
+	declare steuerWert: string;
+	declare xKoordinaten: number[];
+	declare yKoordinaten: number[];
 	constructor()
 	{
 		super();
@@ -66,10 +127,10 @@ class CpuBildDetail extends CpuBild
 	}
 
 	// Hilfsmethoden CPU-Beobachter; eventuell woanders hin!
-	Befehlsmeldung (datenWert, adressWert, alu1, alu2, alu3,
-						 ac, sp, eqflag, ltflag, ovflag, crflag, ir1, ir2, pc,
-						 progadr, progmem, dataadr, datamem,
-						 stackadr, stackmem, mikro, steuerbusanzeige, aluOp)
+	Befehlsmeldung (datenWert: string, adressWert: string, alu1: string, alu2: string, alu3: string,
+						 ac: string, sp: string, eqflag: boolean, ltflag: boolean, ovflag: boolean, crflag: boolean,
+						 ir1: string, ir2: string, pc: string, progadr: string[], progmem: string[], dataadr: string[], datamem: string[],
+						 stackadr: string[], stackmem: string[], mikro: string, steuerbusanzeige: string, aluOp: string): void
 	{
 		this.DatenSetzen (datenWert, adressWert, alu1, alu2, alu3, ac,
 						   "Z:" + (eqflag ? "*" : " ") + " N:" + (ltflag ? "*" : " ") + " V:" + (ovflag ? "*" : " ") + " C:" + (crflag ? "*" : " "),
@@ -77,11 +138,11 @@ class CpuBildDetail extends CpuBild
 	}
 
 	
-	DatenSetzen (datenWert, adressWert, alu1, alu2, alu3,
-				  ac, sr, ir1, ir2, pc, sp,
-				  progadr, progmem, dataadr, datamem,
-				  stackadr, stackmem, erweitert, mikro,
-				  steuerbusanzeige, aluOp)
+	DatenSetzen (datenWert: string, adressWert: string, alu1: string, alu2: string, alu3: string,
+				  ac: string, sr: string, ir1: string, ir2: string, pc: string, sp: string,
+				  progadr: string[], progmem: string[], dataadr: string[], datamem: string[],
+				  stackadr: string[], stackmem: string[], erweitert: boolean, mikro: string,
+				  steuerbusanzeige: string, aluOp: string): void
 	{
 		this.datenWert = datenWert;
 		this.adressWert = adressWert;
@@ -107,7 +168,7 @@ class CpuBildDetail extends CpuBild
 		this.Zeichnen();
 	}
 
-	Zeichnen()
+	Zeichnen(): void
 	{
 		const breite = this.myCanvas.width;
 		const höhe = this.myCanvas.height;
@@ -303,6 +364,24 @@ class CpuBildDetail extends CpuBild
 
 class CpuBildEinfach extends CpuBild
 {
+	declare ac: string;
+	declare ctx: CanvasRenderingContext2D;
+	declare dataadr: string[];
+	declare datamem: string[];
+	declare erweitert: boolean;
+	declare ir1: string;
+	declare ir2: string;
+	declare myCanvas: HTMLCanvasElement;
+	declare pc: string;
+	declare progadr: string[];
+	declare progmem: string[];
+	declare sp: string;
+	declare src: string;
+	declare srn: string;
+	declare srv: string;
+	declare srz: string;
+	declare stackadr: string[];
+	declare stackmem: string[];
 	constructor()
 	{
 		 super();
@@ -313,21 +392,21 @@ class CpuBildEinfach extends CpuBild
 	 }
 
 	 // Hilfsmethoden CPU-Beobachter; eventuell woanders hin!
-	 Befehlsmeldung (datenWert, adressWert, alu1, alu2, alu3,
-						  ac, sp, eqflag, ltflag, ovflag, crflag, ir1, ir2, pc,
-						  progadr, progmem, dataadr, datamem,
-						  stackadr, stackmem, mikro, steuerbusanzeige, aluOp)
+	 Befehlsmeldung (datenWert: string, adressWert: string, alu1: string, alu2: string, alu3: string,
+						  ac: string, sp: string, eqflag: boolean, ltflag: boolean, ovflag: boolean, crflag: boolean,
+						  ir1: string, ir2: string, pc: string, progadr: string[], progmem: string[], dataadr: string[], datamem: string[],
+						  stackadr: string[], stackmem: string[], mikro: string, steuerbusanzeige: string, aluOp: string): void
 	 {
 		 this.DatenSetzen (datenWert, adressWert, alu1, alu2, alu3, ac,
 							eqflag, ltflag, ovflag, crflag,
 							ir1, ir2, pc, sp, progadr, progmem, dataadr, datamem, stackadr, stackmem, this.erweitert, mikro, steuerbusanzeige, aluOp);
 	 }
 	 
-	 DatenSetzen (datenWert, adressWert, alu1, alu2, alu3,
-				   ac, eqflag, ltflag, ovflag, crflag, ir1, ir2, pc, sp,
-				   progadr, progmem, dataadr, datamem,
-				   stackadr, stackmem, erweitert, mikro,
-				   steuerbusanzeige, aluOp)
+	 DatenSetzen (datenWert: string, adressWert: string, alu1: string, alu2: string, alu3: string,
+				   ac: string, eqflag: boolean, ltflag: boolean, ovflag: boolean, crflag: boolean, ir1: string, ir2: string, pc: string, sp: string,
+				   progadr: string[], progmem: string[], dataadr: string[], datamem: string[],
+				   stackadr: string[], stackmem: string[], erweitert: boolean, mikro: string,
+				   steuerbusanzeige: string, aluOp: string): void
 	 {
 		 this.ac = ac;
 		 this.srz = eqflag ? "*" : " ";
@@ -348,7 +427,7 @@ class CpuBildEinfach extends CpuBild
 		 this.Zeichnen();
 	 }
 
-	 Zeichnen()
+	 Zeichnen(): void
 	 {
 		 const breite = this.myCanvas.width;
 		 const höhe = this.myCanvas.height;
@@ -431,9 +510,9 @@ class CpuBildEinfach extends CpuBild
 
 	 }
 	
-	KnöpfeAktivieren(aktivieren)
+	KnöpfeAktivieren(aktivieren: boolean): void
 	{
 		super.KnöpfeAktivieren(aktivieren);
-		document.getElementById("cpumikro").disabled = true;
+		getButton("cpumikro").disabled = true;
 	}
  }

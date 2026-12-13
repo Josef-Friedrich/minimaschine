@@ -4,8 +4,7 @@
     "module": "None",
     "outDir": "dist/vendor/minimaschine",
     "rootDir": "vendor/minimaschine",
-    "strict": false,
-    "noCheck": true,
+    "strict": true,
     "lib": ["ES2022", "DOM"],
     "types": []
   },
