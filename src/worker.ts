@@ -1,5 +1,5 @@
 import { parentPort } from 'node:worker_threads'
-import { Parser, Scanner } from './minimaschine/Assembler.js'
+import { Parser, Scanner } from './minimaschine/assembler.js'
 import {
   Cpu,
   CpuDetail,
