@@ -1,0 +1,12 @@
+programm Einstieg_4_7
+var	summand1, summand2, hilf, ergebnis: GANZZAHL
+
+	summand1 = 8
+	summand2 = 5
+	ergebnis = summand2
+	hilf = 0
+	wiederhole solange summand1 > hilf
+		ergebnis = ergebnis + 1
+		hilf = hilf  + 1
+	endewiederhole
+endeprogramm

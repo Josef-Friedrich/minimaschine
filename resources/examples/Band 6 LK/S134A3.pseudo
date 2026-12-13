@@ -1,0 +1,16 @@
+programm S134A3
+var a, b, c, d: GANZZAHL
+var res_i, res_ii, res_iii, res_iv: GANZZAHL
+
+a = 1
+b = 2
+c = 3
+d = 4
+
+res_i = (a + b) / c
+res_ii = a + (b - c) * d
+res_iii = a - (b + c) * (b - c)
+res_iv = a*a + b*b
+
+endeprogramm
+

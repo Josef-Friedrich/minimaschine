@@ -1,0 +1,26 @@
+programm Unterscheide
+
+var z, z0, z23, z6, z89: GANZZAHL
+
+z = 0
+z0 = 0
+z23 = 0
+z6 = 0
+z89 = 0
+
+zähle i von 0 bis 9
+	unterscheide i
+		fall 0:
+			z0 = 5
+		fall 2,3:
+			z23 = 7
+		fall 6:
+			z6 = 4
+		fall 8,9:
+			z89 = 2
+		sonst:
+			z = -1
+	endeunterscheide
+endezähle
+
+endeprogramm

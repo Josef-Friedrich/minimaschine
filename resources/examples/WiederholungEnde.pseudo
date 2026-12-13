@@ -1,0 +1,13 @@
+programm WiederholungEnde
+
+var i, summe: GANZZAHL
+
+i = 1
+summe = 0
+
+wiederhole
+	summe = summe + i
+	i = i + 1
+bis summe > 21
+
+endeprogramm

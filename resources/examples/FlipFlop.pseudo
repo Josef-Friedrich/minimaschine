@@ -1,0 +1,27 @@
+programm FlipFlop
+
+var res: WAHRHEITSWERT
+
+methode Odd (n: GANZZAHL)
+	falls n == 0 dann
+        	res = FALSCH
+                return
+        sonst
+        	Even(n - 1)
+        endefalls
+endemethode
+
+methode Even (n: GANZZAHL)
+	falls n == 0 dann
+        	res = WAHR
+                return
+        sonst
+        	Odd(n - 1)
+        endefalls
+endemethode
+
+res = FALSCH
+Even(4)
+
+endeprogramm
+

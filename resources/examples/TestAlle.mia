@@ -1,0 +1,57 @@
+	jmp	start
+        loadi	0
+	addi	5
+	sub 	subtrahend
+	mul	(hilf)
+	div	(hilf)
+	divu	(hilf)
+        mulhi	7
+        mulhu	f1
+        modi	6
+        modu	hilf
+	store	res
+        cmpi	4
+	loadi	3
+        andi	5
+        loadi	3
+        ori	5
+        not
+        xori	5
+        loadi	3
+        shra	f2
+        loadi	-3
+        shra	f2
+        shli	2
+        loadi	-8
+        shr	f2
+        loadc
+        loadi	-1
+        addi	-2
+        loadc
+
+start:
+	jgt	l1
+l1:	jge	l2
+l2:	jlt	l3
+l3:	jle	l4
+l4:	jeq	l5
+l5:	jne	l6
+l6:	jhi	l7
+l7:	jhs	l8
+l8:	jlo	l9
+l9:	jls	l10
+l10:	jov	l11
+l11:	joc	l12
+l12:
+
+	halt
+    
+    
+    
+subtrahend:	word	7
+f1:		word	8
+hilf:		word	f1
+res:		word	0
+f2:		word	2
+    
+    

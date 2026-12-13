@@ -1,0 +1,30 @@
+	jmp	start
+
+sub1:	load	1(sp)
+	addi	12
+        store	@2(sp)
+        rts
+
+start:
+        loadi	res
+        push
+	load	wert
+        push
+        jsr	sub1
+        rel	$2
+        rsv	$2
+        loadi	res
+        store	1(sp)
+	load	wert
+        store	0(sp)
+        jsr	(hilf)
+        rel	$2
+	halt
+    
+    
+    
+res:	word	0
+wert:	word	8
+hilf:	word	sub1
+    
+    

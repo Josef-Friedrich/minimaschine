@@ -1,0 +1,476 @@
+# Beispiel für die Umsetzung von Klassen mit der Minimaschine
+#
+# Auch auf dieser einfachen Maschine ist die Implementierung von Klassen/Objekten möglich.
+# Die Umsetzungsstrategien sind grundsätzlich die gleichen wie für alle anderen CPUs bei statischem Methodendispatching
+#
+#
+# Im Beispiel werden die folgenden, in Pseudocode dargestellten Klassen verwendet:
+#
+# klasse Oberklasse
+#   attribut wert1: GANZZAHL              ; der zu verwaltende Wert
+#   attribut zähler1: GANZZAHL           ; Zähler für die Anzahl der Aufrufe der Methode Erhöhen
+#
+#   konstruktor()
+#     wert1 = 1                                     ; der Wert wird mit 1 vorbesetzt
+#     zähler1 = 0
+#   endekonstruktor
+#
+#   methode Erhöhen(um)
+#     wert1 += um
+#     zähler1 += 1
+#   endemethode
+#
+#   methode Wert1Geben() -> GANZZAHL
+#     return wert1
+#   endemethode
+#
+#   methode Zähler1Geben() -> GANZZAHL
+#     return zähler1
+#   endemethode
+# endeklasse
+#
+# klasse Unterklasse beerbt Oberklasse
+#   attribut wert2: GANZZAHL              ; der zu verwaltende Wert
+#   attribut zähler2: GANZZAHL           ; Zähler für die Anzahl der Aufrufe der Methode Erhöhen auf dieser Ebene
+#
+#   konstruktor()
+#     super()                                         ; Aufruf des Oberklassenkonstruktors
+#     wert2 = 2                                     ; der Wert wird mit 2 vorbesetzt
+#     zähler2 = 0
+#   endekonstruktor
+#
+#   überschreibe methode Erhöhen(um)
+#     super.Erhöhen(um)
+#     super.Erhöhen(um)
+#     wert2 += 2 * um
+#     zähler2 += 1
+#   endemethode
+#
+#   methode Wert2Geben() -> GANZZAHL
+#     return wert2
+#   endemethode
+#
+#   methode Zähler2Geben() -> GANZZAHL
+#     return zähler2
+#   endemethode
+# endeklasse
+#
+#
+# Das Rahmenprogramm ist:
+#
+# programm
+#   var obj1: Oberklasse
+#   var obj2: Unterklasse
+#   var erg1, erg2, erg3, erg4, erg5, erg6: GANZZAHL
+#
+#   obj1 = neu Oberklasse()
+#   obj1.Erhöhen(5)
+#   erg1 = obj1.Wert1Geben()
+#   erg2 = obj1.Zähler1Geben()
+#
+#   obj2 = neu Unterklasse()
+#   obj2.Erhöhen(7)
+#   erg3 = obj2.Wert1Geben()
+#   erg4 = obj2.Zähler1Geben()
+#   erg5 = obj2.Wert2Geben()
+#   erg6 = obj2.Zähler2Geben()
+# endeprogramm
+#
+#
+# 1. Objektstruktur
+# Die Struktur eines Objekts ist einfach: auf die Referenz der Methodensprungtabelle (VI-Table) folgend die Speicherplätze der Attribute in ihrer Reihenfolge
+#
+# Objekt der Klasse Oberklasse
+#
+# Refezenz -> |-------------------------------|
+#                     |            Methodensprungtabelle1           |
+#                     |-------------------------------|
+#                     |            wert1                                         |
+#                     |-------------------------------|
+#                     |            zähler1                                      |
+#                     |-------------------------------|
+#
+# Objekt der Klasse Unterklasse
+#
+# Refezenz -> |-------------------------------|
+#                     |            Methodensprungtabelle2           |
+#                     |-------------------------------|
+#                     |            wert1                                         |
+#                     |-------------------------------|
+#                     |            zähler1                                      |
+#                     |-------------------------------|
+#                     |            wert2                                         |
+#                     |-------------------------------|
+#                     |            zähler2                                      |
+#                     |-------------------------------|
+#
+#
+# 2. Methodensprungtabellenstruktur
+# Die Methodensprungtabellen (VI-tables, dispatch tables) beginnen mit der Referenz der Oberklassentabelle (oder der leeren Referenz, wenn es keine Oberklasse gibt).
+# Es folgen die Objektgröße und die Adressen der Methoden in  ihrer Reihenfolge
+#
+# Methodensprungtabelle der Klasse Oberklasse
+#
+# Refezenz -> |-------------------------------|
+#                     |            0                                                |
+#                     |-------------------------------|
+#                     |            3                                                |
+#                     |-------------------------------|
+#                     |            Konstruktor                               |
+#                     |-------------------------------|
+#                     |            Erhöhen in Oberklasse               |
+#                     |-------------------------------|
+#                     |            Wert1Geben                               |
+#                     |-------------------------------|
+#                     |            Zähler1Geben                             |
+#                     |-------------------------------|
+#
+# Methodensprungtabelle der Klasse Unterklasse
+#
+# Refezenz -> |-------------------------------|
+#                     |            0                                                |
+#                     |-------------------------------|
+#                     |            5                                                |
+#                     |-------------------------------|
+#                     |            Konstruktor                               |
+#                     |-------------------------------|
+#                     |            Erhöhen in Unterklasse              |
+#                     |-------------------------------|
+#                     |            Wert1Geben                               |
+#                     |-------------------------------|
+#                     |            Zähler1Geben                             |
+#                     |-------------------------------|
+#                     |            Wert2Geben                               |
+#                     |-------------------------------|
+#                     |            Zähler2Geben                             |
+#                     |-------------------------------|
+#
+#
+# 3. Parameterstruktur der Methoden
+# Bei allen Methoden wird "selbst" als erster Parameter übergeben
+
+
+
+#	Sprung über die Methodendefinitionen hinweg zum Start des Rahmenprogramms
+	JMP	start
+
+# Methoden der Klasse  Oberklasse
+
+# Konstruktor
+konst1:	LOAD	1(SP)	# selbst laden
+	ADDI	1	# Adresse von wert1 berechnen
+	STORE	hilfa	# auf Hilfswert speichern
+	LOADI	1	# Startwert
+	STORE	(hilfa)
+	LOAD	1(SP)	# selbst laden
+	ADDI	2	# Adresse von zähler1 berechnen
+	STORE	hilfa	# auf Hilfswert speichern
+	LOADI	0
+	STORE	(hilfa)
+	RTS		# zurückspringen
+#Erhöhen
+erhoehen1:	LOAD	2(SP)	# selbst laden
+	ADDI	1	# Adresse von wert1 berechnen
+	STORE	hilfa	# auf Hilfswert speichern
+	LOAD	(hilfa)	# wert1 laden
+	ADD	1(SP)	# um addieren
+	STORE	(hilfa)	# und wieder speichern
+	LOAD	2(SP)	# selbst laden
+	ADDI	2	# Adresse von zähler1 berechnen
+	STORE	hilfa	# auf Hilfswert speichern
+	LOAD	(hilfa)	# zähler1 laden
+	ADDI	1	# 1 addieren
+	STORE	(hilfa)	# und wieder speichern
+	RTS		# zurückspringen
+# Wert1Geben
+wert1Geben:	LOAD	1(SP)	# selbst laden
+	ADDI	1	# Adresse von wert1 berechnen
+	STORE	hilfa	# auf Hilfswert speichern
+	LOAD	(hilfa)	# wert1 laden
+	RTS		# zurückspringen
+# Zähler1Geben
+zaehler1Geben: LOAD	1(SP)	# selbst laden
+	ADDI	2	# Adresse von zähler1 berechnen
+	STORE	hilfa	# auf Hilfswert speichern
+	LOAD	(hilfa)	# zähler1 laden
+	RTS		# zurückspringen
+
+
+# Methoden der Klasse  Unterklasse
+
+# Konstruktor
+konst2:	LOAD	@1(SP)	# VI-Table von selbst laden
+	STORE	hilfa	# sichern
+	LOAD	(hilfa)	# VI-Table von der Oberklasse laden
+	ADDI	2	# Konstruktoreintrag
+	STORE	hilfa	# Adresse Speichern
+	LOAD	(hilfa)	# Konstruktoradresse Oberklasse
+	STORE	hilfa	# speichern
+	LOAD	1(SP)	# selbst laden
+	PUSH		# als ersten Parameter ablegen
+	JSR	(hilfa)	# Oberklassenkonstruktor aufrufen
+	REL	$1	# Parameter frei geben
+	LOAD	1(SP)	# selbst laden
+	ADDI	3	# Adresse von wert3 berechnen
+	STORE	hilfa	# auf Hilfswert speichern
+	LOADI	2	# Startwert
+	STORE	(hilfa)
+	LOAD	1(SP)	# selbst laden
+	ADDI	4	# Adresse von zähler1 berechnen
+	STORE	hilfa	# auf Hilfswert speichern
+	LOADI	0
+	STORE	(hilfa)
+	RTS		# zurückspringen
+#Erhöhen
+erhoehen2:	LOAD	@2(SP)	# VI-Table von selbst laden
+	STORE	hilfa	# zwischenspeichern
+	LOAD	(hilfa)	# VI-Table von super laden
+	ADDI	3	# Erhöhen
+	STORE	hilfa	# Adresse Speichern
+	LOAD	(hilfa)	# Methodenadresse Oberklasse
+	STORE	hilfa	# speichern
+	PUSH		# für zweiten Aufruf zwischenspeichern
+	LOAD	3(SP)	# selbst laden
+	PUSH		# als ersten Parameter ablegen
+	LOAD	3(SP)	# um laden
+	PUSH		# als zweiten Parameter ablegen
+	JSR	(hilfa)	# super.Erhöhen aufrufen
+	LOAD	2(SP)	# Methodenadresse wieder holen
+	STORE	hilfa	# und speichern
+	JSR	(hilfa)	# super.Erhöhen aufrufen
+	REL	$3	# Parameter und Hilfsvariable frei geben
+	LOAD	2(SP)	# selbst laden
+	ADDI	3	# Adresse von wert2 berechnen
+	STORE	hilfa	# auf Hilfswert speichern
+	LOAD	(hilfa)	# wert2 laden
+	ADD	1(SP)	# um addieren
+	ADD	1(SP)	# um addieren
+	STORE	(hilfa)	# und wieder speichern
+	LOAD	2(SP)	# selbst laden
+	ADDI	4	# Adresse von zähler2 berechnen
+	STORE	hilfa	# auf Hilfswert speichern
+	LOAD	(hilfa)	# zähler1 laden
+	ADDI	1	# 1 addieren
+	STORE	(hilfa)	# und wieder speichern
+	RTS		# zurückspringen
+# Wert2Geben
+wert2Geben:	LOAD	1(SP)	# selbst laden
+	ADDI	3	# Adresse von wert2 berechnen
+	STORE	hilfa	# auf Hilfswert speichern
+	LOAD	(hilfa)	# wert1 laden
+	RTS		# zurückspringen
+# Zähler2Geben
+zaehler2Geben: LOAD	1(SP)	# selbst laden
+	ADDI	4	# Adresse von zähler2 berechnen
+	STORE	hilfa	# auf Hilfswert speichern
+	LOAD	(hilfa)	# zähler1 laden
+	RTS		# zurückspringen
+
+
+
+
+# Beginn des Rahmenprogramms
+start:			# obj1 = neu Oberklasse()
+	LOADI	meth1	# VI-Table-Adresse Oberklasse
+	ADDI	1	# Adresse Objektgröße
+	STORE	hilfa
+	LOAD	(hilfa)	# Objektgröße laden
+	PUSH		# und Zwischenspeichern	
+	LOAD	frei	# Referenz für das neue Objekt geben
+	STORE	obj1	# und speichern
+	ADD	(SP)	# Objektlänge addieren
+	STORE	frei	# und neue Heapuntergrenze sichern
+	REL	$1	# Hilfsplatz freigeben
+	LOAD	obj1
+	STORE	hilfa	# Objektadresse besorgen
+	LOADI	meth1	# VI-Table-Adresse eintragen
+	STORE	(hilfa)	# Speicherplatz für Objekt ist aufgebaut
+	LOAD	obj1	# Konstruktor aufrufen, Konstruktoradresse ermitteln
+	STORE	hilfa	# Zwischenspeichern
+	LOAD	(hilfa)	# VI-Table-Adresse
+	ADDI	2	# Eintrag für Konstruktor
+	STORE	hilfa	# Zwischenspeichern
+	LOAD	(hilfa)	# Konstruktoradresse holen
+	STORE	hilfa	# und zwischenspeichern
+	LOAD	obj1	# selbst laden
+	PUSH		# als 1. Parameter ablegen
+	JSR	(hilfa)	# und Konstruktor aufrufen
+	REL	$1	# Parameter frei geben
+			
+			# obj1.Erhöhen(5) aufrufen
+	LOAD	obj1	# Methode aufrufen, Adresse ermitteln
+	STORE	hilfa	# Zwischenspeichern
+	LOAD	(hilfa)	# VI-Table-Adresse
+	ADDI	3	# Eintrag für Erhöhen
+	STORE	hilfa	# Zwischenspeichern
+	LOAD	(hilfa)	# Methodenadresse holen
+	STORE	hilfa	# und zwischenspeichern
+	LOAD	obj1	# selbst
+	PUSH		# als 1. Parameter ablegen
+	LOADI	5	# 5
+	PUSH		# als 2. Parameter ablegen
+	JSR	(hilfa)	# und Methode aufrufen
+	REL	$2	# Parameter frei geben
+			
+			# erg1 = obj1.Wert1Geben()
+	LOAD	obj1	# Methode aufrufen, Adresse ermitteln
+	STORE	hilfa	# Zwischenspeichern
+	LOAD	(hilfa)	# VI-Table-Adresse
+	ADDI	4	# Eintrag für Wert1Geben
+	STORE	hilfa	# Zwischenspeichern
+	LOAD	(hilfa)	# Methodenadresse holen
+	STORE	hilfa	# und zwischenspeichern
+	LOAD	obj1	# selbst
+	PUSH		# als 1. Parameter ablegen
+	JSR	(hilfa)	# und Methode aufrufen
+	REL	$1	# Parameter frei geben
+	STORE	erg1	# Ergebnis speichern
+
+			# erg2 = obj1.Zähler1Geben()
+	LOAD	obj1	# Methode aufrufen, Adresse ermitteln
+	STORE	hilfa	# Zwischenspeichern
+	LOAD	(hilfa)	# VI-Table-Adresse
+	ADDI	5	# Eintrag für Zähler1Geben
+	STORE	hilfa	# Zwischenspeichern
+	LOAD	(hilfa)	# Methodenadresse holen
+	STORE	hilfa	# und zwischenspeichern
+	LOAD	obj1	# selbst
+	PUSH		# als 1. Parameter ablegen
+	JSR	(hilfa)	# und Methode aufrufen
+	REL	$1	# Parameter frei geben
+	STORE	erg2	# Ergebnis speichern
+	
+
+			# obj2 = neu Unterklasse()
+	LOADI	meth2	# VI-Table-Adresse Oberklasse
+	ADDI	1	# Adresse Objektgröße
+	STORE	hilfa
+	LOAD	(hilfa)	# Objektgröße laden
+	PUSH		# und Zwischenspeichern	
+	LOAD	frei	# Referenz für das neue Objekt geben
+	STORE	obj2	# und speichern
+	ADD	(SP)	# Objektlänge addieren
+	STORE	frei	# und neue Heapuntergrenze sichern
+	REL	$1	# Hilfsplatz freigeben
+	LOAD	obj2
+	STORE	hilfa	# Objektadresse besorgen
+	LOADI	meth2	# VI-Table-Adresse eintragen
+	STORE	(hilfa)	# Speicherplatz für Objekt ist aufgebaut
+	LOAD	obj2	# Konstruktor aufrufen, Konstruktoradresse ermitteln
+	STORE	hilfa	# Zwischenspeichern
+	LOAD	(hilfa)	# VI-Table-Adresse
+	ADDI	2	# Eintrag für Konstruktor
+	STORE	hilfa	# Zwischenspeichern
+	LOAD	(hilfa)	# Konstruktoradresse holen
+	STORE	hilfa	# und zwischenspeichern
+	LOAD	obj2	# selbst laden
+	PUSH		# als 1. Parameter ablegen
+	JSR	(hilfa)	# und Konstruktor aufrufen
+	REL	$1	# Parameter frei geben
+
+			# obj2.Erhöhen(7) aufrufen
+	LOAD	obj2	# Methode aufrufen, Adresse ermitteln
+	STORE	hilfa	# Zwischenspeichern
+	LOAD	(hilfa)	# VI-Table-Adresse
+	ADDI	3	# Eintrag für Erhöhen
+	STORE	hilfa	# Zwischenspeichern
+	LOAD	(hilfa)	# Methodenadresse holen
+	STORE	hilfa	# und zwischenspeichern
+	LOAD	obj2	# selbst
+	PUSH		# als 1. Parameter ablegen
+	LOADI	7	# 7
+	PUSH		# als 2. Parameter ablegen
+	JSR	(hilfa)	# und Methode aufrufen
+	REL	$2	# Parameter frei geben
+			
+			# erg3 = obj2.Wert1Geben()
+	LOAD	obj2	# Methode aufrufen, Adresse ermitteln
+	STORE	hilfa	# Zwischenspeichern
+	LOAD	(hilfa)	# VI-Table-Adresse
+	ADDI	4	# Eintrag für Wert1Geben
+	STORE	hilfa	# Zwischenspeichern
+	LOAD	(hilfa)	# Methodenadresse holen
+	STORE	hilfa	# und zwischenspeichern
+	LOAD	obj2	# selbst
+	PUSH		# als 1. Parameter ablegen
+	JSR	(hilfa)	# und Methode aufrufen
+	REL	$1	# Parameter frei geben
+	STORE	erg3	# Ergebnis speichern
+
+			# erg4 = obj2.Zähler1Geben()
+	LOAD	obj2	# Methode aufrufen, Adresse ermitteln
+	STORE	hilfa	# Zwischenspeichern
+	LOAD	(hilfa)	# VI-Table-Adresse
+	ADDI	5	# Eintrag für Zähler1Geben
+	STORE	hilfa	# Zwischenspeichern
+	LOAD	(hilfa)	# Methodenadresse holen
+	STORE	hilfa	# und zwischenspeichern
+	LOAD	obj2	# selbst
+	PUSH		# als 1. Parameter ablegen
+	JSR	(hilfa)	# und Methode aufrufen
+	REL	$1	# Parameter frei geben
+	STORE	erg4	# Ergebnis speichern
+			
+			# erg5 = obj2.Wert2Geben()
+	LOAD	obj2	# Methode aufrufen, Adresse ermitteln
+	STORE	hilfa	# Zwischenspeichern
+	LOAD	(hilfa)	# VI-Table-Adresse
+	ADDI	6	# Eintrag für Wert2Geben
+	STORE	hilfa	# Zwischenspeichern
+	LOAD	(hilfa)	# Methodenadresse holen
+	STORE	hilfa	# und zwischenspeichern
+	LOAD	obj2	# selbst
+	PUSH		# als 1. Parameter ablegen
+	JSR	(hilfa)	# und Methode aufrufen
+	REL	$1	# Parameter frei geben
+	STORE	erg5	# Ergebnis speichern
+
+			# erg6 = obj2.Zähler2Geben()
+	LOAD	obj2	# Methode aufrufen, Adresse ermitteln
+	STORE	hilfa	# Zwischenspeichern
+	LOAD	(hilfa)	# VI-Table-Adresse
+	ADDI	7	# Eintrag für Zähler2Geben
+	STORE	hilfa	# Zwischenspeichern
+	LOAD	(hilfa)	# Methodenadresse holen
+	STORE	hilfa	# und zwischenspeichern
+	LOAD	obj2	# selbst
+	PUSH		# als 1. Parameter ablegen
+	JSR	(hilfa)	# und Methode aufrufen
+	REL	$1	# Parameter frei geben
+	STORE	erg6	# Ergebnis speichern
+
+	HOLD
+
+
+# Benötigte Speicherplätze
+hilfa:	WORD	0	# Hilfsspeicher für Adressberechnung
+obj1:	WORD	0	# Referenz auf das erste Objekt
+obj2:	WORD	0	# Referenz auf das zweite Objekt
+erg1:	WORD	0
+erg2:	WORD	0
+erg3:	WORD	0
+erg4:	WORD	0
+erg5:	WORD	0
+erg6:	WORD	0
+
+# Methodensprungtabelle der Oberklasse
+meth1:	WORD	0	# keine Oberklasse
+	WORD	3	# Objektgröße
+	WORD	konst1	# Methodenadresse  Konstruktor
+	WORD	erhoehen1	# Methodenadresse Erhöhen	
+	WORD	wert1Geben	# Methodenadresse Wert1Geben
+	WORD	zaehler1Geben	# Methodenadresse Zähler1Geben
+
+# Methodensprungtabelle der Unterklasse
+meth2:	WORD	meth1	# Oberklasse
+	WORD	5	# Objektgröße
+	WORD	konst2	# Methodenadresse  Konstruktor
+	WORD	erhoehen2	# Methodenadresse Erhöhen	
+	WORD	wert1Geben	# Methodenadresse Wert1Geben
+	WORD	zaehler1Geben	# Methodenadresse Zähler1Geben
+	WORD	wert2Geben	# Methodenadresse Wert2Geben
+	WORD	zaehler2Geben	# Methodenadresse Zähler2Geben
+
+
+frei:	WORD	heapstart	# Adresse der ersten freien Speicherzelle
+heapstart:	WORD	0	# erste freie Speicherzelle zu Programmbeginn	

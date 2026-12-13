@@ -1,0 +1,11 @@
+PROGRAM Summe;
+
+VAR i, sum;
+
+BEGIN
+    sum := 0;
+    FOR i := 1 TO 10 BY 1
+    DO
+        sum := sum + i;
+    END;
+END Summe.

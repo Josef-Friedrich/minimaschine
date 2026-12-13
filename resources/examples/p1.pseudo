@@ -1,0 +1,9 @@
+programm Hugo
+	var i, k: GANZZAHL
+	
+	i = 0
+	k = 7
+	zähle j von k bis -k schritt -1
+		i = i + j
+	endezähle
+endeprogramm

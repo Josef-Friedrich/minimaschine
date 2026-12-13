@@ -1,0 +1,29 @@
+programm EinfügenSort
+
+var feld: FELD<GANZZAHL>[10]
+var position, aktuellerWert: GANZZAHL
+
+//Vorbesetzen
+feld[0] = 15
+feld[1] = 4
+feld[2] = 20
+feld[3] = 17
+feld[4] = 11
+feld[5] = 6
+feld[6] = 8
+feld[7] = 2
+feld[8] = 14
+feld[9] = 9
+
+//Sortieren
+zähle trennindex von 1 bis 9
+    aktuellerWert = feld[trennindex]
+    position = trennindex
+    wiederhole solange position > 0 und feld[position-1] > aktuellerWert
+        feld[position] = feld[position-1]
+        position = position - 1
+    endewiederhole
+    feld[position] = aktuellerWert
+endezähle
+
+endeprogramm

@@ -1,0 +1,15 @@
+programm Ggt
+
+var z1, z2: GANZZAHL
+
+	z1 = 24
+	z2 = 18
+	// eigentliche Berechnung
+	wiederhole solange z1 != z2
+		falls z1 >= z2 dann
+			z1 = z1 - z2
+		sonst
+			z2 = z2 - z1
+		endefalls
+	endewiederhole
+endeprogramm

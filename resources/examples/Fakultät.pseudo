@@ -1,0 +1,13 @@
+programm fakultät
+
+var n, fakultät: GANZZAHL
+
+n = 5
+
+fakultät = 1
+wiederhole solange n> 1
+    fakultät = fakultät * n
+    n = n - 1
+endewiederhole
+
+endeprogramm

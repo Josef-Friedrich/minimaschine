@@ -1,0 +1,23 @@
+wiederh:	LOAD n
+	CMPI 3
+	JMPN ende
+	MODI 4
+	JMPNZ falsch1
+	LOAD n
+	DIVI 4
+	JMP endBed
+falsch1:	LOAD n
+	MODI 2
+	JMPNZ falsch2
+	LOAD n
+	DIVI 2
+	ADDI 1
+	JMP endBed
+falsch2:	LOAD n
+	ADDI 1
+	DIVI 2
+endBed:	STORE n
+	JMP wiederh
+ende:	HOLD
+	
+n:	WORD 5

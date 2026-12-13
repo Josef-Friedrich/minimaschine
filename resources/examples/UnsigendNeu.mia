@@ -1,0 +1,22 @@
+	LOAD	op1
+	DIV	op2
+	STORE	res1
+	LOAD	op1
+	DIVU	op2
+	STORE	res2
+	LOAD	op1
+	MOD	op2
+	STORE	res3
+	LOAD	op1
+	MODU	op2
+	STORE	res4
+	HOLD
+op1:	WORD	10000
+op2:	WORD	-3
+
+
+res1:	WORD	0
+res2:	WORD	0
+res3:	WORD	0
+res4:	WORD	0
+

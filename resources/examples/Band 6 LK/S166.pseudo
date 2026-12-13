@@ -1,0 +1,11 @@
+programm S166
+var feld: FELD<GANZZAHL> [5]
+
+    zähle i von 0 bis 4
+        feld[i] = i
+    endezähle
+
+    zähle i von 0 bis 4
+        feld[i] = feld[i] * feld[i]
+    endezähle
+endeprogramm

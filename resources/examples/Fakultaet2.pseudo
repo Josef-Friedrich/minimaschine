@@ -1,0 +1,13 @@
+programm Fakultaet2
+var res: GANZZAHL
+
+methode Fak(nr:GANZZAHL) -> GANZZAHL
+    falls nr == 1 dann
+        return 1
+    sonst
+        return nr * Fak(nr - 1)
+    endefalls
+endemethode
+
+    res = Fak(6)
+endeprogramm

@@ -1,0 +1,15 @@
+programm S155
+var anzahl, gesamtpreis: GANZZAHL
+
+anzahl = 17
+gesamtpreis = 200
+
+falls anzahl > 15 oder gesamtpreis > 300 dann
+    gesamtpreis = gesamtpreis - 20
+endefalls
+
+falls anzahl > 15 und gesamtpreis > 300 dann
+    gesamtpreis = gesamtpreis - 20
+endefalls
+
+endeprogramm

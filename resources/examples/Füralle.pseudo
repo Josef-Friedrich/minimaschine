@@ -1,0 +1,22 @@
+programm Füralle
+var feld: FELD<GANZZAHL>[10]
+var summe: GANZZAHL
+
+//Vorbesetzen
+feld[0] = 15
+feld[1] = 4
+feld[2] = 20
+feld[3] = 17
+feld[4] = 11
+feld[5] = 6
+feld[6] = 8
+feld[7] = 2
+feld[8] = 14
+feld[9] = 9
+
+summe = 0
+für alle elt in feld
+	summe = summe + elt
+endefür
+
+endeprogramm
