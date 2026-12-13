@@ -2,6 +2,8 @@
 
 Die Erweiterung führt die Minimaschine lokal in VS Code aus. Der VS-Code-Editor
 ersetzt den Editor der Website; Quelltexte werden als `.mia`-Dateien bearbeitet.
+Assemblerbefehle werden nach Befehlsgruppen hervorgehoben; die Farben richten
+sich nach dem aktiven VS-Code-Theme.
 
 ## Verwendung
 

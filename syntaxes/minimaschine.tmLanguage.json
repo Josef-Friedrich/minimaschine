@@ -1,0 +1,142 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "scopeName": "source.minimaschine",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#memory" },
+    { "include": "#arithmetic" },
+    { "include": "#bitwise" },
+    { "include": "#control" },
+    { "include": "#other" },
+    { "include": "#labels" },
+    { "include": "#stackPointer" },
+    { "include": "#numbers" },
+    { "include": "#operators" },
+    { "include": "#identifiers" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.number-sign.minimaschine",
+          "match": "#.*$"
+        }
+      ]
+    },
+    "memory": {
+      "patterns": [
+        {
+          "match": "^([\\t ]*)(?:([A-Za-zÄÖÜäöüß_][A-Za-zÄÖÜäöüß0-9_$]*)([\\t ]*)(:)([\\t ]*))?((?:LOAD|load|LOADC|loadc|STORE|store|LOADI|loadi))(?![A-Za-zÄÖÜäöüß0-9_$])",
+          "captures": {
+            "2": { "name": "entity.name.label.minimaschine" },
+            "4": { "name": "punctuation.separator.label.minimaschine" },
+            "6": { "name": "keyword.mnemonic.memory.minimaschine" }
+          }
+        }
+      ]
+    },
+    "arithmetic": {
+      "patterns": [
+        {
+          "match": "^([\\t ]*)(?:([A-Za-zÄÖÜäöüß_][A-Za-zÄÖÜäöüß0-9_$]*)([\\t ]*)(:)([\\t ]*))?((?:ADD|add|SUB|sub|MUL|mul|DIV|div|DIVU|divu|MOD|mod|MODU|modu|CMP|cmp|MULH|mulh|MULHU|mulhu|ADDI|addi|SUBI|subi|MULI|muli|DIVI|divi|DIVUI|divui|MODI|modi|MODUI|modui|CMPI|cmpi|MULHI|mulhi|MULHUI|mulhui))(?![A-Za-zÄÖÜäöüß0-9_$])",
+          "captures": {
+            "2": { "name": "entity.name.label.minimaschine" },
+            "4": { "name": "punctuation.separator.label.minimaschine" },
+            "6": { "name": "keyword.mnemonic.arithmetic.minimaschine" }
+          }
+        }
+      ]
+    },
+    "bitwise": {
+      "patterns": [
+        {
+          "match": "^([\\t ]*)(?:([A-Za-zÄÖÜäöüß_][A-Za-zÄÖÜäöüß0-9_$]*)([\\t ]*)(:)([\\t ]*))?((?:AND|and|OR|or|XOR|xor|NOT|not|SHL|shl|SHR|shr|SHRA|shra|ANDI|andi|ORI|ori|XORI|xori|SHLI|shli|SHRI|shri|SHRAI|shrai))(?![A-Za-zÄÖÜäöüß0-9_$])",
+          "captures": {
+            "2": { "name": "entity.name.label.minimaschine" },
+            "4": { "name": "punctuation.separator.label.minimaschine" },
+            "6": { "name": "keyword.mnemonic.bitwise.minimaschine" }
+          }
+        }
+      ]
+    },
+    "control": {
+      "patterns": [
+        {
+          "match": "^([\\t ]*)(?:([A-Za-zÄÖÜäöüß_][A-Za-zÄÖÜäöüß0-9_$]*)([\\t ]*)(:)([\\t ]*))?((?:JMPP|jmpp|JMPNN|jmpnn|JMPN|jmpn|JMPNP|jmpnp|JMPZ|jmpz|JMPNZ|jmpnz|JMPV|jmpv|JMPC|jmpc|JMP|jmp|JGT|jgt|JGE|jge|JLT|jlt|JLE|jle|JEQ|jeq|JNE|jne|JOV|jov|JOC|joc|JHI|jhi|JHS|jhs|JLO|jlo|JLS|jls))(?![A-Za-zÄÖÜäöüß0-9_$])",
+          "captures": {
+            "2": { "name": "entity.name.label.minimaschine" },
+            "4": { "name": "punctuation.separator.label.minimaschine" },
+            "6": { "name": "keyword.mnemonic.control.minimaschine" }
+          }
+        }
+      ]
+    },
+    "other": {
+      "patterns": [
+        {
+          "match": "^([\\t ]*)(?:([A-Za-zÄÖÜäöüß_][A-Za-zÄÖÜäöüß0-9_$]*)([\\t ]*)(:)([\\t ]*))?((?:HOLD|hold|HALT|halt|RESET|reset|NOOP|noop|JSR|jsr|RTS|rts|PUSH|push|POP|pop|RSV|rsv|REL|rel|CALL|call|RETURN|return|WORD|word))(?![A-Za-zÄÖÜäöüß0-9_$])",
+          "captures": {
+            "2": { "name": "entity.name.label.minimaschine" },
+            "4": { "name": "punctuation.separator.label.minimaschine" },
+            "6": { "name": "keyword.mnemonic.other.minimaschine" }
+          }
+        }
+      ]
+    },
+    "labels": {
+      "patterns": [
+        {
+          "match": "^([\\t ]*)([A-Za-zÄÖÜäöüß_][A-Za-zÄÖÜäöüß0-9_$]*)([\\t ]*)(:)(?=[\\t ]*(?:#.*)?$)",
+          "captures": {
+            "2": { "name": "entity.name.label.minimaschine" },
+            "4": { "name": "punctuation.separator.label.minimaschine" }
+          }
+        }
+      ]
+    },
+    "stackPointer": {
+      "patterns": [
+        {
+          "name": "variable.language.register.stack-pointer.minimaschine",
+          "match": "\\b(?:SP|sp)\\b"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hexadecimal.minimaschine",
+          "match": "0[xX][0-9A-Fa-f]+"
+        },
+        {
+          "name": "constant.numeric.decimal.minimaschine",
+          "match": "[0-9]+"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.addressing.minimaschine",
+          "match": "[$@]"
+        },
+        {
+          "name": "punctuation.section.group.minimaschine",
+          "match": "[()]"
+        },
+        {
+          "name": "keyword.operator.arithmetic.minimaschine",
+          "match": "[+-]"
+        }
+      ]
+    },
+    "identifiers": {
+      "patterns": [
+        {
+          "name": "variable.other.address.minimaschine",
+          "match": "[A-Za-zÄÖÜäöüß_][A-Za-zÄÖÜäöüß0-9_$]*(?![A-Za-zÄÖÜäöüß0-9_$])"
+        }
+      ]
+    }
+  }
+}

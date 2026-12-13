@@ -45,6 +45,13 @@
         ]
       }
     ],
+    "grammars": [
+      {
+        "language": "minimaschine",
+        "scopeName": "source.minimaschine",
+        "path": "./syntaxes/minimaschine.tmLanguage.json"
+      }
+    ],
     "commands": [
       {
         "command": "minimaschine.cpu",
