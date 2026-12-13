@@ -1,0 +1,156 @@
+'use strict';
+
+const vscode = require('vscode');
+const path = require('node:path');
+const { Worker } = require('node:worker_threads');
+
+function activate(context) {
+  const worker = new Worker(path.join(__dirname, 'worker.js'));
+  const pending = new Map();
+  const panels = new Map();
+  const diagnostics = vscode.languages.createDiagnosticCollection('minimaschine');
+  let nextId = 0;
+  let workerFailure;
+  let disposing = false;
+
+  function failWorker(error) {
+    if (workerFailure) return;
+    workerFailure = error instanceof Error ? error : new Error(String(error));
+    for (const { reject } of pending.values()) reject(workerFailure);
+    pending.clear();
+    vscode.window.showErrorMessage(`Minimaschine: Maschinenprozess beendet: ${workerFailure.message}`);
+  }
+  worker.on('error', failWorker);
+  worker.on('exit', code => {
+    if (!disposing) failWorker(new Error(`Exit-Code ${code}`));
+  });
+  worker.on('message', message => {
+    const request = pending.get(message.id);
+    if (!request) return;
+    pending.delete(message.id);
+    const state = message.result?.state || message.state;
+    if (state) for (const panel of panels.values()) panel.webview.postMessage({ type: 'state', state });
+    if (message.error) request.reject(new Error(message.error));
+    else request.resolve(message.result);
+  });
+  function send(message) {
+    if (workerFailure) return Promise.reject(workerFailure);
+    return new Promise((resolve, reject) => {
+      const id = ++nextId;
+      pending.set(id, { resolve, reject });
+      worker.postMessage({ ...message, id });
+    });
+  }
+  function report(error) {
+    vscode.window.showErrorMessage(`Minimaschine: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  function resource(webview, ...parts) {
+    return webview.asWebviewUri(vscode.Uri.joinPath(context.extensionUri, ...parts));
+  }
+  function html(webview, kind) {
+    const css = resource(webview, 'media', 'style.css');
+    const script = resource(webview, 'media', `${kind}.js`);
+    const drawing = resource(webview, 'vendor', 'minimaschine', 'CpuBilder.js');
+    const nonce = require('node:crypto').randomBytes(16).toString('base64');
+    const content = kind === 'cpu' ? `
+      <h1>CPU-Darstellung</h1>
+      <canvas id="cpubild" width="600" height="400" aria-label="CPU-Darstellung"></canvas>
+      <div class="controls">
+        <button id="cpuausführen" data-action="run">Ausführen</button>
+        <button id="cpuschritt" data-action="step">Schritt</button>
+        <button id="cpumikro" data-action="micro">Mikroschritt</button>
+        <button data-action="reset">Zurücksetzen</button>
+      </div>
+      <div class="controls"><label><input id="detail" type="checkbox" checked> Detaildarstellung</label>
+      <label><input id="extended" type="checkbox"> Erweiterte Darstellung</label></div>
+      <div class="controls"><label>Abbruchschranke in s <input id="limit" type="number" min="0.001" step="any" value="5"></label>
+      <button id="setLimit">Setzen</button></div>` : `
+      <h1>Speicheranzeige</h1>
+      <label>Darstellung <select id="format">
+        <option value="0">Zahl mit Vorzeichen</option><option value="1">Zahl ohne Vorzeichen</option>
+        <option value="2">Zahl hexadezimal</option><option value="3">Opcodes anzeigen</option>
+      </select></label>
+      <div class="memory-header" aria-hidden="true"><span>Adresse</span><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
+      <div id="memory" tabindex="0" aria-label="Speicherinhalt"><div id="space"><div id="rows"></div></div></div>
+      <div class="controls"><label>Adresse: <input id="address" type="number" min="0" max="65535"></label>
+      <label>Wert: <input id="value" type="number" min="-32768" max="65535"></label>
+      <button id="write">Speichern</button></div>`;
+    return `<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource}; script-src 'nonce-${nonce}';">
+      <link rel="stylesheet" href="${css}"></head><body>${content}
+      ${kind === 'cpu' ? `<script nonce="${nonce}" src="${drawing}"></script>` : ''}
+      <script nonce="${nonce}" src="${script}"></script></body></html>`;
+  }
+  function open(kind) {
+    let panel = panels.get(kind);
+    if (panel) {
+      panel.reveal(panel.viewColumn, true);
+      return;
+    }
+    panel = vscode.window.createWebviewPanel(`minimaschine.${kind}`, kind === 'cpu' ? 'Minimaschine: CPU' : 'Minimaschine: Speicher', { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true }, {
+      enableScripts: true,
+      localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'media'), vscode.Uri.joinPath(context.extensionUri, 'vendor', 'minimaschine')]
+    });
+    panels.set(kind, panel);
+    panel.webview.html = html(panel.webview, kind);
+    panel.onDidDispose(() => panels.delete(kind));
+    panel.webview.onDidReceiveMessage(async message => {
+      const actions = kind === 'cpu' ? ['state', 'run', 'step', 'micro', 'reset', 'detail', 'extended', 'limit'] : ['state', 'format', 'write'];
+      if (!message || !actions.includes(message.type)) {
+        report(new Error('Ungültige Ansichtsaktion'));
+        return;
+      }
+      try {
+        const result = await send(message);
+        if (result.runtimeError) report(new Error(result.runtimeError));
+      } catch (error) { report(error); }
+    });
+  }
+  function register(command, fn) {
+    context.subscriptions.push(vscode.commands.registerCommand(`minimaschine.${command}`, fn));
+  }
+  register('cpu', () => open('cpu'));
+  register('memory', () => open('memory'));
+  for (const [command, action] of Object.entries({
+    assemble: { type: 'assemble', keep: false },
+    assembleKeep: { type: 'assemble', keep: true },
+    translate: { type: 'translate', showOnly: false },
+    showAssembler: { type: 'translate', showOnly: true }
+  })) {
+    register(command, async () => {
+      const editor = vscode.window.activeTextEditor;
+      if (!editor || editor.document.languageId !== 'minimaschine' || !editor.document.fileName.toLowerCase().endsWith('.mia')) {
+        vscode.window.showErrorMessage('Minimaschine: Bitte eine .mia-Datei im Editor öffnen und aktivieren.');
+        return;
+      }
+      const document = editor.document;
+      diagnostics.delete(document.uri);
+      try {
+        const result = await send({ ...action, source: document.getText() });
+        if (result.error) {
+          const error = result.error;
+          if (!error.generated) {
+            const line = Math.max(0, Math.min(document.lineCount - 1, error.line - 1));
+            const column = Math.max(0, Math.min(document.lineAt(line).text.length, error.column - 1));
+            const position = new vscode.Position(line, column);
+            diagnostics.set(document.uri, [new vscode.Diagnostic(new vscode.Range(position, position), error.message, vscode.DiagnosticSeverity.Error)]);
+            editor.selection = new vscode.Selection(position, position);
+            editor.revealRange(new vscode.Range(position, position));
+          }
+          report(new Error(`${error.generated ? 'Generierter Assembler: ' : ''}${error.message} (Zeile ${error.line}, Position ${error.column})`));
+        } else if (action.showOnly) {
+          const output = await vscode.workspace.openTextDocument({ language: 'minimaschine', content: result.text });
+          await vscode.window.showTextDocument(output, { preview: false });
+        } else {
+          open('cpu');
+          open('memory');
+          vscode.window.showInformationMessage('Minimaschine: Programm geladen.');
+        }
+      } catch (error) { report(error); }
+    });
+  }
+  context.subscriptions.push(diagnostics, { dispose() { disposing = true; worker.terminate(); for (const panel of panels.values()) panel.dispose(); } });
+}
+
+module.exports = { activate };

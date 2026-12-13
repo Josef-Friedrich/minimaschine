@@ -1,0 +1,24 @@
+body {
+  color: var(--vscode-foreground);
+  font-family: var(--vscode-font-family);
+  padding: 0 12px 12px;
+}
+canvas { max-width: 100%; height: auto; }
+button, input, select {
+  color: var(--vscode-input-foreground);
+  background: var(--vscode-input-background);
+  border: 1px solid var(--vscode-input-border, transparent);
+  padding: 4px;
+}
+button { cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+input[type="number"] { width: 90px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; }
+#memory { height: min(60vh, 500px); min-height: 150px; overflow: auto; border: 1px solid var(--vscode-panel-border); }
+#space { position: relative; min-width: 760px; }
+#rows { position: absolute; top: 0; left: 0; width: 100%; }
+.memory-row { display: grid; grid-template-columns: repeat(11, minmax(65px, 1fr)); height: 24px; align-items: center; font-family: var(--vscode-editor-font-family, monospace); text-align: right; }
+.memory-row span { padding: 0 6px; overflow: hidden; }
+.row-label { background: var(--vscode-editor-inactiveSelectionBackground); font-weight: bold; }
+.memory-header { display: grid; grid-template-columns: repeat(11, minmax(65px, 1fr)); min-width: 760px; text-align: right; margin-top: 12px; }
+.memory-header span { padding: 0 6px; }
