@@ -1,5 +1,4 @@
-import { test, type TestContext } from 'node:test'
-import * as assert from 'node:assert/strict'
+import { afterEach, describe, expect, it } from 'vitest'
 import { Worker } from 'node:worker_threads'
 
 type WorkerRequest =
@@ -29,10 +28,16 @@ type PendingRequest = {
   reject: (error: Error) => void
 }
 
-function machine(
-  t: TestContext
-): (message: WorkerRequest) => Promise<WorkerResult> {
+const workers = new Set<Worker>()
+
+afterEach(async (): Promise<void> => {
+  await Promise.all([...workers].map((worker: Worker) => worker.terminate()))
+  workers.clear()
+})
+
+function machine(): (message: WorkerRequest) => Promise<WorkerResult> {
   const worker = new Worker(new URL('../src/worker.js', import.meta.url))
+  workers.add(worker)
   let id = 0
   const pending = new Map<number, PendingRequest>()
   worker.on('message', (message: WorkerResponse): void => {
@@ -47,7 +52,6 @@ function machine(
     for (const request of pending.values()) request.reject(error)
     pending.clear()
   })
-  t.after((): Promise<number> => worker.terminate())
   return (message: WorkerRequest): Promise<WorkerResult> =>
     new Promise<WorkerResult>(
       (
@@ -61,128 +65,137 @@ function machine(
     )
 }
 
-test('Assemblieren löscht oder erhält den übrigen Speicher', async (t: TestContext): Promise<void> => {
-  const send = machine(t)
-  await send({ type: 'write', address: 100, value: 42 })
-  let result = await send({
-    type: 'assemble',
-    source: 'LOADI 7\nSTORE 20\nHALT\n',
-    keep: true
-  })
-  assert.equal(result.error, undefined)
-  assert.equal(result.state.memory[100], 42)
-  assert.deepEqual(result.state.memory.slice(0, 6), [532, 7, 277, 20, 99, 0])
-  result = await send({ type: 'assemble', source: 'HALT\n', keep: false })
-  assert.equal(result.state.memory[100], 0)
-  assert.equal(result.state.memory[65535], -1)
-})
+describe('Maschinenprozess', (): void => {
+  describe('Assemblieren und Übersetzen', (): void => {
+    it('löscht oder erhält den übrigen Speicher beim Assemblieren', async (): Promise<void> => {
+      const send = machine()
+      await send({ type: 'write', address: 100, value: 42 })
+      let result = await send({
+        type: 'assemble',
+        source: 'LOADI 7\nSTORE 20\nHALT\n',
+        keep: true
+      })
+      expect(result.error).toBeUndefined()
+      expect(result.state.memory[100]).toBe(42)
+      expect(result.state.memory.slice(0, 6)).toEqual([532, 7, 277, 20, 99, 0])
+      result = await send({ type: 'assemble', source: 'HALT\n', keep: false })
+      expect(result.state.memory[100]).toBe(0)
+      expect(result.state.memory[65535]).toBe(-1)
+    })
 
-test('Pseudocode anzeigen verändert den Speicher nicht; Übersetzen lädt das Programm', async (t: TestContext): Promise<void> => {
-  const send = machine(t)
-  const source = 'programm Test\nvar x: GANZZAHL\nx = 7\nendeprogramm\n'
-  await send({ type: 'write', address: 100, value: 42 })
-  const preview = await send({ type: 'translate', source, showOnly: true })
-  assert.equal(preview.error, undefined)
-  assert.ok(preview.text)
-  assert.match(preview.text, /LOADI\s+7/)
-  assert.equal(preview.state.memory[100], 42)
-  const loaded = await send({ type: 'translate', source, showOnly: false })
-  assert.equal(loaded.error, undefined)
-  assert.equal(loaded.state.memory[100], 0)
-  const result = await send({ type: 'run' })
-  assert.equal(result.state.memory[6], 7)
-  assert.equal(result.state.enabled, false)
-})
+    it('zeigt Pseudocode ohne Speicheränderung und lädt Übersetzungen', async (): Promise<void> => {
+      const send = machine()
+      const source = 'programm Test\nvar x: GANZZAHL\nx = 7\nendeprogramm\n'
+      await send({ type: 'write', address: 100, value: 42 })
+      const preview = await send({ type: 'translate', source, showOnly: true })
+      expect(preview.error).toBeUndefined()
+      expect(preview.text).toBeTruthy()
+      expect(preview.text).toMatch(/LOADI\s+7/)
+      expect(preview.state.memory[100]).toBe(42)
+      const loaded = await send({ type: 'translate', source, showOnly: false })
+      expect(loaded.error).toBeUndefined()
+      expect(loaded.state.memory[100]).toBe(0)
+      const result = await send({ type: 'run' })
+      expect(result.state.memory[6]).toBe(7)
+      expect(result.state.enabled).toBe(false)
+    })
 
-test('Schritt, Mikroschritt, Speicheränderung und Darstellungsmodus verwenden denselben Zustand', async (t: TestContext): Promise<void> => {
-  const send = machine(t)
-  await send({
-    type: 'assemble',
-    source: 'LOADI 7\nSTORE 20\nHALT\n',
-    keep: false
+    it('meldet ungültige Eingaben mit Zeilen- und Spaltenangaben', async (): Promise<void> => {
+      const send = machine()
+      const invalid = await send({
+        type: 'assemble',
+        source: 'HALT\nQUATSCH\n',
+        keep: false
+      })
+      expect(invalid.error).toBeTruthy()
+      expect(invalid.error?.message).toMatch(/gültiger Befehl/)
+      expect(invalid.error?.line).toBe(2)
+      expect(Number.isInteger(invalid.error?.column)).toBe(true)
+      const badData = await send({
+        type: 'assemble',
+        source: 'WORD ?\n',
+        keep: false
+      })
+      expect(badData.error).toBeTruthy()
+      expect(badData.error?.message).toMatch(/Zahl erwartet/)
+      const translated = await send({
+        type: 'translate',
+        source: 'programm Test\nendeprogramm\n// Kommentar ohne Zeilenumbruch',
+        showOnly: true
+      })
+      expect(translated.error).toBeUndefined()
+      expect(translated.text).toBeTruthy()
+      expect(translated.text).toMatch(/HALT/)
+    })
   })
-  const micro = await send({ type: 'micro' })
-  assert.ok(micro.state.display)
-  assert.notEqual(micro.state.display[20], '')
-  const step = await send({ type: 'step' })
-  assert.ok(step.state.display)
-  assert.equal(step.state.display[5], '7')
-  const stored = await send({ type: 'step' })
-  assert.equal(stored.state.memory[20], 7)
-  const formatted = await send({ type: 'format', value: 2 })
-  assert.equal(formatted.state.format, 2)
-  const write = await send({ type: 'write', address: 20, value: 65535 })
-  assert.equal(write.state.memory[20], -1)
-  await assert.rejects(
-    send({ type: 'write', address: 65536, value: 0 }),
-    /Adresse/
-  )
-})
 
-test('Fehler und Endlosprogramme werden gemeldet', async (t: TestContext): Promise<void> => {
-  const send = machine(t)
-  const invalid = await send({
-    type: 'assemble',
-    source: 'HALT\nQUATSCH\n',
-    keep: false
-  })
-  assert.ok(invalid.error)
-  assert.match(invalid.error.message, /gültiger Befehl/)
-  assert.equal(invalid.error.line, 2)
-  assert.ok(Number.isInteger(invalid.error.column))
-  const badData = await send({
-    type: 'assemble',
-    source: 'WORD ?\n',
-    keep: false
-  })
-  assert.ok(badData.error)
-  assert.match(badData.error.message, /Zahl erwartet/)
-  const translated = await send({
-    type: 'translate',
-    source: 'programm Test\nendeprogramm\n// Kommentar ohne Zeilenumbruch',
-    showOnly: true
-  })
-  assert.equal(translated.error, undefined)
-  assert.ok(translated.text)
-  assert.match(translated.text, /HALT/)
-  await send({ type: 'assemble', source: 'JMP 0\n', keep: false })
-  await send({ type: 'limit', value: 0.01 })
-  const stopped = await send({ type: 'run' })
-  assert.ok(stopped.runtimeError)
-  assert.match(stopped.runtimeError, /Zeitüberschreitung/)
-})
+  describe('Ausführung und Darstellung', (): void => {
+    it('verwendet für Schritte, Speicheränderungen und Darstellung denselben Zustand', async (): Promise<void> => {
+      const send = machine()
+      await send({
+        type: 'assemble',
+        source: 'LOADI 7\nSTORE 20\nHALT\n',
+        keep: false
+      })
+      const micro = await send({ type: 'micro' })
+      expect(micro.state.display).toBeTruthy()
+      expect(micro.state.display?.[20]).not.toBe('')
+      const step = await send({ type: 'step' })
+      expect(step.state.display).toBeTruthy()
+      expect(step.state.display?.[5]).toBe('7')
+      const stored = await send({ type: 'step' })
+      expect(stored.state.memory[20]).toBe(7)
+      const formatted = await send({ type: 'format', value: 2 })
+      expect(formatted.state.format).toBe(2)
+      const write = await send({ type: 'write', address: 20, value: 65535 })
+      expect(write.state.memory[20]).toBe(-1)
+      await expect(
+        send({ type: 'write', address: 65536, value: 0 })
+      ).rejects.toThrow(/Adresse/)
+    })
 
-test('Erweiterter Modus unterstützt Stack-Adressierung im Mikroschritt', async (t: TestContext): Promise<void> => {
-  const send = machine(t)
-  await send({ type: 'extended', value: true })
-  const invalid = await send({
-    type: 'translate',
-    source: 'ungültig',
-    showOnly: true
-  })
-  assert.ok(invalid.error)
-  assert.match(invalid.error.message, /programm/)
-  assert.equal(invalid.error.line, 1)
-  assert.ok(Number.isInteger(invalid.error.column))
-  const assembled = await send({
-    type: 'assemble',
-    source: 'LOAD 0(SP)\nHALT\n',
-    keep: false
-  })
-  assert.equal(assembled.error, undefined)
-  await send({ type: 'micro' })
-  const result = await send({ type: 'micro' })
-  assert.equal(result.state.extended, true)
-})
+    it('meldet Laufzeitüberschreitungen bei Endlosprogrammen', async (): Promise<void> => {
+      const send = machine()
+      await send({ type: 'assemble', source: 'JMP 0\n', keep: false })
+      await send({ type: 'limit', value: 0.01 })
+      const stopped = await send({ type: 'run' })
+      expect(stopped.runtimeError).toBeTruthy()
+      expect(stopped.runtimeError).toMatch(/Zeitüberschreitung/)
+    })
 
-test('Umschalten der CPU am Befehlsanfang führt keinen Befehl aus', async (t: TestContext): Promise<void> => {
-  const send = machine(t)
-  await send({ type: 'assemble', source: 'LOADI 7\nHALT\n', keep: false })
-  const switched = await send({ type: 'detail', value: false })
-  assert.ok(switched.state.display)
-  assert.equal(switched.state.display[5], '0')
-  assert.equal(switched.state.display[13], '0')
-  const stepped = await send({ type: 'step' })
-  assert.ok(stepped.state.display)
-  assert.equal(stepped.state.display[5], '7')
+    it('unterstützt Stack-Adressierung im erweiterten Mikroschrittmodus', async (): Promise<void> => {
+      const send = machine()
+      await send({ type: 'extended', value: true })
+      const invalid = await send({
+        type: 'translate',
+        source: 'ungültig',
+        showOnly: true
+      })
+      expect(invalid.error).toBeTruthy()
+      expect(invalid.error?.message).toMatch(/programm/)
+      expect(invalid.error?.line).toBe(1)
+      expect(Number.isInteger(invalid.error?.column)).toBe(true)
+      const assembled = await send({
+        type: 'assemble',
+        source: 'LOAD 0(SP)\nHALT\n',
+        keep: false
+      })
+      expect(assembled.error).toBeUndefined()
+      await send({ type: 'micro' })
+      const result = await send({ type: 'micro' })
+      expect(result.state.extended).toBe(true)
+    })
+
+    it('wechselt die CPU-Darstellung am Befehlsanfang ohne Befehlsausführung', async (): Promise<void> => {
+      const send = machine()
+      await send({ type: 'assemble', source: 'LOADI 7\nHALT\n', keep: false })
+      const switched = await send({ type: 'detail', value: false })
+      expect(switched.state.display).toBeTruthy()
+      expect(switched.state.display?.[5]).toBe('0')
+      expect(switched.state.display?.[13]).toBe('0')
+      const stepped = await send({ type: 'step' })
+      expect(stepped.state.display).toBeTruthy()
+      expect(stepped.state.display?.[5]).toBe('7')
+    })
+  })
 })
