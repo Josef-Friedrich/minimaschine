@@ -5,7 +5,10 @@
       "name": "Minimaschine-Erweiterung starten",
       "type": "extensionHost",
       "request": "launch",
-      "args": ["--extensionDevelopmentPath=${workspaceFolder}"]
+      "args": [
+        "--extensionDevelopmentPath=${workspaceFolder}",
+        "${workspaceFolder}/resources/examples"
+      ]
     }
   ]
 }
