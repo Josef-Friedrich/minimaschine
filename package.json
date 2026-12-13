@@ -1,25 +1,32 @@
 {
   "name": "minimaschine",
   "displayName": "Minimaschine",
-  "description": "Minimaschine in Visual Studio Code",
   "version": "0.1.0",
-  "publisher": "Josef-Friedrich",
+  "description": "Minimaschine in Visual Studio Code",
+  "categories": [
+    "Education",
+    "Programming Languages"
+  ],
   "license": "GPL-3.0-only",
   "repository": {
     "type": "git",
     "url": "https://github.com/Josef-Friedrich/minimaschine-vscode-extension.git"
   },
-  "engines": {
-    "vscode": "^1.85.0"
-  },
-  "categories": [
-    "Education",
-    "Programming Languages"
-  ],
+  "publisher": "Josef-Friedrich",
   "main": "./dist/src/extension.js",
-  "activationEvents": [
-    "onLanguage:minimaschine"
-  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.host.json && tsc -p tsconfig.browser.json && tsc -p tsconfig.vendor.json",
+    "vscode:prepublish": "npm run build",
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "check": "npm run build",
+    "format": "oxfmt --write ."
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/vscode": "^1.150.0",
+    "oxfmt": "^0.82.0",
+    "typescript": "^5.9.3"
+  },
   "contributes": {
     "languages": [
       {
@@ -59,15 +66,10 @@
       }
     ]
   },
-  "scripts": {
-    "build": "tsc -p tsconfig.host.json && tsc -p tsconfig.browser.json && tsc -p tsconfig.vendor.json",
-    "vscode:prepublish": "npm run build",
-    "test": "npm run build && node --test dist/test/*.test.js",
-    "check": "npm run build"
-  },
-  "devDependencies": {
-    "@types/node": "^22.20.8",
-    "@types/vscode": "^1.150.0",
-    "typescript": "^5.9.3"
+  "activationEvents": [
+    "onLanguage:minimaschine"
+  ],
+  "engines": {
+    "vscode": "^1.85.0"
   }
 }

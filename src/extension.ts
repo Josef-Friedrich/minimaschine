@@ -1,84 +1,119 @@
-'use strict';
-export {};
+'use strict'
+export {}
 
-import * as vscode from 'vscode';
-import * as path from 'node:path';
-import { randomBytes } from 'node:crypto';
-import { Worker } from 'node:worker_threads';
+import * as vscode from 'vscode'
+import * as path from 'node:path'
+import { randomBytes } from 'node:crypto'
+import { Worker } from 'node:worker_threads'
 
-type PanelKind = 'cpu' | 'memory';
-type WorkerRequest = { type: string; [key: string]: unknown };
-type MachineError = { message: string; line: number; column: number; generated?: boolean };
+type PanelKind = 'cpu' | 'memory'
+type WorkerRequest = { type: string; [key: string]: unknown }
+type MachineError = {
+  message: string
+  line: number
+  column: number
+  generated?: boolean
+}
 type MachineState = {
-  memory: number[];
-  display?: unknown[];
-  enabled: boolean;
-  detailed: boolean;
-  extended: boolean;
-  format: number;
-  seconds: number;
-  opcodes: string[];
-};
+  memory: number[]
+  display?: unknown[]
+  enabled: boolean
+  detailed: boolean
+  extended: boolean
+  format: number
+  seconds: number
+  opcodes: string[]
+}
 type WorkerResult = {
-  state?: MachineState;
-  error?: MachineError;
-  text?: string;
-  runtimeError?: string;
-};
-type WorkerMessage = { id: number; result?: WorkerResult; error?: string; state?: MachineState };
-type PendingRequest = { resolve: (result: WorkerResult) => void; reject: (error: Error) => void };
-type CommandHandler = (...args: unknown[]) => unknown;
+  state?: MachineState
+  error?: MachineError
+  text?: string
+  runtimeError?: string
+}
+type WorkerMessage = {
+  id: number
+  result?: WorkerResult
+  error?: string
+  state?: MachineState
+}
+type PendingRequest = {
+  resolve: (result: WorkerResult) => void
+  reject: (error: Error) => void
+}
+type CommandHandler = (...args: unknown[]) => unknown
 
 function activate(context: vscode.ExtensionContext): void {
-  const worker = new Worker(path.join(__dirname, 'worker.js'));
-  const pending = new Map<number, PendingRequest>();
-  const panels = new Map<PanelKind, vscode.WebviewPanel>();
-  const diagnostics = vscode.languages.createDiagnosticCollection('minimaschine');
-  let nextId = 0;
-  let workerFailure: Error | undefined;
-  let disposing = false;
+  const worker = new Worker(path.join(__dirname, 'worker.js'))
+  const pending = new Map<number, PendingRequest>()
+  const panels = new Map<PanelKind, vscode.WebviewPanel>()
+  const diagnostics =
+    vscode.languages.createDiagnosticCollection('minimaschine')
+  let nextId = 0
+  let workerFailure: Error | undefined
+  let disposing = false
 
   function failWorker(error: unknown): void {
-    if (workerFailure) return;
-    workerFailure = error instanceof Error ? error : new Error(String(error));
-    for (const { reject } of pending.values()) reject(workerFailure);
-    pending.clear();
-    vscode.window.showErrorMessage(`Minimaschine: Maschinenprozess beendet: ${workerFailure.message}`);
+    if (workerFailure) return
+    workerFailure = error instanceof Error ? error : new Error(String(error))
+    for (const { reject } of pending.values()) reject(workerFailure)
+    pending.clear()
+    vscode.window.showErrorMessage(
+      `Minimaschine: Maschinenprozess beendet: ${workerFailure.message}`
+    )
   }
-  worker.on('error', failWorker);
+  worker.on('error', failWorker)
   worker.on('exit', (code: number): void => {
-    if (!disposing) failWorker(new Error(`Exit-Code ${code}`));
-  });
+    if (!disposing) failWorker(new Error(`Exit-Code ${code}`))
+  })
   worker.on('message', (message: WorkerMessage): void => {
-    const request = pending.get(message.id);
-    if (!request) return;
-    pending.delete(message.id);
-    const state = message.result?.state || message.state;
-    if (state) for (const panel of panels.values()) panel.webview.postMessage({ type: 'state', state });
-    if (message.error) request.reject(new Error(message.error));
-    else if (message.result) request.resolve(message.result);
-    else request.reject(new Error('Ungültige Antwort des Maschinenprozesses'));
-  });
+    const request = pending.get(message.id)
+    if (!request) return
+    pending.delete(message.id)
+    const state = message.result?.state || message.state
+    if (state)
+      for (const panel of panels.values())
+        panel.webview.postMessage({ type: 'state', state })
+    if (message.error) request.reject(new Error(message.error))
+    else if (message.result) request.resolve(message.result)
+    else request.reject(new Error('Ungültige Antwort des Maschinenprozesses'))
+  })
   function send(message: WorkerRequest): Promise<WorkerResult> {
-    if (workerFailure) return Promise.reject(workerFailure);
-    return new Promise<WorkerResult>((resolve: (result: WorkerResult) => void, reject: (error: Error) => void): void => {
-      const id = ++nextId;
-      pending.set(id, { resolve, reject });
-      worker.postMessage({ ...message, id });
-    });
+    if (workerFailure) return Promise.reject(workerFailure)
+    return new Promise<WorkerResult>(
+      (
+        resolve: (result: WorkerResult) => void,
+        reject: (error: Error) => void
+      ): void => {
+        const id = ++nextId
+        pending.set(id, { resolve, reject })
+        worker.postMessage({ ...message, id })
+      }
+    )
   }
   function report(error: unknown): void {
-    vscode.window.showErrorMessage(`Minimaschine: ${error instanceof Error ? error.message : String(error)}`);
+    vscode.window.showErrorMessage(
+      `Minimaschine: ${error instanceof Error ? error.message : String(error)}`
+    )
   }
   function resource(webview: vscode.Webview, ...parts: string[]): vscode.Uri {
-    return webview.asWebviewUri(vscode.Uri.joinPath(context.extensionUri, ...parts));
+    return webview.asWebviewUri(
+      vscode.Uri.joinPath(context.extensionUri, ...parts)
+    )
   }
   function html(webview: vscode.Webview, kind: PanelKind): string {
-    const css = resource(webview, 'media', 'style.css');
-    const script = resource(webview, 'dist', 'media', `${kind}.js`);
-    const drawing = resource(webview, 'dist', 'vendor', 'minimaschine', 'CpuBilder.js');
-    const nonce = randomBytes(16).toString('base64');
-    const content = kind === 'cpu' ? `
+    const css = resource(webview, 'media', 'style.css')
+    const script = resource(webview, 'dist', 'media', `${kind}.js`)
+    const drawing = resource(
+      webview,
+      'dist',
+      'vendor',
+      'minimaschine',
+      'CpuBilder.js'
+    )
+    const nonce = randomBytes(16).toString('base64')
+    const content =
+      kind === 'cpu'
+        ? `
       <h1>CPU-Darstellung</h1>
       <canvas id="cpubild" width="600" height="400" aria-label="CPU-Darstellung"></canvas>
       <div class="controls">
@@ -90,7 +125,8 @@ function activate(context: vscode.ExtensionContext): void {
       <div class="controls"><label><input id="detail" type="checkbox" checked> Detaildarstellung</label>
       <label><input id="extended" type="checkbox"> Erweiterte Darstellung</label></div>
       <div class="controls"><label>Abbruchschranke in s <input id="limit" type="number" min="0.001" step="any" value="5"></label>
-      <button id="setLimit">Setzen</button></div>` : `
+      <button id="setLimit">Setzen</button></div>`
+        : `
       <h1>Speicheranzeige</h1>
       <label>Darstellung <select id="format">
         <option value="0">Zahl mit Vorzeichen</option><option value="1">Zahl ohne Vorzeichen</option>
@@ -100,84 +136,152 @@ function activate(context: vscode.ExtensionContext): void {
       <div id="memory" tabindex="0" aria-label="Speicherinhalt"><div id="space"><div id="rows"></div></div></div>
       <div class="controls"><label>Adresse: <input id="address" type="number" min="0" max="65535"></label>
       <label>Wert: <input id="value" type="number" min="-32768" max="65535"></label>
-      <button id="write">Speichern</button></div>`;
+      <button id="write">Speichern</button></div>`
     return `<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1">
       <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource}; script-src 'nonce-${nonce}';">
       <link rel="stylesheet" href="${css}"></head><body>${content}
       ${kind === 'cpu' ? `<script nonce="${nonce}" src="${drawing}"></script>` : ''}
-      <script nonce="${nonce}" src="${script}"></script></body></html>`;
+      <script nonce="${nonce}" src="${script}"></script></body></html>`
   }
   function open(kind: PanelKind): void {
-    let panel = panels.get(kind);
+    let panel = panels.get(kind)
     if (panel) {
-      panel.reveal(panel.viewColumn, true);
-      return;
+      panel.reveal(panel.viewColumn, true)
+      return
     }
-    panel = vscode.window.createWebviewPanel(`minimaschine.${kind}`, kind === 'cpu' ? 'Minimaschine: CPU' : 'Minimaschine: Speicher', { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true }, {
-      enableScripts: true,
-      localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'dist', 'media'), vscode.Uri.joinPath(context.extensionUri, 'dist', 'vendor', 'minimaschine')]
-    });
-    panels.set(kind, panel);
-    panel.webview.html = html(panel.webview, kind);
-    panel.onDidDispose((): void => { panels.delete(kind); });
-    panel.webview.onDidReceiveMessage(async (message: WorkerRequest): Promise<void> => {
-      const actions = kind === 'cpu' ? ['state', 'run', 'step', 'micro', 'reset', 'detail', 'extended', 'limit'] : ['state', 'format', 'write'];
-      if (!message || !actions.includes(message.type)) {
-        report(new Error('Ungültige Ansichtsaktion'));
-        return;
+    panel = vscode.window.createWebviewPanel(
+      `minimaschine.${kind}`,
+      kind === 'cpu' ? 'Minimaschine: CPU' : 'Minimaschine: Speicher',
+      { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true },
+      {
+        enableScripts: true,
+        localResourceRoots: [
+          vscode.Uri.joinPath(context.extensionUri, 'dist', 'media'),
+          vscode.Uri.joinPath(
+            context.extensionUri,
+            'dist',
+            'vendor',
+            'minimaschine'
+          )
+        ]
       }
-      try {
-        const result = await send(message);
-        if (result.runtimeError) report(new Error(result.runtimeError));
-      } catch (error: unknown) { report(error); }
-    });
+    )
+    panels.set(kind, panel)
+    panel.webview.html = html(panel.webview, kind)
+    panel.onDidDispose((): void => {
+      panels.delete(kind)
+    })
+    panel.webview.onDidReceiveMessage(
+      async (message: WorkerRequest): Promise<void> => {
+        const actions =
+          kind === 'cpu'
+            ? [
+                'state',
+                'run',
+                'step',
+                'micro',
+                'reset',
+                'detail',
+                'extended',
+                'limit'
+              ]
+            : ['state', 'format', 'write']
+        if (!message || !actions.includes(message.type)) {
+          report(new Error('Ungültige Ansichtsaktion'))
+          return
+        }
+        try {
+          const result = await send(message)
+          if (result.runtimeError) report(new Error(result.runtimeError))
+        } catch (error: unknown) {
+          report(error)
+        }
+      }
+    )
   }
   function register(command: string, fn: CommandHandler): void {
-    context.subscriptions.push(vscode.commands.registerCommand(`minimaschine.${command}`, fn));
+    context.subscriptions.push(
+      vscode.commands.registerCommand(`minimaschine.${command}`, fn)
+    )
   }
-  register('cpu', (): void => open('cpu'));
-  register('memory', (): void => open('memory'));
+  register('cpu', (): void => open('cpu'))
+  register('memory', (): void => open('memory'))
   const actions: Record<string, WorkerRequest> = {
     assemble: { type: 'assemble', keep: false },
     assembleKeep: { type: 'assemble', keep: true },
     translate: { type: 'translate', showOnly: false },
     showAssembler: { type: 'translate', showOnly: true }
-  };
+  }
   for (const [command, action] of Object.entries(actions)) {
     register(command, async (): Promise<void> => {
-      const editor = vscode.window.activeTextEditor;
-      if (!editor || editor.document.languageId !== 'minimaschine' || !editor.document.fileName.toLowerCase().endsWith('.mia')) {
-        vscode.window.showErrorMessage('Minimaschine: Bitte eine .mia-Datei im Editor öffnen und aktivieren.');
-        return;
+      const editor = vscode.window.activeTextEditor
+      if (
+        !editor ||
+        editor.document.languageId !== 'minimaschine' ||
+        !editor.document.fileName.toLowerCase().endsWith('.mia')
+      ) {
+        vscode.window.showErrorMessage(
+          'Minimaschine: Bitte eine .mia-Datei im Editor öffnen und aktivieren.'
+        )
+        return
       }
-      const document = editor.document;
-      diagnostics.delete(document.uri);
+      const document = editor.document
+      diagnostics.delete(document.uri)
       try {
-        const result = await send({ ...action, source: document.getText() });
+        const result = await send({ ...action, source: document.getText() })
         if (result.error) {
-          const error = result.error;
+          const error = result.error
           if (!error.generated) {
-            const line = Math.max(0, Math.min(document.lineCount - 1, error.line - 1));
-            const column = Math.max(0, Math.min(document.lineAt(line).text.length, error.column - 1));
-            const position = new vscode.Position(line, column);
-            diagnostics.set(document.uri, [new vscode.Diagnostic(new vscode.Range(position, position), error.message, vscode.DiagnosticSeverity.Error)]);
-            editor.selection = new vscode.Selection(position, position);
-            editor.revealRange(new vscode.Range(position, position));
+            const line = Math.max(
+              0,
+              Math.min(document.lineCount - 1, error.line - 1)
+            )
+            const column = Math.max(
+              0,
+              Math.min(document.lineAt(line).text.length, error.column - 1)
+            )
+            const position = new vscode.Position(line, column)
+            diagnostics.set(document.uri, [
+              new vscode.Diagnostic(
+                new vscode.Range(position, position),
+                error.message,
+                vscode.DiagnosticSeverity.Error
+              )
+            ])
+            editor.selection = new vscode.Selection(position, position)
+            editor.revealRange(new vscode.Range(position, position))
           }
-          report(new Error(`${error.generated ? 'Generierter Assembler: ' : ''}${error.message} (Zeile ${error.line}, Position ${error.column})`));
+          report(
+            new Error(
+              `${error.generated ? 'Generierter Assembler: ' : ''}${error.message} (Zeile ${error.line}, Position ${error.column})`
+            )
+          )
         } else if (action.showOnly) {
-          const output = await vscode.workspace.openTextDocument({ language: 'minimaschine', content: result.text ?? '' });
-          await vscode.window.showTextDocument(output, { preview: false });
+          const output = await vscode.workspace.openTextDocument({
+            language: 'minimaschine',
+            content: result.text ?? ''
+          })
+          await vscode.window.showTextDocument(output, { preview: false })
         } else {
-          open('cpu');
-          open('memory');
-          vscode.window.showInformationMessage('Minimaschine: Programm geladen.');
+          open('cpu')
+          open('memory')
+          vscode.window.showInformationMessage(
+            'Minimaschine: Programm geladen.'
+          )
         }
-      } catch (error: unknown) { report(error); }
-    });
+      } catch (error: unknown) {
+        report(error)
+      }
+    })
   }
-  context.subscriptions.push(diagnostics, { dispose(): void { disposing = true; worker.terminate(); for (const panel of panels.values()) panel.dispose(); } });
+  context.subscriptions.push(diagnostics, {
+    dispose(): void {
+      disposing = true
+      worker.terminate()
+      for (const panel of panels.values()) panel.dispose()
+    }
+  })
 }
 
-module.exports = { activate };
+module.exports = { activate }
