@@ -1,7 +1,7 @@
 // Minimaschine, copyright (c) 2026 Albert Wiedemann
 //
 
-class FehlerVerwaltung {
+export class FehlerVerwaltung {
   declare meldungen: string[]
   declare positionen: number[]
   declare zeilen: number[]

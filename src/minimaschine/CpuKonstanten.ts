@@ -1,7 +1,7 @@
 // Minimaschine, copyright (c) 2026 Albert Wiedemann
 //
 
-const CpuBefehle: Record<string, number> = {}
+export const CpuBefehle: Record<string, number> = {}
 CpuBefehle.noop = 0
 CpuBefehle.reset = 1
 CpuBefehle.jsr = 5
@@ -46,7 +46,7 @@ CpuBefehle.not = 56
 CpuBefehle.halt = 99
 CpuBefehle.ill = -1
 
-const CpuAdrArten: Record<string, number> = {}
+export const CpuAdrArten: Record<string, number> = {}
 CpuAdrArten.keineadr = 0
 CpuAdrArten.absadr = 1
 CpuAdrArten.immedadr = 2
@@ -55,7 +55,7 @@ CpuAdrArten.offsetadr = 4
 CpuAdrArten.offsetindadr = 5
 CpuAdrArten.offsetimmedadr = 6
 
-class AssemblerBefehle {
+export class AssemblerBefehle {
   declare befehlstabelle: Map<string, number>
   declare reversetabelle: Map<number, string>
   constructor() {
@@ -262,14 +262,12 @@ class AssemblerBefehle {
     return this.befehlstabelle.get(name)
   }
 
-  MnemonicGeben(op: number): string | undefined {
+  MnemonicGeben(op: number): string {
     if (op == -1) {
       return ''
-    } else if (this.reversetabelle.has(op)) {
-      return this.reversetabelle.get(op)
     } else {
-      return '---'
+      return this.reversetabelle.get(op) ?? '---'
     }
   }
 }
-const assemblerbefehle = new AssemblerBefehle()
+export const assemblerbefehle = new AssemblerBefehle()

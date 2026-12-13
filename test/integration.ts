@@ -1,13 +1,10 @@
-'use strict'
-export {}
-
 import * as assert from 'node:assert/strict'
 import * as fs from 'node:fs/promises'
 import * as os from 'node:os'
 import * as path from 'node:path'
 import * as vscode from 'vscode'
 
-async function run(): Promise<void> {
+export async function run(): Promise<void> {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'minimaschine-test-'))
   const filename = path.join(dir, 'test.mia')
   const original = 'programm Test\nvar x: GANZZAHL\nx = 1\nendeprogramm\n'
@@ -90,5 +87,3 @@ async function run(): Promise<void> {
     await fs.rmdir(dir)
   }
 }
-
-module.exports = { run }

@@ -1,9 +1,5 @@
-'use strict'
-export {}
-
 import { test, type TestContext } from 'node:test'
 import * as assert from 'node:assert/strict'
-import * as path from 'node:path'
 import { Worker } from 'node:worker_threads'
 
 type WorkerRequest =
@@ -36,7 +32,7 @@ type PendingRequest = {
 function machine(
   t: TestContext
 ): (message: WorkerRequest) => Promise<WorkerResult> {
-  const worker = new Worker(path.join(__dirname, '..', 'src', 'worker.js'))
+  const worker = new Worker(new URL('../src/worker.js', import.meta.url))
   let id = 0
   const pending = new Map<number, PendingRequest>()
   worker.on('message', (message: WorkerResponse): void => {

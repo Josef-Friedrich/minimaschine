@@ -1,4 +1,4 @@
-'use strict'
+export {}
 
 const vscodeMemory = acquireVsCodeApi()
 declare function acquireVsCodeApi(): { postMessage(message: unknown): void }

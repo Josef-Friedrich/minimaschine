@@ -1,11 +1,11 @@
 // Minimaschine, copyright (c) 2026 Albert Wiedemann
 //
 
-interface SpeicherBeobachter {
+export interface SpeicherBeobachter {
   SpeicherGeändertMelden(adresse: number): void
 }
 
-class Speicher {
+export class Speicher {
   declare beobachter: SpeicherBeobachter[]
   declare geändert: number
   declare speicher: number[]
@@ -67,4 +67,4 @@ class Speicher {
   }
 }
 
-const derSpeicher = new Speicher()
+export const derSpeicher = new Speicher()

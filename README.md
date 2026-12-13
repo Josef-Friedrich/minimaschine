@@ -36,8 +36,8 @@ endeprogramm
 
 Ein vorhandenes VSIX-Paket über **Erweiterungen: Aus VSIX installieren** installieren. Zum lokalen Ausprobieren das Projekt in VS Code öffnen und mit F5 den Erweiterungsentwicklungs-Host starten. Ein VSIX lässt sich bei installiertem Node.js mit `npx @vscode/vsce package` erstellen.
 
-`npm run build` kompiliert alle TypeScript-Quellen nach `dist/`. `npm test` führt den Build und die Maschinentests aus; `npm run check` prüft den vollständigen Build. Das VSIX wird über `vscode:prepublish` vor dem Paketieren gebaut.
+Die Erweiterung benötigt VS Code ab Version 1.101. `npm run build` kompiliert alle TypeScript-Quellen als ES-Module nach `dist/`. `npm test` führt den Build und die Maschinentests aus; `npm run check` prüft den vollständigen Build. Das VSIX wird über `vscode:prepublish` vor dem Paketieren gebaut.
 
 ## Herkunft und Lizenz
 
-Maschinenkern, Assembler, Pseudocode-Übersetzer und CPU-Zeichnungen unter `vendor/minimaschine/` stammen von [Minimaschine 4.0.1](https://schule.awiedemann.de/Minimaschine/Minimaschine.html), Copyright © 2026 Albert Wiedemann. Der Projektinhaber bestätigt die Erlaubnis des Autors zur Anpassung und Weiterverbreitung unter GPL-3.0-kompatiblen Bedingungen. Die enthaltenen Quellen wurden für Fehlerbehandlung und ausführbare Randfälle angepasst; die Original-Website wird zur Laufzeit nicht benötigt. Der übrige Projektcode steht unter der [GNU GPL Version 3](LICENSE).
+Maschinenkern, Assembler, Pseudocode-Übersetzer und CPU-Zeichnungen unter `src/minimaschine/` stammen von [Minimaschine 4.0.1](https://schule.awiedemann.de/Minimaschine/Minimaschine.html), Copyright © 2026 Albert Wiedemann. Der Projektinhaber bestätigt die Erlaubnis des Autors zur Anpassung und Weiterverbreitung unter GPL-3.0-kompatiblen Bedingungen. Die enthaltenen Quellen wurden für Fehlerbehandlung und ausführbare Randfälle angepasst; die Original-Website wird zur Laufzeit nicht benötigt. Der übrige Projektcode steht unter der [GNU GPL Version 3](LICENSE).

@@ -2,7 +2,11 @@
 // V4.0.1 Fehler in HexZahl
 //
 
-class Scanner {
+import { assemblerbefehle, CpuAdrArten, CpuBefehle } from './CpuKonstanten.js'
+import type { FehlerVerwaltung } from './FehlerVerwaltung.js'
+import type { Speicher } from './Speicher.js'
+
+export class Scanner {
   declare at: number
   declare bezeichner: number
   declare ch: string
@@ -206,7 +210,7 @@ class Scanner {
   }
 }
 
-class Parser {
+export class Parser {
   declare adresse: number
   declare aktToken: number
   declare erweitert: boolean

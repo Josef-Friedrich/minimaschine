@@ -5,6 +5,8 @@
 //  Created by Albert Wiedemann on 12.02.26.
 //
 
+import type { FehlerVerwaltung } from './FehlerVerwaltung.js'
+
 class Codeablage {
   declare adressteile: string[]
   declare befehle: string[]
@@ -941,7 +943,7 @@ class ParserPseudo {
   }
 }
 
-class ParserEinfach extends ParserPseudo {
+export class ParserEinfach extends ParserPseudo {
   declare BlockendeTesten: any
   declare SkipBisZeile: any
   declare aktToken: any
@@ -3986,7 +3988,7 @@ class Zuweisung extends Anweisung {
   }
 }
 
-class ParserErweitert extends ParserPseudo {
+export class ParserErweitert extends ParserPseudo {
   declare BlockendeTesten: any
   declare SkipBisZeile: any
   declare aktTiefe: number

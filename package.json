@@ -13,9 +13,10 @@
     "url": "https://github.com/Josef-Friedrich/minimaschine-vscode-extension.git"
   },
   "publisher": "Josef-Friedrich",
+  "type": "module",
   "main": "./dist/src/extension.js",
   "scripts": {
-    "build": "tsc -p tsconfig.host.json && tsc -p tsconfig.browser.json && tsc -p tsconfig.vendor.json",
+    "build": "tsc -p tsconfig.host.json && tsc -p tsconfig.browser.json",
     "vscode:prepublish": "npm run build",
     "test": "npm run build && node --test dist/test/*.test.js",
     "check": "npm run build",
@@ -70,6 +71,6 @@
     "onLanguage:minimaschine"
   ],
   "engines": {
-    "vscode": "^1.85.0"
+    "vscode": "^1.101.0"
   }
 }

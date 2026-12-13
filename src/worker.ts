@@ -1,9 +1,15 @@
-'use strict'
-export {}
-
 import { parentPort } from 'node:worker_threads'
-import * as fs from 'node:fs'
-import * as path from 'node:path'
+import { Parser, Scanner } from './minimaschine/Assembler.js'
+import {
+  Cpu,
+  CpuDetail,
+  CpuEinfach,
+  MikroSchritte
+} from './minimaschine/CPUs.js'
+import { assemblerbefehle } from './minimaschine/CpuKonstanten.js'
+import { FehlerVerwaltung } from './minimaschine/FehlerVerwaltung.js'
+import { ParserEinfach, ParserErweitert } from './minimaschine/Pseudocode.js'
+import { derSpeicher } from './minimaschine/Speicher.js'
 
 type WorkerRequest =
   | { id: number; type: 'state' }
@@ -36,82 +42,10 @@ type WorkerResult = {
   text?: string
   runtimeError?: string
 }
-type MachineMemory = {
-  speicher: number[]
-  SpeicherLöschen(): void
-  WortSetzen(address: number, value: number): void
-}
-type ErrorManager = {
-  FehlerAufgetreten(): boolean
-  FehlertextMelden(): string
-  FehlerzeileMelden(): number
-  FehlerpositionMelden(): number
-}
-type CPU = {
-  mikroStatus: number
-  pc: { WertGeben(): number }
-  sp: { WertGeben(): number }
-  Registrieren(observer: {
-    Befehlsmeldung(...args: unknown[]): void
-    KnöpfeAktivieren(value: boolean): void
-    Fehlermeldung(text: string): void
-  }): void
-  Ausführen(): void
-  Schritt(): void
-  MikroSchritt(): void
-  ZurückSetzen(): void
-  Übertragen(cpu: CPU): void
-  ErweitertSetzen(value: boolean): void
-  AbbruchSchrankeSetzen(value: number): void
-  Melden(...values: unknown[]): void
-  AnzeigeWiederholen(): void
-  UnsigendSetzen(value: boolean): void
-  HexaSetzen(value: boolean): void
-}
-type AssemblerParser = { Parse(): void }
-type TranslateParser = { Parse(): string }
-type MachineLibrary = {
-  derSpeicher: MachineMemory
-  FehlerVerwaltung: new () => ErrorManager
-  Scanner: new (source: string) => unknown
-  Parser: new (
-    scanner: unknown,
-    memory: MachineMemory,
-    errors: ErrorManager,
-    extended: boolean
-  ) => AssemblerParser
-  ParserEinfach: new (source: string, errors: ErrorManager) => TranslateParser
-  ParserErweitert: new (source: string, errors: ErrorManager) => TranslateParser
-  CpuDetail: new (memory: MachineMemory) => CPU
-  CpuEinfach: new (memory: MachineMemory) => CPU
-  Cpu: { prototype: { Übertragen: (this: CPU, cpu: CPU) => void } }
-  MikroSchritte: { fetch_opcode: number }
-  assemblerbefehle: { MnemonicGeben(opcode: number): string }
-}
-
-const vendor = path.join(__dirname, '..', 'vendor', 'minimaschine')
-const files = [
-  'CpuKonstanten.js',
-  'Speicher.js',
-  'FehlerVerwaltung.js',
-  'Assembler.js',
-  'Pseudocode.js',
-  'CPUs.js'
-]
-const source = files
-  .map((file: string): string =>
-    fs.readFileSync(path.join(vendor, file), 'utf8')
-  )
-  .join('\n')
-const createMachine = new Function(`${source}
-  return { derSpeicher, FehlerVerwaltung, Scanner, Parser, ParserEinfach, ParserErweitert,
-    Cpu, CpuDetail, CpuEinfach, MikroSchritte, assemblerbefehle };
-`) as () => MachineLibrary
-const lib = createMachine()
-const memory = lib.derSpeicher
-const detail = new lib.CpuDetail(memory)
-const simple = new lib.CpuEinfach(memory)
-let cpu = detail
+const memory = derSpeicher
+const detail = new CpuDetail(memory)
+const simple = new CpuEinfach(memory)
+let cpu: CpuDetail | CpuEinfach = detail
 let detailed = true
 let extended = false
 let format = 0
@@ -135,14 +69,21 @@ simple.Registrieren(observer)
 cpu.ZurückSetzen()
 
 function failure(
-  errors: ErrorManager,
-  generated: boolean = false
+  errors: FehlerVerwaltung,
+  generated: boolean = false,
+  absolutePosition: boolean = false
 ): MachineError | undefined {
   if (!errors.FehlerAufgetreten()) return undefined
+  const message = errors.FehlertextMelden()
+  const line = errors.FehlerzeileMelden()
+  const column =
+    errors.FehlerpositionMelden() ?? (absolutePosition ? line : undefined)
+  if (message === undefined || line === undefined || column === undefined)
+    throw new Error('Unvollständige Fehlermeldung der Minimaschine')
   return {
-    message: errors.FehlertextMelden(),
-    line: errors.FehlerzeileMelden(),
-    column: errors.FehlerpositionMelden(),
+    message,
+    line,
+    column,
     generated
   }
 }
@@ -153,8 +94,8 @@ function assemble(
   generated: boolean = false
 ): MachineError | undefined {
   if (clear) memory.SpeicherLöschen()
-  const errors = new lib.FehlerVerwaltung()
-  new lib.Parser(new lib.Scanner(sourceText), memory, errors, extended).Parse()
+  const errors = new FehlerVerwaltung()
+  new Parser(new Scanner(sourceText), memory, errors, extended).Parse()
   const error = failure(errors, generated)
   if (!error) cpu.ZurückSetzen()
   return error
@@ -164,12 +105,12 @@ function translate(sourceText: string): {
   text: string
   error: MachineError | undefined
 } {
-  const errors = new lib.FehlerVerwaltung()
+  const errors = new FehlerVerwaltung()
   const parser = extended
-    ? new lib.ParserErweitert(sourceText, errors)
-    : new lib.ParserEinfach(sourceText, errors)
+    ? new ParserErweitert(sourceText, errors)
+    : new ParserEinfach(sourceText, errors)
   const text = parser.Parse()
-  const error = failure(errors)
+  const error = failure(errors, false, true)
   if (error) {
     const position = error.column ?? error.line
     if (!Number.isInteger(position))
@@ -184,8 +125,7 @@ function translate(sourceText: string): {
 
 function state(): MachineState {
   const opcodes: string[] = []
-  for (let i = 0; i < 256; i++)
-    opcodes.push(lib.assemblerbefehle.MnemonicGeben(i))
+  for (let i = 0; i < 256; i++) opcodes.push(assemblerbefehle.MnemonicGeben(i))
   return {
     memory: memory.speicher.slice(),
     display,
@@ -233,8 +173,11 @@ function handle(message: WorkerRequest): WorkerResult {
         throw new Error('Ungültiger CPU-Modus')
       if (message.value !== detailed) {
         const next = message.value ? detail : simple
-        if (detailed && cpu.mikroStatus === lib.MikroSchritte.fetch_opcode) {
-          lib.Cpu.prototype.Übertragen.call(cpu, next)
+        if (
+          cpu instanceof CpuDetail &&
+          cpu.mikroStatus === MikroSchritte.fetch_opcode
+        ) {
+          Cpu.prototype.Übertragen.call(cpu, next)
         } else {
           cpu.Übertragen(next)
         }

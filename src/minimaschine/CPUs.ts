@@ -1,6 +1,14 @@
 // Minimaschine, copyright (c) 2026 Albert Wiedemann
 //
 
+import {
+  assemblerbefehle,
+  CpuAdrArten,
+  CpuBefehle,
+  type AssemblerBefehle
+} from './CpuKonstanten.js'
+import type { Speicher, SpeicherBeobachter } from './Speicher.js'
+
 interface CpuBeobachter {
   Befehlsmeldung(
     datenWert: string,
@@ -66,7 +74,7 @@ class Register {
   }
 }
 
-abstract class Cpu {
+export abstract class Cpu {
   declare a: Register
   declare adressWert_letzter: string
   declare adresse: number
@@ -655,7 +663,7 @@ abstract class Cpu {
   abstract Schritt(): void
 }
 
-const MikroSchritte: Record<string, number> = {}
+export const MikroSchritte: Record<string, number> = {}
 MikroSchritte.komplett = 0
 MikroSchritte.fetch_opcode = 1
 MikroSchritte.fetch_adressteil = 2
@@ -664,7 +672,7 @@ MikroSchritte.decode = 4
 MikroSchritte.execute_1 = 5
 MikroSchritte.execute_2 = 6
 
-class CpuDetail extends Cpu {
+export class CpuDetail extends Cpu {
   declare mikroStatus: number
   declare op: number
   declare op1: number
@@ -1969,7 +1977,7 @@ class CpuDetail extends Cpu {
   }
 }
 
-class CpuEinfach extends Cpu {
+export class CpuEinfach extends Cpu {
   constructor(s: Speicher) {
     super(s)
   }

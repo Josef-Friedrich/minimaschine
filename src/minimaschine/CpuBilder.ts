@@ -65,7 +65,7 @@ abstract class CpuBild {
   }
 }
 
-class CpuBildDetail extends CpuBild {
+export class CpuBildDetail extends CpuBild {
   declare ac: string
   declare adressWert: string
   declare alu1: string
@@ -626,7 +626,7 @@ class CpuBildDetail extends CpuBild {
   }
 }
 
-class CpuBildEinfach extends CpuBild {
+export class CpuBildEinfach extends CpuBild {
   declare ac: string
   declare ctx: CanvasRenderingContext2D
   declare dataadr: string[]

@@ -1,24 +1,12 @@
-'use strict'
+import { CpuBildDetail, CpuBildEinfach } from '../src/minimaschine/CpuBilder.js'
 
 declare function acquireVsCodeApi(): { postMessage(message: unknown): void }
-declare class CpuBildDetail {
-  erweitert: boolean
-  Befehlsmeldung(...args: unknown[]): void
-  Zeichnen(): void
-  KnöpfeAktivieren(value: boolean): void
-}
-declare class CpuBildEinfach {
-  erweitert: boolean
-  Befehlsmeldung(...args: unknown[]): void
-  Zeichnen(): void
-  KnöpfeAktivieren(value: boolean): void
-}
 
 type CpuState = {
   detailed: boolean
   extended: boolean
   seconds: number
-  display?: unknown[]
+  display?: Parameters<CpuBildDetail['Befehlsmeldung']>
   enabled: boolean
 }
 type CpuStateMessage = { type: 'state'; state: CpuState }

@@ -1,8 +1,4 @@
-'use strict'
-export {}
-
 import * as vscode from 'vscode'
-import * as path from 'node:path'
 import { randomBytes } from 'node:crypto'
 import { Worker } from 'node:worker_threads'
 
@@ -42,8 +38,8 @@ type PendingRequest = {
 }
 type CommandHandler = (...args: unknown[]) => unknown
 
-function activate(context: vscode.ExtensionContext): void {
-  const worker = new Worker(path.join(__dirname, 'worker.js'))
+export function activate(context: vscode.ExtensionContext): void {
+  const worker = new Worker(new URL('./worker.js', import.meta.url))
   const pending = new Map<number, PendingRequest>()
   const panels = new Map<PanelKind, vscode.WebviewPanel>()
   const diagnostics =
@@ -103,13 +99,6 @@ function activate(context: vscode.ExtensionContext): void {
   function html(webview: vscode.Webview, kind: PanelKind): string {
     const css = resource(webview, 'media', 'style.css')
     const script = resource(webview, 'dist', 'media', `${kind}.js`)
-    const drawing = resource(
-      webview,
-      'dist',
-      'vendor',
-      'minimaschine',
-      'CpuBilder.js'
-    )
     const nonce = randomBytes(16).toString('base64')
     const content =
       kind === 'cpu'
@@ -139,10 +128,9 @@ function activate(context: vscode.ExtensionContext): void {
       <button id="write">Speichern</button></div>`
     return `<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1">
-      <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource}; script-src 'nonce-${nonce}';">
+      <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource}; script-src 'nonce-${nonce}' ${webview.cspSource};">
       <link rel="stylesheet" href="${css}"></head><body>${content}
-      ${kind === 'cpu' ? `<script nonce="${nonce}" src="${drawing}"></script>` : ''}
-      <script nonce="${nonce}" src="${script}"></script></body></html>`
+      <script type="module" nonce="${nonce}" src="${script}"></script></body></html>`
   }
   function open(kind: PanelKind): void {
     let panel = panels.get(kind)
@@ -157,11 +145,12 @@ function activate(context: vscode.ExtensionContext): void {
       {
         enableScripts: true,
         localResourceRoots: [
+          vscode.Uri.joinPath(context.extensionUri, 'media'),
           vscode.Uri.joinPath(context.extensionUri, 'dist', 'media'),
           vscode.Uri.joinPath(
             context.extensionUri,
             'dist',
-            'vendor',
+            'src',
             'minimaschine'
           )
         ]
@@ -283,5 +272,3 @@ function activate(context: vscode.ExtensionContext): void {
     }
   })
 }
-
-module.exports = { activate }
