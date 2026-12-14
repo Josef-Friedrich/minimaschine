@@ -16,7 +16,7 @@
     "url": "https://github.com/Josef-Friedrich/minimaschine-vscode-extension/issues",
     "email": "josef@friedrich.rocks"
   },
-  "publisher": "Josef-Friedrich",
+  "publisher": "JosefFriedrich",
   "type": "module",
   "main": "./dist/src/extension.js",
   "scripts": {
