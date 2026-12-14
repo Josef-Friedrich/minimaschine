@@ -286,14 +286,3 @@ dieses Verzeichnis zuvor. `npm test` kompiliert die Unit-Tests separat nach
 `.test-dist/` und führt sie sowie die Integrationstests aus. `npm run check`
 prüft auch die Unit-Tests auf Typfehler. Das VSIX wird über
 `vscode:prepublish` vor dem Paketieren gebaut.
-
-## Herkunft und Lizenz
-
-Maschinenkern, Assembler, Pseudocode-Übersetzer und CPU-Zeichnungen unter
-`src/minimaschine/` stammen von [Minimaschine
-4.0.1](https://schule.awiedemann.de/Minimaschine/Minimaschine.html), Copyright ©
-2026 Albert Wiedemann. Der Projektinhaber bestätigt die Erlaubnis des Autors zur
-Anpassung und Weiterverbreitung unter GPL-3.0-kompatiblen Bedingungen. Die
-enthaltenen Quellen wurden für Fehlerbehandlung und ausführbare Randfälle
-angepasst; die Original-Website wird zur Laufzeit nicht benötigt. Der übrige
-Projektcode steht unter der [GNU GPL Version 3](LICENSE).
