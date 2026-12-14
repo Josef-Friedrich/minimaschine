@@ -24,7 +24,7 @@
     "build:test": "npm run build && tsc -p tsconfig.test.json",
     "vscode:prepublish": "npm run build",
     "test": "npm run build:test && vitest run .test-dist/test/machine.test.js .test-dist/src/minimaschine/assembler.test.js && node dist/test/run-integration.js",
-    "test:unit": "npm run build:test && vitest run .test-dist/test/machine.test.js .test-dist/src/minimaschine/assembler.test.js",
+    "test:unit": "npm run build:test && vitest run .test-dist/test/machine.test.js .test-dist/src/minimaschine/assembler.test.js .test-dist/src/minimaschine/cpus.test.js",
     "test:integration": "npm run build && node dist/test/run-integration.js",
     "check": "npm run build && tsc -p tsconfig.test.json --noEmit",
     "format": "oxfmt --write ."
