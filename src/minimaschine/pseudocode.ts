@@ -5,7 +5,7 @@
 //  Created by Albert Wiedemann on 12.02.26.
 //
 
-import type { FehlerVerwaltung } from './FehlerVerwaltung.js'
+import type { FehlerVerwaltung } from './fehler-verwaltung.js'
 
 class Codeablage {
   declare adressteile: string[]

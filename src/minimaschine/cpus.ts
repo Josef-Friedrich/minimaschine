@@ -6,8 +6,8 @@ import {
   CpuAdrArten,
   CpuBefehle,
   type AssemblerBefehle
-} from './CpuKonstanten.js'
-import type { Speicher, SpeicherBeobachter } from './Speicher.js'
+} from './cpu-konstanten.js'
+import type { Speicher, SpeicherBeobachter } from './speicher.js'
 
 interface CpuBeobachter {
   Befehlsmeldung(
@@ -532,7 +532,7 @@ export abstract class Cpu {
 
   /*
 	abstract Schritt();
-	
+
 	abstract MikroSchritt();
 	 */
 
@@ -625,7 +625,7 @@ export abstract class Cpu {
 		//speicher.SpeicherLoeschen();                               //V1.1
 		new Parser(new Scanner(text), speicher, fehler, erweitert). Parse();      //V2.0
 	}
-	
+
 	public void Übersetzen(String text, FehlerVerwaltung fehler)
 	{
 		String asm;

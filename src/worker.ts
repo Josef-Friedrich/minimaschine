@@ -5,11 +5,11 @@ import {
   CpuDetail,
   CpuEinfach,
   MikroSchritte
-} from './minimaschine/CPUs.js'
-import { assemblerbefehle } from './minimaschine/CpuKonstanten.js'
-import { FehlerVerwaltung } from './minimaschine/FehlerVerwaltung.js'
-import { ParserEinfach, ParserErweitert } from './minimaschine/Pseudocode.js'
-import { derSpeicher } from './minimaschine/Speicher.js'
+} from './minimaschine/cpus.js'
+import { assemblerbefehle } from './minimaschine/cpu-konstanten.js'
+import { FehlerVerwaltung } from './minimaschine/fehler-verwaltung.js'
+import { ParserEinfach, ParserErweitert } from './minimaschine/pseudocode.js'
+import { derSpeicher } from './minimaschine/speicher.js'
 
 type WorkerRequest =
   | { id: number; type: 'state' }

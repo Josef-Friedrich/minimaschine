@@ -1,4 +1,7 @@
-import { CpuBildDetail, CpuBildEinfach } from '../src/minimaschine/CpuBilder.js'
+import {
+  CpuBildDetail,
+  CpuBildEinfach
+} from '../src/minimaschine/cpu-bilder.js'
 
 declare function acquireVsCodeApi(): { postMessage(message: unknown): void }
 

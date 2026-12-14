@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { FehlerVerwaltung } from './FehlerVerwaltung.js'
-import { Speicher } from './Speicher.js'
+import { FehlerVerwaltung } from './fehler-verwaltung.js'
+import { Speicher } from './speicher.js'
 import { Parser, Scanner } from './assembler.js'
 
 function parse(source: string, erweitert = false) {

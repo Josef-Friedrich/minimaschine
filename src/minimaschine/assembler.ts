@@ -2,9 +2,9 @@
 // V4.0.1 Fehler in HexZahl
 //
 
-import { assemblerbefehle, CpuAdrArten, CpuBefehle } from './CpuKonstanten.js'
-import type { FehlerVerwaltung } from './FehlerVerwaltung.js'
-import type { Speicher } from './Speicher.js'
+import { assemblerbefehle, CpuAdrArten, CpuBefehle } from './cpu-konstanten.js'
+import type { FehlerVerwaltung } from './fehler-verwaltung.js'
+import type { Speicher } from './speicher.js'
 
 export class Scanner {
   declare at: number
