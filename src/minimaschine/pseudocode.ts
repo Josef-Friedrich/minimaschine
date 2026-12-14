@@ -1,9 +1,8 @@
-//
-//  Pseudocode.js
-//  MinimaschineWeb
-//
-//  Created by Albert Wiedemann on 12.02.26.
-//
+/**
+ * @module
+ *
+ * @see https://schule.awiedemann.de/Minimaschine/inc/Pseudocode.js
+ */
 
 import type { FehlerVerwaltung } from './fehler-verwaltung.js'
 

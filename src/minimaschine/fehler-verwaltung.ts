@@ -1,5 +1,8 @@
-// Minimaschine, copyright (c) 2026 Albert Wiedemann
-//
+/**
+ * @module
+ *
+ * @see https://schule.awiedemann.de/Minimaschine/inc/FehlerVerwaltung.js
+ */
 
 export class FehlerVerwaltung {
   declare meldungen: string[]

@@ -1,5 +1,8 @@
-// Minimaschine, copyright (c) 2026 Albert Wiedemann
-//
+/**
+ * @module
+ *
+ * @see https://schule.awiedemann.de/Minimaschine/inc/Speicher.js
+ */
 
 export interface SpeicherBeobachter {
   SpeicherGeändertMelden(adresse: number): void

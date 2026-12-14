@@ -1,6 +1,8 @@
-// Minimaschine, copyright (c) 2026 Albert Wiedemann
-// V4.0.1 Fehler in HexZahl
-//
+/**
+ * @module
+ *
+ * @see https://schule.awiedemann.de/Minimaschine/inc/Assembler.js
+ */
 
 import { assemblerbefehle, CpuAdrArten, CpuBefehle } from './cpu-konstanten.js'
 import type { FehlerVerwaltung } from './fehler-verwaltung.js'

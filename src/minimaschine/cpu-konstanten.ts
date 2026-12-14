@@ -1,5 +1,8 @@
-// Minimaschine, copyright (c) 2026 Albert Wiedemann
-//
+/**
+ * @module
+ *
+ * @see https://schule.awiedemann.de/Minimaschine/inc/CpuKonstanten.js
+ */
 
 export const CpuBefehle: Record<string, number> = {}
 CpuBefehle.noop = 0
