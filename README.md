@@ -1,3 +1,5 @@
+[![version](https://vsmarketplacebadges.dev/version-short/JosefFriedrich.minimaschine.svg)](https://marketplace.visualstudio.com/items?itemName=JosefFriedrich.minimaschine)
+
 # Minimaschine für Visual Studio Code
 
 Die Erweiterung führt die Minimaschine lokal in VS Code aus. Der VS-Code-Editor
