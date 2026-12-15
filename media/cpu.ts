@@ -16,7 +16,9 @@ type CpuStateMessage = { type: 'state'; state: CpuState }
 
 function getCpuElement<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id)
-  if (!element) throw new Error(`Element nicht gefunden: ${id}`)
+  if (!element) {
+    throw new Error(`Element nicht gefunden: ${id}`)
+  }
   return element as T
 }
 
@@ -49,15 +51,20 @@ getCpuElement<HTMLButtonElement>('setLimit').addEventListener(
 window.addEventListener(
   'message',
   (event: MessageEvent<CpuStateMessage>): void => {
-    if (event.data.type !== 'state') return
+    if (event.data.type !== 'state') {
+      return
+    }
     const state = event.data.state
     detail.checked = state.detailed
     extended.checked = state.extended
     limit.value = String(state.seconds)
     const picture = state.detailed ? detailPicture : simplePicture
     picture.erweitert = state.extended
-    if (state.display) picture.Befehlsmeldung(...state.display)
-    else picture.Zeichnen()
+    if (state.display) {
+      picture.Befehlsmeldung(...state.display)
+    } else {
+      picture.Zeichnen()
+    }
     picture.KnöpfeAktivieren(state.enabled)
   }
 )

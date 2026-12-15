@@ -49,9 +49,13 @@ export function activate(context: vscode.ExtensionContext): void {
   let disposing = false
 
   function failWorker(error: unknown): void {
-    if (workerFailure) return
+    if (workerFailure) {
+      return
+    }
     workerFailure = error instanceof Error ? error : new Error(String(error))
-    for (const { reject } of pending.values()) reject(workerFailure)
+    for (const { reject } of pending.values()) {
+      reject(workerFailure)
+    }
     pending.clear()
     vscode.window.showErrorMessage(
       `Minimaschine: Maschinenprozess beendet: ${workerFailure.message}`
@@ -59,22 +63,34 @@ export function activate(context: vscode.ExtensionContext): void {
   }
   worker.on('error', failWorker)
   worker.on('exit', (code: number): void => {
-    if (!disposing) failWorker(new Error(`Exit-Code ${code}`))
+    if (!disposing) {
+      failWorker(new Error(`Exit-Code ${code}`))
+    }
   })
   worker.on('message', (message: WorkerMessage): void => {
     const request = pending.get(message.id)
-    if (!request) return
+    if (!request) {
+      return
+    }
     pending.delete(message.id)
     const state = message.result?.state || message.state
-    if (state)
-      for (const panel of panels.values())
+    if (state) {
+      for (const panel of panels.values()) {
         panel.webview.postMessage({ type: 'state', state })
-    if (message.error) request.reject(new Error(message.error))
-    else if (message.result) request.resolve(message.result)
-    else request.reject(new Error('Ungültige Antwort des Maschinenprozesses'))
+      }
+    }
+    if (message.error) {
+      request.reject(new Error(message.error))
+    } else if (message.result) {
+      request.resolve(message.result)
+    } else {
+      request.reject(new Error('Ungültige Antwort des Maschinenprozesses'))
+    }
   })
   function send(message: WorkerRequest): Promise<WorkerResult> {
-    if (workerFailure) return Promise.reject(workerFailure)
+    if (workerFailure) {
+      return Promise.reject(workerFailure)
+    }
     return new Promise<WorkerResult>(
       (
         resolve: (result: WorkerResult) => void,
@@ -182,7 +198,9 @@ export function activate(context: vscode.ExtensionContext): void {
         }
         try {
           const result = await send(message)
-          if (result.runtimeError) report(new Error(result.runtimeError))
+          if (result.runtimeError) {
+            report(new Error(result.runtimeError))
+          }
         } catch (error: unknown) {
           report(error)
         }
@@ -268,7 +286,9 @@ export function activate(context: vscode.ExtensionContext): void {
     dispose(): void {
       disposing = true
       worker.terminate()
-      for (const panel of panels.values()) panel.dispose()
+      for (const panel of panels.values()) {
+        panel.dispose()
+      }
     }
   })
 }

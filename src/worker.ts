@@ -73,13 +73,16 @@ function failure(
   generated: boolean = false,
   absolutePosition: boolean = false
 ): MachineError | undefined {
-  if (!errors.FehlerAufgetreten()) return undefined
+  if (!errors.FehlerAufgetreten()) {
+    return undefined
+  }
   const message = errors.FehlertextMelden()
   const line = errors.FehlerzeileMelden()
   const column =
     errors.FehlerpositionMelden() ?? (absolutePosition ? line : undefined)
-  if (message === undefined || line === undefined || column === undefined)
+  if (message === undefined || line === undefined || column === undefined) {
     throw new Error('Unvollständige Fehlermeldung der Minimaschine')
+  }
   return {
     message,
     line,
@@ -93,11 +96,15 @@ function assemble(
   clear: boolean,
   generated: boolean = false
 ): MachineError | undefined {
-  if (clear) memory.SpeicherLöschen()
+  if (clear) {
+    memory.SpeicherLöschen()
+  }
   const errors = new FehlerVerwaltung()
   new Parser(new Scanner(sourceText), memory, errors, extended).Parse()
   const error = failure(errors, generated)
-  if (!error) cpu.ZurückSetzen()
+  if (!error) {
+    cpu.ZurückSetzen()
+  }
   return error
 }
 
@@ -113,8 +120,9 @@ function translate(sourceText: string): {
   const error = failure(errors, false, true)
   if (error) {
     const position = error.column ?? error.line
-    if (!Number.isInteger(position))
+    if (!Number.isInteger(position)) {
       throw new Error(`Fehler ohne Quellposition: ${error.message}`)
+    }
     const prefix = sourceText.slice(0, Math.max(0, position - 1))
     const lines = prefix.split('\n')
     error.line = lines.length
@@ -125,7 +133,9 @@ function translate(sourceText: string): {
 
 function state(): MachineState {
   const opcodes: string[] = []
-  for (let i = 0; i < 256; i++) opcodes.push(assemblerbefehle.MnemonicGeben(i))
+  for (let i = 0; i < 256; i++) {
+    opcodes.push(assemblerbefehle.MnemonicGeben(i))
+  }
   return {
     memory: memory.speicher.slice(),
     display,
@@ -150,8 +160,9 @@ function handle(message: WorkerRequest): WorkerResult {
     case 'translate': {
       result = translate(message.source)
       if (!result.error && !message.showOnly) {
-        if (result.text === undefined)
+        if (result.text === undefined) {
           throw new Error('Übersetzung lieferte keinen Text')
+        }
         result.error = assemble(result.text, true, true)
       }
       break
@@ -169,8 +180,9 @@ function handle(message: WorkerRequest): WorkerResult {
       cpu.ZurückSetzen()
       break
     case 'detail':
-      if (typeof message.value !== 'boolean')
+      if (typeof message.value !== 'boolean') {
         throw new Error('Ungültiger CPU-Modus')
+      }
       if (message.value !== detailed) {
         const next = message.value ? detail : simple
         if (
@@ -200,8 +212,9 @@ function handle(message: WorkerRequest): WorkerResult {
       }
       break
     case 'extended':
-      if (typeof message.value !== 'boolean')
+      if (typeof message.value !== 'boolean') {
         throw new Error('Ungültiger erweiterter Modus')
+      }
       extended = message.value
       cpu.ErweitertSetzen(extended)
       break
@@ -210,8 +223,9 @@ function handle(message: WorkerRequest): WorkerResult {
         !Number.isInteger(message.value) ||
         message.value < 0 ||
         message.value > 3
-      )
+      ) {
         throw new Error('Ungültiges Anzeigeformat')
+      }
       format = message.value
       for (const item of [detail, simple]) {
         item.UnsigendSetzen(format === 1)
@@ -220,8 +234,9 @@ function handle(message: WorkerRequest): WorkerResult {
       cpu.AnzeigeWiederholen()
       break
     case 'limit':
-      if (!Number.isFinite(message.value) || message.value <= 0)
+      if (!Number.isFinite(message.value) || message.value <= 0) {
         throw new Error('Die Abbruchschranke muss positiv sein')
+      }
       seconds = message.value
       cpu.AbbruchSchrankeSetzen(seconds)
       break
@@ -230,26 +245,32 @@ function handle(message: WorkerRequest): WorkerResult {
         !Number.isInteger(message.address) ||
         message.address < 0 ||
         message.address > 65535
-      )
+      ) {
         throw new Error('Adresse muss zwischen 0 und 65535 liegen')
+      }
       if (
         !Number.isInteger(message.value) ||
         message.value < -32768 ||
         message.value > 65535
-      )
+      ) {
         throw new Error('Wert muss zwischen -32768 und 65535 liegen')
+      }
       memory.WortSetzen(message.address, message.value)
       cpu.AnzeigeWiederholen()
       break
     default:
       throw new Error('Unbekannte Aktion')
   }
-  if (cpuError) result.runtimeError = cpuError
+  if (cpuError) {
+    result.runtimeError = cpuError
+  }
   return { ...result, state: state() }
 }
 
 const port = parentPort
-if (!port) throw new Error('Worker-Port ist nicht verfügbar')
+if (!port) {
+  throw new Error('Worker-Port ist nicht verfügbar')
+}
 
 port.on('message', (message: WorkerRequest): void => {
   try {

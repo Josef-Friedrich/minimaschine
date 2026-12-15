@@ -7,7 +7,9 @@ type MemoryStateMessage = { type: 'state'; state: MemoryState }
 
 function getMemoryElement<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id)
-  if (!element) throw new Error(`Element nicht gefunden: ${id}`)
+  if (!element) {
+    throw new Error(`Element nicht gefunden: ${id}`)
+  }
   return element as T
 }
 
@@ -21,7 +23,9 @@ let state: MemoryState | undefined
 space.style.height = `${rowCount * rowHeight}px`
 
 function valueAt(address: number): string {
-  if (!state) return ''
+  if (!state) {
+    return ''
+  }
   const value = state.memory[address]
   const unsigned = value < 0 ? value + 65536 : value
   switch (state.format) {
@@ -30,7 +34,9 @@ function valueAt(address: number): string {
     case 2:
       return unsigned.toString(16).padStart(4, '0')
     case 3: {
-      if (address % 2) return String(unsigned)
+      if (address % 2) {
+        return String(unsigned)
+      }
       const mode = Math.trunc(unsigned / 256)
       return (
         String(state.opcodes[unsigned % 256] || '') +
@@ -42,7 +48,9 @@ function valueAt(address: number): string {
   }
 }
 function render(): void {
-  if (!state) return
+  if (!state) {
+    return
+  }
   const first = Math.max(0, Math.floor(viewport.scrollTop / rowHeight) - 2)
   const last = Math.min(
     rowCount,
@@ -85,7 +93,9 @@ getMemoryElement<HTMLButtonElement>('write').addEventListener(
 window.addEventListener(
   'message',
   (event: MessageEvent<MemoryStateMessage>): void => {
-    if (event.data.type !== 'state') return
+    if (event.data.type !== 'state') {
+      return
+    }
     state = event.data.state
     format.value = String(state.format)
     render()

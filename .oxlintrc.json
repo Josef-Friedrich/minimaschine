@@ -1,0 +1,9 @@
+// https://oxc.rs/docs/guide/usage/linter/config
+// https://oxc.rs/docs/guide/usage/linter/config-file-reference.html
+{
+  "plugins": ["eslint", "typescript", "vitest"],
+  "rules": {
+    "curly": ["warn", "all"],
+    "typescript/explicit-function-return-type": "warn"
+  }
+}

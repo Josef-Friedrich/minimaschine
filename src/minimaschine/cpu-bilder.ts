@@ -45,7 +45,9 @@ abstract class CpuBild {
       throw new Error('CPU-Zeichenfläche nicht gefunden')
     }
     const context = canvas.getContext('2d')
-    if (!context) throw new Error('2D-Zeichenkontext ist nicht verfügbar')
+    if (!context) {
+      throw new Error('2D-Zeichenkontext ist nicht verfügbar')
+    }
     this.myCanvas = canvas
     this.ctx = context
   }

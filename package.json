@@ -7,14 +7,14 @@
     "Education",
     "Programming Languages"
   ],
+  "bugs": {
+    "url": "https://github.com/Josef-Friedrich/minimaschine-vscode-extension/issues",
+    "email": "josef@friedrich.rocks"
+  },
   "license": "GPL-3.0-only",
   "repository": {
     "type": "git",
     "url": "https://github.com/Josef-Friedrich/minimaschine-vscode-extension.git"
-  },
-  "bugs": {
-    "url": "https://github.com/Josef-Friedrich/minimaschine-vscode-extension/issues",
-    "email": "josef@friedrich.rocks"
   },
   "publisher": "JosefFriedrich",
   "type": "module",
@@ -27,7 +27,8 @@
     "test:unit": "npm run build:test && vitest run .test-dist/test/machine.test.js .test-dist/src/minimaschine/assembler.test.js .test-dist/src/minimaschine/cpus.test.js",
     "test:integration": "npm run build && node dist/test/run-integration.js",
     "check": "npm run build && tsc -p tsconfig.test.json --noEmit",
-    "format": "oxfmt --write ."
+    "format": "oxfmt --write .",
+    "lint": "oxlint --fix ./src ./media && npm run format"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
@@ -35,8 +36,14 @@
     "@vscode/test-electron": "^3.1.0",
     "@vscode/vsce": "4.1.1",
     "oxfmt": "^0.82.0",
+    "oxlint": "^1.98.0",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@vscode/vsce": {
+      "minimatch": "^11.0.13"
+    }
   },
   "contributes": {
     "languages": [
@@ -90,9 +97,7 @@
   "engines": {
     "vscode": "^1.101.0"
   },
-  "overrides": {
-    "@vscode/vsce": {
-      "minimatch": "^11.0.13"
-    }
+  "allowScripts": {
+    "@vscode/vsce-sign@2.1.1": true
   }
 }
