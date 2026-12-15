@@ -28,7 +28,7 @@
     "test:integration": "npm run build && node dist/test/run-integration.js",
     "check": "npm run build && tsc -p tsconfig.test.json --noEmit",
     "format": "oxfmt --write .",
-    "lint": "oxlint --fix ./src ./media && npm run format"
+    "lint": "oxlint --fix ./src ./media ./test && npm run format"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

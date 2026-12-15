@@ -42,14 +42,22 @@ function machine(): (message: WorkerRequest) => Promise<WorkerResult> {
   const pending = new Map<number, PendingRequest>()
   worker.on('message', (message: WorkerResponse): void => {
     const request = pending.get(message.id)
-    if (!request) return
+    if (!request) {
+      return
+    }
     pending.delete(message.id)
-    if (message.error) request.reject(new Error(message.error))
-    else if (message.result) request.resolve(message.result)
-    else request.reject(new Error('Ungültige Antwort des Maschinenprozesses'))
+    if (message.error) {
+      request.reject(new Error(message.error))
+    } else if (message.result) {
+      request.resolve(message.result)
+    } else {
+      request.reject(new Error('Ungültige Antwort des Maschinenprozesses'))
+    }
   })
   worker.on('error', (error: Error): void => {
-    for (const request of pending.values()) request.reject(error)
+    for (const request of pending.values()) {
+      request.reject(error)
+    }
     pending.clear()
   })
   return (message: WorkerRequest): Promise<WorkerResult> =>

@@ -28,7 +28,9 @@ async function runEditorSuite(
   await vscode.commands.executeCommand('minimaschine.showAssembler')
   const activeEditor = vscode.window.activeTextEditor
   expect(activeEditor).toBeDefined()
-  if (!activeEditor) throw new Error('Der Assemblereditor wurde nicht geöffnet')
+  if (!activeEditor) {
+    throw new Error('Der Assemblereditor wurde nicht geöffnet')
+  }
   const generated = activeEditor.document
   expect(generated.isUntitled).toBe(true)
   expect(generated.getText()).toMatch(/LOADI\s+7/)
@@ -72,7 +74,9 @@ async function runAssemblerAndWebviewSuite(
       (tab: vscode.Tab): boolean => tab.label === 'Minimaschine: Speicher'
     )
   ).toBe(true)
-  if (!cpu) throw new Error('Die CPU-Ansicht wurde nicht geöffnet')
+  if (!cpu) {
+    throw new Error('Die CPU-Ansicht wurde nicht geöffnet')
+  }
   await vscode.window.tabGroups.close(cpu)
   await vscode.commands.executeCommand('minimaschine.cpu')
   await new Promise<void>(
