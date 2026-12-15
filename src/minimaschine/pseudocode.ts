@@ -6,11 +6,17 @@
 
 import type { FehlerVerwaltung } from './fehler-verwaltung.js'
 
+/**
+ * Accumulates labels, instructions, and operands before assembly output.
+ */
 class Codeablage {
   declare adressteile: string[]
   declare befehle: string[]
   declare marken: string[]
   declare markennummer: number
+  /**
+   * Initializes empty instruction, operand, and label lists.
+   */
   constructor() {
     this.marken = []
     this.befehle = []
@@ -18,14 +24,24 @@ class Codeablage {
     this.markennummer = 0
   }
 
+  /**
+   * Adds a label at the current output position.
+   */
   MarkeEintragen(marke: any): void {
     this.MarkeUndBefehlEintragen(marke, '', '')
   }
 
+  /**
+   * Adds an instruction and its operand at the current output position.
+   */
   BefehlEintragen(befehl: any, adresse: any): void {
     this.MarkeUndBefehlEintragen('', befehl, adresse)
   }
 
+  /**
+   * Adds one output line containing an optional label, instruction, and
+   * operand.
+   */
   MarkeUndBefehlEintragen(
     marke: string,
     befehl: string,
@@ -36,10 +52,16 @@ class Codeablage {
     this.adressteile.push(adresse)
   }
 
+  /**
+   * Returns the index of the most recently emitted line.
+   */
   CodepositionGeben(): number {
     return this.befehle.length - 1
   }
 
+  /**
+   * Replaces a branch at the given output position with its inverse.
+   */
   SprungInvertieren(pos: any): void {
     switch (this.befehle[pos]) {
       case 'JMPNZ':
@@ -72,15 +94,24 @@ class Codeablage {
     }
   }
 
+  /**
+   * Replaces the operand at an existing output position.
+   */
   AdressteilSetzen(pos: any, adressteil: any): void {
     this.adressteile[pos] = adressteil
   }
 
+  /**
+   * Allocates and returns the next generated label number.
+   */
   MarkennummerGeben(): number {
     this.markennummer += 1
     return this.markennummer
   }
 
+  /**
+   * Serializes the accumulated output as assembler source.
+   */
   AssemblerGeben(): string {
     if (this.marken.length == 0) {
       return ''
@@ -103,110 +134,197 @@ class Codeablage {
   }
 }
 
+/**
+ * Tracks stack offsets and local-variable storage while generating code.
+ */
 class StackVerwaltung {
   declare lokaleLänge: number
   declare offset: number
+  /**
+   * Starts with no allocated stack storage.
+   */
   constructor() {
     this.offset = 0
     this.lokaleLänge = 0
   }
 
+  /**
+   * Moves the current stack offset down by one word.
+   */
   Dekrementieren(): void {
     this.offset -= 1
   }
 
+  /**
+   * Moves the current stack offset up by one word.
+   */
   Inkrementieren(): void {
     this.offset += 1
   }
 
+  /**
+   * Reserves the specified number of words below the current offset.
+   */
   Dekrementieren2(länge: any): void {
     this.offset -= länge
   }
 
+  /**
+   * Releases the specified number of words above the current offset.
+   */
   Inkrementieren2(länge: number): void {
     this.offset += länge
   }
 
+  /**
+   * Returns the current stack-relative offset.
+   */
   OffsetGeben(): number {
     return this.offset
   }
 
+  /**
+   * Reserves storage for local variables and records its size.
+   */
   LokalenPlatzBelegen(länge: number): void {
     this.lokaleLänge = länge
     this.offset -= länge
   }
 
+  /**
+   * Returns the number of words reserved for local variables.
+   */
   LokalenPlatzGeben(): number {
     return this.lokaleLänge
   }
 
+  /**
+   * Reserves storage for a new variable and returns its resulting offset.
+   */
   OffsetFürNeueVariableGeben(länge: any): number {
     this.offset -= länge
     return this.offset
   }
 }
 
+/**
+ * Numeric identifiers for the pseudocode type categories.
+ */
 const Typ: Record<string, number> = {}
 Typ.ganzzahl = 0
 Typ.wahrheitswert = 1
 Typ.feld = 2
 Typ.leer = 3
 
+/**
+ * Describes a source-language type and its storage requirements.
+ */
 abstract class TypenBeschreibung {
+  /**
+   * Returns the category identifier for this type.
+   */
   abstract TypGeben(): number
+  /**
+   * Returns the number of machine words required by this type.
+   */
   abstract SpeicherbedarfGeben(): number
+  /**
+   * Reports whether this type has the same category and shape as another.
+   */
   abstract TypIstGleich(typ: TypenBeschreibung): boolean
 }
 
+/**
+ * Describes the scalar integer type.
+ */
 class TypGanzzahl extends TypenBeschreibung {
+  /**
+   * @inheritdoc
+   */
   TypGeben(): number {
     return Typ.ganzzahl
   }
 
+  /**
+   * @inheritdoc
+   */
   SpeicherbedarfGeben(): number {
     return 1
   }
 
+  /**
+   * @inheritdoc
+   */
   TypIstGleich(typ: any): boolean {
     return typ.TypGeben() == Typ.ganzzahl
   }
 }
 
+/**
+ * Describes the scalar boolean type.
+ */
 class TypWahrheitswert extends TypenBeschreibung {
+  /**
+   * @inheritdoc
+   */
   TypGeben(): number {
     return Typ.wahrheitswert
   }
 
+  /**
+   * @inheritdoc
+   */
   SpeicherbedarfGeben(): number {
     return 1
   }
 
+  /**
+   * @inheritdoc
+   */
   TypIstGleich(typ: any): boolean {
     return typ.TypGeben() == Typ.wahrheitswert
   }
 }
 
+/**
+ * Describes a fixed-size array and its element type.
+ */
 class TypFeld extends TypenBeschreibung {
   declare anzahl: number
   declare elementTyp: TypenBeschreibung
+  /**
+   * Creates an array type with the specified length and element type.
+   */
   constructor(anz: number, element: TypGanzzahl) {
     super()
     this.anzahl = anz
     this.elementTyp = element
   }
 
+  /**
+   * @inheritdoc
+   */
   TypGeben(): number {
     return Typ.feld
   }
 
+  /**
+   * @inheritdoc
+   */
   SpeicherbedarfGeben(): number {
     return this.anzahl
   }
 
+  /**
+   * Returns the type of each array element.
+   */
   ElementTypGeben(): TypenBeschreibung {
     return this.elementTyp
   }
 
+  /**
+   * @inheritdoc
+   */
   TypIstGleich(typ: any): boolean {
     if (typ instanceof TypFeld) {
       return (
@@ -219,24 +337,42 @@ class TypFeld extends TypenBeschreibung {
   }
 }
 
+/**
+ * Describes a procedure type with no result value.
+ */
 class TypLeer extends TypenBeschreibung {
+  /**
+   * @inheritdoc
+   */
   TypGeben(): number {
     return Typ.leer
   }
 
+  /**
+   * @inheritdoc
+   */
   SpeicherbedarfGeben(): number {
     return 0
   }
 
+  /**
+   * @inheritdoc
+   */
   TypIstGleich(typ: any): boolean {
     return typ.TypGeben() == Typ.leer
   }
 }
 
+/**
+ * Represents a computed value or address during simple pseudocode translation.
+ */
 abstract class Attribut {
   declare t: any
   declare typ: TypenBeschreibung
 
+  /**
+   * Creates a generated-value descriptor with its output sink and type.
+   */
   constructor(t: any, typ: TypWahrheitswert) {
     this.t = t
     this.typ = typ
@@ -248,17 +384,35 @@ abstract class Attribut {
 
   //abstract void AdresseLaden(boolean addieren);
 
+  /**
+   * Returns the source-language type represented by this descriptor.
+   */
   TypGeben(): TypenBeschreibung {
     return this.typ
   }
 
+  /**
+   * Loads the represented value into the accumulator.
+   */
   abstract Laden(): void
+  /**
+   * Applies an instruction using the represented value as its operand.
+   */
   abstract Operation(operand: string): void
+  /**
+   * Loads the represented address, optionally adding it to the accumulator.
+   */
   abstract AdresseLaden(addieren: boolean): void
 }
 
+/**
+ * Represents a value that is already available in the accumulator.
+ */
 class AttributGeladen extends Attribut {
   declare t: any
+  /**
+   * Creates a descriptor for a value already present in the accumulator.
+   */
   constructor(
     t: any,
     typ: TypFeld | TypGanzzahl | TypGanzzahl | TypWahrheitswert
@@ -266,63 +420,105 @@ class AttributGeladen extends Attribut {
     super(t, typ)
   }
 
+  /**
+   * @inheritdoc
+   */
   Laden(): void {
     // Ist schon im Akkumulator
   }
 
+  /**
+   * @inheritdoc
+   */
   Operation(operand: string): void {
     //geht nicht
     this.t.BefehlEintragen(operand + 'ill', null)
   }
 
+  /**
+   * @inheritdoc
+   */
   AdresseLaden(addieren: any): void {
     //geht nicht
     this.t.BefehlEintragen('ill', null)
   }
 }
 
+/**
+ * Represents a compile-time constant used during code generation.
+ */
 class AttributKonstante extends Attribut {
   declare t: any
   declare wert: number
+  /**
+   * Creates a descriptor for a compile-time constant.
+   */
   constructor(t: any, typ: TypFeld | TypGanzzahl | TypGanzzahl, wert: number) {
     super(t, typ)
     this.wert = wert
   }
 
+  /**
+   * @inheritdoc
+   */
   Laden(): void {
     this.t.BefehlEintragen('LOADI', '' + this.wert)
   }
 
+  /**
+   * @inheritdoc
+   */
   Operation(operand: any): void {
     this.t.BefehlEintragen(operand + 'I', '' + this.wert)
   }
 
+  /**
+   * @inheritdoc
+   */
   AdresseLaden(addieren: any): void {
     //geht nicht
     this.t.BefehlEintragen('ill', null)
   }
 
+  /**
+   * Returns the constant's numeric value.
+   */
   WertGeben(): number {
     return this.wert
   }
 }
 
+/**
+ * Represents a named variable used by generated load and operation commands.
+ */
 class AttributVariable extends Attribut {
   declare name: string
   declare t: any
+  /**
+   * Creates a descriptor for a named variable.
+   */
   constructor(t: any, typ: TypFeld | TypGanzzahl | TypGanzzahl, name: string) {
     super(t, typ)
     this.name = name
   }
 
+  /**
+   * @inheritdoc
+   */
   Laden(): void {
     this.t.BefehlEintragen('LOAD', this.name)
   }
 
+  /**
+   * @inheritdoc
+   */
   Operation(operand: string): void {
     this.t.BefehlEintragen(operand, this.name)
   }
 
+  /**
+   * @inheritdoc
+   */
   AdresseLaden(addieren: boolean): void {
     if (addieren) {
       this.t.BefehlEintragen('ADDI', this.name)
@@ -332,11 +528,17 @@ class AttributVariable extends Attribut {
   }
 }
 
+/**
+ * Represents a parameter or local variable stored relative to the stack.
+ */
 class AttributStack extends Attribut {
   declare indirekt: boolean
   declare offset: number
   declare stack: any
   declare t: any
+  /**
+   * Creates a descriptor for a stack-relative value or address.
+   */
   constructor(
     t: any,
     typ: TypFeld | TypGanzzahl | TypGanzzahl,
@@ -350,6 +552,9 @@ class AttributStack extends Attribut {
     this.stack = stack
   }
 
+  /**
+   * Returns the assembler operand for this stack-relative location.
+   */
   AdressteilGeben(): string {
     return (
       (this.indirekt ? '@' : '') +
@@ -358,14 +563,23 @@ class AttributStack extends Attribut {
     )
   }
 
+  /**
+   * @inheritdoc
+   */
   Laden(): void {
     this.t.BefehlEintragen('LOAD', this.AdressteilGeben())
   }
 
+  /**
+   * @inheritdoc
+   */
   Operation(operand: string): void {
     this.t.BefehlEintragen(operand, this.AdressteilGeben())
   }
 
+  /**
+   * @inheritdoc
+   */
   AdresseLaden(addieren: any): void {
     this.t.BefehlEintragen(
       addieren ? 'ADD' : 'LOAD',
@@ -376,12 +590,18 @@ class AttributStack extends Attribut {
   }
 }
 
+/**
+ * Represents a boolean expression using unresolved true and false branches.
+ */
 class AttributBedingung extends Attribut {
   declare codeindex: any
   declare falsch: any
   declare t: any
   declare wahr: any
 
+  /**
+   * Creates a condition descriptor with its initial unresolved branch.
+   */
   constructor(t: any, codeindex: any) {
     super(t, new TypWahrheitswert())
     this.wahr = []
@@ -389,6 +609,9 @@ class AttributBedingung extends Attribut {
     this.codeindex = codeindex
   }
 
+  /**
+   * Emits code that materializes the condition as an integer value.
+   */
   Laden(): void {
     this.SprüngeFixieren(this.wahr)
     this.t.SprungInvertieren(this.codeindex)
@@ -403,16 +626,25 @@ class AttributBedingung extends Attribut {
     this.t.AdressteilSetzen(index, 'M$' + markennummer)
   }
 
+  /**
+   * @inheritdoc
+   */
   Operation(operand: any): void {
     //geht nicht
     this.t.BefehlEintragen(operand + 'ill', null)
   }
 
+  /**
+   * @inheritdoc
+   */
   AdresseLaden(addieren: any): void {
     //geht nicht
     this.t.BefehlEintragen('ill', null)
   }
 
+  /**
+   * Resolves one branch list and returns the opposite list for later use.
+   */
   SprunglisteFixierenundGeben(wahrListe: boolean): number[] {
     if (wahrListe) {
       this.SprüngeFixieren(this.wahr)
@@ -426,6 +658,9 @@ class AttributBedingung extends Attribut {
     }
   }
 
+  /**
+   * Appends unresolved branches to the true or false branch list.
+   */
   SprüngeAnfügen(wahrListe: boolean, sprünge: any): void {
     if (wahrListe) {
       this.wahr = this.wahr.concat(sprünge)
@@ -434,6 +669,9 @@ class AttributBedingung extends Attribut {
     }
   }
 
+  /**
+   * Resolves every supplied branch to a newly emitted label.
+   */
   SprüngeFixieren(sprünge: any): void {
     const markennummer = this.t.MarkennummerGeben()
     for (const i of sprünge) {
@@ -442,6 +680,9 @@ class AttributBedingung extends Attribut {
     this.t.MarkeEintragen('M$' + markennummer)
   }
 
+  /**
+   * Swaps true and false branches and inverts the associated jump.
+   */
   SprüngeVertauschen(): void {
     const hilf = this.wahr
     this.wahr = this.falsch
@@ -449,12 +690,18 @@ class AttributBedingung extends Attribut {
     this.t.SprungInvertieren(this.codeindex)
   }
 
+  /**
+   * Resolves each supplied branch to an existing generated label.
+   */
   SprüngeFixierenAnMarke(sprünge: any, markennummer: any): void {
     for (const i of sprünge) {
       this.t.AdressteilSetzen(i, 'M$' + markennummer)
     }
   }
 
+  /**
+   * Converts a value descriptor into a condition with branch lists.
+   */
   static BedingungErzeugen(attribut: any, c: any): AttributBedingung {
     if (attribut instanceof AttributBedingung) {
       return attribut
@@ -473,16 +720,25 @@ class AttributBedingung extends Attribut {
   }
 }
 
+/**
+ * Numeric categories used to distinguish declared identifiers.
+ */
 const Bezeichnerart: Record<string, number> = {}
 Bezeichnerart.konstante = 0
 Bezeichnerart.variable = 1
 Bezeichnerart.typ = 2
 Bezeichnerart.methode = 3
 
+/**
+ * Stores a declared source identifier, its category, and its type.
+ */
 class Bezeichner {
   declare art: number
   declare name: string
   declare typ: TypFeld | TypGanzzahl | TypWahrheitswert
+  /**
+   * Creates an identifier with its category and declared type.
+   */
   constructor(
     name: string,
     art: number,
@@ -493,52 +749,88 @@ class Bezeichner {
     this.typ = typ
   }
 
+  /**
+   * Returns the category assigned to this identifier.
+   */
   ArtGeben(): number {
     return this.art
   }
 
+  /**
+   * Returns the identifier's source name.
+   */
   NamenGeben(): string {
     return this.name
   }
 
+  /**
+   * Returns the identifier's declared type.
+   */
   TypGeben(): TypFeld | TypWahrheitswert | TypGanzzahl {
     return this.typ
   }
 }
 
+/**
+ * Stores a named constant and its compile-time value.
+ */
 class BezeichnerKonstante extends Bezeichner {
   declare wert: number
+  /**
+   * Creates a named constant with its declared type and value.
+   */
   constructor(name: string, wert: number, typ: TypWahrheitswert) {
     super(name, Bezeichnerart.konstante, typ)
     this.wert = wert
   }
 
+  /**
+   * Returns the constant's numeric value.
+   */
   WertGeben(): number {
     return this.wert
   }
 }
 
+/**
+ * Stores a variable or parameter and its stack-frame offset.
+ */
 class BezeichnerFrame extends Bezeichner {
   declare offset: number
+  /**
+   * Creates a frame-relative identifier at the supplied offset.
+   */
   constructor(name: any, art: number, typ: TypGanzzahl, offset: number) {
     super(name, art, typ)
     this.offset = offset
   }
 
+  /**
+   * Returns the identifier's stack-frame offset.
+   */
   OffsetGeben(): number {
     return this.offset
   }
 
+  /**
+   * Shifts the identifier's offset by the given amount.
+   */
   OffestErhöhen(delta: number): void {
     this.offset += delta
   }
 }
 
+/**
+ * Stores a method's frame size, parameters, locals, and statements.
+ */
 class BezeichnerMethode extends Bezeichner {
   declare anweisungen: any
   declare bezeichner: any
   declare länge: number
   declare parameterliste: BezeichnerFrame[]
+  /**
+   * Stores the parsed signature, frame size, locals, and method body.
+   */
   constructor(
     name: string,
     länge: number,
@@ -554,23 +846,38 @@ class BezeichnerMethode extends Bezeichner {
     this.anweisungen = anweisungen
   }
 
+  /**
+   * Returns the number of words reserved by the method frame.
+   */
   FramegrößeGeben(): number {
     return this.länge
   }
 
+  /**
+   * Returns the method's local-variable symbol table.
+   */
   LokaleVariableGeben(): Map<string, BezeichnerFrame> {
     return this.bezeichner
   }
 
+  /**
+   * Returns the method's formal parameters in declaration order.
+   */
   ParameterlisteGeben(): BezeichnerFrame[] {
     return this.parameterliste
   }
 
+  /**
+   * Returns the parsed statements in the method body.
+   */
   AnweisungenGeben(): Anweisung[] {
     return this.anweisungen
   }
 }
 
+/**
+ * Token identifiers shared by the pseudocode scanner and parsers.
+ */
 const ScannerToken: Record<string, number> = {}
 ScannerToken.eof = 0
 ScannerToken.illegal = 1
@@ -630,6 +937,9 @@ ScannerToken.methoden_token = 102
 ScannerToken.endemethoden_token = 103
 ScannerToken.return_token = 104
 
+/**
+ * Scans pseudocode text into language tokens and source positions.
+ */
 class ScannerPeudo {
   declare ch: any
   declare erweitert: any
@@ -638,6 +948,9 @@ class ScannerPeudo {
   declare quelle: any
   declare zahlenwert: number
   declare zeilenNummer: number
+  /**
+   * Initializes scanning for source text in the selected language mode.
+   */
   constructor(q: any, erweitert: boolean) {
     this.quelle = q
     this.pos = 0
@@ -649,6 +962,9 @@ class ScannerPeudo {
     this.NächstesZeichen()
   }
 
+  /**
+   * Advances by one source character and tracks line boundaries.
+   */
   NächstesZeichen(): void {
     if (this.pos < this.quelle.length) {
       this.ch = this.quelle.charAt(this.pos)
@@ -661,6 +977,9 @@ class ScannerPeudo {
     }
   }
 
+  /**
+   * Reads an identifier and returns its keyword token when recognized.
+   */
   Bezeichner(): number | undefined {
     let start = this.pos - 1
     let länge = 0
@@ -686,6 +1005,9 @@ class ScannerPeudo {
     }
   }
 
+  /**
+   * Skips a line comment, including its terminating newline.
+   */
   Kommentar(): void {
     while (this.ch != '\n' && this.ch != '') {
       this.NächstesZeichen()
@@ -693,6 +1015,9 @@ class ScannerPeudo {
     this.NächstesZeichen()
   }
 
+  /**
+   * Reads a decimal integer into the scanner's current numeric value.
+   */
   Zahl(): void {
     this.zahlenwert = 0
     while ('0' <= this.ch && this.ch <= '9') {
@@ -701,6 +1026,9 @@ class ScannerPeudo {
     }
   }
 
+  /**
+   * Returns the next token, skipping horizontal whitespace and comments.
+   */
   NächstesToken(): number | undefined {
     while (this.ch == ' ' || this.ch == '\t' || this.ch == '\r') {
       this.NächstesZeichen()
@@ -809,25 +1137,43 @@ class ScannerPeudo {
     return ScannerToken.illegal
   }
 
+  /**
+   * Returns the most recently scanned identifier.
+   */
   BezeichnerGeben(): string {
     return this.name
   }
 
+  /**
+   * Returns the value of the most recently scanned integer.
+   */
   ZahlGeben(): number {
     return this.zahlenwert
   }
 
+  /**
+   * Returns the current absolute position in the source text.
+   */
   PositionGeben(): number {
     return this.pos
   }
 
+  /**
+   * Returns the current one-based source line.
+   */
   ZeileGeben(): number {
     return this.zeilenNummer
   }
 }
 
+/**
+ * Maps reserved pseudocode words to their scanner token identifiers.
+ */
 class TextToken {
   declare tokentabelle: Map<string, number>
+  /**
+   * Builds the reserved-word lookup table for pseudocode tokens.
+   */
   constructor() {
     this.tokentabelle = new Map()
     this.tokentabelle.set('programm', ScannerToken.programm_token)
@@ -868,6 +1214,9 @@ class TextToken {
     this.tokentabelle.set('return', ScannerToken.return_token)
   }
 
+  /**
+   * Checks whether a word is reserved in the selected language mode.
+   */
   BezeichnerTesten(name: string, erweitert: boolean): boolean {
     const token = this.tokentabelle.get(name)
     return (
@@ -875,13 +1224,22 @@ class TextToken {
     )
   }
 
+  /**
+   * Returns the token value associated with a reserved word.
+   */
   TokenwertGeben(name: string): number | undefined {
     return this.tokentabelle.get(name)
   }
 }
 
+/**
+ * Shared lookup table for pseudocode keywords.
+ */
 const tokenListe = new TextToken()
 
+/**
+ * Shared scanner state and recovery helpers for pseudocode parsers.
+ */
 class ParserPseudo {
   declare aktToken: any
   declare ausgabe: Codeablage
@@ -889,6 +1247,9 @@ class ParserPseudo {
   declare fehler: any
   declare programmname: string
   declare scanner: ScannerPeudo
+  /**
+   * Initializes shared parser state, built-in types, and boolean constants.
+   */
   constructor(text: string, f: FehlerVerwaltung, erweitert: boolean) {
     this.ausgabe = new Codeablage()
     this.scanner = new ScannerPeudo(text, erweitert)
@@ -916,6 +1277,9 @@ class ParserPseudo {
 
   //public abstract String Parse();
 
+  /**
+   * Reports whether the current token closes the active statement block.
+   */
   BlockendeTesten(): boolean {
     return (
       this.aktToken == ScannerToken.sonst_token ||
@@ -932,6 +1296,9 @@ class ParserPseudo {
     )
   }
 
+  /**
+   * Discards tokens through the end of the current source line.
+   */
   SkipBisZeile(): void {
     while (
       this.aktToken != ScannerToken.zeile &&
@@ -942,6 +1309,9 @@ class ParserPseudo {
   }
 }
 
+/**
+ * Parses the simple pseudocode language and emits assembler instructions.
+ */
 export class ParserEinfach extends ParserPseudo {
   declare BlockendeTesten: any
   declare SkipBisZeile: any
@@ -955,6 +1325,9 @@ export class ParserEinfach extends ParserPseudo {
   declare maxhilfsplatz: number
   declare programmname: any
   declare scanner: any
+  /**
+   * Creates a parser for the simple pseudocode syntax.
+   */
   constructor(text: any, f: any) {
     super(text, f, false)
     this.akthilfsplatz = 0
@@ -963,12 +1336,18 @@ export class ParserEinfach extends ParserPseudo {
     this.hilfsStack = []
   }
 
+  /**
+   * Parses the simple program and returns its generated assembler.
+   */
   Parse(): string {
     this.Programm()
     this.VariableAusgeben()
     return this.ausgabe.AssemblerGeben()
   }
 
+  /**
+   * Resolves a name against temporary loop variables and declared identifiers.
+   */
   BezeichnerSuchen(name: string): Bezeichner | null | undefined {
     for (let i = 0; i < this.hilfsStack.length; i += 1) {
       const vollername = this.hilfsStack[i].NamenGeben()
@@ -983,6 +1362,9 @@ export class ParserEinfach extends ParserPseudo {
     return null
   }
 
+  /**
+   * Parses the program header, declarations, and executable block.
+   */
   Programm(): void {
     if (this.aktToken == ScannerToken.programm_token) {
       this.aktToken = this.scanner.NächstesToken()
@@ -1048,6 +1430,9 @@ export class ParserEinfach extends ParserPseudo {
     this.ausgabe.BefehlEintragen('HALT', '')
   }
 
+  /**
+   * Parses variable declarations and assigns storage to declared names.
+   */
   Variablenvereinbarung(): void {
     let name
     let namen = []
@@ -1201,6 +1586,9 @@ export class ParserEinfach extends ParserPseudo {
     }
   }
 
+  /**
+   * Parses statements until a token closes the current block.
+   */
   Block(): void {
     while (!this.BlockendeTesten() && this.aktToken != ScannerToken.eof) {
       if (this.aktToken != ScannerToken.zeile) {
@@ -1245,6 +1633,9 @@ export class ParserEinfach extends ParserPseudo {
     }
   }
 
+  /**
+   * Parses an assignment statement and emits its machine operations.
+   */
   Zuweisung(): void {
     let ergebnisName = this.scanner.BezeichnerGeben()
     this.aktToken = this.scanner.NächstesToken()
@@ -1410,6 +1801,9 @@ export class ParserEinfach extends ParserPseudo {
     }
   }
 
+  /**
+   * Parses the lowest-precedence boolean expression.
+   */
   Ausdruck(): Attribut {
     let vergleich = this.AusdruckUnd()
     if (this.aktToken == ScannerToken.oder) {
@@ -1443,6 +1837,9 @@ export class ParserEinfach extends ParserPseudo {
     return vergleich
   }
 
+  /**
+   * Parses a conjunction expression.
+   */
   AusdruckUnd(): Attribut {
     let vergleich = this.AusdruckVergleich()
     if (this.aktToken == ScannerToken.und) {
@@ -1476,6 +1873,9 @@ export class ParserEinfach extends ParserPseudo {
     return vergleich
   }
 
+  /**
+   * Parses a comparison expression.
+   */
   AusdruckVergleich(): Attribut {
     let ausdruck1 = this.AusdruckStrich()
     let operand = ''
@@ -1554,6 +1954,9 @@ export class ParserEinfach extends ParserPseudo {
     return ausdruck1
   }
 
+  /**
+   * Parses addition and subtraction expressions.
+   */
   AusdruckStrich(): Attribut {
     let summand1 = this.AusdruckPunkt()
     while (
@@ -1621,6 +2024,9 @@ export class ParserEinfach extends ParserPseudo {
     return summand1
   }
 
+  /**
+   * Parses multiplication, division, and remainder expressions.
+   */
   AusdruckPunkt(): Attribut {
     let faktor1 = this.Faktor()
     while (
@@ -1691,6 +2097,9 @@ export class ParserEinfach extends ParserPseudo {
     return faktor1
   }
 
+  /**
+   * Parses a literal, identifier, grouped expression, or unary expression.
+   */
   Faktor(): Attribut {
     let ergebnis
     if (this.aktToken == ScannerToken.bezeichner) {
@@ -1855,6 +2264,9 @@ export class ParserEinfach extends ParserPseudo {
     return ergebnis
   }
 
+  /**
+   * Parses a conditional statement and emits its branch structure.
+   */
   BedingteAnweisung(): void {
     let markeEnde = this.ausgabe.MarkennummerGeben()
     this.aktToken = this.scanner.NächstesToken() // Skip falls
@@ -1957,6 +2369,9 @@ export class ParserEinfach extends ParserPseudo {
     this.aktToken = this.scanner.NächstesToken()
   }
 
+  /**
+   * Parses a selection statement and emits its alternatives.
+   */
   MehrfachAuswahl(): void {
     let minLabel = Number.MAX_SAFE_INTEGER
     let maxLabel = Number.MIN_SAFE_INTEGER
@@ -2135,6 +2550,9 @@ export class ParserEinfach extends ParserPseudo {
     this.ausgabe.MarkeEintragen('M$' + endeMarke)
   }
 
+  /**
+   * Parses a condition-first loop and emits its loop-back branches.
+   */
   WiederholungEingang(): void {
     let markeStart = this.ausgabe.MarkennummerGeben()
     this.ausgabe.MarkeEintragen('M$' + markeStart)
@@ -2173,6 +2591,9 @@ export class ParserEinfach extends ParserPseudo {
     }
   }
 
+  /**
+   * Parses a condition-last loop and emits its loop-back branches.
+   */
   WiederholungEnde(): void {
     let markeStart = this.ausgabe.MarkennummerGeben()
     this.ausgabe.MarkeEintragen('M$' + markeStart)
@@ -2217,6 +2638,9 @@ export class ParserEinfach extends ParserPseudo {
     }
   }
 
+  /**
+   * Parses a counted loop and emits its initialization and iteration logic.
+   */
   WiederholungZaehl(): void {
     const markeStart = this.ausgabe.MarkennummerGeben()
     const markeEnde = this.ausgabe.MarkennummerGeben()
@@ -2361,6 +2785,9 @@ export class ParserEinfach extends ParserPseudo {
     }
   }
 
+  /**
+   * Parses a loop that iterates over all elements in an array.
+   */
   WiederholungAlle(): void {
     const markeStart = this.ausgabe.MarkennummerGeben()
     const markeEnde = this.ausgabe.MarkennummerGeben()
@@ -2476,6 +2903,9 @@ export class ParserEinfach extends ParserPseudo {
     }
   }
 
+  /**
+   * Emits storage for declared variables after statement parsing completes.
+   */
   VariableAusgeben(): void {
     for (let bez of this.bezeichner.values()) {
       if (bez.ArtGeben() == Bezeichnerart.variable) {
@@ -2496,16 +2926,28 @@ export class ParserEinfach extends ParserPseudo {
   }
 }
 
+/**
+ * Base representation of an expression with its source position.
+ */
 class Ausdruck {
   declare dateiPosition: any
+  /**
+   * Stores the source position associated with this expression.
+   */
   constructor(dateiPosition: any) {
     this.dateiPosition = dateiPosition
   }
 
+  /**
+   * Returns the expression's source position.
+   */
   DateiPositionGeben(): number {
     return this.dateiPosition
   }
 
+  /**
+   * Evaluates this expression node during code generation.
+   */
   Abarbeiten(
     ausgabe: any,
     stack: any,
@@ -2518,16 +2960,25 @@ class Ausdruck {
   }
 }
 
+/**
+ * Represents a function or method call used as an expression.
+ */
 class AufrufAusdruck extends Ausdruck {
   declare dateiPosition: any
   declare methodenName: any
   declare parameter: any
+  /**
+   * Creates an expression node for a call and its argument expressions.
+   */
   constructor(dateiPosition: any, methodenName: any, parameter: any[]) {
     super(dateiPosition)
     this.methodenName = methodenName
     this.parameter = parameter
   }
 
+  /**
+   * Generates code for the call and leaves its result in the accumulator.
+   */
   Abarbeiten(
     ausgabe: any,
     stack: any,
@@ -2539,6 +2990,9 @@ class AufrufAusdruck extends Ausdruck {
     return this.Abarbeiten2(ausgabe, stack, global, lokal, hilfsStack, f, null)
   }
 
+  /**
+   * Generates a call, optionally writing an array result to a supplied target.
+   */
   Abarbeiten2(
     ausgabe: any,
     stack: any,
@@ -2695,11 +3149,17 @@ class AufrufAusdruck extends Ausdruck {
   }
 }
 
+/**
+ * Represents a variable or array-element reference in an expression.
+ */
 class BezeichnerAusdruck extends Ausdruck {
   declare bezeichner: any
   declare dateiPosition: any
   declare index: any
   declare istZiel: boolean
+  /**
+   * Creates a variable reference, optionally with an array index.
+   */
   constructor(dateiPosition: any, bezeichner: any, index: any) {
     super(dateiPosition)
     this.bezeichner = bezeichner
@@ -2707,14 +3167,23 @@ class BezeichnerAusdruck extends Ausdruck {
     this.istZiel = false
   }
 
+  /**
+   * Marks this reference as an assignment target.
+   */
   IstZielSetzen(): void {
     this.istZiel = true
   }
 
+  /**
+   * Reports whether this reference selects an array element.
+   */
   HatIndex(): boolean {
     return this.index != null
   }
 
+  /**
+   * Resolves a name in loop temporaries, local declarations, and globals.
+   */
   BezeichnerSuchen(
     name: string,
     global: Map<string, Bezeichner>,
@@ -2735,6 +3204,9 @@ class BezeichnerAusdruck extends Ausdruck {
     return null
   }
 
+  /**
+   * Resolves the identifier and generates code for its value or address.
+   */
   Abarbeiten(
     ausgabe: any,
     stack: any,
@@ -2828,11 +3300,17 @@ class BezeichnerAusdruck extends Ausdruck {
   }
 }
 
+/**
+ * Represents a binary operation between two expressions.
+ */
 class BinaerAusdruck extends Ausdruck {
   declare dateiPosition: any
   declare linkerOperand: any
   declare operator: number
   declare rechterOperand: any
+  /**
+   * Creates a binary expression from its operator and two operands.
+   */
   constructor(
     dateiPosition: any,
     operator: number,
@@ -2845,6 +3323,9 @@ class BinaerAusdruck extends Ausdruck {
     this.rechterOperand = rechterOperand
   }
 
+  /**
+   * Generates arithmetic, comparison, or short-circuit boolean code.
+   */
   Abarbeiten(
     ausgabe: any,
     stack: any,
@@ -3059,17 +3540,29 @@ class BinaerAusdruck extends Ausdruck {
   }
 }
 
+/**
+ * Represents an integer literal in the extended language.
+ */
 class KonstantenAusdruck extends Ausdruck {
   declare zahl: number
+  /**
+   * Creates a literal expression with its source position and value.
+   */
   constructor(dateiPosition: any, zahl: number) {
     super(dateiPosition)
     this.zahl = zahl
   }
 
+  /**
+   * Returns the literal's integer value.
+   */
   ZahlGeben(): number {
     return this.zahl
   }
 
+  /**
+   * Loads the literal value into the accumulator.
+   */
   Abarbeiten(
     ausgabe: any,
     stack: any,
@@ -3082,16 +3575,25 @@ class KonstantenAusdruck extends Ausdruck {
   }
 }
 
+/**
+ * Represents a unary operation applied to one expression.
+ */
 class UnaerAusdruck extends Ausdruck {
   declare dateiPosition: any
   declare operand: any
   declare operator: number
+  /**
+   * Creates a unary expression from its operator and operand.
+   */
   constructor(dateiPosition: any, operator: number, operand: any) {
     super(dateiPosition)
     this.operator = operator
     this.operand = operand
   }
 
+  /**
+   * Generates code for a unary plus, minus, or logical negation.
+   */
   Abarbeiten(
     ausgabe: any,
     stack: any,
@@ -3145,14 +3647,23 @@ class UnaerAusdruck extends Ausdruck {
   }
 }
 
+/**
+ * Base representation of a statement with its source position.
+ */
 class Anweisung {
   declare dateiPosition: any
   declare zeilenNummer: any
+  /**
+   * Stores the source position and line associated with this statement.
+   */
   constructor(dateiPosition: any, zeilenNummer: any) {
     this.dateiPosition = dateiPosition
     this.zeilenNummer = zeilenNummer
   }
 
+  /**
+   * Generates assembler for this statement node.
+   */
   Abarbeiten(
     ausgabe: any,
     stack: any,
@@ -3165,6 +3676,9 @@ class Anweisung {
   }
 }
 
+/**
+ * Represents a conditional statement with alternative branches.
+ */
 class BedingteAnweisung extends Anweisung {
   declare anweisungenFalls: any
   declare anweisungenSonst: any
@@ -3172,6 +3686,9 @@ class BedingteAnweisung extends Anweisung {
   declare bedingungFalls: any
   declare bedingungenSonstFalls: any
   declare dateiPosition: any
+  /**
+   * Stores the condition and statement lists for all conditional branches.
+   */
   constructor(
     dateiPosition: number,
     zeilenNummer: number,
@@ -3189,6 +3706,9 @@ class BedingteAnweisung extends Anweisung {
     this.anweisungenSonst = anweisungenSonst
   }
 
+  /**
+   * Generates branch code for the if, else-if, and optional else bodies.
+   */
   Abarbeiten(
     ausgabe: any,
     stack: any,
@@ -3259,12 +3779,18 @@ class BedingteAnweisung extends Anweisung {
   }
 }
 
+/**
+ * Represents a multi-branch selection statement.
+ */
 class MehrfachAuswahl extends Anweisung {
   declare anweisungen: any
   declare anweisungenSonst: any
   declare dateiPosition: any
   declare label: number[][]
   declare selektor: any
+  /**
+   * Stores the selector, case labels, and statement lists for a selection.
+   */
   constructor(
     dateiPosition: number,
     zeilenNummer: number,
@@ -3280,6 +3806,9 @@ class MehrfachAuswahl extends Anweisung {
     this.anweisungenSonst = anweisungenSonst
   }
 
+  /**
+   * Generates comparisons and branches for each selection case.
+   */
   Abarbeiten(
     ausgabe: any,
     stack: any,
@@ -3369,10 +3898,16 @@ class MehrfachAuswahl extends Anweisung {
   }
 }
 
+/**
+ * Represents a procedure call used as a statement.
+ */
 class ProzedurAufruf extends Anweisung {
   declare dateiPosition: any
   declare methodenName: any
   declare parameter: any
+  /**
+   * Creates a procedure-call statement with its argument expressions.
+   */
   constructor(
     dateiPosition: any,
     zeilenNummer: any,
@@ -3384,6 +3919,9 @@ class ProzedurAufruf extends Anweisung {
     this.parameter = parameter
   }
 
+  /**
+   * Generates a method call whose result is not used as an expression.
+   */
   Abarbeiten(
     ausgabe: any,
     stack: any,
@@ -3513,14 +4051,23 @@ class ProzedurAufruf extends Anweisung {
 
 let RueckkehrAnweisung_aussprungMarke = -1
 let RueckkehrAnweisung_resTyp: TypenBeschreibung | null = null
+/**
+ * Represents a return statement, optionally carrying a result value.
+ */
 class RueckkehrAnweisung extends Anweisung {
   declare dateiPosition: any
   declare wert: any
+  /**
+   * Creates a return statement with an optional result expression.
+   */
   constructor(dateiPosition: any, zeilenNummer: any, wert: any) {
     super(dateiPosition, zeilenNummer)
     this.wert = wert
   }
 
+  /**
+   * Generates the return value handling and method return instruction.
+   */
   Abarbeiten(
     ausgabe: any,
     stack: any,
@@ -3595,11 +4142,17 @@ class RueckkehrAnweisung extends Anweisung {
   }
 }
 
+/**
+ * Represents an iteration over every element in an array.
+ */
 class WiederholungAlle extends Anweisung {
   declare anweisungen: any
   declare dateiPosition: any
   declare werte: any
   declare werteName: any
+  /**
+   * Creates a loop that iterates over a named array.
+   */
   constructor(
     dateiPosition: any,
     zeilenNummer: any,
@@ -3613,6 +4166,9 @@ class WiederholungAlle extends Anweisung {
     this.anweisungen = anweisungen
   }
 
+  /**
+   * Generates a loop over each element in the selected array.
+   */
   Abarbeiten(
     ausgabe: any,
     stack: any,
@@ -3683,10 +4239,16 @@ class WiederholungAlle extends Anweisung {
   }
 }
 
+/**
+ * Represents a loop that checks its condition before each iteration.
+ */
 class WiederholungEingang extends Anweisung {
   declare anweisungen: any
   declare bedingung: any
   declare dateiPosition: any
+  /**
+   * Creates a condition-first loop with its body.
+   */
   constructor(
     dateiPosition: number,
     zeilenNummer: number,
@@ -3698,6 +4260,9 @@ class WiederholungEingang extends Anweisung {
     this.anweisungen = anweisungen
   }
 
+  /**
+   * Generates a loop that checks its condition before executing the body.
+   */
   Abarbeiten(
     ausgabe: any,
     stack: any,
@@ -3730,9 +4295,15 @@ class WiederholungEingang extends Anweisung {
   }
 }
 
+/**
+ * Represents a loop that checks its condition after each iteration.
+ */
 class WiederholungEnde extends Anweisung {
   declare anweisungen: any
   declare bedingung: any
+  /**
+   * Creates a condition-last loop with its body.
+   */
   constructor(
     dateiPosition: any,
     zeilenNummer: any,
@@ -3744,6 +4315,9 @@ class WiederholungEnde extends Anweisung {
     this.anweisungen = anweisungen
   }
 
+  /**
+   * Generates a loop that checks its condition after executing the body.
+   */
   Abarbeiten(
     ausgabe: any,
     stack: any,
@@ -3778,6 +4352,9 @@ class WiederholungEnde extends Anweisung {
   }
 }
 
+/**
+ * Represents a counted loop with an initialization, bound, and step.
+ */
 class WiederholungZaehler extends Anweisung {
   declare anweisungen: any
   declare dateiPosition: any
@@ -3785,6 +4362,9 @@ class WiederholungZaehler extends Anweisung {
   declare schrittweite: any
   declare startWert: any
   declare zählerName: any
+  /**
+   * Creates a counted loop with bounds, step, and body.
+   */
   constructor(
     dateiPosition: any,
     zeilenNummer: any,
@@ -3802,6 +4382,9 @@ class WiederholungZaehler extends Anweisung {
     this.anweisungen = anweisungen
   }
 
+  /**
+   * Generates initialization, bounds checks, and updates for a counted loop.
+   */
   Abarbeiten(
     ausgabe: any,
     stack: any,
@@ -3872,10 +4455,16 @@ class WiederholungZaehler extends Anweisung {
   }
 }
 
+/**
+ * Represents an assignment to a variable or array element.
+ */
 class Zuweisung extends Anweisung {
   declare dateiPosition: any
   declare rechts: any
   declare ziel: BezeichnerAusdruck
+  /**
+   * Creates an assignment node from its target and value expressions.
+   */
   constructor(
     dateiPosition: any,
     zeilenNummer: any,
@@ -3887,6 +4476,9 @@ class Zuweisung extends Anweisung {
     this.rechts = rechts
   }
 
+  /**
+   * Generates code to store the right-hand expression in the assignment target.
+   */
   Abarbeiten(
     ausgabe: any,
     stack: any,
@@ -3987,6 +4579,9 @@ class Zuweisung extends Anweisung {
   }
 }
 
+/**
+ * Parses and compiles the extended pseudocode language in two passes.
+ */
 export class ParserErweitert extends ParserPseudo {
   declare BlockendeTesten: any
   declare SkipBisZeile: any
@@ -4000,6 +4595,9 @@ export class ParserErweitert extends ParserPseudo {
   declare maxTiefeProgramm: number
   declare programmname: any
   declare scanner: any
+  /**
+   * Creates a parser for the extended language and its compilation passes.
+   */
   constructor(text: string, f: FehlerVerwaltung) {
     super(text, f, true)
     this.aktTiefe = 0
@@ -4008,6 +4606,9 @@ export class ParserErweitert extends ParserPseudo {
     this.anweisungenRumpf = []
   }
 
+  /**
+   * Runs both compilation passes and returns the generated assembler.
+   */
   Parse(): string {
     this.Pass1()
     if (!this.fehler.FehlerAufgetreten()) {
@@ -4017,10 +4618,16 @@ export class ParserErweitert extends ParserPseudo {
     return this.ausgabe.AssemblerGeben()
   }
 
+  /**
+   * Parses declarations and builds the statements needed by the second pass.
+   */
   Pass1(): void {
     this.Programm()
   }
 
+  /**
+   * Parses the program header, declarations, and main statement block.
+   */
   Programm(): void {
     if (this.aktToken == ScannerToken.programm_token) {
       this.aktToken = this.scanner.NächstesToken()
@@ -4106,6 +4713,9 @@ export class ParserErweitert extends ParserPseudo {
     }
   }
 
+  /**
+   * Parses a comma-separated identifier list and checks for duplicate names.
+   */
   NamenslisteAuswerten(
     lokaleBezeichner: Map<string, BezeichnerFrame>
   ): string[] {
@@ -4140,6 +4750,9 @@ export class ParserErweitert extends ParserPseudo {
     return namen
   }
 
+  /**
+   * Parses a scalar or fixed-size array type declaration.
+   */
   TypenangabeAuswerten(): TypGanzzahl {
     let name
     let typ = new TypGanzzahl()
@@ -4235,6 +4848,9 @@ export class ParserErweitert extends ParserPseudo {
     return typ
   }
 
+  /**
+   * Parses a method signature, local declarations, and method body.
+   */
   MethodenVereinbarung(): BezeichnerMethode {
     let parameterliste: BezeichnerFrame[] = []
     let lokaleBezeichner = new Map<string, BezeichnerFrame>()
@@ -4382,6 +4998,9 @@ export class ParserErweitert extends ParserPseudo {
     )
   }
 
+  /**
+   * Parses a sequence of statements up to the active block terminator.
+   */
   Block(): Anweisung[] {
     let anweisungen = []
     while (!this.BlockendeTesten() && this.aktToken != ScannerToken.eof) {
@@ -4426,6 +5045,9 @@ export class ParserErweitert extends ParserPseudo {
     return anweisungen
   }
 
+  /**
+   * Parses an assignment target and value into a statement node.
+   */
   Zuweisung(ergebnisName: any): Zuweisung {
     let index = null
     if (this.aktToken == ScannerToken.eckigeauf) {
@@ -4461,6 +5083,9 @@ export class ParserErweitert extends ParserPseudo {
     return new Zuweisung(pos, zeile, ziel, wert)
   }
 
+  /**
+   * Parses a procedure call and its comma-separated argument expressions.
+   */
   Prozeduraufruf(methodenName: any): ProzedurAufruf {
     const pos = this.scanner.PositionGeben()
     const zeile = this.scanner.ZeileGeben()
@@ -4482,6 +5107,9 @@ export class ParserErweitert extends ParserPseudo {
     return new ProzedurAufruf(pos, zeile, methodenName, parameter)
   }
 
+  /**
+   * Parses a chain of logical OR expressions.
+   */
   AusdruckOder(): Ausdruck {
     let vergleich = this.AusdruckUnd()
     while (this.aktToken == ScannerToken.oder) {
@@ -4496,6 +5124,9 @@ export class ParserErweitert extends ParserPseudo {
     return vergleich
   }
 
+  /**
+   * Parses a chain of logical AND expressions.
+   */
   AusdruckUnd(): Ausdruck {
     let vergleich = this.AusdruckVergleich()
     while (this.aktToken == ScannerToken.und) {
@@ -4510,6 +5141,9 @@ export class ParserErweitert extends ParserPseudo {
     return vergleich
   }
 
+  /**
+   * Parses an optional comparison between arithmetic expressions.
+   */
   AusdruckVergleich(): Ausdruck {
     let ausdruck1 = this.AusdruckStrich()
     if (
@@ -4525,6 +5159,9 @@ export class ParserErweitert extends ParserPseudo {
     return ausdruck1
   }
 
+  /**
+   * Parses addition and subtraction with left associativity.
+   */
   AusdruckStrich(): Ausdruck {
     let summand1 = this.AusdruckPunkt()
     while (
@@ -4540,6 +5177,9 @@ export class ParserErweitert extends ParserPseudo {
     return summand1
   }
 
+  /**
+   * Parses multiplication, division, and remainder with left associativity.
+   */
   AusdruckPunkt(): Ausdruck {
     let faktor1 = this.Faktor()
     while (
@@ -4556,6 +5196,10 @@ export class ParserErweitert extends ParserPseudo {
     return faktor1
   }
 
+  /**
+   * Parses a primary expression, function call, array access, or unary
+   * operation.
+   */
   Faktor(): Ausdruck {
     let ergebnis
     if (this.aktToken == ScannerToken.bezeichner) {
@@ -4665,6 +5309,9 @@ export class ParserErweitert extends ParserPseudo {
     return ergebnis
   }
 
+  /**
+   * Parses a conditional with optional else-if and else branches.
+   */
   BedingteAnweisung(): Anweisung {
     this.aktToken = this.scanner.NächstesToken() // Skip falls
     const pos = this.scanner.PositionGeben()
@@ -4741,6 +5388,9 @@ export class ParserErweitert extends ParserPseudo {
     )
   }
 
+  /**
+   * Parses a selection statement and its labeled cases.
+   */
   MehrfachAuswahl(): Anweisung {
     let label: number[][] = [[]]
     let anweisungen: Anweisung[][] = [[]]
@@ -4866,6 +5516,9 @@ export class ParserErweitert extends ParserPseudo {
     )
   }
 
+  /**
+   * Parses a condition-first loop and its body.
+   */
   WiederholungEingang(): Anweisung {
     const pos = this.scanner.PositionGeben()
     const zeile = this.scanner.ZeileGeben()
@@ -4890,6 +5543,9 @@ export class ParserErweitert extends ParserPseudo {
     return new WiederholungEingang(pos, zeile, bedingung, anweisungen)
   }
 
+  /**
+   * Parses a condition-last loop and its body.
+   */
   WiederholungEnde(): Anweisung {
     const anweisungen = this.Block()
     if (this.aktToken == ScannerToken.bis_token) {
@@ -4906,6 +5562,9 @@ export class ParserErweitert extends ParserPseudo {
     return new WiederholungEnde(pos, zeile, bedingung, anweisungen)
   }
 
+  /**
+   * Parses a counted loop with bounds and an optional nonzero step.
+   */
   WiederholungZaehl(): Anweisung {
     let schritt
     let zählerName
@@ -5005,6 +5664,9 @@ export class ParserErweitert extends ParserPseudo {
     )
   }
 
+  /**
+   * Parses a loop that iterates over every element of an array.
+   */
   WiederholungAlle(): Anweisung {
     let werteName
     this.aktTiefe += 1
@@ -5058,6 +5720,9 @@ export class ParserErweitert extends ParserPseudo {
     return new WiederholungAlle(pos, zeile, werteName, werte, anweisungen)
   }
 
+  /**
+   * Parses a method return statement and its optional result expression.
+   */
   RückkehrAnweisung(): RueckkehrAnweisung {
     this.aktToken = this.scanner.NächstesToken() // Skip 'return'
     const pos = this.scanner.PositionGeben()
@@ -5069,6 +5734,9 @@ export class ParserErweitert extends ParserPseudo {
     return new RueckkehrAnweisung(pos, zeile, wert)
   }
 
+  /**
+   * Emits storage for global variables and compiler-generated temporaries.
+   */
   VariableAusgeben(): void {
     for (const bez of this.bezeichner.values()) {
       if (bez.ArtGeben() == Bezeichnerart.variable) {
@@ -5082,6 +5750,9 @@ export class ParserErweitert extends ParserPseudo {
     }
   }
 
+  /**
+   * Generates machine instructions from the parsed declarations and statements.
+   */
   Pass2(): void {
     let stack
     this.ausgabe.BefehlEintragen('JMP', 'M$Start')

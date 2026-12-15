@@ -12,7 +12,13 @@ import {
 } from './cpu-konstanten.js'
 import type { Speicher, SpeicherBeobachter } from './speicher.js'
 
+/**
+ * Receives machine display updates and control-state notifications.
+ */
 interface CpuBeobachter {
+  /**
+   * Receives formatted register, memory, flag, bus, and micro-step values.
+   */
   Befehlsmeldung(
     datenWert: string,
     adressWert: string,
@@ -38,20 +44,38 @@ interface CpuBeobachter {
     steuerbusanzeige: string,
     aluOp: string
   ): void
+  /**
+   * Enables or disables the controls associated with CPU execution.
+   */
   KnöpfeAktivieren(value: boolean): void
+  /**
+   * Receives a runtime error produced by the CPU.
+   */
   Fehlermeldung(text: string): void
 }
 
+/**
+ * Stores a signed 16-bit CPU register value.
+ */
 class Register {
   declare wert: number
+  /**
+   * Initializes the register to zero.
+   */
   constructor() {
     this.wert = 0
   }
 
+  /**
+   * Returns the current signed register value.
+   */
   WertGeben(): number {
     return this.wert
   }
 
+  /**
+   * Sets the register, wrapping the value into the signed 16-bit range.
+   */
   WertSetzen(neuerWert: number): void {
     while (neuerWert >= 32768) {
       neuerWert -= 65536
@@ -62,6 +86,9 @@ class Register {
     this.wert = neuerWert
   }
 
+  /**
+   * Increments the register with 16-bit wraparound.
+   */
   Inkrementieren(inc: number): void {
     this.wert += inc
     if (this.wert > 32767) {
@@ -69,6 +96,9 @@ class Register {
     }
   }
 
+  /**
+   * Decrements the register with 16-bit wraparound.
+   */
   Dekrementieren(dec: number): void {
     this.wert -= dec
     if (this.wert < -32268) {
@@ -77,6 +107,9 @@ class Register {
   }
 }
 
+/**
+ * Shared registers, execution options, and display behavior for CPU variants.
+ */
 export abstract class Cpu {
   declare a: Register
   declare adressWert_letzter: string
@@ -116,6 +149,9 @@ export abstract class Cpu {
   declare steuerbusAnzeige: string
   declare unsignedAnzeige: boolean
 
+  /**
+   * Creates a CPU attached to memory and initializes its architectural state.
+   */
   constructor(s: Speicher) {
     this.ltflag = false
     this.eqflag = false
@@ -158,24 +194,39 @@ export abstract class Cpu {
     this.ZurückSetzen()
   }
 
+  /**
+   * Registers a display observer for future machine updates.
+   */
   Registrieren(beobachter: CpuBeobachter): void {
     this.beobachter.push(beobachter)
   }
 
+  /**
+   * Selects hexadecimal display and refreshes the current display state.
+   */
   HexaSetzen(hexa: boolean): void {
     this.hexaAnzeige = hexa
     this.AnzeigeWiederholen()
   }
 
+  /**
+   * Selects unsigned display and refreshes the current display state.
+   */
   UnsigendSetzen(unsigend: boolean): void {
     this.unsignedAnzeige = unsigend
     this.AnzeigeWiederholen()
   }
 
+  /**
+   * Enables or disables the extended instruction set.
+   */
   ErweitertSetzen(erweitert: boolean): void {
     this.erweitert = erweitert
   }
 
+  /**
+   * Formats a 16-bit value as four hexadecimal digits.
+   */
   HexaString(dez: number | string): string {
     let wert = Number(dez)
     if (wert < 0) {
@@ -185,6 +236,9 @@ export abstract class Cpu {
     return res.substring(res.length - 4, res.length)
   }
 
+  /**
+   * Formats a 16-bit value using its unsigned decimal representation.
+   */
   UnsigendString(dez: number | string): string {
     let wert = Number(dez)
     if (wert < 0) {
@@ -193,6 +247,9 @@ export abstract class Cpu {
     return '' + wert
   }
 
+  /**
+   * Converts a signed 16-bit value to its unsigned numeric equivalent.
+   */
   NachVorzeichenlosKonvertieren(zahl: number): number {
     if (zahl >= 0) {
       return zahl
@@ -201,6 +258,9 @@ export abstract class Cpu {
     }
   }
 
+  /**
+   * Sends a formatted CPU and memory snapshot to all registered observers.
+   */
   Melden(
     datenWert: string,
     adressWert: string,
@@ -390,6 +450,9 @@ export abstract class Cpu {
     }
   }
 
+  /**
+   * Re-emits the most recent display state using the current formatting mode.
+   */
   AnzeigeWiederholen(): void {
     if (this.letzterDa) {
       this.Melden(
@@ -408,12 +471,18 @@ export abstract class Cpu {
     }
   }
 
+  /**
+   * Reports a runtime error to all registered observers.
+   */
   Fehlermeldung(text: string): void {
     for (const b of this.beobachter) {
       b.Fehlermeldung(text)
     }
   }
 
+  /**
+   * Marks the current instruction invalid when its opcode or mode is illegal.
+   */
   OpcodeTesten(): void {
     switch (this.befehlscode) {
       case CpuBefehle.noop:
@@ -513,6 +582,9 @@ export abstract class Cpu {
     }
   }
 
+  /**
+   * Runs instructions until halt, an invalid opcode, or the time limit.
+   */
   Ausführen(): void {
     const endZeit = Date.now() + this.schranke * 1000
     do {
@@ -539,6 +611,9 @@ export abstract class Cpu {
 	abstract MikroSchritt();
 	 */
 
+  /**
+   * Reads or computes an operand according to its addressing mode.
+   */
   OperandenwertGeben(adresse: number, adressmodus: number): number {
     this.steuerbusAnzeige = 'lesen'
     switch (adressmodus) {
@@ -565,6 +640,9 @@ export abstract class Cpu {
     return 0
   }
 
+  /**
+   * Restores registers, flags, and display state to their initial values.
+   */
   ZurückSetzen(): void {
     this.pc.WertSetzen(0)
     this.a.WertSetzen(0)
@@ -599,6 +677,9 @@ export abstract class Cpu {
     }
   }
 
+  /**
+   * Copies architectural state and display settings to another CPU variant.
+   */
   Übertragen(ziel: Cpu): void {
     if (this != ziel) {
       ziel.pc.WertSetzen(this.pc.WertGeben())
@@ -655,17 +736,29 @@ export abstract class Cpu {
 	}
      */
 
+  /**
+   * Sets the maximum duration for continuous program execution, in seconds.
+   */
   AbbruchSchrankeSetzen(schrankeNeu: number): void {
     this.schranke = schrankeNeu
   }
 
+  /**
+   * Registers an observer with the memory used by this CPU.
+   */
   SpeicherbeobachterSetzen(beobachter: SpeicherBeobachter): void {
     this.speicher.Registrieren(beobachter)
   }
 
+  /**
+   * Executes one instruction; each CPU variant defines its own step logic.
+   */
   abstract Schritt(): void
 }
 
+/**
+ * Micro-operation states used by the detailed CPU implementation.
+ */
 export const MikroSchritte: Record<string, number> = {}
 MikroSchritte.komplett = 0
 MikroSchritte.fetch_opcode = 1
@@ -675,6 +768,9 @@ MikroSchritte.decode = 4
 MikroSchritte.execute_1 = 5
 MikroSchritte.execute_2 = 6
 
+/**
+ * CPU implementation that exposes instruction execution as micro-steps.
+ */
 export class CpuDetail extends Cpu {
   declare mikroStatus: number
   declare op: number
@@ -683,6 +779,9 @@ export class CpuDetail extends Cpu {
   declare pcAlt: number
   declare res: number
 
+  /**
+   * Creates a detailed CPU attached to the supplied memory.
+   */
   constructor(s: Speicher) {
     super(s)
     this.op1 = 0
@@ -693,12 +792,18 @@ export class CpuDetail extends Cpu {
     this.op = 0
   }
 
+  /**
+   * Resets both shared CPU state and the micro-operation state machine.
+   */
   ZurückSetzen(): void {
     this.mikroStatus = MikroSchritte.fetch_opcode
     this.pcAlt = 0
     super.ZurückSetzen()
   }
 
+  /**
+   * Executes micro-operations until one full instruction has completed.
+   */
   Schritt(): void {
     do {
       this.MikroSchritt()
@@ -718,6 +823,9 @@ export class CpuDetail extends Cpu {
     )
   }
 
+  /**
+   * Executes the next stage of instruction fetch, decode, or execution.
+   */
   MikroSchritt(): void {
     switch (this.mikroStatus) {
       case MikroSchritte.komplett:
@@ -872,6 +980,9 @@ export class CpuDetail extends Cpu {
     }
   }
 
+  /**
+   * Performs the first execution stage for the decoded instruction.
+   */
   Excecute1(): void {
     let alt = 0
     this.steuerbusAnzeige = ''
@@ -1456,6 +1567,9 @@ export class CpuDetail extends Cpu {
     }
   }
 
+  /**
+   * Performs any second execution stage required by the decoded instruction.
+   */
   Excecute2(): void {
     this.steuerbusAnzeige = ''
     switch (this.befehlscode) {
@@ -1970,6 +2084,9 @@ export class CpuDetail extends Cpu {
     }
   }
 
+  /**
+   * Copies shared CPU state and detailed execution state to another CPU.
+   */
   Übertragen(ziel: Cpu): void {
     if (this != ziel) {
       while (this.mikroStatus != MikroSchritte.komplett) {
@@ -1980,11 +2097,20 @@ export class CpuDetail extends Cpu {
   }
 }
 
+/**
+ * CPU implementation that executes each instruction in one visible step.
+ */
 export class CpuEinfach extends Cpu {
+  /**
+   * Creates a simple CPU attached to the supplied memory.
+   */
   constructor(s: Speicher) {
     super(s)
   }
 
+  /**
+   * Executes one complete instruction and publishes the resulting state.
+   */
   Schritt(): void {
     let op1, op2, res
     let ende = false
@@ -2457,6 +2583,9 @@ export class CpuEinfach extends Cpu {
     }
   }
 
+  /**
+   * Does nothing because this CPU executes instructions as complete steps.
+   */
   MikroSchritt(): void {
     // nichts
   }

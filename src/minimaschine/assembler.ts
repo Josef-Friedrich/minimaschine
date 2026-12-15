@@ -8,6 +8,9 @@ import { assemblerbefehle, CpuAdrArten, CpuBefehle } from './cpu-konstanten.js'
 import type { FehlerVerwaltung } from './fehler-verwaltung.js'
 import type { Speicher } from './speicher.js'
 
+/**
+ * Converts assembly source text into tokens and tracks source positions.
+ */
 export class Scanner {
   declare at: number
   declare bezeichner: number
@@ -28,6 +31,9 @@ export class Scanner {
   declare zahl: number
   declare zahlenwert: number
   declare zeile: number
+  /**
+   * Initializes a scanner for the provided source text.
+   */
   constructor(quelle: string) {
     this.eof = 0
     this.illegal = 1
@@ -51,6 +57,9 @@ export class Scanner {
     this.NächstesZeichen()
   }
 
+  /**
+   * Advances the scanner by one character, or marks the end of input.
+   */
   NächstesZeichen(): void {
     if (this.pos < this.quelle.length) {
       this.ch = this.quelle.charAt(this.pos++)
@@ -59,6 +68,9 @@ export class Scanner {
     }
   }
 
+  /**
+   * Reads the identifier that starts at the current character.
+   */
   Bezeichner(): void {
     let start = this.pos - 1
     let länge = 0
@@ -80,6 +92,9 @@ export class Scanner {
     this.name = this.quelle.substring(start, start + länge)
   }
 
+  /**
+   * Reads a decimal integer into the scanner's current numeric value.
+   */
   Zahl(): void {
     this.zahlenwert = 0
     while ('0' <= this.ch && this.ch <= '9') {
@@ -88,6 +103,9 @@ export class Scanner {
     }
   }
 
+  /**
+   * Reads a hexadecimal integer and reports whether a digit was present.
+   */
   HexZahl(): boolean {
     this.zahlenwert = 0
     if (
@@ -109,6 +127,9 @@ export class Scanner {
     }
   }
 
+  /**
+   * Skips whitespace and returns the next assembly token.
+   */
   NächstesToken(): number {
     while (this.ch == ' ' || this.ch == '\t') {
       this.NächstesZeichen()
@@ -191,27 +212,45 @@ export class Scanner {
     return this.illegal
   }
 
+  /**
+   * Returns the most recently scanned identifier.
+   */
   BezeichnerGeben(): string {
     return this.name
   }
 
+  /**
+   * Returns the numeric value of the most recently scanned number.
+   */
   ZahlGeben(): number {
     return this.zahlenwert
   }
 
+  /**
+   * Returns the current absolute source position.
+   */
   PositionGeben(): number {
     return this.pos
   }
 
+  /**
+   * Returns the current one-based source line.
+   */
   ZeileGeben(): number {
     return this.zeile
   }
 
+  /**
+   * Returns the current source position relative to the current line.
+   */
   PositionInZeileGeben(): number {
     return this.pos - this.posStart
   }
 }
 
+/**
+ * Parses assembler statements and writes their machine code to memory.
+ */
 export class Parser {
   declare adresse: number
   declare aktToken: number
@@ -222,6 +261,9 @@ export class Parser {
   declare pc: number
   declare scanner: Scanner
   declare speicher: Speicher
+  /**
+   * Creates an assembler parser with its scanner, memory, and error sink.
+   */
   constructor(
     sc: Scanner,
     sp: Speicher,
@@ -238,6 +280,9 @@ export class Parser {
     this.aktToken = this.scanner.NächstesToken()
   }
 
+  /**
+   * Skips tokens through the end of the current source line.
+   */
   Überspringen(): void {
     while (
       this.aktToken != this.scanner.eof &&
@@ -247,6 +292,9 @@ export class Parser {
     }
   }
 
+  /**
+   * Parses the complete source, resolves labels, and records parse errors.
+   */
   Parse(): void {
     let name = ''
     let opcode = 0

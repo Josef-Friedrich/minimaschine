@@ -3,8 +3,14 @@ import {
   CpuBildEinfach
 } from '../src/minimaschine/cpu-bilder.js'
 
+/**
+ * Declares the VS Code webview API exposed by the extension host.
+ */
 declare function acquireVsCodeApi(): { postMessage(message: unknown): void }
 
+/**
+ * CPU execution and display options received from the extension host.
+ */
 type CpuState = {
   detailed: boolean
   extended: boolean
@@ -12,8 +18,14 @@ type CpuState = {
   display?: Parameters<CpuBildDetail['Befehlsmeldung']>
   enabled: boolean
 }
+/**
+ * State update sent from the extension host to the CPU webview.
+ */
 type CpuStateMessage = { type: 'state'; state: CpuState }
 
+/**
+ * Looks up a required CPU webview element and fails when it is missing.
+ */
 function getCpuElement<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id)
   if (!element) {

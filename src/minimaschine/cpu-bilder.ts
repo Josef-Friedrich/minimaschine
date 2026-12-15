@@ -4,6 +4,9 @@
  * @see https://schule.awiedemann.de/Minimaschine/inc/CpuBilder.js
  */
 
+/**
+ * Returns a required CPU control button or throws when it is missing.
+ */
 function getButton(id: string): HTMLButtonElement {
   const button = document.getElementById(id)
   if (!(button instanceof HTMLButtonElement)) {
@@ -12,6 +15,9 @@ function getButton(id: string): HTMLButtonElement {
   return button
 }
 
+/**
+ * Shared canvas, display state, and controls for CPU visualizations.
+ */
 abstract class CpuBild {
   declare ac: string
   declare ctx: CanvasRenderingContext2D
@@ -27,6 +33,9 @@ abstract class CpuBild {
   declare sp: string
   declare stackadr: string[]
   declare stackmem: string[]
+  /**
+   * Initializes the canvas and its drawing context.
+   */
   constructor() {
     this.ac = '0'
     this.ir1 = '0'
@@ -52,17 +61,29 @@ abstract class CpuBild {
     this.ctx = context
   }
 
+  /**
+   * Draws the current CPU state; implemented by each visualization.
+   */
   abstract Zeichnen(): void
 
+  /**
+   * Shows a CPU runtime error in the webview.
+   */
   Fehlermeldung(text: string): void {
     window.alert(text)
   }
 
+  /**
+   * Changes the extended-mode display and redraws the CPU.
+   */
   ErweitertSetzen(erweitert: boolean): void {
     this.erweitert = erweitert
     this.Zeichnen()
   }
 
+  /**
+   * Enables or disables the CPU execution controls.
+   */
   KnöpfeAktivieren(aktivieren: boolean): void {
     getButton('cpuausführen').disabled = !aktivieren
     getButton('cpuschritt').disabled = !aktivieren
@@ -70,6 +91,9 @@ abstract class CpuBild {
   }
 }
 
+/**
+ * Draws the detailed CPU datapath, buses, registers, and memory windows.
+ */
 export class CpuBildDetail extends CpuBild {
   declare ac: string
   declare adressWert: string
@@ -102,6 +126,9 @@ export class CpuBildDetail extends CpuBild {
   declare steuerWert: string
   declare xKoordinaten: number[]
   declare yKoordinaten: number[]
+  /**
+   * Initializes the detailed CPU diagram's dimensions and display values.
+   */
   constructor() {
     super()
     this.breiteCpu = 380
@@ -124,6 +151,9 @@ export class CpuBildDetail extends CpuBild {
   }
 
   // Hilfsmethoden CPU-Beobachter; eventuell woanders hin!
+  /**
+   * Receives a CPU observer update and converts flags to display text.
+   */
   Befehlsmeldung(
     datenWert: string,
     adressWert: string,
@@ -181,6 +211,9 @@ export class CpuBildDetail extends CpuBild {
     )
   }
 
+  /**
+   * Stores a machine snapshot and redraws the detailed CPU diagram.
+   */
   DatenSetzen(
     datenWert: string,
     adressWert: string,
@@ -228,6 +261,9 @@ export class CpuBildDetail extends CpuBild {
     this.Zeichnen()
   }
 
+  /**
+   * Draws the detailed CPU state and its associated memory windows.
+   */
   Zeichnen(): void {
     const breite = this.myCanvas.width
     const höhe = this.myCanvas.height
@@ -631,6 +667,9 @@ export class CpuBildDetail extends CpuBild {
   }
 }
 
+/**
+ * Draws a compact CPU view with registers, flags, and nearby memory.
+ */
 export class CpuBildEinfach extends CpuBild {
   declare ac: string
   declare ctx: CanvasRenderingContext2D
@@ -650,6 +689,9 @@ export class CpuBildEinfach extends CpuBild {
   declare srz: string
   declare stackadr: string[]
   declare stackmem: string[]
+  /**
+   * Initializes the compact view's status-flag display.
+   */
   constructor() {
     super()
     this.srz = ' '
@@ -659,6 +701,9 @@ export class CpuBildEinfach extends CpuBild {
   }
 
   // Hilfsmethoden CPU-Beobachter; eventuell woanders hin!
+  /**
+   * Receives a CPU observer update and forwards the values to the simple view.
+   */
   Befehlsmeldung(
     datenWert: string,
     adressWert: string,
@@ -712,6 +757,9 @@ export class CpuBildEinfach extends CpuBild {
     )
   }
 
+  /**
+   * Stores a machine snapshot and redraws the compact CPU view.
+   */
   DatenSetzen(
     datenWert: string,
     adressWert: string,
@@ -757,6 +805,9 @@ export class CpuBildEinfach extends CpuBild {
     this.Zeichnen()
   }
 
+  /**
+   * Draws registers, status flags, and the nearby memory values.
+   */
   Zeichnen(): void {
     const breite = this.myCanvas.width
     const höhe = this.myCanvas.height
@@ -839,6 +890,9 @@ export class CpuBildEinfach extends CpuBild {
     }
   }
 
+  /**
+   * Updates controls and keeps the micro-step button disabled in this view.
+   */
   KnöpfeAktivieren(aktivieren: boolean): void {
     super.KnöpfeAktivieren(aktivieren)
     getButton('cpumikro').disabled = true

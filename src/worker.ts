@@ -11,6 +11,9 @@ import { FehlerVerwaltung } from './minimaschine/fehler-verwaltung.js'
 import { ParserEinfach, ParserErweitert } from './minimaschine/pseudocode.js'
 import { derSpeicher } from './minimaschine/speicher.js'
 
+/**
+ * Discriminated requests accepted by the machine worker.
+ */
 type WorkerRequest =
   | { id: number; type: 'state' }
   | { id: number; type: 'assemble'; source: string; keep: boolean }
@@ -20,12 +23,18 @@ type WorkerRequest =
   | { id: number; type: 'format'; value: number }
   | { id: number; type: 'limit'; value: number }
   | { id: number; type: 'write'; address: number; value: number }
+/**
+ * Source location and message returned for an assembly or translation error.
+ */
 type MachineError = {
   message: string
   line: number
   column: number
   generated: boolean
 }
+/**
+ * Snapshot of machine memory, execution options, and display state.
+ */
 type MachineState = {
   memory: number[]
   display?: unknown[]
@@ -36,12 +45,18 @@ type MachineState = {
   seconds: number
   opcodes: string[]
 }
+/**
+ * Optional output produced by a worker operation.
+ */
 type WorkerResult = {
   state?: MachineState
   error?: MachineError
   text?: string
   runtimeError?: string
 }
+/**
+ * Shared machine state and the two CPU implementations used by this worker.
+ */
 const memory = derSpeicher
 const detail = new CpuDetail(memory)
 const simple = new CpuEinfach(memory)
@@ -53,6 +68,9 @@ let seconds = 5
 let display: unknown[] | undefined
 let enabled = true
 let cpuError: string | undefined
+/**
+ * Captures CPU display callbacks for forwarding to the extension host.
+ */
 const observer = {
   Befehlsmeldung(...args: unknown[]): void {
     display = structuredClone(args)
@@ -68,6 +86,9 @@ detail.Registrieren(observer)
 simple.Registrieren(observer)
 cpu.ZurückSetzen()
 
+/**
+ * Converts the first parser error into the worker's transport shape.
+ */
 function failure(
   errors: FehlerVerwaltung,
   generated: boolean = false,
@@ -91,6 +112,9 @@ function failure(
   }
 }
 
+/**
+ * Assembles source into shared memory and resets the CPU after success.
+ */
 function assemble(
   sourceText: string,
   clear: boolean,
@@ -108,6 +132,9 @@ function assemble(
   return error
 }
 
+/**
+ * Translates pseudocode and converts parser positions to source coordinates.
+ */
 function translate(sourceText: string): {
   text: string
   error: MachineError | undefined
@@ -131,6 +158,9 @@ function translate(sourceText: string): {
   return { text, error }
 }
 
+/**
+ * Builds the current machine snapshot sent to the extension host.
+ */
 function state(): MachineState {
   const opcodes: string[] = []
   for (let i = 0; i < 256; i++) {
@@ -148,6 +178,9 @@ function state(): MachineState {
   }
 }
 
+/**
+ * Validates and executes one worker request, then returns the updated state.
+ */
 function handle(message: WorkerRequest): WorkerResult {
   cpuError = undefined
   let result: WorkerResult = {}

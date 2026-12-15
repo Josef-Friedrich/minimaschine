@@ -2,14 +2,26 @@ import * as vscode from 'vscode'
 import { randomBytes } from 'node:crypto'
 import { Worker } from 'node:worker_threads'
 
+/**
+ * Kind of the machine webview panel managed by the extension.
+ */
 type PanelKind = 'cpu' | 'memory'
+/**
+ * Message shape accepted from webviews before worker-specific validation.
+ */
 type WorkerRequest = { type: string; [key: string]: unknown }
+/**
+ * Source location and message returned for a machine error.
+ */
 type MachineError = {
   message: string
   line: number
   column: number
   generated?: boolean
 }
+/**
+ * Machine data shared with the CPU and memory webviews.
+ */
 type MachineState = {
   memory: number[]
   display?: unknown[]
@@ -20,24 +32,39 @@ type MachineState = {
   seconds: number
   opcodes: string[]
 }
+/**
+ * Result of a machine worker operation.
+ */
 type WorkerResult = {
   state?: MachineState
   error?: MachineError
   text?: string
   runtimeError?: string
 }
+/**
+ * Correlates a worker response with its originating request.
+ */
 type WorkerMessage = {
   id: number
   result?: WorkerResult
   error?: string
   state?: MachineState
 }
+/**
+ * Promise handlers for a worker request awaiting a response.
+ */
 type PendingRequest = {
   resolve: (result: WorkerResult) => void
   reject: (error: Error) => void
 }
+/**
+ * VS Code command callback accepted by the extension registration helper.
+ */
 type CommandHandler = (...args: unknown[]) => unknown
 
+/**
+ * Starts the machine worker and registers the extension's commands and panels.
+ */
 export function activate(context: vscode.ExtensionContext): void {
   const worker = new Worker(new URL('./worker.js', import.meta.url))
   const pending = new Map<number, PendingRequest>()
@@ -48,6 +75,9 @@ export function activate(context: vscode.ExtensionContext): void {
   let workerFailure: Error | undefined
   let disposing = false
 
+  /**
+   * Rejects pending work and reports a terminal worker failure once.
+   */
   function failWorker(error: unknown): void {
     if (workerFailure) {
       return
@@ -87,6 +117,10 @@ export function activate(context: vscode.ExtensionContext): void {
       request.reject(new Error('Ungültige Antwort des Maschinenprozesses'))
     }
   })
+  /**
+   * Sends a request to the worker and resolves it when the matching reply
+   * arrives.
+   */
   function send(message: WorkerRequest): Promise<WorkerResult> {
     if (workerFailure) {
       return Promise.reject(workerFailure)
@@ -102,16 +136,25 @@ export function activate(context: vscode.ExtensionContext): void {
       }
     )
   }
+  /**
+   * Displays an operation error using the extension's standard message prefix.
+   */
   function report(error: unknown): void {
     vscode.window.showErrorMessage(
       `Minimaschine: ${error instanceof Error ? error.message : String(error)}`
     )
   }
+  /**
+   * Resolves an extension resource to a URI that the webview can load.
+   */
   function resource(webview: vscode.Webview, ...parts: string[]): vscode.Uri {
     return webview.asWebviewUri(
       vscode.Uri.joinPath(context.extensionUri, ...parts)
     )
   }
+  /**
+   * Builds the secure HTML document for a CPU or memory webview.
+   */
   function html(webview: vscode.Webview, kind: PanelKind): string {
     const css = resource(webview, 'media', 'style.css')
     const script = resource(webview, 'dist', 'media', `${kind}.js`)
@@ -148,6 +191,9 @@ export function activate(context: vscode.ExtensionContext): void {
       <link rel="stylesheet" href="${css}"></head><body>${content}
       <script type="module" nonce="${nonce}" src="${script}"></script></body></html>`
   }
+  /**
+   * Reveals an existing panel or creates and initializes the requested panel.
+   */
   function open(kind: PanelKind): void {
     let panel = panels.get(kind)
     if (panel) {
@@ -207,6 +253,9 @@ export function activate(context: vscode.ExtensionContext): void {
       }
     )
   }
+  /**
+   * Registers a command under the extension's command namespace.
+   */
   function register(command: string, fn: CommandHandler): void {
     context.subscriptions.push(
       vscode.commands.registerCommand(`minimaschine.${command}`, fn)
@@ -214,6 +263,9 @@ export function activate(context: vscode.ExtensionContext): void {
   }
   register('cpu', (): void => open('cpu'))
   register('memory', (): void => open('memory'))
+  /**
+   * Worker requests associated with source-processing commands.
+   */
   const actions: Record<string, WorkerRequest> = {
     assemble: { type: 'assemble', keep: false },
     assembleKeep: { type: 'assemble', keep: true },

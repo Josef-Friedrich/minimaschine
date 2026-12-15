@@ -1,10 +1,22 @@
 export {}
 
 const vscodeMemory = acquireVsCodeApi()
+/**
+ * Declares the VS Code webview API exposed by the extension host.
+ */
 declare function acquireVsCodeApi(): { postMessage(message: unknown): void }
+/**
+ * Memory contents and formatting data received from the extension host.
+ */
 type MemoryState = { memory: number[]; format: number; opcodes: string[] }
+/**
+ * State update sent from the extension host to the memory webview.
+ */
 type MemoryStateMessage = { type: 'state'; state: MemoryState }
 
+/**
+ * Looks up a required memory webview element and fails when it is missing.
+ */
 function getMemoryElement<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id)
   if (!element) {
@@ -22,6 +34,9 @@ const rowCount = 6554
 let state: MemoryState | undefined
 space.style.height = `${rowCount * rowHeight}px`
 
+/**
+ * Formats one memory word according to the currently selected display mode.
+ */
 function valueAt(address: number): string {
   if (!state) {
     return ''
@@ -47,6 +62,9 @@ function valueAt(address: number): string {
       return String(value)
   }
 }
+/**
+ * Renders only the visible portion of memory to keep scrolling responsive.
+ */
 function render(): void {
   if (!state) {
     return

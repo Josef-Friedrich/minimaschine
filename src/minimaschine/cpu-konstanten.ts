@@ -4,6 +4,9 @@
  * @see https://schule.awiedemann.de/Minimaschine/inc/CpuKonstanten.js
  */
 
+/**
+ * Numeric opcode values used by the Minimaschine instruction set.
+ */
 export const CpuBefehle: Record<string, number> = {}
 CpuBefehle.noop = 0
 CpuBefehle.reset = 1
@@ -49,6 +52,9 @@ CpuBefehle.not = 56
 CpuBefehle.halt = 99
 CpuBefehle.ill = -1
 
+/**
+ * Encoded addressing mode values stored alongside instruction opcodes.
+ */
 export const CpuAdrArten: Record<string, number> = {}
 CpuAdrArten.keineadr = 0
 CpuAdrArten.absadr = 1
@@ -58,9 +64,15 @@ CpuAdrArten.offsetadr = 4
 CpuAdrArten.offsetindadr = 5
 CpuAdrArten.offsetimmedadr = 6
 
+/**
+ * Maps assembler mnemonics to opcodes and opcodes back to display mnemonics.
+ */
 export class AssemblerBefehle {
   declare befehlstabelle: Map<string, number>
   declare reversetabelle: Map<number, string>
+  /**
+   * Builds the instruction lookup tables, including supported aliases.
+   */
   constructor() {
     this.befehlstabelle = new Map()
     this.reversetabelle = new Map()
@@ -257,14 +269,23 @@ export class AssemblerBefehle {
     this.reversetabelle.set(CpuBefehle.jls, 'JLS')
   }
 
+  /**
+   * Reports whether a mnemonic is recognized by the assembler.
+   */
   BezeichnerTesten(name: string): boolean {
     return this.befehlstabelle.has(name)
   }
 
+  /**
+   * Returns the opcode associated with a mnemonic, if it is known.
+   */
   OpcodeGeben(name: string): number | undefined {
     return this.befehlstabelle.get(name)
   }
 
+  /**
+   * Returns the canonical display mnemonic for an opcode.
+   */
   MnemonicGeben(op: number): string {
     if (op == -1) {
       return ''
@@ -273,4 +294,7 @@ export class AssemblerBefehle {
     }
   }
 }
+/**
+ * Shared assembler mnemonic lookup.
+ */
 export const assemblerbefehle = new AssemblerBefehle()
