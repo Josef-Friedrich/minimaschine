@@ -9,9 +9,11 @@ sich nach dem aktiven VS-Code-Theme.
 
 ## Verwendung
 
-Eine `.mia`-Datei im Editor öffnen und einen Befehl über die Befehlspalette
-ausführen. Der aktuelle Editorinhalt einschließlich ungespeicherter Änderungen
-wird verwendet.
+Eine `.mia`- oder `.pseudo`-Datei im Editor öffnen und einen Befehl über die
+Befehlspalette oder die Symbole in der Editor-Titelleiste ausführen. Für
+`.mia`-Dateien stehen dort die beiden Assemblierbefehle zur Verfügung, für
+`.pseudo`-Dateien der Übersetzungsbefehl. Der aktuelle Editorinhalt einschließlich
+ungespeicherter Änderungen wird verwendet.
 
 - **Minimaschine: neue Assembler-Datei** und **Minimaschine: neue
   Pseudocode-Datei** legen eine Datei unter dem eingegebenen Pfad an und öffnen
@@ -23,8 +25,8 @@ wird verwendet.
   setzt die CPU zurück.
 - **Minimaschine: Assemblieren und Speicher behalten** assembliert ohne
   vorheriges Löschen und setzt die CPU zurück.
-- **Minimaschine: Übersetzen** übersetzt Pseudocode, löscht den Speicher,
-  assembliert das Ergebnis und setzt die CPU zurück.
+- **Minimaschine: Übersetzen** übersetzt Pseudocode in eine gleichnamige
+  `.mia`-Datei. Vor dem Überschreiben einer vorhandenen Datei wird nachgefragt.
 - **Minimaschine: Assemblertext anzeigen** öffnet den aus Pseudocode erzeugten
   Assemblertext in einem neuen ungespeicherten Dokument, ohne die Maschine zu
   verändern.

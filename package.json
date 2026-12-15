@@ -83,21 +83,43 @@
       },
       {
         "command": "minimaschine.assemble",
-        "title": "Minimaschine: Assemblieren"
+        "title": "Minimaschine: Assemblieren",
+        "icon": "$(gear)"
       },
       {
         "command": "minimaschine.assembleKeep",
-        "title": "Minimaschine: Assemblieren und Speicher behalten"
+        "title": "Minimaschine: Assemblieren und Speicher behalten",
+        "icon": "$(database)"
       },
       {
         "command": "minimaschine.translate",
-        "title": "Minimaschine: Übersetzen"
+        "title": "Minimaschine: Übersetzen",
+        "icon": "$(code)"
       },
       {
         "command": "minimaschine.showAssembler",
         "title": "Minimaschine: Assemblertext anzeigen"
       }
-    ]
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "minimaschine.assemble",
+          "when": "resourceExtname =~ /\\.mia$/i && editorLangId == minimaschine",
+          "group": "navigation@1"
+        },
+        {
+          "command": "minimaschine.assembleKeep",
+          "when": "resourceExtname =~ /\\.mia$/i && editorLangId == minimaschine",
+          "group": "navigation@2"
+        },
+        {
+          "command": "minimaschine.translate",
+          "when": "resourceExtname =~ /\\.pseudo$/i",
+          "group": "navigation@1"
+        }
+      ]
+    }
   },
   "activationEvents": [
     "onLanguage:minimaschine"
