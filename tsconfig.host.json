@@ -10,6 +10,10 @@
     "skipLibCheck": true,
     "types": ["node", "vscode"]
   },
-  "include": ["src/**/*.ts", "test/**/*.ts"],
-  "exclude": ["src/minimaschine/CpuBilder.ts", "**/*.test.ts"]
+  "include": ["src/**/*.ts"],
+  "exclude": [
+    "src/minimaschine/CpuBilder.ts",
+    "**/*.test.ts",
+    "**/*.integration-host.ts"
+  ]
 }

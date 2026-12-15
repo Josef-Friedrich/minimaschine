@@ -36,7 +36,7 @@ afterEach(async (): Promise<void> => {
 })
 
 function machine(): (message: WorkerRequest) => Promise<WorkerResult> {
-  const worker = new Worker(new URL('../src/worker.js', import.meta.url))
+  const worker = new Worker(new URL('../dist/src/worker.js', import.meta.url))
   workers.add(worker)
   let id = 0
   const pending = new Map<number, PendingRequest>()

@@ -1,4 +1,6 @@
-test/**
+src/**/*.test.ts
+src/**/*.integration-host.ts
+vitest.config.ts
 .test-dist/**
 .vscode/**
 .gitignore

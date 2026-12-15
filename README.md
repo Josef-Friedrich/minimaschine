@@ -283,8 +283,11 @@ den Erweiterungsentwicklungs-Host starten. Ein VSIX lässt sich bei installierte
 Node.js mit `npx @vscode/vsce package` erstellen.
 
 Die Erweiterung benötigt VS Code ab Version 1.101. `npm run build` kompiliert
-die TypeScript-Quellen außer `*.test.ts` als ES-Module nach `dist/` und bereinigt
-dieses Verzeichnis zuvor. `npm test` kompiliert die Unit-Tests separat nach
-`.test-dist/` und führt sie sowie die Integrationstests aus. `npm run check`
-prüft auch die Unit-Tests auf Typfehler. Das VSIX wird über
-`vscode:prepublish` vor dem Paketieren gebaut.
+die TypeScript-Quellen außer den Testdateien und Testhelfern als ES-Module nach
+`dist/` und bereinigt dieses Verzeichnis zuvor. `npm test` führt alle Tests mit Vitest aus;
+`npm run test:unit` und `npm run test:integration` führen die jeweiligen
+Testgruppen separat aus. Die Integrationstests starten einen VS-Code-Erweiterungs-
+Host und benötigen eine grafische Umgebung. Die Testquellen liegen neben dem
+getesteten Code in `src/`; der Einstiegspunkt für den Erweiterungshost wird nach
+`.test-dist/` kompiliert. `npm run check` prüft auch die Tests auf Typfehler.
+Das VSIX wird über `vscode:prepublish` vor dem Paketieren gebaut.
