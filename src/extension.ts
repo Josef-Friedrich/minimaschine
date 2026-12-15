@@ -200,7 +200,10 @@ export function activate(context: vscode.ExtensionContext): void {
   /**
    * Reveals an existing panel or creates and initializes the requested panel.
    */
-  function open(kind: PanelKind): void {
+  function open(
+    kind: PanelKind,
+    viewColumn: vscode.ViewColumn = vscode.ViewColumn.Beside
+  ): void {
     let panel = panels.get(kind)
     if (panel) {
       panel.reveal(panel.viewColumn, true)
@@ -209,7 +212,7 @@ export function activate(context: vscode.ExtensionContext): void {
     panel = vscode.window.createWebviewPanel(
       `minimaschine.${kind}`,
       kind === 'cpu' ? 'Minimaschine: CPU' : 'Minimaschine: Speicher',
-      { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true },
+      { viewColumn, preserveFocus: true },
       {
         enableScripts: true,
         localResourceRoots: [
@@ -274,6 +277,41 @@ export function activate(context: vscode.ExtensionContext): void {
   }
   register('cpu', (): void => open('cpu'))
   register('memory', (): void => open('memory'))
+  let openingViews: Promise<void> | undefined
+  async function openMachineViews(editor: vscode.TextEditor): Promise<void> {
+    if (openingViews) {
+      return openingViews
+    }
+    openingViews = placeMachineViews(editor)
+    try {
+      await openingViews
+    } finally {
+      openingViews = undefined
+    }
+  }
+  async function placeMachineViews(editor: vscode.TextEditor): Promise<void> {
+    if (panels.has('cpu') || panels.has('memory')) {
+      for (const kind of ['cpu', 'memory'] as const) {
+        const panel = panels.get(kind)
+        if (!panel || panel.viewColumn !== editor.viewColumn) {
+          open(kind)
+        }
+      }
+      return
+    }
+
+    try {
+      await vscode.commands.executeCommand('workbench.action.newGroupRight')
+      open('cpu', vscode.ViewColumn.Active)
+      await vscode.commands.executeCommand('workbench.action.newGroupBelow')
+      open('memory', vscode.ViewColumn.Active)
+    } finally {
+      await vscode.window.showTextDocument(editor.document, {
+        viewColumn: editor.viewColumn,
+        preserveFocus: false
+      })
+    }
+  }
   /**
    * Attaches a parser error to its source document and reports it.
    */
@@ -403,8 +441,7 @@ export function activate(context: vscode.ExtensionContext): void {
           })
           await vscode.window.showTextDocument(output, { preview: false })
         } else {
-          open('cpu')
-          open('memory')
+          await openMachineViews(editor)
           vscode.window.showInformationMessage(
             'Minimaschine: Programm geladen.'
           )

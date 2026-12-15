@@ -44,50 +44,174 @@ async function runEditorSuite(
 async function runAssemblerAndWebviewSuite(
   document: vscode.TextDocument
 ): Promise<void> {
-  await replace(document, 'LOADI 7\nSTORE 20\nHALT\n')
-  await vscode.commands.executeCommand('minimaschine.assemble')
-  await vscode.commands.executeCommand('minimaschine.assembleKeep')
-  await replace(document, 'HALT\nQUATSCH\n')
-  await vscode.commands.executeCommand('minimaschine.assemble')
-  const diagnostics = vscode.languages.getDiagnostics(document.uri)
-  expect(diagnostics[0]?.range.start.line).toBe(1)
-
-  await replace(document, 'LOADI 7\nSTORE 20\nHALT\n')
-  await vscode.commands.executeCommand('minimaschine.assemble')
-  await vscode.commands.executeCommand('minimaschine.cpu')
-  await vscode.commands.executeCommand('minimaschine.memory')
-  await new Promise<void>(
-    (resolve: (value: void | PromiseLike<void>) => void): void => {
-      setTimeout(resolve, 1500)
-    }
-  )
-  const tabs = vscode.window.tabGroups.all.flatMap(
-    (group: vscode.TabGroup): readonly vscode.Tab[] => group.tabs
-  )
-  const cpu = tabs.find(
-    (tab: vscode.Tab): boolean => tab.label === 'Minimaschine: CPU'
-  )
-  expect(cpu).toBeDefined()
-  expect(
-    tabs.some(
-      (tab: vscode.Tab): boolean => tab.label === 'Minimaschine: Speicher'
-    )
-  ).toBe(true)
-  if (!cpu) {
-    throw new Error('Die CPU-Ansicht wurde nicht geöffnet')
-  }
-  await vscode.window.tabGroups.close(cpu)
-  await vscode.commands.executeCommand('minimaschine.cpu')
-  await new Promise<void>(
-    (resolve: (value: void | PromiseLike<void>) => void): void => {
-      setTimeout(resolve, 1500)
-    }
-  )
-  expect(
+  const panelTabs = (): vscode.Tab[] =>
     vscode.window.tabGroups.all
       .flatMap((group: vscode.TabGroup): readonly vscode.Tab[] => group.tabs)
-      .some((tab: vscode.Tab): boolean => tab.label === 'Minimaschine: CPU')
+      .filter(
+        (tab: vscode.Tab): boolean =>
+          tab.label === 'Minimaschine: CPU' ||
+          tab.label === 'Minimaschine: Speicher'
+      )
+  const getPanel = (label: string): vscode.Tab => {
+    const matches = panelTabs().filter(
+      (tab: vscode.Tab): boolean => tab.label === label
+    )
+    expect(matches).toHaveLength(1)
+    const tab = matches[0]
+    if (!tab) {
+      throw new Error(`Ansicht nicht gefunden: ${label}`)
+    }
+    return tab
+  }
+  const waitForPanel = async (label: string): Promise<vscode.Tab> => {
+    for (let attempt = 0; attempt < 40; attempt++) {
+      if (panelTabs().some((tab: vscode.Tab): boolean => tab.label === label)) {
+        return getPanel(label)
+      }
+      await new Promise<void>((resolve): void => {
+        setTimeout(resolve, 50)
+      })
+    }
+    return getPanel(label)
+  }
+  const resetLayout = async (): Promise<void> => {
+    const tabs = panelTabs()
+    if (tabs.length) {
+      expect(await vscode.window.tabGroups.close(tabs, true)).toBe(true)
+    }
+    await vscode.commands.executeCommand('vscode.setEditorLayout', {
+      orientation: 0,
+      groups: [{}]
+    })
+    await vscode.window.showTextDocument(document)
+  }
+
+  await resetLayout()
+  await replace(document, 'HALT\nQUATSCH\n')
+  for (const command of [
+    'minimaschine.assemble',
+    'minimaschine.assembleKeep'
+  ]) {
+    await vscode.commands.executeCommand(command)
+    const diagnostics = vscode.languages.getDiagnostics(document.uri)
+    expect(diagnostics[0]?.range.start.line).toBe(1)
+    expect(panelTabs()).toHaveLength(0)
+  }
+
+  await replace(document, 'LOADI 7\nSTORE 20\nHALT\n')
+  for (const command of [
+    'minimaschine.assemble',
+    'minimaschine.assembleKeep'
+  ]) {
+    await resetLayout()
+    await vscode.commands.executeCommand(command)
+    const cpu = getPanel('Minimaschine: CPU')
+    const memory = getPanel('Minimaschine: Speicher')
+    expect(vscode.window.activeTextEditor?.document).toBe(document)
+    expect(vscode.window.activeTextEditor?.viewColumn).toBe(
+      vscode.ViewColumn.One
+    )
+    expect(cpu.group.viewColumn).toBe(vscode.ViewColumn.Two)
+    expect(memory.group.viewColumn).toBe(vscode.ViewColumn.Three)
+    const layout = await vscode.commands.executeCommand<{
+      orientation: number
+      groups: { groups?: object[] }[]
+    }>('vscode.getEditorLayout')
+    expect(layout.orientation).toBe(0)
+    expect(layout.groups).toHaveLength(2)
+    expect(layout.groups[0].groups).toBeUndefined()
+    expect(layout.groups[1].groups).toHaveLength(2)
+
+    await vscode.commands.executeCommand(command)
+    expect(getPanel('Minimaschine: CPU').group.viewColumn).toBe(
+      cpu.group.viewColumn
+    )
+    expect(getPanel('Minimaschine: Speicher').group.viewColumn).toBe(
+      memory.group.viewColumn
+    )
+  }
+
+  await resetLayout()
+  await Promise.all([
+    vscode.commands.executeCommand('minimaschine.assemble'),
+    vscode.commands.executeCommand('minimaschine.assembleKeep')
+  ])
+  expect(getPanel('Minimaschine: CPU').group.viewColumn).toBe(
+    vscode.ViewColumn.Two
+  )
+  expect(getPanel('Minimaschine: Speicher').group.viewColumn).toBe(
+    vscode.ViewColumn.Three
+  )
+  expect(vscode.window.tabGroups.all).toHaveLength(3)
+
+  await vscode.commands.executeCommand(
+    'workbench.action.focusSecondEditorGroup'
+  )
+  await vscode.commands.executeCommand('workbench.action.moveEditorToLeftGroup')
+  await vscode.window.showTextDocument(document, vscode.ViewColumn.One)
+  const movedCpu = getPanel('Minimaschine: CPU')
+  expect(movedCpu.group.viewColumn).toBe(vscode.ViewColumn.One)
+  const memoryColumn = getPanel('Minimaschine: Speicher').group.viewColumn
+  await vscode.commands.executeCommand('minimaschine.assemble')
+  expect(getPanel('Minimaschine: CPU').group.viewColumn).toBe(
+    vscode.ViewColumn.One
+  )
+  expect(getPanel('Minimaschine: Speicher').group.viewColumn).toBe(memoryColumn)
+
+  expect(
+    await vscode.window.tabGroups.close(
+      getPanel('Minimaschine: Speicher'),
+      true
+    )
   ).toBe(true)
+  expect(vscode.window.activeTextEditor?.document).toBe(document)
+  await vscode.commands.executeCommand('minimaschine.assembleKeep')
+  expect(getPanel('Minimaschine: CPU').group.viewColumn).toBe(
+    vscode.ViewColumn.One
+  )
+  await waitForPanel('Minimaschine: Speicher')
+
+  await vscode.commands.executeCommand('minimaschine.cpu')
+  await vscode.commands.executeCommand('minimaschine.memory')
+  expect(
+    await vscode.window.tabGroups.close(getPanel('Minimaschine: CPU'), true)
+  ).toBe(true)
+  await vscode.window.showTextDocument(document)
+  const remainingMemory = getPanel('Minimaschine: Speicher').group.viewColumn
+  await vscode.commands.executeCommand('minimaschine.assemble')
+  await waitForPanel('Minimaschine: CPU')
+  expect(getPanel('Minimaschine: Speicher').group.viewColumn).toBe(
+    remainingMemory
+  )
+
+  expect(
+    await vscode.window.tabGroups.close(getPanel('Minimaschine: CPU'), true)
+  ).toBe(true)
+  await vscode.commands.executeCommand('minimaschine.cpu')
+  await waitForPanel('Minimaschine: CPU')
+
+  await resetLayout()
+  await vscode.commands.executeCommand('vscode.setEditorLayout', {
+    orientation: 0,
+    groups: [{}, {}]
+  })
+  const otherDocument = await vscode.workspace.openTextDocument(
+    vscode.Uri.joinPath(document.uri, '..', 'algo.mia')
+  )
+  const otherEditor = await vscode.window.showTextDocument(
+    otherDocument,
+    vscode.ViewColumn.Two
+  )
+  await vscode.window.showTextDocument(document, vscode.ViewColumn.One)
+  await vscode.commands.executeCommand('minimaschine.assemble')
+  expect(vscode.window.activeTextEditor?.document).toBe(document)
+  expect(getPanel('Minimaschine: CPU').group.viewColumn).toBe(
+    vscode.ViewColumn.Two
+  )
+  expect(getPanel('Minimaschine: Speicher').group.viewColumn).toBe(
+    vscode.ViewColumn.Three
+  )
+  expect(otherEditor.viewColumn).toBe(vscode.ViewColumn.Four)
 }
 
 async function runTranslationSuite(dir: string): Promise<void> {

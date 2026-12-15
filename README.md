@@ -23,7 +23,9 @@ wird verwendet.
   Assemblertext in einem neuen ungespeicherten Dokument, ohne die Maschine zu
   verändern.
 
-Nach erfolgreichem Laden öffnen sich CPU und Speicher in getrennten Editor-Tabs.
+Nach erfolgreichem Assemblieren öffnen sich CPU und Speicher rechts neben dem
+Quelltext untereinander, die CPU oben und der Speicher unten. Bereits geöffnete
+Ansichten behalten ihre Position.
 Über **Minimaschine: CPU-Darstellung öffnen** und **Minimaschine:
 Speicheranzeige öffnen** lassen sie sich auch einzeln öffnen und beliebig
 anordnen. Beide zeigen dieselbe Maschine; das Schließen einer Ansicht löscht
