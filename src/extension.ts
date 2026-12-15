@@ -264,12 +264,106 @@ export function activate(context: vscode.ExtensionContext): void {
   register('cpu', (): void => open('cpu'))
   register('memory', (): void => open('memory'))
   /**
+   * Attaches a parser error to its source document and reports it.
+   */
+  function reportMachineError(
+    editor: vscode.TextEditor,
+    error: MachineError
+  ): void {
+    const document = editor.document
+    if (!error.generated) {
+      const line = Math.max(0, Math.min(document.lineCount - 1, error.line - 1))
+      const column = Math.max(
+        0,
+        Math.min(document.lineAt(line).text.length, error.column - 1)
+      )
+      const position = new vscode.Position(line, column)
+      diagnostics.set(document.uri, [
+        new vscode.Diagnostic(
+          new vscode.Range(position, position),
+          error.message,
+          vscode.DiagnosticSeverity.Error
+        )
+      ])
+      editor.selection = new vscode.Selection(position, position)
+      editor.revealRange(new vscode.Range(position, position))
+    }
+    report(
+      new Error(
+        `${error.generated ? 'Generierter Assembler: ' : ''}${error.message} (Zeile ${error.line}, Position ${error.column})`
+      )
+    )
+  }
+  register('translate', async (): Promise<void> => {
+    const editor = vscode.window.activeTextEditor
+    if (
+      !editor ||
+      !editor.document.uri.path.toLowerCase().endsWith('.pseudo')
+    ) {
+      vscode.window.showErrorMessage(
+        'Minimaschine: Bitte eine .pseudo-Datei im Editor öffnen und aktivieren.'
+      )
+      return
+    }
+    const document = editor.document
+    diagnostics.delete(document.uri)
+    try {
+      const result = await send({
+        type: 'translate',
+        showOnly: true,
+        source: document.getText()
+      })
+      if (result.error) {
+        reportMachineError(editor, result.error)
+        return
+      }
+      if (result.text === undefined) {
+        throw new Error('Übersetzung lieferte keinen Assemblertext')
+      }
+      const sourceName = document.uri.path.slice(
+        document.uri.path.lastIndexOf('/') + 1
+      )
+      const outputName = `${sourceName.replace(/\.pseudo$/i, '')}.mia`
+      const outputUri = vscode.Uri.joinPath(document.uri, '..', outputName)
+      let outputExists = false
+      try {
+        await vscode.workspace.fs.stat(outputUri)
+        outputExists = true
+      } catch (error: unknown) {
+        if (
+          !(error instanceof vscode.FileSystemError) ||
+          error.code !== 'FileNotFound'
+        ) {
+          throw error
+        }
+      }
+      if (outputExists) {
+        const answer = await vscode.window.showWarningMessage(
+          `Minimaschine: ${outputName} existiert bereits. Überschreiben?`,
+          { modal: true },
+          'Überschreiben'
+        )
+        if (answer !== 'Überschreiben') {
+          return
+        }
+      }
+      await vscode.workspace.fs.writeFile(
+        outputUri,
+        Buffer.from(result.text, 'utf8')
+      )
+      vscode.window.showInformationMessage(
+        `Minimaschine: ${outputName} wurde erstellt.`
+      )
+    } catch (error: unknown) {
+      report(error)
+    }
+  })
+  /**
    * Worker requests associated with source-processing commands.
    */
   const actions: Record<string, WorkerRequest> = {
     assemble: { type: 'assemble', keep: false },
     assembleKeep: { type: 'assemble', keep: true },
-    translate: { type: 'translate', showOnly: false },
     showAssembler: { type: 'translate', showOnly: true }
   }
   for (const [command, action] of Object.entries(actions)) {
@@ -290,32 +384,7 @@ export function activate(context: vscode.ExtensionContext): void {
       try {
         const result = await send({ ...action, source: document.getText() })
         if (result.error) {
-          const error = result.error
-          if (!error.generated) {
-            const line = Math.max(
-              0,
-              Math.min(document.lineCount - 1, error.line - 1)
-            )
-            const column = Math.max(
-              0,
-              Math.min(document.lineAt(line).text.length, error.column - 1)
-            )
-            const position = new vscode.Position(line, column)
-            diagnostics.set(document.uri, [
-              new vscode.Diagnostic(
-                new vscode.Range(position, position),
-                error.message,
-                vscode.DiagnosticSeverity.Error
-              )
-            ])
-            editor.selection = new vscode.Selection(position, position)
-            editor.revealRange(new vscode.Range(position, position))
-          }
-          report(
-            new Error(
-              `${error.generated ? 'Generierter Assembler: ' : ''}${error.message} (Zeile ${error.line}, Position ${error.column})`
-            )
-          )
+          reportMachineError(editor, result.error)
         } else if (action.showOnly) {
           const output = await vscode.workspace.openTextDocument({
             language: 'minimaschine',
