@@ -1,5 +1,6 @@
 import * as vscode from 'vscode'
 import { randomBytes } from 'node:crypto'
+import * as path from 'node:path'
 import { Worker } from 'node:worker_threads'
 
 /**
@@ -275,6 +276,54 @@ export function activate(context: vscode.ExtensionContext): void {
       vscode.commands.registerCommand(`minimaschine.${command}`, fn)
     )
   }
+  async function newSourceFile(extension: '.mia' | '.pseudo'): Promise<void> {
+    try {
+      const input = await vscode.window.showInputBox({
+        prompt: `Dateipfad für die neue ${extension}-Datei`,
+        validateInput: (value: string): string | undefined => {
+          const filename = value.trim()
+          const basename = path.basename(filename)
+          return !filename ||
+            filename.endsWith(path.sep) ||
+            (path.sep === '\\' && filename.endsWith('/')) ||
+            basename === '.' ||
+            basename === '..'
+            ? 'Bitte einen gültigen Dateipfad eingeben.'
+            : undefined
+        }
+      })
+      if (input === undefined) {
+        return
+      }
+      const filename = input.trim()
+      const folder = vscode.workspace.workspaceFolders?.[0]
+      let uri: vscode.Uri
+      if (path.isAbsolute(filename)) {
+        uri = vscode.Uri.file(filename)
+      } else if (folder) {
+        uri = vscode.Uri.joinPath(folder.uri, filename)
+      } else {
+        throw new Error(
+          'Für einen relativen Dateipfad muss ein Arbeitsordner geöffnet sein.'
+        )
+      }
+      if (!uri.path.toLowerCase().endsWith(extension)) {
+        uri = uri.with({ path: `${uri.path}${extension}` })
+      }
+      await vscode.workspace.fs.createDirectory(vscode.Uri.joinPath(uri, '..'))
+      const edit = new vscode.WorkspaceEdit()
+      edit.createFile(uri, { ignoreIfExists: true })
+      if (!(await vscode.workspace.applyEdit(edit))) {
+        throw new Error(`Datei konnte nicht erstellt werden: ${uri.toString()}`)
+      }
+      const document = await vscode.workspace.openTextDocument(uri)
+      await vscode.window.showTextDocument(document, { preview: false })
+    } catch (error: unknown) {
+      report(error)
+    }
+  }
+  register('newAssembler', (): Promise<void> => newSourceFile('.mia'))
+  register('newPseudocode', (): Promise<void> => newSourceFile('.pseudo'))
   register('cpu', (): void => open('cpu'))
   register('memory', (): void => open('memory'))
   let openingViews: Promise<void> | undefined

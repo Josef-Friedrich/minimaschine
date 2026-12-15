@@ -13,6 +13,12 @@ Eine `.mia`-Datei im Editor öffnen und einen Befehl über die Befehlspalette
 ausführen. Der aktuelle Editorinhalt einschließlich ungespeicherter Änderungen
 wird verwendet.
 
+- **Minimaschine: neue Assembler-Datei** und **Minimaschine: neue
+  Pseudocode-Datei** legen eine Datei unter dem eingegebenen Pfad an und öffnen
+  sie. Die passende Endung `.mia` beziehungsweise `.pseudo` wird bei Bedarf
+  angehängt, fehlende Ordner werden erstellt. Bereits vorhandene Dateien werden
+  ohne Überschreiben geöffnet. Relative Pfade beziehen sich auf den ersten
+  Arbeitsordner; ohne Arbeitsordner ist ein absoluter Pfad erforderlich.
 - **Minimaschine: Assemblieren** löscht den Speicher, assembliert den Text und
   setzt die CPU zurück.
 - **Minimaschine: Assemblieren und Speicher behalten** assembliert ohne

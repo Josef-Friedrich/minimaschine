@@ -66,6 +66,14 @@
     ],
     "commands": [
       {
+        "command": "minimaschine.newAssembler",
+        "title": "Minimaschine: neue Assembler-Datei"
+      },
+      {
+        "command": "minimaschine.newPseudocode",
+        "title": "Minimaschine: neue Pseudocode-Datei"
+      },
+      {
         "command": "minimaschine.cpu",
         "title": "Minimaschine: CPU-Darstellung öffnen"
       },

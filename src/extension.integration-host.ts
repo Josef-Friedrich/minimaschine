@@ -4,6 +4,121 @@ import * as os from 'node:os'
 import * as path from 'node:path'
 import * as vscode from 'vscode'
 
+async function runNewSourceSuite(dir: string): Promise<void> {
+  const inputDescriptor = Object.getOwnPropertyDescriptor(
+    vscode.window,
+    'showInputBox'
+  )
+  const errorDescriptor = Object.getOwnPropertyDescriptor(
+    vscode.window,
+    'showErrorMessage'
+  )
+  const foldersDescriptor = Object.getOwnPropertyDescriptor(
+    vscode.workspace,
+    'workspaceFolders'
+  )
+  let input: string | undefined
+  let folders: readonly vscode.WorkspaceFolder[] | undefined = [
+    { uri: vscode.Uri.file(dir), name: 'Test', index: 0 }
+  ]
+  const errors: string[] = []
+  Object.defineProperty(vscode.window, 'showInputBox', {
+    configurable: true,
+    value: async (
+      options: vscode.InputBoxOptions
+    ): Promise<string | undefined> => {
+      expect(options.validateInput?.('')).toBeTruthy()
+      expect(options.validateInput?.('..')).toBeTruthy()
+      return input
+    }
+  })
+  Object.defineProperty(vscode.window, 'showErrorMessage', {
+    configurable: true,
+    value: async (message: string): Promise<undefined> => {
+      errors.push(message)
+      return undefined
+    }
+  })
+  Object.defineProperty(vscode.workspace, 'workspaceFolders', {
+    configurable: true,
+    get: (): readonly vscode.WorkspaceFolder[] | undefined => folders
+  })
+  const createdDir = path.join(dir, 'new-files')
+  try {
+    input = path.join('new-files', 'nested', 'assembler')
+    await vscode.commands.executeCommand('minimaschine.newAssembler')
+    const assembler = path.join(createdDir, 'nested', 'assembler.mia')
+    expect(await fs.readFile(assembler, 'utf8')).toBe('')
+    expect(vscode.window.activeTextEditor?.document.uri.fsPath).toBe(assembler)
+    expect(vscode.window.activeTextEditor?.document.languageId).toBe(
+      'minimaschine'
+    )
+
+    input = path.join(createdDir, 'algorithm.txt')
+    await vscode.commands.executeCommand('minimaschine.newPseudocode')
+    const pseudo = path.join(createdDir, 'algorithm.txt.pseudo')
+    expect(await fs.readFile(pseudo, 'utf8')).toBe('')
+    expect(vscode.window.activeTextEditor?.document.uri.fsPath).toBe(pseudo)
+
+    input = path.join(createdDir, 'existing.MIA')
+    await fs.writeFile(input, 'HALT\n')
+    await vscode.commands.executeCommand('minimaschine.newAssembler')
+    expect(await fs.readFile(input, 'utf8')).toBe('HALT\n')
+    expect(vscode.window.activeTextEditor?.document.uri.fsPath).toBe(input)
+    await expect(fs.stat(`${input}.mia`)).rejects.toMatchObject({
+      code: 'ENOENT'
+    })
+
+    input = path.join(createdDir, 'existing.pseudo')
+    await fs.writeFile(input, 'programm Test\nendeprogramm\n')
+    await vscode.commands.executeCommand('minimaschine.newPseudocode')
+    expect(await fs.readFile(input, 'utf8')).toBe(
+      'programm Test\nendeprogramm\n'
+    )
+    expect(vscode.window.activeTextEditor?.document.uri.fsPath).toBe(input)
+
+    input = undefined
+    await vscode.commands.executeCommand('minimaschine.newAssembler')
+    expect(vscode.window.activeTextEditor?.document.uri.fsPath).toBe(
+      path.join(createdDir, 'existing.pseudo')
+    )
+    expect(errors).toHaveLength(0)
+
+    folders = undefined
+    input = 'relative'
+    await vscode.commands.executeCommand('minimaschine.newAssembler')
+    expect(errors.pop()).toMatch(/relativen Dateipfad.*Arbeitsordner/)
+
+    input = path.join(createdDir, 'absolute')
+    await vscode.commands.executeCommand('minimaschine.newAssembler')
+    expect(await fs.readFile(`${input}.mia`, 'utf8')).toBe('')
+    expect(vscode.window.activeTextEditor?.document.uri.fsPath).toBe(
+      `${input}.mia`
+    )
+
+    input = path.join(createdDir, 'existing.pseudo', 'nested')
+    await vscode.commands.executeCommand('minimaschine.newAssembler')
+    expect(errors.pop()).toMatch(/^Minimaschine: /)
+    expect(
+      await fs.readFile(path.join(createdDir, 'existing.pseudo'), 'utf8')
+    ).toBe('programm Test\nendeprogramm\n')
+    expect(errors).toHaveLength(0)
+  } finally {
+    for (const [object, key, descriptor] of [
+      [vscode.window, 'showInputBox', inputDescriptor],
+      [vscode.window, 'showErrorMessage', errorDescriptor],
+      [vscode.workspace, 'workspaceFolders', foldersDescriptor]
+    ] as const) {
+      if (descriptor) {
+        Object.defineProperty(object, key, descriptor)
+      } else {
+        Reflect.deleteProperty(object, key)
+      }
+    }
+    await fs.rm(createdDir, { recursive: true, force: true })
+  }
+}
+
 async function replace(
   document: vscode.TextDocument,
   text: string
@@ -275,6 +390,7 @@ export async function run(): Promise<void> {
   const original = 'programm Test\nvar x: GANZZAHL\nx = 1\nendeprogramm\n'
   await fs.writeFile(filename, original)
   try {
+    await runNewSourceSuite(dir)
     await runTranslationSuite(dir)
     const document = await vscode.workspace.openTextDocument(filename)
     await vscode.window.showTextDocument(document)
