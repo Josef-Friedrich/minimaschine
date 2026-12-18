@@ -12,3 +12,6 @@ build:
 
 lint:
     npm run lint
+
+webversion:
+    xdg-open ./resources/web-version/index.html
