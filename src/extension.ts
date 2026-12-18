@@ -7,10 +7,12 @@ import { Worker } from 'node:worker_threads'
  * Kind of the machine webview panel managed by the extension.
  */
 type PanelKind = 'cpu' | 'memory'
+
 /**
  * Message shape accepted from webviews before worker-specific validation.
  */
 type WorkerRequest = { type: string; [key: string]: unknown }
+
 /**
  * Source location and message returned for a machine error.
  */
@@ -20,6 +22,7 @@ type MachineError = {
   column: number
   generated?: boolean
 }
+
 /**
  * Machine data shared with the CPU and memory webviews.
  */
@@ -33,6 +36,7 @@ type MachineState = {
   seconds: number
   opcodes: string[]
 }
+
 /**
  * Result of a machine worker operation.
  */
@@ -42,6 +46,7 @@ type WorkerResult = {
   text?: string
   runtimeError?: string
 }
+
 /**
  * Correlates a worker response with its originating request.
  */
@@ -51,6 +56,7 @@ type WorkerMessage = {
   error?: string
   state?: MachineState
 }
+
 /**
  * Promise handlers for a worker request awaiting a response.
  */
@@ -58,6 +64,7 @@ type PendingRequest = {
   resolve: (result: WorkerResult) => void
   reject: (error: Error) => void
 }
+
 /**
  * VS Code command callback accepted by the extension registration helper.
  */
@@ -118,6 +125,7 @@ export function activate(context: vscode.ExtensionContext): void {
       request.reject(new Error('Ungültige Antwort des Maschinenprozesses'))
     }
   })
+
   /**
    * Sends a request to the worker and resolves it when the matching reply
    * arrives.
@@ -137,6 +145,7 @@ export function activate(context: vscode.ExtensionContext): void {
       }
     )
   }
+
   /**
    * Displays an operation error using the extension's standard message prefix.
    */
@@ -145,6 +154,7 @@ export function activate(context: vscode.ExtensionContext): void {
       `Minimaschine: ${error instanceof Error ? error.message : String(error)}`
     )
   }
+
   /**
    * Resolves an extension resource to a URI that the webview can load.
    */
@@ -153,18 +163,13 @@ export function activate(context: vscode.ExtensionContext): void {
       vscode.Uri.joinPath(context.extensionUri, ...parts)
     )
   }
+
   /**
    * Builds the secure HTML document for a CPU or memory webview.
    */
   function html(webview: vscode.Webview, kind: PanelKind): string {
     const css = resource(webview, 'src', 'web-views', 'style.css')
-    const script = resource(
-      webview,
-      'dist',
-      'src',
-      'web-views',
-      `${kind}.js`
-    )
+    const script = resource(webview, 'dist', 'src', 'web-views', `${kind}.js`)
     const nonce = randomBytes(16).toString('base64')
     const content =
       kind === 'cpu'
@@ -198,6 +203,7 @@ export function activate(context: vscode.ExtensionContext): void {
       <link rel="stylesheet" href="${css}"></head><body>${content}
       <script type="module" nonce="${nonce}" src="${script}"></script></body></html>`
   }
+
   /**
    * Reveals an existing panel or creates and initializes the requested panel.
    */
@@ -218,12 +224,7 @@ export function activate(context: vscode.ExtensionContext): void {
         enableScripts: true,
         localResourceRoots: [
           vscode.Uri.joinPath(context.extensionUri, 'src', 'web-views'),
-          vscode.Uri.joinPath(
-            context.extensionUri,
-            'dist',
-            'src',
-            'web-views'
-          ),
+          vscode.Uri.joinPath(context.extensionUri, 'dist', 'src', 'web-views'),
           vscode.Uri.joinPath(
             context.extensionUri,
             'dist',
@@ -268,6 +269,7 @@ export function activate(context: vscode.ExtensionContext): void {
       }
     )
   }
+
   /**
    * Registers a command under the extension's command namespace.
    */
@@ -361,6 +363,7 @@ export function activate(context: vscode.ExtensionContext): void {
       })
     }
   }
+
   /**
    * Attaches a parser error to its source document and reports it.
    */
@@ -456,6 +459,7 @@ export function activate(context: vscode.ExtensionContext): void {
       report(error)
     }
   })
+
   /**
    * Worker requests associated with source-processing commands.
    */

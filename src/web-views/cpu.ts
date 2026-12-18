@@ -1,7 +1,4 @@
-import {
-  CpuBildDetail,
-  CpuBildEinfach
-} from '../minimaschine/cpu-bilder.js'
+import { CpuBildDetail, CpuBildEinfach } from '../minimaschine/cpu-bilder.js'
 
 /**
  * Declares the VS Code webview API exposed by the extension host.

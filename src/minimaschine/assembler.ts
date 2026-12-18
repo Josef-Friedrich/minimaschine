@@ -31,6 +31,7 @@ export class Scanner {
   declare zahl: number
   declare zahlenwert: number
   declare zeile: number
+
   /**
    * Initializes a scanner for the provided source text.
    */
@@ -261,6 +262,7 @@ export class Parser {
   declare pc: number
   declare scanner: Scanner
   declare speicher: Speicher
+
   /**
    * Creates an assembler parser with its scanner, memory, and error sink.
    */

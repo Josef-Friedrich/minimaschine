@@ -23,6 +23,7 @@ type WorkerRequest =
   | { id: number; type: 'format'; value: number }
   | { id: number; type: 'limit'; value: number }
   | { id: number; type: 'write'; address: number; value: number }
+
 /**
  * Source location and message returned for an assembly or translation error.
  */
@@ -32,6 +33,7 @@ type MachineError = {
   column: number
   generated: boolean
 }
+
 /**
  * Snapshot of machine memory, execution options, and display state.
  */
@@ -45,6 +47,7 @@ type MachineState = {
   seconds: number
   opcodes: string[]
 }
+
 /**
  * Optional output produced by a worker operation.
  */
@@ -54,6 +57,7 @@ type WorkerResult = {
   text?: string
   runtimeError?: string
 }
+
 /**
  * Shared machine state and the two CPU implementations used by this worker.
  */
@@ -68,6 +72,7 @@ let seconds = 5
 let display: unknown[] | undefined
 let enabled = true
 let cpuError: string | undefined
+
 /**
  * Captures CPU display callbacks for forwarding to the extension host.
  */
