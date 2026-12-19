@@ -17,6 +17,9 @@ function getButton(id: string): HTMLButtonElement {
 
 /**
  * Shared canvas, display state, and controls for CPU visualizations.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/CpuBild.java#L7|Original Java source code}
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L4|Original Javascript source code}
  */
 abstract class CpuBild {
   declare ac: string
@@ -35,6 +38,9 @@ abstract class CpuBild {
   declare ctx: CanvasRenderingContext2D
   /**
    * Initializes the canvas and its drawing context.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/CpuBild.java#L42|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L5|Original Javascript source code}
    */
   constructor() {
     this.ac = '0'
@@ -63,11 +69,16 @@ abstract class CpuBild {
 
   /**
    * Draws the current CPU state; implemented by each visualization.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/CpuBild.java#L131|Original Java source code}
    */
   abstract Zeichnen(): void
 
   /**
    * Shows a CPU runtime error in the webview.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/CpuAnzeige2.java#L148|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L22|Original Javascript source code}
    */
   reportError(text: string): void {
     window.alert(text)
@@ -75,6 +86,8 @@ abstract class CpuBild {
 
   /**
    * Changes the extended-mode display and redraws the CPU.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L26|Original Javascript source code}
    */
   ErweitertSetzen(erweitert: boolean): void {
     this.erweitert = erweitert
@@ -83,6 +96,9 @@ abstract class CpuBild {
 
   /**
    * Enables or disables the CPU execution controls.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/CpuAnzeige2.java#L153|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L31|Original Javascript source code}
    */
   setExecutionControlsEnabled(aktivieren: boolean): void {
     getButton('cpuausführen').disabled = !aktivieren
@@ -93,6 +109,9 @@ abstract class CpuBild {
 
 /**
  * Draws the detailed CPU datapath, buses, registers, and memory windows.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/CpuBild.java#L7|Original Java source code}
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L38|Original Javascript source code}
  */
 export class CpuBildDetail extends CpuBild {
   declare ac: string
@@ -128,6 +147,8 @@ export class CpuBildDetail extends CpuBild {
   declare aluOp: string
   /**
    * Initializes the detailed CPU diagram's dimensions and display values.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L39|Original Javascript source code}
    */
   constructor() {
     super()
@@ -153,6 +174,9 @@ export class CpuBildDetail extends CpuBild {
   // Hilfsmethoden CPU-Beobachter; eventuell woanders hin!
   /**
    * Receives a CPU observer update and converts flags to display text.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/CpuAnzeige2.java#L72|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L61|Original Javascript source code}
    */
   onDisplayUpdate(
     datenWert: string,
@@ -213,6 +237,9 @@ export class CpuBildDetail extends CpuBild {
 
   /**
    * Stores a machine snapshot and redraws the detailed CPU diagram.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/CpuBild.java#L68|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L118|Original Javascript source code}
    */
   DatenSetzen(
     datenWert: string,
@@ -263,6 +290,9 @@ export class CpuBildDetail extends CpuBild {
 
   /**
    * Draws the detailed CPU state and its associated memory windows.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/CpuBild.java#L131|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L165|Original Javascript source code}
    */
   Zeichnen(): void {
     const breite = this.myCanvas.width
@@ -669,6 +699,9 @@ export class CpuBildDetail extends CpuBild {
 
 /**
  * Draws a compact CPU view with registers, flags, and nearby memory.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/CpuBildGross.java#L4|Original Java source code}
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L568|Original Javascript source code}
  */
 export class CpuBildEinfach extends CpuBild {
   declare ac: string
@@ -691,6 +724,9 @@ export class CpuBildEinfach extends CpuBild {
   declare src: string
   /**
    * Initializes the compact view's status-flag display.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/CpuBildGross.java#L5|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L569|Original Javascript source code}
    */
   constructor() {
     super()
@@ -703,6 +739,9 @@ export class CpuBildEinfach extends CpuBild {
   // Hilfsmethoden CPU-Beobachter; eventuell woanders hin!
   /**
    * Receives a CPU observer update and forwards the values to the simple view.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/CpuAnzeige2.java#L72|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L578|Original Javascript source code}
    */
   onDisplayUpdate(
     datenWert: string,
@@ -759,6 +798,9 @@ export class CpuBildEinfach extends CpuBild {
 
   /**
    * Stores a machine snapshot and redraws the compact CPU view.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/CpuBild.java#L68|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L631|Original Javascript source code}
    */
   DatenSetzen(
     datenWert: string,
@@ -807,6 +849,9 @@ export class CpuBildEinfach extends CpuBild {
 
   /**
    * Draws registers, status flags, and the nearby memory values.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/CpuBildGross.java#L19|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L676|Original Javascript source code}
    */
   Zeichnen(): void {
     const breite = this.myCanvas.width
@@ -892,6 +937,9 @@ export class CpuBildEinfach extends CpuBild {
 
   /**
    * Updates controls and keeps the micro-step button disabled in this view.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/CpuAnzeige2.java#L153|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L758|Original Javascript source code}
    */
   setExecutionControlsEnabled(aktivieren: boolean): void {
     super.setExecutionControlsEnabled(aktivieren)

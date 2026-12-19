@@ -6,6 +6,9 @@
 
 /**
  * Numeric opcode values used by the Minimaschine instruction set.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L8|Original Java source code}
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L4|Original Javascript source code}
  */
 export const CpuBefehle: Record<string, number> = {
   noop: 0,
@@ -55,6 +58,9 @@ export const CpuBefehle: Record<string, number> = {
 
 /**
  * Encoded addressing mode values stored alongside instruction opcodes.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L51|Original Java source code}
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L49|Original Javascript source code}
  */
 export const CpuAdrArten: Record<string, number> = {
   keineadr: 0,
@@ -68,12 +74,18 @@ export const CpuAdrArten: Record<string, number> = {
 
 /**
  * Maps assembler mnemonics to opcodes and opcodes back to display mnemonics.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/AssemblerBefehle.java#L5|Original Java source code}
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L58|Original Javascript source code}
  */
 export class AssemblerBefehle {
   declare befehlstabelle: Map<string, number>
   declare reversetabelle: Map<number, string>
   /**
    * Builds the instruction lookup tables, including supported aliases.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/AssemblerBefehle.java#L8|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L59|Original Javascript source code}
    */
   constructor() {
     this.befehlstabelle = new Map()
@@ -273,6 +285,9 @@ export class AssemblerBefehle {
 
   /**
    * Reports whether a mnemonic is recognized by the assembler.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/AssemblerBefehle.java#L201|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L255|Original Javascript source code}
    */
   BezeichnerTesten(name: string): boolean {
     return this.befehlstabelle.has(name)
@@ -280,6 +295,9 @@ export class AssemblerBefehle {
 
   /**
    * Returns the opcode associated with a mnemonic, if it is known.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/AssemblerBefehle.java#L205|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L259|Original Javascript source code}
    */
   OpcodeGeben(name: string): number | undefined {
     return this.befehlstabelle.get(name)
@@ -287,6 +305,9 @@ export class AssemblerBefehle {
 
   /**
    * Returns the canonical display mnemonic for an opcode.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/AssemblerBefehle.java#L209|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L263|Original Javascript source code}
    */
   MnemonicGeben(op: number): string {
     if (op == -1) {
@@ -298,5 +319,8 @@ export class AssemblerBefehle {
 }
 /**
  * Shared assembler mnemonic lookup.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/AssemblerBefehle.java#L10|Original Java source code}
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L273|Original Javascript source code}
  */
 export const assemblerbefehle = new AssemblerBefehle()

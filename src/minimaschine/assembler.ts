@@ -10,6 +10,9 @@ import type { Memory } from './memory.js'
 
 /**
  * Converts assembly source text into tokens and tracks source positions.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Scanner.java#L3|Original Java source code}
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L5|Original Javascript source code}
  */
 export class Scanner {
   declare eof: number
@@ -34,6 +37,9 @@ export class Scanner {
 
   /**
    * Initializes a scanner for the provided source text.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Scanner.java#L22|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L6|Original Javascript source code}
    */
   constructor(quelle: string) {
     this.eof = 0
@@ -60,6 +66,9 @@ export class Scanner {
 
   /**
    * Advances the scanner by one character, or marks the end of input.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Scanner.java#L28|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L29|Original Javascript source code}
    */
   NächstesZeichen(): void {
     if (this.pos < this.quelle.length) {
@@ -71,6 +80,9 @@ export class Scanner {
 
   /**
    * Reads the identifier that starts at the current character.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Scanner.java#L36|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L37|Original Javascript source code}
    */
   Bezeichner(): void {
     let start = this.pos - 1
@@ -95,6 +107,9 @@ export class Scanner {
 
   /**
    * Reads a decimal integer into the scanner's current numeric value.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Scanner.java#L58|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L58|Original Javascript source code}
    */
   Zahl(): void {
     this.zahlenwert = 0
@@ -106,6 +121,9 @@ export class Scanner {
 
   /**
    * Reads a hexadecimal integer and reports whether a digit was present.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Scanner.java#L67|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L66|Original Javascript source code}
    */
   HexZahl(): boolean {
     this.zahlenwert = 0
@@ -130,6 +148,9 @@ export class Scanner {
 
   /**
    * Skips whitespace and returns the next assembly token.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Scanner.java#L81|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L87|Original Javascript source code}
    */
   NächstesToken(): number {
     while (this.ch == ' ' || this.ch == '\t') {
@@ -215,6 +236,9 @@ export class Scanner {
 
   /**
    * Returns the most recently scanned identifier.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Scanner.java#L181|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L165|Original Javascript source code}
    */
   BezeichnerGeben(): string {
     return this.name
@@ -222,6 +246,9 @@ export class Scanner {
 
   /**
    * Returns the numeric value of the most recently scanned number.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Scanner.java#L185|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L169|Original Javascript source code}
    */
   ZahlGeben(): number {
     return this.zahlenwert
@@ -229,6 +256,9 @@ export class Scanner {
 
   /**
    * Returns the current absolute source position.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Scanner.java#L189|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L173|Original Javascript source code}
    */
   PositionGeben(): number {
     return this.pos
@@ -236,6 +266,8 @@ export class Scanner {
 
   /**
    * Returns the current one-based source line.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L177|Original Javascript source code}
    */
   ZeileGeben(): number {
     return this.zeile
@@ -243,6 +275,8 @@ export class Scanner {
 
   /**
    * Returns the current source position relative to the current line.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L181|Original Javascript source code}
    */
   PositionInZeileGeben(): number {
     return this.pos - this.posStart
@@ -251,6 +285,9 @@ export class Scanner {
 
 /**
  * Parses assembler statements and writes their machine code to memory.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Parser.java#L6|Original Java source code}
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L186|Original Javascript source code}
  */
 export class Parser {
   declare scanner: Scanner
@@ -265,6 +302,9 @@ export class Parser {
 
   /**
    * Creates an assembler parser with its scanner, memory, and error sink.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Parser.java#L17|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L187|Original Javascript source code}
    */
   constructor(
     sc: Scanner,
@@ -296,6 +336,9 @@ export class Parser {
 
   /**
    * Parses the complete source, resolves labels, and records parse errors.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Parser.java#L29|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L207|Original Javascript source code}
    */
   Parse(): void {
     let name = ''

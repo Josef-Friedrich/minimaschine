@@ -15,6 +15,9 @@ import { Register } from './register.js'
 
 /**
  * Receives machine display updates and control-state notifications.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/CpuBeobachter.java#L3|Original Java source code}
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L38|Original Javascript source code}
  */
 interface CpuObserver {
   /**
@@ -44,6 +47,9 @@ interface CpuObserver {
    * @param microStep - Name of the current micro-step.
    * @param controlBusDisplay - Current control-bus activity label.
    * @param aluOp - Symbol for the current ALU operation.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/CpuBeobachter.java#L4|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L61|Original Javascript source code}
    */
   onDisplayUpdate(
     dataValue: string,
@@ -74,18 +80,27 @@ interface CpuObserver {
    * Enables or disables the controls associated with CPU execution.
    *
    * @param value - Whether execution controls should be enabled.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/CpuBeobachter.java#L32|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L31|Original Javascript source code}
    */
   setExecutionControlsEnabled(value: boolean): void
   /**
    * Receives a runtime error produced by the CPU.
    *
    * @param text - Error message to display.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/CpuBeobachter.java#L30|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L22|Original Javascript source code}
    */
   reportError(text: string): void
 }
 
 /**
  * Shared registers, execution options, and display behavior for CPU variants.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L7|Original Java source code}
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L38|Original Javascript source code}
  */
 export abstract class Cpu {
   /**
@@ -277,6 +292,9 @@ export abstract class Cpu {
    * Creates a CPU attached to memory and initializes its architectural state.
    *
    * @param memory - Memory used by this CPU.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L96|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L39|Original Javascript source code}
    */
   constructor(memory: Memory) {
     this.ltFlag = false
@@ -324,6 +342,9 @@ export abstract class Cpu {
    * Registers a display observer for future machine updates.
    *
    * @param observer - Observer to notify of display and control-state changes.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L114|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L81|Original Javascript source code}
    */
   registerObserver(observer: CpuObserver): void {
     this.observers.push(observer)
@@ -333,6 +354,9 @@ export abstract class Cpu {
    * Selects hexadecimal display and refreshes the current display state.
    *
    * @param enabled - Whether hexadecimal notation should be used.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L123|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L85|Original Javascript source code}
    */
   setHexadecimalDisplay(enabled: boolean): void {
     this.hexadecimalDisplay = enabled
@@ -343,6 +367,9 @@ export abstract class Cpu {
    * Selects unsigned display and refreshes the current display state.
    *
    * @param enabled - Whether unsigned decimal notation should be used.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L128|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L90|Original Javascript source code}
    */
   setUnsignedDisplay(enabled: boolean): void {
     this.unsignedDisplay = enabled
@@ -353,6 +380,9 @@ export abstract class Cpu {
    * Enables or disables the extended instruction set.
    *
    * @param extendedMode - Whether extended instructions should be enabled.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L133|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L95|Original Javascript source code}
    */
   setExtendedMode(extendedMode: boolean): void {
     this.extendedMode = extendedMode
@@ -364,6 +394,9 @@ export abstract class Cpu {
    * @param decimalValue - Numeric value, or a string containing one, to format.
    *
    * @returns The value as four lowercase hexadecimal digits.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L137|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L99|Original Javascript source code}
    */
   formatHexadecimal(decimalValue: number | string): string {
     let value = Number(decimalValue)
@@ -380,6 +413,9 @@ export abstract class Cpu {
    * @param decimalValue - Numeric value, or a string containing one, to format.
    *
    * @returns The unsigned decimal representation of the value.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L151|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L108|Original Javascript source code}
    */
   formatUnsigned(decimalValue: number | string): string {
     let value = Number(decimalValue)
@@ -395,6 +431,9 @@ export abstract class Cpu {
    * @param value - Signed 16-bit value to convert.
    *
    * @returns The equivalent unsigned value in the range 0 through 65535.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L164|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L116|Original Javascript source code}
    */
   toUnsigned(value: number): number {
     if (value >= 0) {
@@ -421,6 +460,9 @@ export abstract class Cpu {
    *   to keep it.
    * @param microStep - Micro-step label to display.
    * @param aluOp - ALU operation symbol to display.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L168|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L124|Original Javascript source code}
    */
   publishDisplayUpdate(
     dataValue: string,
@@ -615,6 +657,9 @@ export abstract class Cpu {
 
   /**
    * Re-emits the most recent display state using the current formatting mode.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L305|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L313|Original Javascript source code}
    */
   refreshDisplay(): void {
     if (this.hasDisplaySnapshot) {
@@ -638,6 +683,9 @@ export abstract class Cpu {
    * Reports a runtime error to all registered observers.
    *
    * @param text - Error message to send to observers.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L323|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L331|Original Javascript source code}
    */
   reportError(text: string): void {
     for (const observer of this.observers) {
@@ -647,6 +695,9 @@ export abstract class Cpu {
 
   /**
    * Marks the current instruction invalid when its opcode or mode is illegal.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L329|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L337|Original Javascript source code}
    */
   validateOpcode(): void {
     switch (this.opcode) {
@@ -749,6 +800,9 @@ export abstract class Cpu {
 
   /**
    * Runs instructions until halt, an invalid opcode, or the time limit.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L480|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L436|Original Javascript source code}
    */
   run(): void {
     const endTime = Date.now() + this.executionTimeLimit * 1000
@@ -782,6 +836,9 @@ export abstract class Cpu {
    *
    * @returns The signed operand value, or the computed address for
    *   address-valued modes.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L500|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L462|Original Javascript source code}
    */
   getOperandValue(address: number, addressingMode: number): number {
     this.controlBusDisplay = 'lesen'
@@ -807,6 +864,9 @@ export abstract class Cpu {
 
   /**
    * Restores registers, flags, and display state to their initial values.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L521|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L488|Original Javascript source code}
    */
   reset(): void {
     this.progamCounter.value = 0
@@ -847,6 +907,9 @@ export abstract class Cpu {
    *
    * @param targetCpu - CPU that receives this CPU's architectural state and
    *   settings.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/CpuDetail.java#L816|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L1884|Original Javascript source code}
    */
   copyStateTo(targetCpu: Cpu): void {
     if (this != targetCpu) {
@@ -908,6 +971,9 @@ export abstract class Cpu {
    * Sets the maximum duration for continuous program execution, in seconds.
    *
    * @param newTimeLimit - Execution time limit in seconds.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L615|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L578|Original Javascript source code}
    */
   setExecutionTimeLimit(newTimeLimit: number): void {
     this.executionTimeLimit = newTimeLimit
@@ -917,6 +983,9 @@ export abstract class Cpu {
    * Registers an observer with the memory used by this CPU.
    *
    * @param observer - Memory observer to register.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L619|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L582|Original Javascript source code}
    */
   registerMemoryObserver(observer: MemoryObserver): void {
     this.memory.registerObserver(observer)
@@ -924,12 +993,18 @@ export abstract class Cpu {
 
   /**
    * Executes one instruction; each CPU variant defines its own step logic.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L496|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L457|Original Javascript source code}
    */
   abstract step(): void
 }
 
 /**
  * Micro-operation states used by the detailed CPU implementation.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MikroSchritte.java#L3|Original Java source code}
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L632|Original Javascript source code}
  */
 export const microSteps: Record<string, number> = {
   complete: 0,
@@ -943,6 +1018,9 @@ export const microSteps: Record<string, number> = {
 
 /**
  * CPU implementation that exposes instruction execution as micro-steps.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/CpuDetail.java#L3|Original Java source code}
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L596|Original Javascript source code}
  */
 export class DetailedCpu extends Cpu {
   /**
@@ -979,6 +1057,9 @@ export class DetailedCpu extends Cpu {
    * Creates a detailed CPU attached to the supplied memory.
    *
    * @param memory - Memory used by this CPU.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/CpuDetail.java#L10|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L597|Original Javascript source code}
    */
   constructor(memory: Memory) {
     super(memory)
@@ -992,6 +1073,9 @@ export class DetailedCpu extends Cpu {
 
   /**
    * Resets both shared CPU state and the micro-operation state machine.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/CpuDetail.java#L15|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L607|Original Javascript source code}
    */
   reset(): void {
     this.microStepState = microSteps.fetchOpcode
@@ -1001,6 +1085,9 @@ export class DetailedCpu extends Cpu {
 
   /**
    * Executes micro-operations until one full instruction has completed.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/CpuDetail.java#L22|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L613|Original Javascript source code}
    */
   step(): void {
     do {
@@ -1023,6 +1110,9 @@ export class DetailedCpu extends Cpu {
 
   /**
    * Executes the next stage of instruction fetch, decode, or execution.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/CpuDetail.java#L31|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L632|Original Javascript source code}
    */
   executeMicroStep(): void {
     switch (this.microStepState) {
@@ -1203,6 +1293,9 @@ export class DetailedCpu extends Cpu {
 
   /**
    * Performs the first execution stage for the decoded instruction.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/CpuDetail.java#L134|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L786|Original Javascript source code}
    */
   executeFirstStage(): void {
     let previousValue = 0
@@ -1873,6 +1966,9 @@ export class DetailedCpu extends Cpu {
 
   /**
    * Performs any second execution stage required by the decoded instruction.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/CpuDetail.java#L491|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L1370|Original Javascript source code}
    */
   executeSecondStage(): void {
     this.controlBusDisplay = ''
@@ -2382,6 +2478,9 @@ export class DetailedCpu extends Cpu {
    *
    * @param targetCpu - CPU that receives this CPU's architectural state and
    *   settings.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/CpuDetail.java#L816|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L1884|Original Javascript source code}
    */
   copyStateTo(targetCpu: Cpu): void {
     if (this != targetCpu) {
@@ -2395,12 +2494,18 @@ export class DetailedCpu extends Cpu {
 
 /**
  * CPU implementation that executes each instruction in one visible step.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/CpuEinfach.java#L3|Original Java source code}
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L1894|Original Javascript source code}
  */
 export class SimpleCpu extends Cpu {
   /**
    * Creates a simple CPU attached to the supplied memory.
    *
    * @param memory - Memory used by this CPU.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/CpuEinfach.java#L4|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L1895|Original Javascript source code}
    */
   constructor(memory: Memory) {
     super(memory)
@@ -2408,6 +2513,9 @@ export class SimpleCpu extends Cpu {
 
   /**
    * Executes one complete instruction and publishes the resulting state.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/CpuEinfach.java#L9|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L1899|Original Javascript source code}
    */
   step(): void {
     let operand1, operand2, res
@@ -2872,6 +2980,9 @@ export class SimpleCpu extends Cpu {
 
   /**
    * Does nothing because this CPU executes instructions as complete steps.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/CpuEinfach.java#L510|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L2371|Original Javascript source code}
    */
   executeMicroStep(): void {
     // Nothing to do.
