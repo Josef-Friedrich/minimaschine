@@ -11,9 +11,7 @@ function parse(source: string, erweitert = false) {
 }
 
 function words(speicher: Memory, length: number): number[] {
-  return Array.from({ length }, (_, adresse) =>
-    speicher.getSignedWord(adresse)
-  )
+  return Array.from({ length }, (_, adresse) => speicher.getSignedWord(adresse))
 }
 
 describe('Scanner', (): void => {

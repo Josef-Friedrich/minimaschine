@@ -330,9 +330,7 @@ export abstract class Cpu {
       if (this.hexaAnzeige) {
         this.progmem[i] =
           '0000' +
-          this.speicher
-            .getUnsignedWord(this.progAdrAlt + i)
-            .toString(16)
+          this.speicher.getUnsignedWord(this.progAdrAlt + i).toString(16)
         this.progmem[i] = this.progmem[i].substring(
           this.progmem[i].length - 4,
           this.progmem[i].length
@@ -341,8 +339,7 @@ export abstract class Cpu {
         this.progmem[i] =
           '' + this.speicher.getUnsignedWord(this.progAdrAlt + i)
       } else {
-        this.progmem[i] =
-          '' + this.speicher.getSignedWord(this.progAdrAlt + i)
+        this.progmem[i] = '' + this.speicher.getSignedWord(this.progAdrAlt + i)
       }
     }
     for (let i = 0; i < this.datamem.length; i++) {
@@ -354,9 +351,7 @@ export abstract class Cpu {
       if (this.hexaAnzeige) {
         this.datamem[i] =
           '0000' +
-          this.speicher
-            .getUnsignedWord(this.dataAdrAlt + i)
-            .toString(16)
+          this.speicher.getUnsignedWord(this.dataAdrAlt + i).toString(16)
         this.datamem[i] = this.datamem[i].substring(
           this.datamem[i].length - 4,
           this.datamem[i].length
@@ -365,8 +360,7 @@ export abstract class Cpu {
         this.datamem[i] =
           '' + this.speicher.getUnsignedWord(this.dataAdrAlt + i)
       } else {
-        this.datamem[i] =
-          '' + this.speicher.getSignedWord(this.dataAdrAlt + i)
+        this.datamem[i] = '' + this.speicher.getSignedWord(this.dataAdrAlt + i)
       }
     }
     for (let i = 0; i < this.stackmem.length; i++) {
@@ -378,9 +372,7 @@ export abstract class Cpu {
       if (this.hexaAnzeige) {
         this.stackmem[i] =
           '0000' +
-          this.speicher
-            .getUnsignedWord(this.stackAdrAlt + i)
-            .toString(16)
+          this.speicher.getUnsignedWord(this.stackAdrAlt + i).toString(16)
         this.stackmem[i] = this.stackmem[i].substring(
           this.stackmem[i].length - 4,
           this.stackmem[i].length
@@ -627,9 +619,7 @@ export abstract class Cpu {
           this.speicher.getUnsignedWord(adresse)
         )
       case CpuAdrArten.offsetadr:
-        return this.speicher.getSignedWord(
-          adresse + this.sp.WertGeben()
-        )
+        return this.speicher.getSignedWord(adresse + this.sp.WertGeben())
       case CpuAdrArten.offsetindadr:
         return this.speicher.getSignedWord(
           this.speicher.getUnsignedWord(adresse + this.sp.WertGeben())
@@ -1509,9 +1499,7 @@ export class CpuDetail extends Cpu {
             case CpuBefehle.rts:
               this.steuerbusAnzeige = 'lesen'
               this.mikroStatus = MikroSchritte.execute_2
-              this.res = this.speicher.getSignedWord(
-                this.sp.WertGeben()
-              )
+              this.res = this.speicher.getSignedWord(this.sp.WertGeben())
               this.pc.WertSetzen(this.res)
               this.Melden(
                 '' + (this.res < 0 ? this.res + 65536 : this.res),
@@ -2114,9 +2102,7 @@ export class CpuEinfach extends Cpu {
   Schritt(): void {
     let op1, op2, res
     let ende = false
-    this.befehlscode = this.speicher.getUnsignedWord(
-      this.pc.WertGeben()
-    )
+    this.befehlscode = this.speicher.getUnsignedWord(this.pc.WertGeben())
     this.pc.Inkrementieren(1)
     this.adressmodus = Math.trunc(this.befehlscode / 256)
     this.befehlscode = this.befehlscode % 256
@@ -2541,9 +2527,7 @@ export class CpuEinfach extends Cpu {
             case CpuBefehle.jsr:
               if (this.adressmodus == CpuAdrArten.indadr) //V3.2
               {
-                this.adresse = this.speicher.getUnsignedWord(
-                  this.adresse
-                )
+                this.adresse = this.speicher.getUnsignedWord(this.adresse)
               }
               this.sp.Dekrementieren(1)
               this.speicher.setWord(this.sp.WertGeben(), this.pc.WertGeben())

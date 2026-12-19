@@ -1,222 +1,228 @@
 <html>
-<head>
-<title>Minimaschine</title>
-<!--
+  <head>
+    <title>Minimaschine</title>
+    <!--
 Minimaschine, copyright (c) 2026 Albert Wiedemann
 -->
-<meta http-equiv="content-type" content="text/html; charset=UTF-8">
-	<link rel="stylesheet" href="inc/codemirror.css">
-	<script src="inc/codemirror.js"></script>
-	<script src="inc/CpuKonstanten.js"></script>
-	<script src="inc/Speicher.js"></script>
-	<script src="inc/FehlerVerwaltung.js"></script>
-	<script src="inc/Assembler.js"></script>
-	<script src="inc/Pseudocode.js"></script>
-	<script src="inc/CPUs.js"></script>
-	<script src="inc/CpuBilder.js"></script>
-	<script src="inc/SpeicherAnzeige.js"></script>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <link rel="stylesheet" href="inc/codemirror.css" />
+    <script src="inc/codemirror.js"></script>
+    <script src="inc/CpuKonstanten.js"></script>
+    <script src="inc/Speicher.js"></script>
+    <script src="inc/FehlerVerwaltung.js"></script>
+    <script src="inc/Assembler.js"></script>
+    <script src="inc/Pseudocode.js"></script>
+    <script src="inc/CPUs.js"></script>
+    <script src="inc/CpuBilder.js"></script>
+    <script src="inc/SpeicherAnzeige.js"></script>
 
-	<script type="text/javascript">
+    <script type="text/javascript">
+      function Ausführen() {
+        cpu.Ausführen()
+      }
 
-	function Ausführen()
-	{
-		cpu.Ausführen();
-	}
-		
-	function Schritt()
-	{
-		cpu.Schritt();
-	}
-	
-	function Mikroschritt()
-	{
-		cpu.MikroSchritt();
-	}
-		
-	function CpuDetailGedrückt()
-	{
-		let detail = document.getElementById("CpuDetail").checked;
-		if (detail)
-		{
-			bild = bildD;
-			cpu = cpuD;
-			cpuE.Übertragen(cpuD);
-			bildD.ErweitertSetzen(bildE.erweitert);
-		}
-		else
-		{
-			bild = bildE;
-			cpu = cpuE;
-			cpuD.Übertragen(cpuE);
-			bildE.ErweitertSetzen(bildD.erweitert);
-		}
-		bild.Zeichnen();
-		bild.KnöpfeAktivieren(!document.getElementById("cpuausführen").disabled);
-	}
-		
-	function CpuErweitertGedrückt()
-	{
-		erweitert = document.getElementById("CpuErweitert").checked;
-		cpu.ErweitertSetzen(erweitert);
-		bild.ErweitertSetzen(erweitert);
-	}
-		
-	function Rücksetzen()
-	{
-		cpu.ZurückSetzen();
-        bild.Zeichnen();
-	}
+      function Schritt() {
+        cpu.Schritt()
+      }
 
-    function SchrankeSetzen()
-    {
-        const wert = Number.parseInt(document.getElementById("schranke").value);
-        if (Number.isNaN(wert))
-        {
-            window.alert("Schranke ist keine ganze Zahl");
+      function Mikroschritt() {
+        cpu.MikroSchritt()
+      }
+
+      function CpuDetailGedrückt() {
+        let detail = document.getElementById('CpuDetail').checked
+        if (detail) {
+          bild = bildD
+          cpu = cpuD
+          cpuE.Übertragen(cpuD)
+          bildD.ErweitertSetzen(bildE.erweitert)
+        } else {
+          bild = bildE
+          cpu = cpuE
+          cpuD.Übertragen(cpuE)
+          bildE.ErweitertSetzen(bildD.erweitert)
         }
-        else if (wert <= 0)
-        {
-            window.alert("Schranke muss positiv sein.");
-        }
-        else
-        {
-            cpu.AbbruchSchrankeSetzen(wert);
-        }
-    }
+        bild.Zeichnen()
+        bild.KnöpfeAktivieren(!document.getElementById('cpuausführen').disabled)
+      }
 
-	function Assemblieren(löschen)
-	{
-		if (löschen)
-		{
-			derSpeicher.SpeicherLöschen();
-			speicheranzeige.AnzeigeÄndern(speicheranzeige.art)
-			
-		}
-		const scanner = new Scanner(editor.getValue());
-		const f = new FehlerVerwaltung();
-		const parser = new Parser(scanner, derSpeicher, f, erweitert);
-		parser.Parse();
-		if (f.FehlerAufgetreten())
-		{
-			window.alert("Fehler: " + f.FehlertextMelden() + " in Zeile " + f.FehlerzeileMelden() + " an Position " + f.FehlerpositionMelden());
-			editor.setCursor(f.FehlerzeileMelden(), f.FehlerpositionMelden(), {scroll: true});
-		}
-		else
-		{
+      function CpuErweitertGedrückt() {
+        erweitert = document.getElementById('CpuErweitert').checked
+        cpu.ErweitertSetzen(erweitert)
+        bild.ErweitertSetzen(erweitert)
+      }
+
+      function Rücksetzen() {
+        cpu.ZurückSetzen()
+        bild.Zeichnen()
+      }
+
+      function SchrankeSetzen() {
+        const wert = Number.parseInt(document.getElementById('schranke').value)
+        if (Number.isNaN(wert)) {
+          window.alert('Schranke ist keine ganze Zahl')
+        } else if (wert <= 0) {
+          window.alert('Schranke muss positiv sein.')
+        } else {
+          cpu.AbbruchSchrankeSetzen(wert)
+        }
+      }
+
+      function Assemblieren(löschen) {
+        if (löschen) {
+          derSpeicher.SpeicherLöschen()
+          speicheranzeige.AnzeigeÄndern(speicheranzeige.art)
+        }
+        const scanner = new Scanner(editor.getValue())
+        const f = new FehlerVerwaltung()
+        const parser = new Parser(scanner, derSpeicher, f, erweitert)
+        parser.Parse()
+        if (f.FehlerAufgetreten()) {
+          window.alert(
+            'Fehler: ' +
+              f.FehlertextMelden() +
+              ' in Zeile ' +
+              f.FehlerzeileMelden() +
+              ' an Position ' +
+              f.FehlerpositionMelden()
+          )
+          editor.setCursor(f.FehlerzeileMelden(), f.FehlerpositionMelden(), {
+            scroll: true
+          })
+        } else {
+          Rücksetzen()
+        }
+      }
+
+      function Uebersetzen() {
+        let f = new FehlerVerwaltung()
+        const parser = erweitert
+          ? new ParserErweitert(editor.getValue(), f)
+          : new ParserEinfach(editor.getValue(), f)
+        const ass = parser.Parse()
+        if (f.FehlerAufgetreten()) {
+          window.alert(
+            'Fehler: ' +
+              f.FehlertextMelden() +
+              ' in Zeile ' +
+              f.FehlerzeileMelden() +
+              ' an Position ' +
+              f.FehlerpositionMelden()
+          )
+          editor.setCursor(f.FehlerzeileMelden(), f.FehlerpositionMelden(), {
+            scroll: true
+          })
+        } else {
+          derSpeicher.SpeicherLöschen()
+          speicheranzeige.AnzeigeÄndern(speicheranzeige.art)
+          const scanner = new Scanner(ass)
+          f = new FehlerVerwaltung()
+          const asm = new Parser(scanner, derSpeicher, f, erweitert)
+          asm.Parse()
+          if (f.FehlerAufgetreten()) {
+            window.alert(
+              'Fehler: ' +
+                f.FehlertextMelden() +
+                ' in Zeile ' +
+                f.FehlerzeileMelden() +
+                ' an Position ' +
+                f.FehlerpositionMelden()
+            )
+            editor.setCursor(f.FehlerzeileMelden(), f.FehlerpositionMelden(), {
+              scroll: true
+            })
+          } else {
             Rücksetzen()
-		}
-	}
-		
-	 function Uebersetzen()
-	  {
-		 let f = new FehlerVerwaltung()
-		 const parser = erweitert ? new ParserErweitert(editor.getValue(), f) : new ParserEinfach(editor.getValue(), f);
-		 const ass = parser.Parse()
-		 if (f.FehlerAufgetreten())
-		 {
-			 window.alert("Fehler: " + f.FehlertextMelden() + " in Zeile " + f.FehlerzeileMelden() + " an Position " + f.FehlerpositionMelden());
-			 editor.setCursor(f.FehlerzeileMelden(), f.FehlerpositionMelden(), {scroll: true});
-		 }
-		 else
-		 {
-			 derSpeicher.SpeicherLöschen();
-			 speicheranzeige.AnzeigeÄndern(speicheranzeige.art)
-			 const scanner = new Scanner(ass);
-			 f = new FehlerVerwaltung();
-			 const asm = new Parser(scanner, derSpeicher, f, erweitert);
-			 asm.Parse();
-			 if (f.FehlerAufgetreten())
-			 {
-				 window.alert("Fehler: " + f.FehlertextMelden() + " in Zeile " + f.FehlerzeileMelden() + " an Position " + f.FehlerpositionMelden());
-				 editor.setCursor(f.FehlerzeileMelden(), f.FehlerpositionMelden(), {scroll: true});
-			 }
-			 else
-			 {
-                 Rücksetzen()
-			 }
-		 }
-	  }
+          }
+        }
+      }
 
-	 function AssemblertextZeigen()
-	  {
-		 let f = new FehlerVerwaltung()
-		 const parser = erweitert ? new ParserErweitert(editor.getValue(), f) : new ParserEinfach(editor.getValue(), f);
-		 const ass = parser.Parse()
-		 if (f.FehlerAufgetreten())
-		 {
-			 window.alert("Fehler: " + f.FehlertextMelden() + " in Zeile " + f.FehlerzeileMelden() + " an Position " + f.FehlerpositionMelden());
-			 editor.setCursor(f.FehlerzeileMelden(), f.FehlerpositionMelden(), {scroll: true});
-		 }
-		 else
-		 {
-			 window.alert(ass);
-		 }
-	  }
+      function AssemblertextZeigen() {
+        let f = new FehlerVerwaltung()
+        const parser = erweitert
+          ? new ParserErweitert(editor.getValue(), f)
+          : new ParserEinfach(editor.getValue(), f)
+        const ass = parser.Parse()
+        if (f.FehlerAufgetreten()) {
+          window.alert(
+            'Fehler: ' +
+              f.FehlertextMelden() +
+              ' in Zeile ' +
+              f.FehlerzeileMelden() +
+              ' an Position ' +
+              f.FehlerpositionMelden()
+          )
+          editor.setCursor(f.FehlerzeileMelden(), f.FehlerpositionMelden(), {
+            scroll: true
+          })
+        } else {
+          window.alert(ass)
+        }
+      }
 
-	 function DateiwahlBehandeln(event)
-	 {
-	   const file = event.target.files[0];
+      function DateiwahlBehandeln(event) {
+        const file = event.target.files[0]
 
-	   if (!file)
-	   {
-		 showMessage("Die gewählte Datei ist nicht verfügbar", "error");
-		 return;
-	   }
+        if (!file) {
+          showMessage('Die gewählte Datei ist nicht verfügbar', 'error')
+          return
+        }
 
-	   const reader = new FileReader();
-	   reader.onload = () => {
-		   editor.setValue(reader.result);
-		   document.getElementById("dateiwahl").style.visibility="hidden"
-	   };
-	   reader.onerror = () => {
-		 showMessage("Fehler beim Lesen der Datei", "error");
-	   };
-	   reader.readAsText(file);
-	   document.getElementById("fname").value = file.name;
-	 }
-		 
-	 function Sichern()
-	 {
-		 const text = editor.getValue();
-		 const dname = document.getElementById("fname").value;
-		 const link = document.createElement("a");
-		 link.href = "data:text/plain;charset=utf-8," + encodeURIComponent(text);
-		 link.download = dname == "" ? "Minimaschine.mia" : dname;
-		 document.body.appendChild(link);
-		 link.click();
-		 document.body.removeChild(link);
-	 }
+        const reader = new FileReader()
+        reader.onload = () => {
+          editor.setValue(reader.result)
+          document.getElementById('dateiwahl').style.visibility = 'hidden'
+        }
+        reader.onerror = () => {
+          showMessage('Fehler beim Lesen der Datei', 'error')
+        }
+        reader.readAsText(file)
+        document.getElementById('fname').value = file.name
+      }
 
-	let editor;
-	let cpu;
-	let cpuE;
-	let cupD;
-	let bild;
-	let bildE;
-	let bildD;
-	let erweitert;
-	let speicheranzeige
-	function Starten()
-	{
-		erweitert = false;
-		bildE = new CpuBildEinfach();
-		bildD = new CpuBildDetail();
-		cpuD = new CpuDetail(derSpeicher);
-		cpuD.Registrieren(bildD);
-		cpuE = new CpuEinfach(derSpeicher);
-		cpuE.Registrieren(bildE);
-		bild = bildD;
-		cpu = cpuD;
-		bild.Zeichnen();
-		speicheranzeige = new Speicheranzeige();
-		derSpeicher.Registrieren(speicheranzeige);
-		Rücksetzen();
-		editor = CodeMirror.fromTextArea(document.getElementById("quelle"), {lineNumbers: true, tabSize: 8});
-		const eingabe = document.getElementById("dateieingabe");
-		eingabe.addEventListener("change", DateiwahlBehandeln);
-	}
-	</script>
-	<style>
+      function Sichern() {
+        const text = editor.getValue()
+        const dname = document.getElementById('fname').value
+        const link = document.createElement('a')
+        link.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(text)
+        link.download = dname == '' ? 'Minimaschine.mia' : dname
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+      }
+
+      let editor
+      let cpu
+      let cpuE
+      let cupD
+      let bild
+      let bildE
+      let bildD
+      let erweitert
+      let speicheranzeige
+      function Starten() {
+        erweitert = false
+        bildE = new CpuBildEinfach()
+        bildD = new CpuBildDetail()
+        cpuD = new CpuDetail(derSpeicher)
+        cpuD.Registrieren(bildD)
+        cpuE = new CpuEinfach(derSpeicher)
+        cpuE.Registrieren(bildE)
+        bild = bildD
+        cpu = cpuD
+        bild.Zeichnen()
+        speicheranzeige = new Speicheranzeige()
+        derSpeicher.Registrieren(speicheranzeige)
+        Rücksetzen()
+        editor = CodeMirror.fromTextArea(document.getElementById('quelle'), {
+          lineNumbers: true,
+          tabSize: 8
+        })
+        const eingabe = document.getElementById('dateieingabe')
+        eingabe.addEventListener('change', DateiwahlBehandeln)
+      }
+    </script>
+    <style>
 		h1 {font-family:sans-serif}
 		h2 {font-family:sans-serif}
 		p {font-family:sans-serif; font-size:16px}
@@ -231,69 +237,247 @@ Minimaschine, copyright (c) 2026 Albert Wiedemann
 			flex-wrap: wrap;
 		}
 	</style>
-</head>
-<body>
-	<h1 align=center>Minimaschine</h1>
-	<p><a name="oben"></a><a href="#unten" style="text-decoration:none; background-color:lightgray; color:black">nach unten</a></p>
-	<div class="außencontainer">
-		<div class="innencontainer">
-		<table border=0>
-			<tr><td colspan = 4><h2 align=center>CPU-Darstellung</h2></td></tr>
-			<tr><td colspan = 4><canvas id="cpubild" width=600 height=400>Alter Browser></canvas></td></tr>
-			<tr><td align=center><button id="cpuausführen" onclick="Ausführen()">Ausführen</button></td>
-				<td align=center><button id="cpuschritt" onclick="Schritt()">Schritt</button></td>
-				<td align=center><button id="cpumikro" onclick="Mikroschritt()">Mikroschritt</button></td><td align=center><button onclick="Rücksetzen()">Zurücksetzen</button></td></tr>
-			<tr><td align=center><input id="CpuDetail" type="checkbox" onclick="CpuDetailGedrückt()" checked><label for="CpuDetail">Detaildarstellung</label></td>
-				<td align=center><input id="CpuErweitert" type="checkbox" onclick="CpuErweitertGedrückt()"><label for="CpuErweitert">Erweiterte Darstellung</label></td><td align=center>&nbsp;</td></tr>
-            <tr><td colspan = 4><label for="schranke">Abbruchschranke in s </label><input type="text" id="schranke" style="width:100px" value="5"> <button onclick="SchrankeSetzen()">Setzen</button></td></tr>
-		</table>
-		</div>
-		<div class="innencontainer">
-		   <table>
-			   <tr><td colspan = 11><h2 align=center>Speicheranzeige</h2></td></tr>
-			   <tr>
-			   <td class="zelle1">&nbsp</td>
-			   <td class="zelle1">0</td><td class="zelle1">1</td><td class="zelle1">2</td><td class="zelle1">3</td><td class="zelle1">4</td>
-			   <td class="zelle1">5</td><td class="zelle1">6</td><td class="zelle1">7</td><td class="zelle1">8</td><td class="zelle1">9</td>
-		   </tr></table>
-		   <div id="speicheranzeige" style="overflow:scroll; height:310px">
-		   </div>
-		   <p></p>
-		   <table><tr>
-			   <td><input type="radio" id="art_mit" name="darst_art" value="0" onclick="speicheranzeige.AnzeigeÄndern(0)" checked><label for="art_mit">Zahl mit Vorzeichen</label>&nbsp;</td>
-			   <td><input type="radio" id="art_ohne" name="darst_art" value="1" onclick="speicheranzeige.AnzeigeÄndern(1)"><label for="art_ohne">Zahl ohne Vorzeichen</label>&nbsp;</td>
-			   <td><input type="radio" id="art_hex" name="darst_art" value="2" onclick="speicheranzeige.AnzeigeÄndern(2)"><label for="art_hex">Zahl hexadezimal</label>&nbsp;</td>
-			   <td><input type="radio" id="art_op" name="darst_art" value="3" onclick="speicheranzeige.AnzeigeÄndern(3)"><label for="art_op">Opcodes anzeigen</label></td>
-		   </tr></table>
-		   <p></p>
-		   <table><tr><td><label for="adresse">Adresse:</label></td><td><input type="text" id="adresse" style="width:120px"></td>
-			   <td rowspan=2 valign=center>&nbsp;&nbsp;<button onclick="speicheranzeige.SpeicherÄndern()">Speichern</button></td></tr>
-			   <tr><td><label for="wert">Wert:</label></td><td><input type="text" id="wert" style="width:120px"></td></tr>
-		   </table>
-		</div>
-		<div class="innencontainer">
-		<table border=0>
-			<tr><td colspan = 3><h2 align=center>Editor</h2></td></tr>
-			<tr><td colspan = 3 style="border-style:solid; border-width: medium"><textarea id="quelle" name="quelle" rows="10" cols="80" style="width:600px; height:300px"></textarea></td></tr>
-			<tr><td align=center><button onclick="Assemblieren(true)">Assemblieren</button></td>
-				<td colspan=2 align=center><button onclick="Assemblieren(false)">Assemblieren und Speicher behalten</button></td></tr>
-			<tr><td align=center><button onclick="Uebersetzen()">Übersetzen</button></td>
-				<td colspan=2 align=center><button onclick="AssemblertextZeigen()">Assemblertext anzeigen</button></td></tr>
-			<tr><td align=center><button onclick="document.getElementById('dateiwahl').style.visibility='visible'">Öffnen</button></td>
-				<td align=center><button onclick="Sichern()">Sichern</button></td>
-				<td align=center><label for="fname">Datei:</label> <input type="text" id="fname" name="fname"></td></tr>
-			<tr id="dateiwahl" style="visibility:hidden"><td colspan=2><input type="file" id="dateieingabe" style="background-color:lightblue"/></td>
-				<td><button onclick="document.getElementById('dateiwahl').style.visibility='hidden'">Abbrechen</button></td></tr>
-		</table>
-		</div>
-	</div>
+  </head>
+  <body>
+    <h1 align="center">Minimaschine</h1>
+    <p>
+      <a name="oben"></a
+      ><a
+        href="#unten"
+        style="text-decoration: none; background-color: lightgray; color: black"
+        >nach unten</a
+      >
+    </p>
+    <div class="außencontainer">
+      <div class="innencontainer">
+        <table border="0">
+          <tr>
+            <td colspan="4"><h2 align="center">CPU-Darstellung</h2></td>
+          </tr>
+          <tr>
+            <td colspan="4">
+              <canvas id="cpubild" width="600" height="400"
+                >Alter Browser></canvas
+              >
+            </td>
+          </tr>
+          <tr>
+            <td align="center">
+              <button id="cpuausführen" onclick="Ausführen()">Ausführen</button>
+            </td>
+            <td align="center">
+              <button id="cpuschritt" onclick="Schritt()">Schritt</button>
+            </td>
+            <td align="center">
+              <button id="cpumikro" onclick="Mikroschritt()">
+                Mikroschritt
+              </button>
+            </td>
+            <td align="center">
+              <button onclick="Rücksetzen()">Zurücksetzen</button>
+            </td>
+          </tr>
+          <tr>
+            <td align="center">
+              <input
+                id="CpuDetail"
+                type="checkbox"
+                onclick="CpuDetailGedrückt()"
+                checked
+              /><label for="CpuDetail">Detaildarstellung</label>
+            </td>
+            <td align="center">
+              <input
+                id="CpuErweitert"
+                type="checkbox"
+                onclick="CpuErweitertGedrückt()"
+              /><label for="CpuErweitert">Erweiterte Darstellung</label>
+            </td>
+            <td align="center">&nbsp;</td>
+          </tr>
+          <tr>
+            <td colspan="4">
+              <label for="schranke">Abbruchschranke in s </label
+              ><input
+                type="text"
+                id="schranke"
+                style="width: 100px"
+                value="5"
+              />
+              <button onclick="SchrankeSetzen()">Setzen</button>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <div class="innencontainer">
+        <table>
+          <tr>
+            <td colspan="11"><h2 align="center">Speicheranzeige</h2></td>
+          </tr>
+          <tr>
+            <td class="zelle1">&nbsp</td>
+            <td class="zelle1">0</td>
+            <td class="zelle1">1</td>
+            <td class="zelle1">2</td>
+            <td class="zelle1">3</td>
+            <td class="zelle1">4</td>
+            <td class="zelle1">5</td>
+            <td class="zelle1">6</td>
+            <td class="zelle1">7</td>
+            <td class="zelle1">8</td>
+            <td class="zelle1">9</td>
+          </tr>
+        </table>
+        <div id="speicheranzeige" style="overflow: scroll; height: 310px"></div>
+        <p></p>
+        <table>
+          <tr>
+            <td>
+              <input
+                type="radio"
+                id="art_mit"
+                name="darst_art"
+                value="0"
+                onclick="speicheranzeige.AnzeigeÄndern(0)"
+                checked
+              /><label for="art_mit">Zahl mit Vorzeichen</label>&nbsp;
+            </td>
+            <td>
+              <input
+                type="radio"
+                id="art_ohne"
+                name="darst_art"
+                value="1"
+                onclick="speicheranzeige.AnzeigeÄndern(1)"
+              /><label for="art_ohne">Zahl ohne Vorzeichen</label>&nbsp;
+            </td>
+            <td>
+              <input
+                type="radio"
+                id="art_hex"
+                name="darst_art"
+                value="2"
+                onclick="speicheranzeige.AnzeigeÄndern(2)"
+              /><label for="art_hex">Zahl hexadezimal</label>&nbsp;
+            </td>
+            <td>
+              <input
+                type="radio"
+                id="art_op"
+                name="darst_art"
+                value="3"
+                onclick="speicheranzeige.AnzeigeÄndern(3)"
+              /><label for="art_op">Opcodes anzeigen</label>
+            </td>
+          </tr>
+        </table>
+        <p></p>
+        <table>
+          <tr>
+            <td><label for="adresse">Adresse:</label></td>
+            <td><input type="text" id="adresse" style="width: 120px" /></td>
+            <td rowspan="2" valign="center">
+              &nbsp;&nbsp;<button onclick="speicheranzeige.SpeicherÄndern()">
+                Speichern
+              </button>
+            </td>
+          </tr>
+          <tr>
+            <td><label for="wert">Wert:</label></td>
+            <td><input type="text" id="wert" style="width: 120px" /></td>
+          </tr>
+        </table>
+      </div>
+      <div class="innencontainer">
+        <table border="0">
+          <tr>
+            <td colspan="3"><h2 align="center">Editor</h2></td>
+          </tr>
+          <tr>
+            <td colspan="3" style="border-style: solid; border-width: medium">
+              <textarea
+                id="quelle"
+                name="quelle"
+                rows="10"
+                cols="80"
+                style="width: 600px; height: 300px"
+              ></textarea>
+            </td>
+          </tr>
+          <tr>
+            <td align="center">
+              <button onclick="Assemblieren(true)">Assemblieren</button>
+            </td>
+            <td colspan="2" align="center">
+              <button onclick="Assemblieren(false)">
+                Assemblieren und Speicher behalten
+              </button>
+            </td>
+          </tr>
+          <tr>
+            <td align="center">
+              <button onclick="Uebersetzen()">Übersetzen</button>
+            </td>
+            <td colspan="2" align="center">
+              <button onclick="AssemblertextZeigen()">
+                Assemblertext anzeigen
+              </button>
+            </td>
+          </tr>
+          <tr>
+            <td align="center">
+              <button
+                onclick="
+                  document.getElementById('dateiwahl').style.visibility =
+                    'visible'
+                "
+              >
+                Öffnen
+              </button>
+            </td>
+            <td align="center"><button onclick="Sichern()">Sichern</button></td>
+            <td align="center">
+              <label for="fname">Datei:</label>
+              <input type="text" id="fname" name="fname" />
+            </td>
+          </tr>
+          <tr id="dateiwahl" style="visibility: hidden">
+            <td colspan="2">
+              <input
+                type="file"
+                id="dateieingabe"
+                style="background-color: lightblue"
+              />
+            </td>
+            <td>
+              <button
+                onclick="
+                  document.getElementById('dateiwahl').style.visibility =
+                    'hidden'
+                "
+              >
+                Abbrechen
+              </button>
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
 
-	<p><a name="unten"></a><a href="#oben" style="text-decoration:none; background-color:lightgray; color:black">nach oben</a></p>
-	<hr>
-	<p style="font-size:10px">Version 4.0.1 Stand: 03.12.2026 ©2026 Albert Wiedemann</p>
-</body>
-<script type="text/javascript">
-    Starten();
-</script>
+    <p>
+      <a name="unten"></a
+      ><a
+        href="#oben"
+        style="text-decoration: none; background-color: lightgray; color: black"
+        >nach oben</a
+      >
+    </p>
+    <hr />
+    <p style="font-size: 10px">
+      Version 4.0.1 Stand: 03.12.2026 ©2026 Albert Wiedemann
+    </p>
+  </body>
+  <script type="text/javascript">
+    Starten()
+  </script>
 </html>
-

@@ -1,281 +1,278 @@
 // Minimaschine, copyright (c) 2026 Albert Wiedemann
 //
 
-class Register
-{
-	constructor()
-	{
-		this.wert = 0;
-	}
-	
-	WertGeben()
-	{
-		return this.wert;
-	}
-	
-	WertSetzen (neuerWert)
-	{
-		while (neuerWert >= 32768)
-		{
-			neuerWert -= 65536;
-		}
-		while (neuerWert < -32768)
-		{
-			neuerWert += 65536;
-		}
-		this.wert = neuerWert;
-	}
-	
-	Inkrementieren(inc)
-	{
-		this.wert += inc;
-		if (this.wert > 32767)
-		{
-			this.wert -= 65536;
-		}
-	}
-	
-	Dekrementieren(dec)
-	{
-		this.wert -= dec;
-		if (this.wert < -32268)
-		{
-			this.wert += 65536;
-		}
-	}
+class Register {
+  constructor() {
+    this.wert = 0
+  }
+
+  WertGeben() {
+    return this.wert
+  }
+
+  WertSetzen(neuerWert) {
+    while (neuerWert >= 32768) {
+      neuerWert -= 65536
+    }
+    while (neuerWert < -32768) {
+      neuerWert += 65536
+    }
+    this.wert = neuerWert
+  }
+
+  Inkrementieren(inc) {
+    this.wert += inc
+    if (this.wert > 32767) {
+      this.wert -= 65536
+    }
+  }
+
+  Dekrementieren(dec) {
+    this.wert -= dec
+    if (this.wert < -32268) {
+      this.wert += 65536
+    }
+  }
 }
 
-class Cpu
-{
-				
-	constructor(s)
-	{
-		this.ltflag = false;
-		this.eqflag = false;
-		this.ovflag = false;
-		this.crflag = false;
-		this.befehlscode = -1;
-		this.adressmodus = CpuAdrArten.keineadr;
-		this.adressmodusStart = CpuAdrArten.keineadr;
-		this.adresse = 0;
-		this.progAdrAlt = 0;
-		this.dataAdrAlt = 0;
-		this.stackAdrAlt = -2;
-		this.progadr = ["", "", "", ""];
-		this.progmem = ["", "", "", ""];
-		this.dataadr = ["", ""];
-		this.datamem = ["", ""];
-		this.stackadr = ["", "", ""];
-		this.stackmem = ["", "", ""];
-		this.speicher = s;
-		this.pc = new Register();
-		this.a = new Register();
-		this.sp = new Register();
-		this.sp.WertSetzen(-2);
-		this.mnemos = assemblerbefehle;
-		this.beobachter = [];
-		this.schranke = 5;
-		this.hexaAnzeige = false;
-		this.unsignedAnzeige = false;
-		this.letzterDa = false;
-		this.erweitert = false;
-		this.steuerbusAnzeige = "";
-		this.datenWert_letzter = "";
-		this.adressWert_letzter = "";
-		this.alu1_letzter = "";
-		this.alu2_letzter = "";
-		this.alu3_letzter = "";
-		this.mikro_letzter = "";
-		this.opMnemo_letzter = false;
-		this.aluOp_Letzter = "";
-		this.ZurückSetzen();
-	}
-				
-	Registrieren(beobachter)
-	{
-		this.beobachter.push(beobachter);
-	}
-	
-	HexaSetzen(hexa)
-	{
-		this.hexaAnzeige = hexa;
-		this.AnzeigeWiederholen();
-	}
-	
-	UnsigendSetzen(unsigend)
-	{
-		this.unsignedAnzeige = unsigend;
-		this.AnzeigeWiederholen();
-	}
-	
-	ErweitertSetzen(erweitert)
-	{
-		this.erweitert = erweitert;
-	}
+class Cpu {
+  constructor(s) {
+    this.ltflag = false
+    this.eqflag = false
+    this.ovflag = false
+    this.crflag = false
+    this.befehlscode = -1
+    this.adressmodus = CpuAdrArten.keineadr
+    this.adressmodusStart = CpuAdrArten.keineadr
+    this.adresse = 0
+    this.progAdrAlt = 0
+    this.dataAdrAlt = 0
+    this.stackAdrAlt = -2
+    this.progadr = ['', '', '', '']
+    this.progmem = ['', '', '', '']
+    this.dataadr = ['', '']
+    this.datamem = ['', '']
+    this.stackadr = ['', '', '']
+    this.stackmem = ['', '', '']
+    this.speicher = s
+    this.pc = new Register()
+    this.a = new Register()
+    this.sp = new Register()
+    this.sp.WertSetzen(-2)
+    this.mnemos = assemblerbefehle
+    this.beobachter = []
+    this.schranke = 5
+    this.hexaAnzeige = false
+    this.unsignedAnzeige = false
+    this.letzterDa = false
+    this.erweitert = false
+    this.steuerbusAnzeige = ''
+    this.datenWert_letzter = ''
+    this.adressWert_letzter = ''
+    this.alu1_letzter = ''
+    this.alu2_letzter = ''
+    this.alu3_letzter = ''
+    this.mikro_letzter = ''
+    this.opMnemo_letzter = false
+    this.aluOp_Letzter = ''
+    this.ZurückSetzen()
+  }
 
-	HexaString(dez)
-	{
-		dez = new Number(dez);
-		if (dez < 0)
-		{
-			dez += 65536;
-		}
-		let res = "0000" + dez.toString(16);
-		return res.substring(res.length - 4, res.length);
-	}
+  Registrieren(beobachter) {
+    this.beobachter.push(beobachter)
+  }
 
-	UnsigendString(dez)
-	{
-		dez = new Number(dez);
-		if (dez < 0)
-		{
-			dez += 65536;
-		}
-		return "" + dez;
-	}
-	
-	NachVorzeichenlosKonvertieren(zahl)
-	{
-		if (zahl >= 0)
-		{
-			return zahl;
-		}
-		else
-		{
-			return zahl + 65536;
-		}
-	}
-			
-	Melden(datenWert, adressWert, alu1, alu2, alu3, opMnemo, progAdrNeu, dataAdrNeu, stackAdrNeu, mikro, aluOp)
-	{
-		this.letzterDa = true;
-		this.datenWert_letzter = datenWert;
-		this.adressWert_letzter = adressWert;
-		this.alu1_letzter = alu1;
-		this.alu2_letzter = alu2;
-		this.alu3_letzter = alu3;
-		this.mikro_letzter = mikro;
-		this.opMnemo_letzter = opMnemo;
-		this.aluOp_Letzter = aluOp;
-		let akkuWert = "" + this.a.WertGeben();
-		let adressTeil = "" + this.adresse;
-		let befehlsCode = "" + (this.befehlscode + this.adressmodus * 256);
-		let pcWert = "" + this.pc.WertGeben();
-		if (this.hexaAnzeige)
-		{
-			datenWert = this.HexaString(datenWert);
-			alu1 = this.HexaString(alu1);
-			alu2 = this.HexaString(alu2);
-			alu3 = this.HexaString(alu3);
-			akkuWert = this.HexaString(akkuWert);
-			adressTeil = this.HexaString(adressTeil);
-			befehlsCode = this.HexaString(befehlsCode);
-			pcWert = this.HexaString(pcWert);
-			if ((adressWert.length > 0) && (adressWert != " "))
-			{
-				adressWert = adressWert + " [" + this.HexaString(adressWert) + "]";
-			}
-		}
-		else if (this.unsignedAnzeige)
-		{
-			datenWert = this.UnsigendString(datenWert);
-			alu1 = this.UnsigendString(alu1);
-			alu2 = this.UnsigendString(alu2);
-			alu3 = this.UnsigendString(alu3);
-			akkuWert = this.UnsigendString(akkuWert);
-			adressTeil = this.UnsigendString(adressTeil);
-			befehlsCode = this.UnsigendString(befehlsCode);
-			pcWert = this.UnsigendString(pcWert);
-			if ((adressWert.length > 0) && (adressWert != " "))
-			{
-				adressWert = adressWert + " [" + this.UnsigendString(adressWert) + "]";
-			}
-		}
-		if (progAdrNeu != -1)
-		{
-			this.progAdrAlt = progAdrNeu;
-		}
-		if (dataAdrNeu != -1)
-		{
-			this.dataAdrAlt = dataAdrNeu;
-		}
-		if (stackAdrNeu != -1)
-		{
-			this.stackAdrAlt = stackAdrNeu;
-		}
-		for (let i = 0; i < this.progmem.length; i++)
-		{
-			this.progadr[i] = "" + (this.progAdrAlt + i < 0 ? 65536 + (this.progAdrAlt + i) : this.progAdrAlt + i);
-			if (this.hexaAnzeige)
-			{
-				this.progmem[i] = "0000" + this.speicher.WortOhneVorzeichenGeben(this.progAdrAlt + i).toString(16);
-				this.progmem[i] = this.progmem[i].substring(this.progmem [i].length - 4, this.progmem [i].length);
-			}
-			else if (this.unsignedAnzeige)
-			{
-				this.progmem[i] = "" + this.speicher.WortOhneVorzeichenGeben(this.progAdrAlt + i);
-			}
-			else
-			{
-				this.progmem[i] = "" + this.speicher.WortMitVorzeichenGeben(this.progAdrAlt + i);
-			}
-		}
-		for (let i = 0; i < this.datamem.length; i++)
-		{
-			this.dataadr[i] = "" + (this.dataAdrAlt + i < 0 ? 65536 + (this.dataAdrAlt + i) : this.dataAdrAlt + i);
-			if (this.hexaAnzeige)
-			{
-				this.datamem[i] = "0000" + this.speicher.WortOhneVorzeichenGeben(this.dataAdrAlt + i).toString(16);
-				this.datamem[i] = this.datamem[i].substring(this.datamem[i].length - 4, this.datamem[i].length);
-			}
-			else if (this.unsignedAnzeige)
-			{
-				this.datamem[i] = "" + this.speicher.WortOhneVorzeichenGeben(this.dataAdrAlt + i);
-			}
-			else
-			{
-				this.datamem[i] = "" + this.speicher.WortMitVorzeichenGeben(this.dataAdrAlt + i);
-			}
-		}
-		for (let i = 0; i < this.stackmem.length; i++)
-		{
-			this.stackadr[i] = "" + (this.stackAdrAlt + i < 0 ? 65536 + (this.stackAdrAlt + i) : this.stackAdrAlt + i);
-			if (this.hexaAnzeige)
-			{
-				this.stackmem[i] = "0000" + this.speicher.WortOhneVorzeichenGeben(this.stackAdrAlt + i).toString(16);
-				this.stackmem[i] = this.stackmem[i].substring(this.stackmem[i].length - 4, this.stackmem[i].length);
-			}
-			else if (this.unsignedAnzeige)
-			{
-				this.stackmem[i] = "" + this.speicher.WortOhneVorzeichenGeben(this.stackAdrAlt + i);
-			}
-			else
-			{
-				this.stackmem[i] = "" + this.speicher.WortMitVorzeichenGeben(this.stackAdrAlt + i);
-			}
-		}
-		let op = this.mnemos.MnemonicGeben(this.befehlscode);
-		switch (this.adressmodusStart)
-		{
-		  case CpuAdrArten.immedadr:
-			op += "I";
-			break;
-		  case CpuAdrArten.indadr:
-			op += "()";
-			break;
-		  case CpuAdrArten.offsetadr:
-			op += "x(SP)";
-			break;
-		  case CpuAdrArten.offsetindadr:
-			op += "@x(SP)";
-			break;
-		  case CpuAdrArten.offsetimmedadr:
-			op += "$x(SP)";
-			break;
-		}
-		for (const b of this.beobachter)
-		{
-			/*
+  HexaSetzen(hexa) {
+    this.hexaAnzeige = hexa
+    this.AnzeigeWiederholen()
+  }
+
+  UnsigendSetzen(unsigend) {
+    this.unsignedAnzeige = unsigend
+    this.AnzeigeWiederholen()
+  }
+
+  ErweitertSetzen(erweitert) {
+    this.erweitert = erweitert
+  }
+
+  HexaString(dez) {
+    dez = new Number(dez)
+    if (dez < 0) {
+      dez += 65536
+    }
+    let res = '0000' + dez.toString(16)
+    return res.substring(res.length - 4, res.length)
+  }
+
+  UnsigendString(dez) {
+    dez = new Number(dez)
+    if (dez < 0) {
+      dez += 65536
+    }
+    return '' + dez
+  }
+
+  NachVorzeichenlosKonvertieren(zahl) {
+    if (zahl >= 0) {
+      return zahl
+    } else {
+      return zahl + 65536
+    }
+  }
+
+  Melden(
+    datenWert,
+    adressWert,
+    alu1,
+    alu2,
+    alu3,
+    opMnemo,
+    progAdrNeu,
+    dataAdrNeu,
+    stackAdrNeu,
+    mikro,
+    aluOp
+  ) {
+    this.letzterDa = true
+    this.datenWert_letzter = datenWert
+    this.adressWert_letzter = adressWert
+    this.alu1_letzter = alu1
+    this.alu2_letzter = alu2
+    this.alu3_letzter = alu3
+    this.mikro_letzter = mikro
+    this.opMnemo_letzter = opMnemo
+    this.aluOp_Letzter = aluOp
+    let akkuWert = '' + this.a.WertGeben()
+    let adressTeil = '' + this.adresse
+    let befehlsCode = '' + (this.befehlscode + this.adressmodus * 256)
+    let pcWert = '' + this.pc.WertGeben()
+    if (this.hexaAnzeige) {
+      datenWert = this.HexaString(datenWert)
+      alu1 = this.HexaString(alu1)
+      alu2 = this.HexaString(alu2)
+      alu3 = this.HexaString(alu3)
+      akkuWert = this.HexaString(akkuWert)
+      adressTeil = this.HexaString(adressTeil)
+      befehlsCode = this.HexaString(befehlsCode)
+      pcWert = this.HexaString(pcWert)
+      if (adressWert.length > 0 && adressWert != ' ') {
+        adressWert = adressWert + ' [' + this.HexaString(adressWert) + ']'
+      }
+    } else if (this.unsignedAnzeige) {
+      datenWert = this.UnsigendString(datenWert)
+      alu1 = this.UnsigendString(alu1)
+      alu2 = this.UnsigendString(alu2)
+      alu3 = this.UnsigendString(alu3)
+      akkuWert = this.UnsigendString(akkuWert)
+      adressTeil = this.UnsigendString(adressTeil)
+      befehlsCode = this.UnsigendString(befehlsCode)
+      pcWert = this.UnsigendString(pcWert)
+      if (adressWert.length > 0 && adressWert != ' ') {
+        adressWert = adressWert + ' [' + this.UnsigendString(adressWert) + ']'
+      }
+    }
+    if (progAdrNeu != -1) {
+      this.progAdrAlt = progAdrNeu
+    }
+    if (dataAdrNeu != -1) {
+      this.dataAdrAlt = dataAdrNeu
+    }
+    if (stackAdrNeu != -1) {
+      this.stackAdrAlt = stackAdrNeu
+    }
+    for (let i = 0; i < this.progmem.length; i++) {
+      this.progadr[i] =
+        '' +
+        (this.progAdrAlt + i < 0
+          ? 65536 + (this.progAdrAlt + i)
+          : this.progAdrAlt + i)
+      if (this.hexaAnzeige) {
+        this.progmem[i] =
+          '0000' +
+          this.speicher
+            .WortOhneVorzeichenGeben(this.progAdrAlt + i)
+            .toString(16)
+        this.progmem[i] = this.progmem[i].substring(
+          this.progmem[i].length - 4,
+          this.progmem[i].length
+        )
+      } else if (this.unsignedAnzeige) {
+        this.progmem[i] =
+          '' + this.speicher.WortOhneVorzeichenGeben(this.progAdrAlt + i)
+      } else {
+        this.progmem[i] =
+          '' + this.speicher.WortMitVorzeichenGeben(this.progAdrAlt + i)
+      }
+    }
+    for (let i = 0; i < this.datamem.length; i++) {
+      this.dataadr[i] =
+        '' +
+        (this.dataAdrAlt + i < 0
+          ? 65536 + (this.dataAdrAlt + i)
+          : this.dataAdrAlt + i)
+      if (this.hexaAnzeige) {
+        this.datamem[i] =
+          '0000' +
+          this.speicher
+            .WortOhneVorzeichenGeben(this.dataAdrAlt + i)
+            .toString(16)
+        this.datamem[i] = this.datamem[i].substring(
+          this.datamem[i].length - 4,
+          this.datamem[i].length
+        )
+      } else if (this.unsignedAnzeige) {
+        this.datamem[i] =
+          '' + this.speicher.WortOhneVorzeichenGeben(this.dataAdrAlt + i)
+      } else {
+        this.datamem[i] =
+          '' + this.speicher.WortMitVorzeichenGeben(this.dataAdrAlt + i)
+      }
+    }
+    for (let i = 0; i < this.stackmem.length; i++) {
+      this.stackadr[i] =
+        '' +
+        (this.stackAdrAlt + i < 0
+          ? 65536 + (this.stackAdrAlt + i)
+          : this.stackAdrAlt + i)
+      if (this.hexaAnzeige) {
+        this.stackmem[i] =
+          '0000' +
+          this.speicher
+            .WortOhneVorzeichenGeben(this.stackAdrAlt + i)
+            .toString(16)
+        this.stackmem[i] = this.stackmem[i].substring(
+          this.stackmem[i].length - 4,
+          this.stackmem[i].length
+        )
+      } else if (this.unsignedAnzeige) {
+        this.stackmem[i] =
+          '' + this.speicher.WortOhneVorzeichenGeben(this.stackAdrAlt + i)
+      } else {
+        this.stackmem[i] =
+          '' + this.speicher.WortMitVorzeichenGeben(this.stackAdrAlt + i)
+      }
+    }
+    let op = this.mnemos.MnemonicGeben(this.befehlscode)
+    switch (this.adressmodusStart) {
+      case CpuAdrArten.immedadr:
+        op += 'I'
+        break
+      case CpuAdrArten.indadr:
+        op += '()'
+        break
+      case CpuAdrArten.offsetadr:
+        op += 'x(SP)'
+        break
+      case CpuAdrArten.offsetindadr:
+        op += '@x(SP)'
+        break
+      case CpuAdrArten.offsetimmedadr:
+        op += '$x(SP)'
+        break
+    }
+    for (const b of this.beobachter) {
+      /*
 			b.Befehlsmeldung(this.datenWert, this.adressWert, this.alu1, this.alu2, this.alu3, this.akkuWert,
 							 this.sp.WertGeben() < 0 ? "" + (this.sp.WertGeben() + 65536) : "" + this.sp.WertGeben(),
 							 this.eqflag, this.ltflag, this.ovflag, this.crflag,
@@ -283,239 +280,269 @@ class Cpu
 							 this.adressTeil, this.pcWert, this.progadr, this.progmem, this.dataadr, this.datamem,
 							 this.stackadr, this.stackmem, this.mikro, this.steuerbusAnzeige, this.aluOp);
 			 */
-			 b.Befehlsmeldung(datenWert, adressWert, alu1, alu2, alu3, akkuWert,
-							  this.sp.WertGeben() < 0 ? "" + (this.sp.WertGeben() + 65536) : "" + this.sp.WertGeben(),
-							  this.eqflag, this.ltflag, this.ovflag, this.crflag,
-							  opMnemo ? op : befehlsCode,
-							  adressTeil, pcWert, this.progadr, this.progmem, this.dataadr, this.datamem,
-							  this.stackadr, this.stackmem, mikro, this.steuerbusAnzeige, aluOp);
-		}
-	}
-	
-	AnzeigeWiederholen()
-	{
-		if (this.letzterDa)
-		{
-			this.Melden(this.datenWert_letzter, this.adressWert_letzter, this.alu1_letzter, this.alu2_letzter, this.alu3_letzter, this.opMnemo_letzter, -1, -1, -1, this.mikro_letzter, this.aluOp_Letzter);
-		}
-	}
-	
-	Fehlermeldung(text)
-	{
-		for (const b of this.beobachter)
-		{
-			b.Fehlermeldung(text);
-		}
-	}
-				
-	OpcodeTesten()
-	{
-		switch (this.befehlscode)
-		{
-			case CpuBefehle.noop:
-			case CpuBefehle.reset:
-			case CpuBefehle.halt:
-			case CpuBefehle.not:
-			case CpuBefehle.loadc:
-				if ((this.adressmodus != CpuAdrArten.keineadr) || (this.adresse != 0))
-				{
-					this.befehlscode = CpuBefehle.ill;
-				}
-				break;
-			case CpuBefehle.add:
-			case CpuBefehle.sub:
-			case CpuBefehle.mul:
-			case CpuBefehle.div:
-			case CpuBefehle.mod:
-			case CpuBefehle.cmp:
-			case CpuBefehle.divu:
-			case CpuBefehle.modu:
-			case CpuBefehle.mulh:
-			case CpuBefehle.mulhu:
-			case CpuBefehle.load:
-			case CpuBefehle.and:
-			case CpuBefehle.or:
-			case CpuBefehle.xor:
-			case CpuBefehle.shl:
-			case CpuBefehle.shr:
-			case CpuBefehle.shra:
-				if (this.adressmodus == CpuAdrArten.keineadr)
-				{
-					this.befehlscode = CpuBefehle.ill;
-				}
-				break;
-			case CpuBefehle.store:
-				if ((this.adressmodus == CpuAdrArten.keineadr) || (this.adressmodus == CpuAdrArten.immedadr) || (this.adressmodus == CpuAdrArten.offsetimmedadr))
-				{
-					befehlscode = CpuBefehle.ill;
-				}
-				break;
-			case CpuBefehle.jgt:
-			case CpuBefehle.jge:
-			case CpuBefehle.jlt:
-			case CpuBefehle.jle:
-			case CpuBefehle.jeq:
-			case CpuBefehle.jne:
-			case CpuBefehle.jmp:
-			case CpuBefehle.jov:
-			case CpuBefehle.joc:
-			case CpuBefehle.jhi:
-			case CpuBefehle.jhs:
-			case CpuBefehle.jlo:
-			case CpuBefehle.jls:
-				if ((this.adressmodus == CpuAdrArten.keineadr) || (this.adressmodus == CpuAdrArten.immedadr))             //V3.2
-				{
-					this.befehlscode = CpuBefehle.ill;
-				}
-				break;
-			default:
-				if (this.erweitert)
-				{
-					switch (this.befehlscode)
-					{
-						case CpuBefehle.push:
-						case CpuBefehle.pop:
-						case CpuBefehle.rts:
-							if ((this.adressmodus != CpuAdrArten.keineadr) || (this.adresse != 0))
-							{
-								this.befehlscode = CpuBefehle.ill;
-							}
-							break;
-						case CpuBefehle.rsv:
-						case CpuBefehle.rel:
-							if (this.adressmodus != CpuAdrArten.immedadr)
-							{
-								this.befehlscode = CpuBefehle.ill;
-							}
-							break;
-						case CpuBefehle.jsr:
-							if ((this.adressmodus == CpuAdrArten.keineadr) || (this.adressmodus == CpuAdrArten.immedadr))             //V3.2
-							{
-								this.befehlscode = CpuBefehle.ill;
-							}
-							break;
-						default:
-							this.befehlscode = CpuBefehle.ill;
-					}
-				}
-				else
-				{
-					this.befehlscode = CpuBefehle.ill;
-				}
-		}
-	}
-	
-	Ausführen()
-	{
-        const endZeit = Date.now() + this.schranke * 1000;
-		do
-		{
-            this.Schritt();
-		}
-		while ((this.befehlscode != CpuBefehle.halt) && (this.befehlscode != CpuBefehle.ill) && (endZeit > Date.now()));
-		if ((this.befehlscode != CpuBefehle.halt) && (this.befehlscode != CpuBefehle.ill))
-		{
-            this.Fehlermeldung("Programmabbruch wegen Zeitüberschreitung");
-		}
-		for (const b of this.beobachter)
-		{
-			b.KnöpfeAktivieren(false);
-		}
-	}
-	
-	/*
+      b.Befehlsmeldung(
+        datenWert,
+        adressWert,
+        alu1,
+        alu2,
+        alu3,
+        akkuWert,
+        this.sp.WertGeben() < 0
+          ? '' + (this.sp.WertGeben() + 65536)
+          : '' + this.sp.WertGeben(),
+        this.eqflag,
+        this.ltflag,
+        this.ovflag,
+        this.crflag,
+        opMnemo ? op : befehlsCode,
+        adressTeil,
+        pcWert,
+        this.progadr,
+        this.progmem,
+        this.dataadr,
+        this.datamem,
+        this.stackadr,
+        this.stackmem,
+        mikro,
+        this.steuerbusAnzeige,
+        aluOp
+      )
+    }
+  }
+
+  AnzeigeWiederholen() {
+    if (this.letzterDa) {
+      this.Melden(
+        this.datenWert_letzter,
+        this.adressWert_letzter,
+        this.alu1_letzter,
+        this.alu2_letzter,
+        this.alu3_letzter,
+        this.opMnemo_letzter,
+        -1,
+        -1,
+        -1,
+        this.mikro_letzter,
+        this.aluOp_Letzter
+      )
+    }
+  }
+
+  Fehlermeldung(text) {
+    for (const b of this.beobachter) {
+      b.Fehlermeldung(text)
+    }
+  }
+
+  OpcodeTesten() {
+    switch (this.befehlscode) {
+      case CpuBefehle.noop:
+      case CpuBefehle.reset:
+      case CpuBefehle.halt:
+      case CpuBefehle.not:
+      case CpuBefehle.loadc:
+        if (this.adressmodus != CpuAdrArten.keineadr || this.adresse != 0) {
+          this.befehlscode = CpuBefehle.ill
+        }
+        break
+      case CpuBefehle.add:
+      case CpuBefehle.sub:
+      case CpuBefehle.mul:
+      case CpuBefehle.div:
+      case CpuBefehle.mod:
+      case CpuBefehle.cmp:
+      case CpuBefehle.divu:
+      case CpuBefehle.modu:
+      case CpuBefehle.mulh:
+      case CpuBefehle.mulhu:
+      case CpuBefehle.load:
+      case CpuBefehle.and:
+      case CpuBefehle.or:
+      case CpuBefehle.xor:
+      case CpuBefehle.shl:
+      case CpuBefehle.shr:
+      case CpuBefehle.shra:
+        if (this.adressmodus == CpuAdrArten.keineadr) {
+          this.befehlscode = CpuBefehle.ill
+        }
+        break
+      case CpuBefehle.store:
+        if (
+          this.adressmodus == CpuAdrArten.keineadr ||
+          this.adressmodus == CpuAdrArten.immedadr ||
+          this.adressmodus == CpuAdrArten.offsetimmedadr
+        ) {
+          befehlscode = CpuBefehle.ill
+        }
+        break
+      case CpuBefehle.jgt:
+      case CpuBefehle.jge:
+      case CpuBefehle.jlt:
+      case CpuBefehle.jle:
+      case CpuBefehle.jeq:
+      case CpuBefehle.jne:
+      case CpuBefehle.jmp:
+      case CpuBefehle.jov:
+      case CpuBefehle.joc:
+      case CpuBefehle.jhi:
+      case CpuBefehle.jhs:
+      case CpuBefehle.jlo:
+      case CpuBefehle.jls:
+        if (
+          this.adressmodus == CpuAdrArten.keineadr ||
+          this.adressmodus == CpuAdrArten.immedadr
+        ) //V3.2
+        {
+          this.befehlscode = CpuBefehle.ill
+        }
+        break
+      default:
+        if (this.erweitert) {
+          switch (this.befehlscode) {
+            case CpuBefehle.push:
+            case CpuBefehle.pop:
+            case CpuBefehle.rts:
+              if (
+                this.adressmodus != CpuAdrArten.keineadr ||
+                this.adresse != 0
+              ) {
+                this.befehlscode = CpuBefehle.ill
+              }
+              break
+            case CpuBefehle.rsv:
+            case CpuBefehle.rel:
+              if (this.adressmodus != CpuAdrArten.immedadr) {
+                this.befehlscode = CpuBefehle.ill
+              }
+              break
+            case CpuBefehle.jsr:
+              if (
+                this.adressmodus == CpuAdrArten.keineadr ||
+                this.adressmodus == CpuAdrArten.immedadr
+              ) //V3.2
+              {
+                this.befehlscode = CpuBefehle.ill
+              }
+              break
+            default:
+              this.befehlscode = CpuBefehle.ill
+          }
+        } else {
+          this.befehlscode = CpuBefehle.ill
+        }
+    }
+  }
+
+  Ausführen() {
+    const endZeit = Date.now() + this.schranke * 1000
+    do {
+      this.Schritt()
+    } while (
+      this.befehlscode != CpuBefehle.halt &&
+      this.befehlscode != CpuBefehle.ill &&
+      endZeit > Date.now()
+    )
+    if (
+      this.befehlscode != CpuBefehle.halt &&
+      this.befehlscode != CpuBefehle.ill
+    ) {
+      this.Fehlermeldung('Programmabbruch wegen Zeitüberschreitung')
+    }
+    for (const b of this.beobachter) {
+      b.KnöpfeAktivieren(false)
+    }
+  }
+
+  /*
 	abstract Schritt();
 	
 	abstract MikroSchritt();
 	 */
 
-	OperandenwertGeben(adresse, adressmodus)
-	{
-		this.steuerbusAnzeige = "lesen";
-		switch (adressmodus)
-		{
-			case CpuAdrArten.absadr:
-				return this.speicher.WortMitVorzeichenGeben(adresse);
-			case CpuAdrArten.immedadr:
-			this.steuerbusAnzeige = "";
-				return adresse;
-			case CpuAdrArten.indadr:
-				return this.speicher.WortMitVorzeichenGeben(this.speicher.WortOhneVorzeichenGeben(adresse));
-			case CpuAdrArten.offsetadr:
-				return this.speicher.WortMitVorzeichenGeben(adresse + this.sp.WertGeben());
-			case CpuAdrArten.offsetindadr:
-				return this.speicher.WortMitVorzeichenGeben(this.speicher.WortOhneVorzeichenGeben(adresse + this.sp.WertGeben()));
-			case CpuAdrArten.offsetimmedadr:
-				return adresse + this.sp.WertGeben();
-		}
-		return 0;
-	}
-	
-	ZurückSetzen()
-	{
-		this.pc.WertSetzen(0);
-		this.a.WertSetzen(0);
-		this.sp.WertSetzen(-2);
-		this.ltflag = false;
-		this.eqflag = false;
-		this.ovflag = false;
-		this.crflag = false;
-		this.befehlscode = -1;
-		this.adressmodus = CpuAdrArten.keineadr;
-		this.adressmodusStart = CpuAdrArten.keineadr;
-		this.adresse = 0;
-		for (let i = 0; i < this.progmem.length; i++)
-		{
-			this.progadr[i] = "";
-			this.progmem[i] = "";
-		}
-		for (let i = 0; i < this.datamem.length; i++)
-		{
-			this.dataadr[i] = "";
-			this.datamem[i] = "";
-		}
-		for (let i = 0; i < this.stackmem.length; i++)
-		{
-			this.stackadr[i] = "";
-			this.stackmem[i] = "";
-		}
-		this.progAdrAlt = 0;
-		this.dataAdrAlt = 0;
-		this.stackAdrAlt = -2;
-		this.steuerbusAnzeige = "";
-		this.Melden("", "", "", "", "", true, -1, -1, -1, "", "");
-		for (const b of this.beobachter)
-		{
-			b.KnöpfeAktivieren(true);
-		}
-	}
-	
-	Übertragen(ziel)
-	{
-		if (this != ziel)
-		{
-			ziel.pc.WertSetzen(this.pc.WertGeben());
-			ziel.a.WertSetzen(this.a.WertGeben());
-			ziel.sp.WertSetzen(this.sp.WertGeben());
-			ziel.ltflag = this.ltflag;
-			ziel.eqflag = this.eqflag;
-			ziel.ovflag = this.ovflag;
-			ziel.crflag = this.crflag;
-			ziel.befehlscode = this.befehlscode;
-			ziel.adressmodus = this.adressmodus;
-			ziel.adressmodusStart = this.adressmodusStart;
-			ziel.adresse = this.adresse;
-			ziel.progAdrAlt = this.progAdrAlt;
-			ziel.dataAdrAlt = this.dataAdrAlt;
-			ziel.stackAdrAlt = this.stackAdrAlt;
-			ziel.erweitert = this.erweitert;
-			ziel.steuerbusAnzeige = this.steuerbusAnzeige;
-			ziel.unsignedAnzeige = this.unsignedAnzeige;
-			ziel.hexaAnzeige = this.hexaAnzeige;
-		}
-	}
-	
-	/*
+  OperandenwertGeben(adresse, adressmodus) {
+    this.steuerbusAnzeige = 'lesen'
+    switch (adressmodus) {
+      case CpuAdrArten.absadr:
+        return this.speicher.WortMitVorzeichenGeben(adresse)
+      case CpuAdrArten.immedadr:
+        this.steuerbusAnzeige = ''
+        return adresse
+      case CpuAdrArten.indadr:
+        return this.speicher.WortMitVorzeichenGeben(
+          this.speicher.WortOhneVorzeichenGeben(adresse)
+        )
+      case CpuAdrArten.offsetadr:
+        return this.speicher.WortMitVorzeichenGeben(
+          adresse + this.sp.WertGeben()
+        )
+      case CpuAdrArten.offsetindadr:
+        return this.speicher.WortMitVorzeichenGeben(
+          this.speicher.WortOhneVorzeichenGeben(adresse + this.sp.WertGeben())
+        )
+      case CpuAdrArten.offsetimmedadr:
+        return adresse + this.sp.WertGeben()
+    }
+    return 0
+  }
+
+  ZurückSetzen() {
+    this.pc.WertSetzen(0)
+    this.a.WertSetzen(0)
+    this.sp.WertSetzen(-2)
+    this.ltflag = false
+    this.eqflag = false
+    this.ovflag = false
+    this.crflag = false
+    this.befehlscode = -1
+    this.adressmodus = CpuAdrArten.keineadr
+    this.adressmodusStart = CpuAdrArten.keineadr
+    this.adresse = 0
+    for (let i = 0; i < this.progmem.length; i++) {
+      this.progadr[i] = ''
+      this.progmem[i] = ''
+    }
+    for (let i = 0; i < this.datamem.length; i++) {
+      this.dataadr[i] = ''
+      this.datamem[i] = ''
+    }
+    for (let i = 0; i < this.stackmem.length; i++) {
+      this.stackadr[i] = ''
+      this.stackmem[i] = ''
+    }
+    this.progAdrAlt = 0
+    this.dataAdrAlt = 0
+    this.stackAdrAlt = -2
+    this.steuerbusAnzeige = ''
+    this.Melden('', '', '', '', '', true, -1, -1, -1, '', '')
+    for (const b of this.beobachter) {
+      b.KnöpfeAktivieren(true)
+    }
+  }
+
+  Übertragen(ziel) {
+    if (this != ziel) {
+      ziel.pc.WertSetzen(this.pc.WertGeben())
+      ziel.a.WertSetzen(this.a.WertGeben())
+      ziel.sp.WertSetzen(this.sp.WertGeben())
+      ziel.ltflag = this.ltflag
+      ziel.eqflag = this.eqflag
+      ziel.ovflag = this.ovflag
+      ziel.crflag = this.crflag
+      ziel.befehlscode = this.befehlscode
+      ziel.adressmodus = this.adressmodus
+      ziel.adressmodusStart = this.adressmodusStart
+      ziel.adresse = this.adresse
+      ziel.progAdrAlt = this.progAdrAlt
+      ziel.dataAdrAlt = this.dataAdrAlt
+      ziel.stackAdrAlt = this.stackAdrAlt
+      ziel.erweitert = this.erweitert
+      ziel.steuerbusAnzeige = this.steuerbusAnzeige
+      ziel.unsignedAnzeige = this.unsignedAnzeige
+      ziel.hexaAnzeige = this.hexaAnzeige
+    }
+  }
+
+  /*
 	public void Assemblieren(String text, FehlerVerwaltung fehler)
 	{
 		//speicher.SpeicherLoeschen();                               //V1.1
@@ -548,1195 +575,1800 @@ class Cpu
 	}
      */
 
-	AbbruchSchrankeSetzen(schrankeNeu)
-	{
-		this.schranke = schrankeNeu;
-	}
-
-	SpeicherbeobachterSetzen(beobachter)
-	{
-		speicher.Registrieren(beobachter);
-	}
-}
-
-const MikroSchritte = {};
-MikroSchritte.komplett = 0;
-MikroSchritte.fetch_opcode = 1;
-MikroSchritte.fetch_adressteil = 2;
-MikroSchritte.fetch_indirekt = 3;
-MikroSchritte.decode = 4;
-MikroSchritte.execute_1 = 5;
-MikroSchritte.execute_2 = 6;
-
-class CpuDetail extends Cpu
-{
-	
-	constructor(s)
-	{
-		super(s);
-		this.op1 = 0;
-		this.op2 = 0;
-		this.res = 0;
-		this.mikroStatus = MikroSchritte.fetch_opcode;
-		this.pcAlt = 0;
-		this.op = 0;
-	}
-	
-	
-	ZurückSetzen()
-	{
-		this.mikroStatus = MikroSchritte.fetch_opcode;
-		this.pcAlt = 0;
-		super.ZurückSetzen();
-	}
-	
-	Schritt()
-	{
-		do
-		{
-			this.MikroSchritt();
-		}
-		while (this.mikroStatus != MikroSchritte.fetch_opcode);
-		this.Melden ("", "", "", "", "", true, this.pc.WertGeben(), -1, this.sp.WertGeben (), "", "");
-	}
-	
-	MikroSchritt()
-	{
-		switch (this.mikroStatus)
-		{
-		  case MikroSchritte.komplett:
-			this.mikroStatus = MikroSchritte.fetch_opcode;
-			this.steuerbusAnzeige = "";
-			this.Melden ("", "", "", "", "", true, this.pc.WertGeben (), -1, this.sp.WertGeben(), "complete", "");
-			if ((this.befehlscode == CpuBefehle.halt) || (this.befehlscode == CpuBefehle.ill))
-			{
-				for (const b of this.beobachter)
-				{
-					b.KnöpfeAktivieren(false);
-				}
-			}
-			break;
-		  case MikroSchritte.fetch_opcode:
-			this.steuerbusAnzeige = "lesen";
-			this.pcAlt = this.pc.WertGeben();
-			this.op = this.speicher.WortOhneVorzeichenGeben(this.pcAlt);
-			this.pc.Inkrementieren(1);
-			this.adressmodus = Math.trunc(this.op / 256);
-			this.befehlscode = this.op % 256;
-			this.adressmodusStart = this.adressmodus;
-			this.mikroStatus = MikroSchritte.fetch_adressteil;
-			this.Melden("" + this.op, "" + (this.pcAlt < 0 ? 65536 + this.pcAlt : this.pcAlt), "", "", "", false, this.pcAlt, -1, this.sp.WertGeben(), "fetch_operator", "");
-			break;
-		  case MikroSchritte.fetch_adressteil:
-			this.steuerbusAnzeige = "lesen";
-			this.pcAlt = this.pc.WertGeben();
-			this.adresse = this.speicher.WortMitVorzeichenGeben(this.pcAlt);
-			this.pc.Inkrementieren(1);
-			if ((this.adressmodus == CpuAdrArten.offsetadr) || (this.adressmodus == CpuAdrArten.offsetindadr))
-			{
-				const alu1Wert = "" + adresse;
-				this.adresse = this.adresse + this.sp.WertGeben();
-				if (this.adressmodus == CpuAdrArten.offsetindadr)
-				{
-					this.mikroStatus = MikroSchritte.fetch_indirekt;
-				}
-				else
-				{
-					this.mikroStatus = MikroSchritte.decode;
-				}
-				this.adressmodus = CpuAdrArten.absadr;
-				this.Melden("" + this.adresse + "(SP)", "" + (this.pcAlt < 0 ? 65536 + this.pcAlt : this.pcAlt), alu1Wert, "" + this.sp.WertGeben (), "" + this.adresse, false, -1, -1, -1, "fetch_operand", "");
-			}
-			else if (this.adressmodus == CpuAdrArten.offsetimmedadr)
-			{
-				const alu1Wert = "" + this.adresse;
-				this.adresse = this.adresse + this.sp.WertGeben();
-				this.adressmodus = CpuAdrArten.immedadr;
-				this.mikroStatus = MikroSchritte.decode;
-				this.Melden("$" + this.adresse + "(SP)", "" + (this.pcAlt < 0 ? 65536 + this.pcAlt : this.pcAlt), alu1Wert, "" + this.sp.WertGeben (), "" + this.adresse, false, -1, -1, -1, "fetch_operand", "");
-			}
-			else
-			{
-				if (this.adressmodus == CpuAdrArten.indadr)
-				{
-					this.mikroStatus = MikroSchritte.fetch_indirekt;
-					this.adressmodus = CpuAdrArten.absadr;
-				}
-				else
-				{
-					this.mikroStatus = MikroSchritte.decode;
-				}
-				this.Melden("" + this.adresse, "" + (this.pcAlt < 0 ? 65536 + this.pcAlt : this.pcAlt), "", "", "", false, -1, -1, -1, "fetch_operand", "");
-			}
-			break;
-		  case MikroSchritte.fetch_indirekt:
-			this.steuerbusAnzeige = "lesen";
-			this.mikroStatus = MikroSchritte.decode;
-			const adralt = this.adresse;
-			this.adresse = this.speicher.WortMitVorzeichenGeben(this.adresse);
-			this.Melden("" + this.adresse, "" + adralt, "", "", "", false, -1, -1, -1, "fetch_indir", "");
-			break;
-		  case MikroSchritte.decode:
-			this.steuerbusAnzeige = "";
-			this.OpcodeTesten();
-			this.mikroStatus = MikroSchritte.execute_1;
-			this.Melden("", "", "", "", "", true, -1, -1, -1, "decode", "");
-			break;
-		  case MikroSchritte.execute_1:
-			this.Excecute1();
-			break;
-		  case MikroSchritte.execute_2:
-			this.Excecute2();
-			break;
-		}
-	}
-
-	Excecute1()
-	{
-		let alt = 0;
-		this.steuerbusAnzeige = "";
-		switch (this.befehlscode)
-		{
-		  case CpuBefehle.noop:
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden ("", "", "", "", "", true, -1, -1, -1, "exec_1", "");
-			break;
-		  case CpuBefehle.halt:
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden("", "", "", "", "", true, -1, -1, -1, "exec_1", "");
-			break;
-		  case CpuBefehle.reset:
-			this.ZurückSetzen();
-			this.speicher.SpeicherLöschen();
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden("", "", "", "", "", true, -1, -1, -1, "exec_1", "");
-			break;
-		  case CpuBefehle.not:
-			this.op1 = this.a.WertGeben();
-			this.mikroStatus = MikroSchritte.execute_2;
-			this.Melden("", "", "" + this.op1, "", "", true, -1, -1, -1, "exec_1", "");
-			break;
-		  case CpuBefehle.add:
-		  case CpuBefehle.sub:
-		  case CpuBefehle.mul:
-		  case CpuBefehle.div:
-		  case CpuBefehle.mod:
-		  case CpuBefehle.cmp:
-		  case CpuBefehle.mulh:
-		  case CpuBefehle.mulhu:
-		  case CpuBefehle.divu:
-		  case CpuBefehle.modu:
-		  case CpuBefehle.and:
-		  case CpuBefehle.or:
-		  case CpuBefehle.xor:
-		  case CpuBefehle.shl:
-		  case CpuBefehle.shr:
-		  case CpuBefehle.shra:
-			this.op1 = this.a.WertGeben();
-			this.op2 = this.OperandenwertGeben(this.adresse, this.adressmodus);
-			this.mikroStatus = MikroSchritte.execute_2;
-			let aluOp = "";
-			if (this.befehlscode == CpuBefehle.add)
-			{
-				aluOp = "+";
-			}
-			else if (this.befehlscode == CpuBefehle.sub)
-			{
-				aluOp = "-";
-			}
-			else if ((this.befehlscode == CpuBefehle.mul) || (this.befehlscode == CpuBefehle.mulh) || (this.befehlscode == CpuBefehle.mulhu))
-			{
-				aluOp = "*";
-			}
-			else if ((this.befehlscode == CpuBefehle.div) || (this.befehlscode == CpuBefehle.divu))
-			{
-				aluOp = "/";
-			}
-			else if ((this.befehlscode == CpuBefehle.mod) || (this.befehlscode == CpuBefehle.modu))
-			{
-				aluOp = "%";
-			}
-			else if (this.befehlscode == CpuBefehle.cmp)
-			{
-				aluOp = "-";
-			}
-			else if (this.befehlscode == CpuBefehle.and)
-			{
-				aluOp = "&";
-			}
-			else if (this.befehlscode == CpuBefehle.or)
-			{
-				aluOp = "|";
-			}
-			else if (this.befehlscode == CpuBefehle.xor)
-			{
-				aluOp = "^";
-			}
-			else if (this.befehlscode == CpuBefehle.shl)
-			{
-				aluOp = "<<";
-			}
-			else if (this.befehlscode == CpuBefehle.shr)
-			{
-				aluOp = ">>";
-			}
-			else if (this.befehlscode == CpuBefehle.shra)
-			{
-				aluOp = ">>";
-			}
-			if (this.adressmodus == CpuAdrArten.absadr)
-			{
-				this.Melden("" + this.op2, "" + (this.adresse < 0 ? 65536 + this.adresse : this.adresse), "" + this.op1, "" + this.op2, "", true, -1, this.adresse, -1, "exec_1", aluOp);
-			}
-			else
-			{
-				this.Melden("", "", "" + this.op1, "" + this.op2, "", true, -1, -1, -1, "exec_1", aluOp);
-			}
-			break;
-		  case CpuBefehle.load:
-			this.a.WertSetzen(this.OperandenwertGeben(this.adresse, this.adressmodus));
-			this.ovflag = false;
-			this.crflag = false;
-			this.res = this.a.WertGeben();
-			this.ltflag = this.res < 0;
-			this.eqflag = this.res == 0;
-			this.mikroStatus = MikroSchritte.komplett;
-			if (this.adressmodus == CpuAdrArten.absadr)
-			{
-				this.Melden("" + this.res, "" + (this.adresse < 0 ? 65536 + this.adresse : this.adresse), "", "", "", true, -1, this.adresse, -1, "exec_1", "");
-			}
-			else
-			{
-				this.Melden("", "", "", "", "", true, -1, -1, -1, "exec_1", "");
-			}
-			break;
-		  case CpuBefehle.loadc:
-			this.a.WertSetzen(this.crflag ? 1 : 0);
-			this.ovflag = false;
-			this.crflag = false;
-			this.res = this.a.WertGeben();
-			this.ltflag = false;
-			this.eqflag = this.res == 0;
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden ("", "", "", "", "", true, -1, -1, -1, "exec_1", "");
-			break;
-		  case CpuBefehle.store:
-			this.steuerbusAnzeige = "schreiben";
-			this.speicher.WortSetzen(this.adresse, this.a.WertGeben());
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden ("" + this.a.WertGeben(), "" + (this.adresse < 0 ? 65536 + this.adresse : this.adresse), "", "", "", true, -1, this.adresse, -1, "exec_1", "");
-			break;
-		  case CpuBefehle.jgt:
-			if (!this.eqflag && (this.ltflag == this.ovflag))
-			{
-				this.pc.WertSetzen(this.adresse);
-			}
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden("", "", "", "", "", true, this.pc.WertGeben(), -1, -1, "exec_1", "");
-			break;
-		  case CpuBefehle.jge:
-			if (this.ltflag == this.ovflag)
-			{
-				this.pc.WertSetzen(this.adresse);
-			}
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden("", "", "", "", "", true, this.pc.WertGeben(), -1, -1, "exec_1", "");
-			break;
-		  case CpuBefehle.jlt:
-			if (this.ltflag != this.ovflag)
-			{
-				this.pc.WertSetzen(this.adresse);
-			}
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden("", "", "", "", "", true, this.pc.WertGeben(), -1, -1, "exec_1", "");
-			break;
-		  case CpuBefehle.jle:
-			if ((this.ltflag != this.ovflag) || this.eqflag)
-			{
-				this.pc.WertSetzen(this.adresse);
-			}
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden("", "", "", "", "", true, this.pc.WertGeben(), -1, -1, "exec_1", "");
-			break;
-		  case CpuBefehle.jeq:
-			if (this.eqflag)
-			{
-				this.pc.WertSetzen(this.adresse);
-			}
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden("", "", "", "", "", true, this.pc.WertGeben(), -1, -1, "exec_1", "");
-			break;
-		  case CpuBefehle.jne:
-			if (!this.eqflag)
-			{
-				this.pc.WertSetzen(this.adresse);
-			}
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden("", "", "", "", "", true, this.pc.WertGeben(), -1, -1, "exec_1", "");
-			break;
-		  case CpuBefehle.jov:
-			if (this.ovflag)
-			{
-				this.pc.WertSetzen(this.adresse);
-			}
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden ("", "", "", "", "", true, this.pc.WertGeben(), -1, -1, "exec_1", "");
-			break;
-		  case CpuBefehle.joc:
-			if (this.crflag)
-			{
-				this.pc.WertSetzen(this.adresse);
-			}
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden("", "", "", "", "", true, this.pc.WertGeben(), -1, -1, "exec_1", "");
-			break;
-		  case CpuBefehle.jmp:
-			this.pc.WertSetzen(this.adresse);
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden ("", "", "", "", "", true, this.pc.WertGeben(), -1, -1, "exec_1", "");
-			break;
-		  case CpuBefehle.jhi:
-			if (!this.eqflag && !this.crflag)
-			{
-				this.pc.WertSetzen(this.adresse);
-			}
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden("", "", "", "", "", true, this.pc.WertGeben(), -1, -1, "exec_1", "");
-			break;
-		  case CpuBefehle.jhs:
-			if (!this.crflag)
-			{
-				this.pc.WertSetzen(this.adresse);
-			}
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden("", "", "", "", "", true, this.pc.WertGeben(), -1, -1, "exec_1", "");
-			break;
-		  case CpuBefehle.jlo:
-			if (this.crflag)
-			{
-				this.pc.WertSetzen(this.adresse);
-			}
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden("", "", "", "", "", true, this.pc.WertGeben(), -1, -1, "exec_1", "");
-			break;
-		  case CpuBefehle.jls:
-			if (this.crflag || this.eqflag)
-			{
-				this.pc.WertSetzen(this.adresse);
-			}
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden("", "", "", "", "", true, this.pc.WertGeben(), -1, -1, "exec_1", "");
-			break;
-		  default:
-			if (this.erweitert)
-			{
-				switch (this.befehlscode)
-				{
-				  case CpuBefehle.push:
-					this.mikroStatus = MikroSchritte.execute_2;
-					this.res = this.sp.WertGeben() < 0 ? this.sp.WertGeben() + 65536 : this.sp.WertGeben();
-					this.Melden ("", "", "" + this.res, "-1", "" + (this.res - 1), true, -1, -1, -1, "exec_1", "");
-					this.sp.Dekrementieren(1);
-					break;
-				  case CpuBefehle.pop:
-					this.mikroStatus = MikroSchritte.execute_2;
-					this.a.WertSetzen(this.speicher.WortMitVorzeichenGeben(this.sp.WertGeben()));
-					this.ovflag = false;
-					this.crflag = false;
-					this.res = this.a.WertGeben();
-					this.ltflag = this.res < 0;
-					this.eqflag = this.res == 0;
-					this.res = this.sp.WertGeben() < 0 ? this.sp.WertGeben() + 65536 : this.sp.WertGeben();
-					this.Melden("" + this.a.WertGeben(), "" + this.res, "", "", "", true, -1, -1, this.sp.WertGeben(), "exec_1", "");
-					break;
-				  case CpuBefehle.rsv:
-				  this.mikroStatus = MikroSchritte.komplett;
-					alt = this.sp.WertGeben() < 0 ? this.sp.WertGeben() + 65536 : this.sp.WertGeben();
-					this.sp.Dekrementieren(this.adresse);
-					this.res = this.sp.WertGeben() < 0 ? this.sp.WertGeben() + 65536 : this.sp.WertGeben();
-					this.Melden("", "", "" + alt, "" + this.adresse, "" + this.res, true, -1, -1, this.sp.WertGeben(), "exec_1", "");
-					break;
-				  case CpuBefehle.rel:
-					this.mikroStatus = MikroSchritte.komplett;
-					alt = this.sp.WertGeben() < 0 ? this.sp.WertGeben() + 65536 : this.sp.WertGeben();
-					this.sp.Inkrementieren(this.adresse);
-					this.res = this.sp.WertGeben() < 0 ? this.sp.WertGeben() + 65536 : this.sp.WertGeben();
-					this.Melden("", "", "" + alt, "" + this.adresse, "" + this.res, true, -1, -1, this.sp.WertGeben(), "exec_1", "");
-					break;
-				  case CpuBefehle.rts:
-					this.steuerbusAnzeige = "lesen";
-					this.mikroStatus = MikroSchritte.execute_2;
-					this.res = this.speicher.WortMitVorzeichenGeben(this.sp.WertGeben());
-					this.pc.WertSetzen(this.res);
-					this.Melden("" + (this.res < 0 ? this.res + 65536 : this.res), "" + (this.sp.WertGeben() < 0 ? this.sp.WertGeben() + 65536 : this.sp.WertGeben()), "", "", "", true, this.pc.WertGeben(), -1, -1, "exec_1", "");
-					break;
-				  case CpuBefehle.jsr:
-					this.mikroStatus = MikroSchritte.execute_2;
-					this.res = this.sp.WertGeben() < 0 ? this.sp.WertGeben() + 65536 : this.sp.WertGeben();
-					this.Melden("", "", "" + this.res, "-1", "" + (this.res - 1), true, -1, -1, -1, "exec_1", "");
-					this.sp.Dekrementieren(1);
-					break;
-				  default:
-					this.mikroStatus = MikroSchritte.komplett;
-					this.Melden("", "", "", "", "", false, -1, -1, -1, "exec_1", "");
-					this.Fehlermeldung("Illegaler Befehlscode");
-					this.befehlscode = CpuBefehle.ill;
-				}
-			}
-			else
-			{
-				this.mikroStatus = MikroSchritte.komplett;
-				this.Melden("", "", "", "", "", false, -1, -1, -1, "exec_1", "");
-				this.Fehlermeldung("Illegaler Befehlscode");
-				this.befehlscode = CpuBefehle.ill;
-			}
-			break;
-		}
-	}
-	
-	Excecute2()
-	{
-		this.steuerbusAnzeige = "";
-		switch (this.befehlscode)
-		{
-		  case CpuBefehle.not:
-			this.res = ~ this.op1;
-			this.ovflag = false;
-			this.crflag = false;
-			this.a.WertSetzen(this.res);
-			this.res = this.a.WertGeben();
-			this.ltflag = this.res < 0;
-			this.eqflag = this.res == 0;
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden ("", "", "" + this.op1, "", "" + this.res, true, -1, -1, -1, "exec_2", "~");
-			break;
-		  case CpuBefehle.add:
-			this.res = this.op1 + this.op2;
-			this.ovflag = (this.res > 32767) || (this.res < -32768);
-			this.crflag = this.NachVorzeichenlosKonvertieren(this.op1) + this.NachVorzeichenlosKonvertieren(this.op2) > 65535;
-			this.a.WertSetzen(this.res);
-			this.res = this.a.WertGeben();
-			this.ltflag = this.res < 0;
-			this.eqflag = this.res == 0;
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden("", "", "" + this.op1, "" + this.op2, "" + this.res, true, -1, -1, -1, "exec_2", "+");
-			break;
-		  case CpuBefehle.sub:
-			this.res = this.op1 - this.op2;
-			this.ovflag = (this.res > 32767) || (this.res < -32768);
-			this.crflag = this.NachVorzeichenlosKonvertieren(this.op1) - this.NachVorzeichenlosKonvertieren(this.op2) < 0;
-			this.a.WertSetzen(this.res);
-			this.res = this.a.WertGeben();
-			this.ltflag = this.res < 0;
-			this.eqflag = this.res == 0;
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden("", "", "" + this.op1, "" + this.op2, "" + this.res, true, -1, -1, -1, "exec_2", "-");
-			break;
-		  case CpuBefehle.mul:
-			this.res = this.op1 * this.op2;
-			this.ovflag = (this.res > 32767) || (this.res < -32768);
-			this.crflag = this.NachVorzeichenlosKonvertieren(this.op1) * this.NachVorzeichenlosKonvertieren(this.op2) > 65535;
-			this.a.WertSetzen(this.res);
-			this.res = this.a.WertGeben();
-			this.ltflag = this.res < 0;
-			this.eqflag = this.res == 0;
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden ("", "", "" + this.op1, "" + this.op2, "" + this.res, true, -1, -1, -1, "exec_2", "*");
-			break;
-		  case CpuBefehle.div:
-			if (this.op2 == 0)
-			{
-				this.Fehlermeldung ("Division durch 0");
-				this.res = this.op1;
-				this.ovflag = true;
-				this.crflag = true;
-			}
-			else
-			{
-				this.res = Math.trunc(this.op1 / this.op2);
-				this.ovflag = false;
-				this.crflag = false;
-			}
-			this.a.WertSetzen(this.res);
-			this.res = this.a.WertGeben();
-			this.ltflag = this.res < 0;
-			this.eqflag = this.res == 0;
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden ("", "", "" + this.op1, "" + this.op2, "" + this.res, true, -1, -1, -1, "exec_2", "/");
-			break;
-		  case CpuBefehle.mod:
-			if (this.op2 == 0)
-			{
-				this.Fehlermeldung ("Division durch 0");
-				this.res = this.op1;
-				this.ovflag = true;
-				this.crflag = true;
-			}
-			else
-			{
-				this.res = this.op1 % this.op2;
-				this.ovflag = false;
-				this.crflag = false;
-			}
-			this.a.WertSetzen(this.res);
-			this.res = this.a.WertGeben();
-			this.ltflag = this.res < 0;
-			this.eqflag = this.res == 0;
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden ("", "", "" + this.op1, "" + this.op2, "" + this.res, true, -1, -1, -1, "exec_2", "%");
-			break;
-		  case CpuBefehle.cmp:
-			this.res = this.op1 - this.op2;
-			this.ovflag = (this.res > 32767) || (this.res < -32768);
-			this.crflag = this.NachVorzeichenlosKonvertieren(this.op1) - this.NachVorzeichenlosKonvertieren(this.op2) < 0;
-			this.ltflag = (this.res & 0x8000) != 0;
-			this.eqflag = this.op1 == this.op2;
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden ("", "", "" + this.op1, "" + this.op2, "", true, -1, -1, -1, "exec_2", "-");
-			break;
-		  case CpuBefehle.mulh:
-			this.res = Math.trunc(this.op1 * this.op2 / 65536);
-			this.ovflag = false;
-			this.crflag = false;
-			this.a.WertSetzen(this.res);
-			this.res = this.a.WertGeben();
-			this.ltflag = this.res < 0;
-			this.eqflag = this.res == 0;
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden ("", "", "" + this.op1, "" + this.op2, "" + this.res, true, -1, -1, -1, "exec_2", "*");
-			break;
-		  case CpuBefehle.mulhu:
-			this.res = Math.trunc(this.NachVorzeichenlosKonvertieren(this.op1) * this.NachVorzeichenlosKonvertieren(this.op2) / 65536);
-			this.ovflag = false;
-			this.crflag = false;
-			this.a.WertSetzen(this.res);
-			this.ltflag = false;
-			this.eqflag = this.res == 0;
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden("", "", "" + this.NachVorzeichenlosKonvertieren(this.op1), "" + this.NachVorzeichenlosKonvertieren(this.op2), "" + this.res, true, -1, -1, -1, "exec_2", "*");
-			this.res = this.a.WertGeben();
-			break;
-		  case CpuBefehle.divu:
-			if (this.op2 == 0)
-			{
-				this.Fehlermeldung("Division durch 0");
-				this.res = this.op1;
-				this.ovflag = true;
-				this.crflag = true;
-			}
-			else
-			{
-				this.res = Math.trunc(this.NachVorzeichenlosKonvertieren(this.op1) / this.NachVorzeichenlosKonvertieren(this.op2));
-				this.ovflag = false;
-				this.crflag = false;
-			}
-			this.a.WertSetzen(this.res);
-			this.ltflag = false;
-			this.eqflag = this.res == 0;
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden ("", "", "" + this.NachVorzeichenlosKonvertieren(this.op1), "" + this.NachVorzeichenlosKonvertieren(this.op2), "" + this.res, true, -1, -1, -1, "exec_2", "/");
-			this.res = this.a.WertGeben();
-			break;
-		  case CpuBefehle.modu:
-			if (this.op2 == 0)
-			{
-				this.Fehlermeldung ("Division durch 0");
-				this.res = this.op1;
-				this.ovflag = true;
-				this.crflag = true;
-			}
-			else
-			{
-				this.res = this.NachVorzeichenlosKonvertieren(this.op1) % this.NachVorzeichenlosKonvertieren(this.op2);
-				this.ovflag = false;
-				this.crflag = false;
-			}
-			this.a.WertSetzen(this.res);
-			this.ltflag = this.res < 0;
-			this.eqflag = this.res == 0;
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden ("", "", "" + this.NachVorzeichenlosKonvertieren(this.op1), "" + this.NachVorzeichenlosKonvertieren(this.op2), "" + this.res, true, -1, -1, -1, "exec_2", "%");
-			this.res = this.a.WertGeben();
-			break;
-		  case CpuBefehle.and:
-			this.res = this.op1 & this.op2;
-			this.ovflag = false;
-			this.crflag = false;
-			this.a.WertSetzen(this.res);
-			this.res = this.a.WertGeben();
-			this.ltflag = this.res < 0;
-			this.eqflag = this.res == 0;
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden ("", "", "" + this.op1, "" + this.op2, "" + this.res, true, -1, -1, -1, "exec_2", "&");
-			break;
-		  case CpuBefehle.or:
-			this.res = this.op1 | this.op2;
-			this.ovflag = false;
-			this.crflag = false;
-			this.a.WertSetzen(this.res);
-			this.res = this.a.WertGeben();
-			this.ltflag = this.res < 0;
-			this.eqflag = this.res == 0;
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden ("", "", "" + this.op1, "" + this.op2, "" + this.res, true, -1, -1, -1, "exec_2", "|");
-			break;
-		  case CpuBefehle.xor:
-			this.res = this.op1 ^ this.op2;
-			this.ovflag = false;
-			this.crflag = false;
-			this.a.WertSetzen(this.res);
-			this.res = this.a.WertGeben();
-			this.ltflag = this.res < 0;
-			this.eqflag = this.res == 0;
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden("", "", "" + this.op1, "" + this.op2, "" + this.res, true, -1, -1, -1, "exec_2", "^");
-			break;
-		  case CpuBefehle.shl:
-			this.res = this.op1 << this.op2;
-			this.ovflag = false;
-			this.crflag = ((this.NachVorzeichenlosKonvertieren(this.op1) << this.op2) & 0x10000) != 0;
-			this.a.WertSetzen(this.res);
-			this.res = this.a.WertGeben();
-			this.ltflag = this.res < 0;
-			this.eqflag = this.res == 0;
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden ("", "", "" + this.op1, "" + this.op2, "" + this.res, true, -1, -1, -1, "exec_2", "<<");
-			break;
-		  case CpuBefehle.shr:
-			this.res = (this.op1 & 0x000FFFF) >> this.op2;
-			this.ovflag = false;
-			this.crflag = false;
-			this.a.WertSetzen(this.res);
-			this.res = this.a.WertGeben();
-			this.ltflag = this.res < 0;
-			this.eqflag = this.res == 0;
-			this.mikroStatus = MikroSchritte.komplett;
-			this.Melden ("", "", "" + this.op1, "" + this.op2, "" + this.res, true, -1, -1, -1, "exec_2", ">>");
-			break;
-		  case CpuBefehle.shra:
-			this.res = this.op1 >> this.op2;
-			this.ovflag = false;
-			this.crflag = false;
-			this.a.WertSetzen(this.res);
-			this.res = this.a.WertGeben();
-			this.ltflag = this.res < 0;
-			this.eqflag = this.res == 0;
-			this.mikroStatus = MikroSchritte. komplett;
-			this.Melden("", "", "" + this.op1, "" + this.op2, "" + this.res, true, -1, -1, -1, "exec_2", ">>");
-			break;
-		  case CpuBefehle.push:
-			this.mikroStatus = MikroSchritte.komplett;
-			this.steuerbusAnzeige = "schreiben";
-			this.res = this.sp.WertGeben();
-			this.Melden("" + this.a.WertGeben(), "" + (this.res < 0 ? 65536 + this.res : this.res), "", "", "", true, -1, -1, this.res, "exec_2", "");
-			this.speicher.WortSetzen(this.res, this.a.WertGeben());
-			break;
-		  case CpuBefehle.pop:
-		  case CpuBefehle.rts:
-			this.mikroStatus = MikroSchritte.komplett;
-			this.res = this.sp.WertGeben() < 0 ? this.sp.WertGeben() + 65536 : this.sp.WertGeben();
-			this.Melden("", "", "" + this.res, "1", "" + (this.res + 1), true, -1, -1, -1, "exec_2", "");
-			this.sp.Inkrementieren(1);
-			break;
-		  case CpuBefehle.jsr:
-			this.mikroStatus = MikroSchritte.komplett;
-			this.steuerbusAnzeige = "schreiben";
-			this.speicher.WortSetzen(this.sp.WertGeben(), this.pc.WertGeben());
-			this.res = this.pc.WertGeben() < 0 ? this.pc.WertGeben() + 65536 : this.pc.WertGeben();
-			this.pc.WertSetzen(this.adresse);
-			this.Melden("" + this.res, "" + (this.sp.WertGeben() < 0 ? this.sp.WertGeben() + 65536 : this.sp.WertGeben()), "", "", "", true, this.pc.WertGeben(), -1, -1, "exec_2", "");
-			break;
-		}
-	}
-	
-	Übertragen(ziel)
-	{
-		if (this != ziel)
-		{
-			while (this.mikroStatus != MikroSchritte.komplett)
-			{
-				this.MikroSchritt();
-			}
-		}
-		super.Übertragen(ziel);
-	}
-}
-
-class CpuEinfach extends Cpu
-{
-	
-	constructor(s)
-	{
-		super(s);
-	}
-
-	Schritt()
-	{
-	  let op1, op2, res;
-	  let ende = false;
-	  this.befehlscode = this.speicher.WortOhneVorzeichenGeben(this.pc.WertGeben());
-	  this.pc.Inkrementieren(1);
-	  this.adressmodus = Math.trunc(this.befehlscode / 256);
-	  this.befehlscode = this.befehlscode % 256;
-	  this.adressmodusStart = this.adressmodus;
-	  this.adresse = this.speicher.WortMitVorzeichenGeben(this.pc.WertGeben());
-	  this.OpcodeTesten();
-	  this.pc.Inkrementieren(1);
-	  switch (this.befehlscode)
-	  {
-		  case CpuBefehle.noop:
-			  break;
-		  case CpuBefehle.halt:
-			  break;
-		  case CpuBefehle.reset:
-			  this.ZurückSetzen();
-			  this.speicher.SpeicherLöschen();
-			  break;
-		  case CpuBefehle.not:
-			  op1 = this.a.WertGeben();
-			  res = ~ op1;
-			  this.ovflag = false;
-			  this.crflag = false;
-			  this.a.WertSetzen(res);
-			  res = this.a.WertGeben();
-			  this.ltflag = res < 0;
-			  this.eqflag = res == 0;
-		  case CpuBefehle.add:
-			  op1 = this.a.WertGeben();
-			  op2 = this.OperandenwertGeben(this.adresse, this.adressmodus);
-			  res = op1 + op2;
-			  this.ovflag = (res > 32767) || (res < -32768);
-			  this.crflag = this.NachVorzeichenlosKonvertieren(op1) + this.NachVorzeichenlosKonvertieren(op2) > 65535;
-			  this.a.WertSetzen(res);
-			  res = this.a.WertGeben();
-			  this.ltflag = res < 0;
-			  this.eqflag = res == 0;
-			  break;
-		  case CpuBefehle.sub:
-			  op1 = this.a.WertGeben();
-			  op2 = this.OperandenwertGeben(this.adresse, this.adressmodus);
-			  res = op1 - op2;
-			  this.ovflag = (res > 32767) || (res < -32768);
-			  this.crflag = this.NachVorzeichenlosKonvertieren(op1) - this.NachVorzeichenlosKonvertieren(op2) < 0;
-			  this.a.WertSetzen(res);
-			  res = this.a.WertGeben();
-			  this.ltflag = res < 0;
-			  this.eqflag = res == 0;
-			  break;
-		  case CpuBefehle.mul:
-			  op1 = this.a.WertGeben();
-			  op2 = this.OperandenwertGeben(this.adresse, this.adressmodus);
-			  res = op1 * op2;
-			  this.ovflag = (res > 32767) || (res < -32768);
-			  this.crflag = this.NachVorzeichenlosKonvertieren(op1) * this.NachVorzeichenlosKonvertieren(op2) > 65535;
-			  this.a.WertSetzen(res);
-			  res = this.a.WertGeben();
-			  this.ltflag = res < 0;
-			  this.eqflag = res == 0;
-			  break;
-		  case CpuBefehle.div:
-			  op1 = this.a.WertGeben();
-			  op2 = this.OperandenwertGeben(this.adresse, this.adressmodus);
-			  if (op2 == 0)
-			  {
-				  this.Fehlermeldung("Division durch 0");
-				  res = op1;
-				  this.ovflag = true;
-				  this.crflag = true;
-			  }
-			  else
-			  {
-				  res = Math.trunc(op1 / op2);
-				  this.ovflag = false;
-				  this.crflag = false;
-			  }
-			  this.a.WertSetzen(res);
-			  res = this.a.WertGeben();
-			  this.ltflag = res < 0;
-			  this.eqflag = res == 0;
-			  break;
-		  case CpuBefehle.mod:
-			  op1 = this.a.WertGeben();
-			  op2 = this.OperandenwertGeben(this.adresse, this.adressmodus);
-			  if (op2 == 0)
-			  {
-				  this.Fehlermeldung("Division durch 0");
-				  res = 0;
-				  this.ovflag = true;
-				  this.crflag = true;
-			  }
-			  else
-			  {
-				  res = op1 % op2;
-				  this.ovflag = false;
-				  this.crflag = false;
-			  }
-			  this.a.WertSetzen(res);
-			  res = this.a.WertGeben();
-			  this.ltflag = res < 0;
-			  this.eqflag = res == 0;
-			  break;
-		  case CpuBefehle.cmp:
-			  op1 = this.a.WertGeben();
-			  op2 = this.OperandenwertGeben(this.adresse, this.adressmodus);
-			  res = op1 - op2;
-			  this.ovflag = (res > 32767) || (res < -32768);
-			  this.crflag = this.NachVorzeichenlosKonvertieren(op1) - this.NachVorzeichenlosKonvertieren(op2) < 0;
-			  this.ltflag = (res & 0x8000) != 0;
-			  this.eqflag = op1 == op2;
-			  break;
-		  case CpuBefehle.divu:
-			  op1 = this.NachVorzeichenlosKonvertieren(this.a.WertGeben());
-			  op2 = this.NachVorzeichenlosKonvertieren(this.OperandenwertGeben(this.adresse, this.adressmodus));
-			  if (op2 == 0)
-			  {
-				  this.Fehlermeldung("Division durch 0");
-				  res = op1;
-				  this.ovflag = true;
-				  this.crflag = true;
-			  }
-			  else
-			  {
-				  res = Math.trunc(op1 / op2);
-				  this.ovflag = false;
-				  this.crflag = false;
-			  }
-			  this.a.WertSetzen(res);
-			  res = this.a.WertGeben();
-			  this.ltflag = false;
-			  this.eqflag = res == 0;
-			  break;
-		  case CpuBefehle.modu:
-			  op1 = this.NachVorzeichenlosKonvertieren(this.a.WertGeben());
-			  op2 = this.NachVorzeichenlosKonvertieren(this.OperandenwertGeben(this.adresse, this.adressmodus));
-			  if (op2 == 0)
-			  {
-				  this.Fehlermeldung("Division durch 0");
-				  res = 0;
-				  this.ovflag = true;
-				  this.crflag = true;
-			  }
-			  else
-			  {
-				  res = op1 % op2;
-				  this.ovflag = false;
-				  this.crflag = false;
-			  }
-			  this.a.WertSetzen(res);
-			  res = this.a.WertGeben();
-			  this.ltflag = false;
-			  this.eqflag = res == 0;
-			  break;
-		  case CpuBefehle.mulh:
-			  op1 = this.a.WertGeben();
-			  op2 = this.OperandenwertGeben(this.adresse, this.adressmodus);
-			  res = Math.trunc(op1 * op2 / 65536);
-			  this.ovflag = false;
-			  this.crflag = false;
-			  this.a.WertSetzen(res);
-			  res = this.a.WertGeben();
-			  this.ltflag = res < 0;
-			  this.eqflag = res == 0;
-			  break;
-		  case CpuBefehle.mulhu:
-			  op1 = this.NachVorzeichenlosKonvertieren(this.a.WertGeben());
-			  op2 = this.NachVorzeichenlosKonvertieren(this.OperandenwertGeben(this.adresse, this.adressmodus));
-			  res = Math.trunc(op1 * op2 / 65536);
-			  this.ovflag = false;
-			  this.crflag = false;
-			  this.a.WertSetzen(res);
-			  res = this.a.WertGeben();
-			  this.ltflag = false;
-			  this.eqflag = res == 0;
-			  break;
-		  case CpuBefehle.and:
-			  op1 = this.a.WertGeben();
-			  op2 = this.OperandenwertGeben(this.adresse, this.adressmodus);
-			  res = op1 & op2;
-			  this.ovflag = false;
-			  this.crflag = false;
-			  this.a.WertSetzen(res);
-			  res = this.a.WertGeben();
-			  this.ltflag = res < 0;
-			  this.eqflag = res == 0;
-			  break;
-		  case CpuBefehle.or:
-			  op1 = this.a.WertGeben();
-			  op2 = this.OperandenwertGeben(this.adresse, this.adressmodus);
-			  res = op1 | op2;
-			  this.ovflag = false;
-			  this.crflag = false;
-			  this.a.WertSetzen(res);
-			  res = this.a.WertGeben();
-			  this.ltflag = res < 0;
-			  this.eqflag = res == 0;
-			  break;
-		  case CpuBefehle.xor:
-			  op1 = this.a.WertGeben();
-			  op2 = this.OperandenwertGeben(this.adresse, this.adressmodus);
-			  res = op1 ^ op2;
-			  this.ovflag = false;
-			  this.crflag = false;
-			  this.a.WertSetzen(res);
-			  res = this.a.WertGeben();
-			  this.ltflag = res < 0;
-			  this.eqflag = res == 0;
-			  break;
-		  case CpuBefehle.shl:
-			  op1 = this.a.WertGeben();
-			  op2 = this.OperandenwertGeben(this.adresse, this.adressmodus);
-			  res = op1 << op2;
-			  this.ovflag = false;
-			  this.crflag = ((this.NachVorzeichenlosKonvertieren(op1) << op2) & 0x10000) != 0;
-			  this.a.WertSetzen(res);
-			  res = this.a.WertGeben();
-			  this.ltflag = res < 0;
-			  this.eqflag = res == 0;
-			  break;
-		  case CpuBefehle.shr:
-			  op1 = this.a.WertGeben();
-			  op2 = this.OperandenwertGeben(this.adresse, this.adressmodus);
-			  res = (op1 & 0x000FFFF) >> op2;
-			  this.ovflag = false;
-			  this.crflag = false;
-			  this.a.WertSetzen(res);
-			  res = this.a.WertGeben();
-			  this.ltflag = res < 0;
-			  this.eqflag = res == 0;
-			  break;
-		  case CpuBefehle.shra:
-			  op1 = this.a.WertGeben();
-			  op2 = this.OperandenwertGeben(this.adresse, this.adressmodus);
-			  res = op1 >> op2;
-			  this.ovflag = false;
-			  this.crflag = false;
-			  this.a.WertSetzen(res);
-			  res = this.a.WertGeben();
-			  this.ltflag = res < 0;
-			  this.eqflag = res == 0;
-			  break;
-		  case CpuBefehle.load:
-			  this.a.WertSetzen(this.OperandenwertGeben(this.adresse, this.adressmodus));
-			  this.ovflag = false;
-			  this.crflag = false;
-			  res = this.a.WertGeben();
-			  this.ltflag = res < 0;
-			  this.eqflag = res == 0;
-			  break;
-		  case CpuBefehle.loadc:
-			  this.a.WertSetzen(this.crflag ? 1 : 0);
-			  this.ovflag = false;
-			  this.crflag = false;
-			  res = this.a.WertGeben();
-			  this.ltflag = false;
-			  this.eqflag = res == 0;
-			  break;
-		  case CpuBefehle.store:
-			  if (this.adressmodus == CpuAdrArten.indadr)
-			  {
-				  this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse);
-			  }
-			  else if (this.adressmodus == CpuAdrArten.offsetadr)
-			  {
-				  this.adresse = this.adresse + this.sp.WertGeben();
-			  }
-			  else if (this.adressmodus == CpuAdrArten.offsetindadr)
-			  {
-				  this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse + this.sp.WertGeben());
-			  }
-			  this.speicher.WortSetzen(this.adresse, this.a.WertGeben());
-			  break;
-		  case CpuBefehle.jgt:
-			  if (!this.eqflag && (this.ltflag == this.ovflag))
-			  {
-				  if (this.adressmodus == CpuAdrArten.indadr)            //V3.2
-				  {
-					  this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse);
-				  }
-				  this.pc.WertSetzen(this.adresse);
-			  }
-			  break;
-		  case CpuBefehle.jge:
-			  if (this.ltflag == this.ovflag)
-			  {
-				  if (this.adressmodus == CpuAdrArten.indadr)            //V3.2
-				  {
-					  this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse);
-				  }
-				  this.pc.WertSetzen(this.adresse);
-			  }
-			  break;
-		  case CpuBefehle.jlt:
-			  if (this.ltflag != this.ovflag)
-			  {
-				  if (this.adressmodus == CpuAdrArten.indadr)            //V3.2
-				  {
-					  this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse);
-				  }
-				  this.pc.WertSetzen(this.adresse);
-			  }
-			  break;
-		  case CpuBefehle.jle:
-			  if ((this.ltflag != this.ovflag) || this.eqflag)
-			  {
-				  if (this.adressmodus == CpuAdrArten.indadr)            //V3.2
-				  {
-					  this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse);
-				  }
-				  this.pc.WertSetzen(this.adresse);
-			  }
-			  break;
-		  case CpuBefehle.jeq:
-			  if (this.eqflag)
-			  {
-				  if (this.adressmodus == CpuAdrArten.indadr)            //V3.2
-				  {
-					  this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse);
-				  }
-				  this.pc.WertSetzen(this.adresse);
-			  }
-			  break;
-		  case CpuBefehle.jne:
-			  if (!this.eqflag)
-			  {
-				  if (this.adressmodus == CpuAdrArten.indadr)            //V3.2
-				  {
-					  this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse);
-				  }
-				  this.pc.WertSetzen(this.adresse);
-			  }
-			  break;
-		  case CpuBefehle.jov:
-			  if (this.ovflag)
-			  {
-				  if (this.adressmodus == CpuAdrArten.indadr)            //V3.2
-				  {
-					  this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse);
-				  }
-				  this.pc.WertSetzen(this.adresse);
-			  }
-			  break;
-		  case CpuBefehle.joc:
-			  if (this.crflag)
-			  {
-				  if (this.adressmodus == CpuAdrArten.indadr)            //V3.2
-				  {
-					  this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse);
-				  }
-				  this.pc.WertSetzen(this.adresse);
-			  }
-			  break;
-		  case CpuBefehle.jmp:
-			  if (this.adressmodus == CpuAdrArten.indadr)            //V3.2
-			  {
-				  this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse);
-			  }
-			  this.pc.WertSetzen(this.adresse);
-			  break;
-		  case CpuBefehle.jhi:
-			  if (!this.eqflag && !this.crflag)
-			  {
-				  if (this.adressmodus == CpuAdrArten.indadr)            //V3.2
-				  {
-					  this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse);
-				  }
-				  this.pc.WertSetzen(this.adresse);
-			  }
-			  break;
-		  case CpuBefehle.jhs:
-			  if (!this.crflag)
-			  {
-				  if (this.adressmodus == CpuAdrArten.indadr)            //V3.2
-				  {
-					  this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse);
-				  }
-				  this.pc.WertSetzen(this.adresse);
-			  }
-			  break;
-		  case CpuBefehle.jlo:
-			  if (this.crflag)
-			  {
-				  if (this.adressmodus == CpuAdrArten.indadr)            //V3.2
-				  {
-					  this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse);
-				  }
-				  this.pc.WertSetzen(this.adresse);
-			  }
-			  break;
-		  case CpuBefehle.jls:
-			  if (this.crflag || this.eqflag)
-			  {
-				  if (this.adressmodus == CpuAdrArten.indadr)            //V3.2
-				  {
-					  this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse);
-				  }
-				  this.pc.WertSetzen(this.adresse);
-			  }
-			  break;
-		  default:
-			  if (this.erweitert)
-			  {
-				  switch (this.befehlscode)
-				  {
-					  case CpuBefehle.push:
-						  this.sp.Dekrementieren(1);
-						  this.speicher.WortSetzen(this.sp.WertGeben(), this.a.WertGeben());
-						  break;
-					  case CpuBefehle.pop:
-						  this.a.WertSetzen(this.speicher.WortMitVorzeichenGeben(this.sp.WertGeben()));
-						  this.sp.Inkrementieren(1);
-						  this.ovflag = false;
-						  this.crflag = false;
-						  this.res = this.a.WertGeben();
-						  this.ltflag = res < 0;
-						  this.eqflag = res == 0;
-						  break;
-					  case CpuBefehle.rsv:
-						  this.sp.Dekrementieren(this.adresse);
-						  break;
-					  case CpuBefehle.rel:
-						  this.sp.Inkrementieren(this.adresse);
-						  break;
-					  case CpuBefehle.rts:
-						  this.pc.WertSetzen(this.speicher.WortMitVorzeichenGeben(this.sp.WertGeben()));
-						  this.sp.Inkrementieren(1);
-						  break;
-					  case CpuBefehle.jsr:
-						  if (this.adressmodus == CpuAdrArten.indadr)            //V3.2
-						  {
-							  this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse);
-						  }
-						  this.sp.Dekrementieren(1);
-						  this.speicher.WortSetzen(this.sp.WertGeben(), this.pc.WertGeben());
-						  this.pc.WertSetzen(this.adresse);
-						  break;
-					  default:
-						  this.Fehlermeldung("Illegaler Befehlscode");
-						  this.befehlscode = CpuBefehle.ill;
-						  break;
-				  }
-			  }
-			  else
-			  {
-				  this.Fehlermeldung("Illegaler Befehlscode");
-				  this.befehlscode = CpuBefehle.ill;
-			  }
-			  break;
-	  }
-	  this.Melden("", "", "", "", "", true, this.pc.WertGeben() - 2, this.adressmodus == CpuAdrArten.absadr ? this.adresse : -1, this.sp.WertGeben(), "", "");
-	  if ((this.befehlscode == CpuBefehle.halt) || (this.befehlscode == CpuBefehle.ill))
-	  {
-		  for (const b of this.beobachter)
-		  {
-			  b.KnöpfeAktivieren(false);
-		  }
-	  }
+  AbbruchSchrankeSetzen(schrankeNeu) {
+    this.schranke = schrankeNeu
   }
-  
-	MikroSchritt()
-	{
-		// nichts
-	}
 
+  SpeicherbeobachterSetzen(beobachter) {
+    speicher.Registrieren(beobachter)
+  }
 }
 
+const MikroSchritte = {}
+MikroSchritte.komplett = 0
+MikroSchritte.fetch_opcode = 1
+MikroSchritte.fetch_adressteil = 2
+MikroSchritte.fetch_indirekt = 3
+MikroSchritte.decode = 4
+MikroSchritte.execute_1 = 5
+MikroSchritte.execute_2 = 6
+
+class CpuDetail extends Cpu {
+  constructor(s) {
+    super(s)
+    this.op1 = 0
+    this.op2 = 0
+    this.res = 0
+    this.mikroStatus = MikroSchritte.fetch_opcode
+    this.pcAlt = 0
+    this.op = 0
+  }
+
+  ZurückSetzen() {
+    this.mikroStatus = MikroSchritte.fetch_opcode
+    this.pcAlt = 0
+    super.ZurückSetzen()
+  }
+
+  Schritt() {
+    do {
+      this.MikroSchritt()
+    } while (this.mikroStatus != MikroSchritte.fetch_opcode)
+    this.Melden(
+      '',
+      '',
+      '',
+      '',
+      '',
+      true,
+      this.pc.WertGeben(),
+      -1,
+      this.sp.WertGeben(),
+      '',
+      ''
+    )
+  }
+
+  MikroSchritt() {
+    switch (this.mikroStatus) {
+      case MikroSchritte.komplett:
+        this.mikroStatus = MikroSchritte.fetch_opcode
+        this.steuerbusAnzeige = ''
+        this.Melden(
+          '',
+          '',
+          '',
+          '',
+          '',
+          true,
+          this.pc.WertGeben(),
+          -1,
+          this.sp.WertGeben(),
+          'complete',
+          ''
+        )
+        if (
+          this.befehlscode == CpuBefehle.halt ||
+          this.befehlscode == CpuBefehle.ill
+        ) {
+          for (const b of this.beobachter) {
+            b.KnöpfeAktivieren(false)
+          }
+        }
+        break
+      case MikroSchritte.fetch_opcode:
+        this.steuerbusAnzeige = 'lesen'
+        this.pcAlt = this.pc.WertGeben()
+        this.op = this.speicher.WortOhneVorzeichenGeben(this.pcAlt)
+        this.pc.Inkrementieren(1)
+        this.adressmodus = Math.trunc(this.op / 256)
+        this.befehlscode = this.op % 256
+        this.adressmodusStart = this.adressmodus
+        this.mikroStatus = MikroSchritte.fetch_adressteil
+        this.Melden(
+          '' + this.op,
+          '' + (this.pcAlt < 0 ? 65536 + this.pcAlt : this.pcAlt),
+          '',
+          '',
+          '',
+          false,
+          this.pcAlt,
+          -1,
+          this.sp.WertGeben(),
+          'fetch_operator',
+          ''
+        )
+        break
+      case MikroSchritte.fetch_adressteil:
+        this.steuerbusAnzeige = 'lesen'
+        this.pcAlt = this.pc.WertGeben()
+        this.adresse = this.speicher.WortMitVorzeichenGeben(this.pcAlt)
+        this.pc.Inkrementieren(1)
+        if (
+          this.adressmodus == CpuAdrArten.offsetadr ||
+          this.adressmodus == CpuAdrArten.offsetindadr
+        ) {
+          const alu1Wert = '' + adresse
+          this.adresse = this.adresse + this.sp.WertGeben()
+          if (this.adressmodus == CpuAdrArten.offsetindadr) {
+            this.mikroStatus = MikroSchritte.fetch_indirekt
+          } else {
+            this.mikroStatus = MikroSchritte.decode
+          }
+          this.adressmodus = CpuAdrArten.absadr
+          this.Melden(
+            '' + this.adresse + '(SP)',
+            '' + (this.pcAlt < 0 ? 65536 + this.pcAlt : this.pcAlt),
+            alu1Wert,
+            '' + this.sp.WertGeben(),
+            '' + this.adresse,
+            false,
+            -1,
+            -1,
+            -1,
+            'fetch_operand',
+            ''
+          )
+        } else if (this.adressmodus == CpuAdrArten.offsetimmedadr) {
+          const alu1Wert = '' + this.adresse
+          this.adresse = this.adresse + this.sp.WertGeben()
+          this.adressmodus = CpuAdrArten.immedadr
+          this.mikroStatus = MikroSchritte.decode
+          this.Melden(
+            '$' + this.adresse + '(SP)',
+            '' + (this.pcAlt < 0 ? 65536 + this.pcAlt : this.pcAlt),
+            alu1Wert,
+            '' + this.sp.WertGeben(),
+            '' + this.adresse,
+            false,
+            -1,
+            -1,
+            -1,
+            'fetch_operand',
+            ''
+          )
+        } else {
+          if (this.adressmodus == CpuAdrArten.indadr) {
+            this.mikroStatus = MikroSchritte.fetch_indirekt
+            this.adressmodus = CpuAdrArten.absadr
+          } else {
+            this.mikroStatus = MikroSchritte.decode
+          }
+          this.Melden(
+            '' + this.adresse,
+            '' + (this.pcAlt < 0 ? 65536 + this.pcAlt : this.pcAlt),
+            '',
+            '',
+            '',
+            false,
+            -1,
+            -1,
+            -1,
+            'fetch_operand',
+            ''
+          )
+        }
+        break
+      case MikroSchritte.fetch_indirekt:
+        this.steuerbusAnzeige = 'lesen'
+        this.mikroStatus = MikroSchritte.decode
+        const adralt = this.adresse
+        this.adresse = this.speicher.WortMitVorzeichenGeben(this.adresse)
+        this.Melden(
+          '' + this.adresse,
+          '' + adralt,
+          '',
+          '',
+          '',
+          false,
+          -1,
+          -1,
+          -1,
+          'fetch_indir',
+          ''
+        )
+        break
+      case MikroSchritte.decode:
+        this.steuerbusAnzeige = ''
+        this.OpcodeTesten()
+        this.mikroStatus = MikroSchritte.execute_1
+        this.Melden('', '', '', '', '', true, -1, -1, -1, 'decode', '')
+        break
+      case MikroSchritte.execute_1:
+        this.Excecute1()
+        break
+      case MikroSchritte.execute_2:
+        this.Excecute2()
+        break
+    }
+  }
+
+  Excecute1() {
+    let alt = 0
+    this.steuerbusAnzeige = ''
+    switch (this.befehlscode) {
+      case CpuBefehle.noop:
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden('', '', '', '', '', true, -1, -1, -1, 'exec_1', '')
+        break
+      case CpuBefehle.halt:
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden('', '', '', '', '', true, -1, -1, -1, 'exec_1', '')
+        break
+      case CpuBefehle.reset:
+        this.ZurückSetzen()
+        this.speicher.SpeicherLöschen()
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden('', '', '', '', '', true, -1, -1, -1, 'exec_1', '')
+        break
+      case CpuBefehle.not:
+        this.op1 = this.a.WertGeben()
+        this.mikroStatus = MikroSchritte.execute_2
+        this.Melden(
+          '',
+          '',
+          '' + this.op1,
+          '',
+          '',
+          true,
+          -1,
+          -1,
+          -1,
+          'exec_1',
+          ''
+        )
+        break
+      case CpuBefehle.add:
+      case CpuBefehle.sub:
+      case CpuBefehle.mul:
+      case CpuBefehle.div:
+      case CpuBefehle.mod:
+      case CpuBefehle.cmp:
+      case CpuBefehle.mulh:
+      case CpuBefehle.mulhu:
+      case CpuBefehle.divu:
+      case CpuBefehle.modu:
+      case CpuBefehle.and:
+      case CpuBefehle.or:
+      case CpuBefehle.xor:
+      case CpuBefehle.shl:
+      case CpuBefehle.shr:
+      case CpuBefehle.shra:
+        this.op1 = this.a.WertGeben()
+        this.op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
+        this.mikroStatus = MikroSchritte.execute_2
+        let aluOp = ''
+        if (this.befehlscode == CpuBefehle.add) {
+          aluOp = '+'
+        } else if (this.befehlscode == CpuBefehle.sub) {
+          aluOp = '-'
+        } else if (
+          this.befehlscode == CpuBefehle.mul ||
+          this.befehlscode == CpuBefehle.mulh ||
+          this.befehlscode == CpuBefehle.mulhu
+        ) {
+          aluOp = '*'
+        } else if (
+          this.befehlscode == CpuBefehle.div ||
+          this.befehlscode == CpuBefehle.divu
+        ) {
+          aluOp = '/'
+        } else if (
+          this.befehlscode == CpuBefehle.mod ||
+          this.befehlscode == CpuBefehle.modu
+        ) {
+          aluOp = '%'
+        } else if (this.befehlscode == CpuBefehle.cmp) {
+          aluOp = '-'
+        } else if (this.befehlscode == CpuBefehle.and) {
+          aluOp = '&'
+        } else if (this.befehlscode == CpuBefehle.or) {
+          aluOp = '|'
+        } else if (this.befehlscode == CpuBefehle.xor) {
+          aluOp = '^'
+        } else if (this.befehlscode == CpuBefehle.shl) {
+          aluOp = '<<'
+        } else if (this.befehlscode == CpuBefehle.shr) {
+          aluOp = '>>'
+        } else if (this.befehlscode == CpuBefehle.shra) {
+          aluOp = '>>'
+        }
+        if (this.adressmodus == CpuAdrArten.absadr) {
+          this.Melden(
+            '' + this.op2,
+            '' + (this.adresse < 0 ? 65536 + this.adresse : this.adresse),
+            '' + this.op1,
+            '' + this.op2,
+            '',
+            true,
+            -1,
+            this.adresse,
+            -1,
+            'exec_1',
+            aluOp
+          )
+        } else {
+          this.Melden(
+            '',
+            '',
+            '' + this.op1,
+            '' + this.op2,
+            '',
+            true,
+            -1,
+            -1,
+            -1,
+            'exec_1',
+            aluOp
+          )
+        }
+        break
+      case CpuBefehle.load:
+        this.a.WertSetzen(
+          this.OperandenwertGeben(this.adresse, this.adressmodus)
+        )
+        this.ovflag = false
+        this.crflag = false
+        this.res = this.a.WertGeben()
+        this.ltflag = this.res < 0
+        this.eqflag = this.res == 0
+        this.mikroStatus = MikroSchritte.komplett
+        if (this.adressmodus == CpuAdrArten.absadr) {
+          this.Melden(
+            '' + this.res,
+            '' + (this.adresse < 0 ? 65536 + this.adresse : this.adresse),
+            '',
+            '',
+            '',
+            true,
+            -1,
+            this.adresse,
+            -1,
+            'exec_1',
+            ''
+          )
+        } else {
+          this.Melden('', '', '', '', '', true, -1, -1, -1, 'exec_1', '')
+        }
+        break
+      case CpuBefehle.loadc:
+        this.a.WertSetzen(this.crflag ? 1 : 0)
+        this.ovflag = false
+        this.crflag = false
+        this.res = this.a.WertGeben()
+        this.ltflag = false
+        this.eqflag = this.res == 0
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden('', '', '', '', '', true, -1, -1, -1, 'exec_1', '')
+        break
+      case CpuBefehle.store:
+        this.steuerbusAnzeige = 'schreiben'
+        this.speicher.WortSetzen(this.adresse, this.a.WertGeben())
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '' + this.a.WertGeben(),
+          '' + (this.adresse < 0 ? 65536 + this.adresse : this.adresse),
+          '',
+          '',
+          '',
+          true,
+          -1,
+          this.adresse,
+          -1,
+          'exec_1',
+          ''
+        )
+        break
+      case CpuBefehle.jgt:
+        if (!this.eqflag && this.ltflag == this.ovflag) {
+          this.pc.WertSetzen(this.adresse)
+        }
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '',
+          '',
+          '',
+          true,
+          this.pc.WertGeben(),
+          -1,
+          -1,
+          'exec_1',
+          ''
+        )
+        break
+      case CpuBefehle.jge:
+        if (this.ltflag == this.ovflag) {
+          this.pc.WertSetzen(this.adresse)
+        }
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '',
+          '',
+          '',
+          true,
+          this.pc.WertGeben(),
+          -1,
+          -1,
+          'exec_1',
+          ''
+        )
+        break
+      case CpuBefehle.jlt:
+        if (this.ltflag != this.ovflag) {
+          this.pc.WertSetzen(this.adresse)
+        }
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '',
+          '',
+          '',
+          true,
+          this.pc.WertGeben(),
+          -1,
+          -1,
+          'exec_1',
+          ''
+        )
+        break
+      case CpuBefehle.jle:
+        if (this.ltflag != this.ovflag || this.eqflag) {
+          this.pc.WertSetzen(this.adresse)
+        }
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '',
+          '',
+          '',
+          true,
+          this.pc.WertGeben(),
+          -1,
+          -1,
+          'exec_1',
+          ''
+        )
+        break
+      case CpuBefehle.jeq:
+        if (this.eqflag) {
+          this.pc.WertSetzen(this.adresse)
+        }
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '',
+          '',
+          '',
+          true,
+          this.pc.WertGeben(),
+          -1,
+          -1,
+          'exec_1',
+          ''
+        )
+        break
+      case CpuBefehle.jne:
+        if (!this.eqflag) {
+          this.pc.WertSetzen(this.adresse)
+        }
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '',
+          '',
+          '',
+          true,
+          this.pc.WertGeben(),
+          -1,
+          -1,
+          'exec_1',
+          ''
+        )
+        break
+      case CpuBefehle.jov:
+        if (this.ovflag) {
+          this.pc.WertSetzen(this.adresse)
+        }
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '',
+          '',
+          '',
+          true,
+          this.pc.WertGeben(),
+          -1,
+          -1,
+          'exec_1',
+          ''
+        )
+        break
+      case CpuBefehle.joc:
+        if (this.crflag) {
+          this.pc.WertSetzen(this.adresse)
+        }
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '',
+          '',
+          '',
+          true,
+          this.pc.WertGeben(),
+          -1,
+          -1,
+          'exec_1',
+          ''
+        )
+        break
+      case CpuBefehle.jmp:
+        this.pc.WertSetzen(this.adresse)
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '',
+          '',
+          '',
+          true,
+          this.pc.WertGeben(),
+          -1,
+          -1,
+          'exec_1',
+          ''
+        )
+        break
+      case CpuBefehle.jhi:
+        if (!this.eqflag && !this.crflag) {
+          this.pc.WertSetzen(this.adresse)
+        }
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '',
+          '',
+          '',
+          true,
+          this.pc.WertGeben(),
+          -1,
+          -1,
+          'exec_1',
+          ''
+        )
+        break
+      case CpuBefehle.jhs:
+        if (!this.crflag) {
+          this.pc.WertSetzen(this.adresse)
+        }
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '',
+          '',
+          '',
+          true,
+          this.pc.WertGeben(),
+          -1,
+          -1,
+          'exec_1',
+          ''
+        )
+        break
+      case CpuBefehle.jlo:
+        if (this.crflag) {
+          this.pc.WertSetzen(this.adresse)
+        }
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '',
+          '',
+          '',
+          true,
+          this.pc.WertGeben(),
+          -1,
+          -1,
+          'exec_1',
+          ''
+        )
+        break
+      case CpuBefehle.jls:
+        if (this.crflag || this.eqflag) {
+          this.pc.WertSetzen(this.adresse)
+        }
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '',
+          '',
+          '',
+          true,
+          this.pc.WertGeben(),
+          -1,
+          -1,
+          'exec_1',
+          ''
+        )
+        break
+      default:
+        if (this.erweitert) {
+          switch (this.befehlscode) {
+            case CpuBefehle.push:
+              this.mikroStatus = MikroSchritte.execute_2
+              this.res =
+                this.sp.WertGeben() < 0
+                  ? this.sp.WertGeben() + 65536
+                  : this.sp.WertGeben()
+              this.Melden(
+                '',
+                '',
+                '' + this.res,
+                '-1',
+                '' + (this.res - 1),
+                true,
+                -1,
+                -1,
+                -1,
+                'exec_1',
+                ''
+              )
+              this.sp.Dekrementieren(1)
+              break
+            case CpuBefehle.pop:
+              this.mikroStatus = MikroSchritte.execute_2
+              this.a.WertSetzen(
+                this.speicher.WortMitVorzeichenGeben(this.sp.WertGeben())
+              )
+              this.ovflag = false
+              this.crflag = false
+              this.res = this.a.WertGeben()
+              this.ltflag = this.res < 0
+              this.eqflag = this.res == 0
+              this.res =
+                this.sp.WertGeben() < 0
+                  ? this.sp.WertGeben() + 65536
+                  : this.sp.WertGeben()
+              this.Melden(
+                '' + this.a.WertGeben(),
+                '' + this.res,
+                '',
+                '',
+                '',
+                true,
+                -1,
+                -1,
+                this.sp.WertGeben(),
+                'exec_1',
+                ''
+              )
+              break
+            case CpuBefehle.rsv:
+              this.mikroStatus = MikroSchritte.komplett
+              alt =
+                this.sp.WertGeben() < 0
+                  ? this.sp.WertGeben() + 65536
+                  : this.sp.WertGeben()
+              this.sp.Dekrementieren(this.adresse)
+              this.res =
+                this.sp.WertGeben() < 0
+                  ? this.sp.WertGeben() + 65536
+                  : this.sp.WertGeben()
+              this.Melden(
+                '',
+                '',
+                '' + alt,
+                '' + this.adresse,
+                '' + this.res,
+                true,
+                -1,
+                -1,
+                this.sp.WertGeben(),
+                'exec_1',
+                ''
+              )
+              break
+            case CpuBefehle.rel:
+              this.mikroStatus = MikroSchritte.komplett
+              alt =
+                this.sp.WertGeben() < 0
+                  ? this.sp.WertGeben() + 65536
+                  : this.sp.WertGeben()
+              this.sp.Inkrementieren(this.adresse)
+              this.res =
+                this.sp.WertGeben() < 0
+                  ? this.sp.WertGeben() + 65536
+                  : this.sp.WertGeben()
+              this.Melden(
+                '',
+                '',
+                '' + alt,
+                '' + this.adresse,
+                '' + this.res,
+                true,
+                -1,
+                -1,
+                this.sp.WertGeben(),
+                'exec_1',
+                ''
+              )
+              break
+            case CpuBefehle.rts:
+              this.steuerbusAnzeige = 'lesen'
+              this.mikroStatus = MikroSchritte.execute_2
+              this.res = this.speicher.WortMitVorzeichenGeben(
+                this.sp.WertGeben()
+              )
+              this.pc.WertSetzen(this.res)
+              this.Melden(
+                '' + (this.res < 0 ? this.res + 65536 : this.res),
+                '' +
+                  (this.sp.WertGeben() < 0
+                    ? this.sp.WertGeben() + 65536
+                    : this.sp.WertGeben()),
+                '',
+                '',
+                '',
+                true,
+                this.pc.WertGeben(),
+                -1,
+                -1,
+                'exec_1',
+                ''
+              )
+              break
+            case CpuBefehle.jsr:
+              this.mikroStatus = MikroSchritte.execute_2
+              this.res =
+                this.sp.WertGeben() < 0
+                  ? this.sp.WertGeben() + 65536
+                  : this.sp.WertGeben()
+              this.Melden(
+                '',
+                '',
+                '' + this.res,
+                '-1',
+                '' + (this.res - 1),
+                true,
+                -1,
+                -1,
+                -1,
+                'exec_1',
+                ''
+              )
+              this.sp.Dekrementieren(1)
+              break
+            default:
+              this.mikroStatus = MikroSchritte.komplett
+              this.Melden('', '', '', '', '', false, -1, -1, -1, 'exec_1', '')
+              this.Fehlermeldung('Illegaler Befehlscode')
+              this.befehlscode = CpuBefehle.ill
+          }
+        } else {
+          this.mikroStatus = MikroSchritte.komplett
+          this.Melden('', '', '', '', '', false, -1, -1, -1, 'exec_1', '')
+          this.Fehlermeldung('Illegaler Befehlscode')
+          this.befehlscode = CpuBefehle.ill
+        }
+        break
+    }
+  }
+
+  Excecute2() {
+    this.steuerbusAnzeige = ''
+    switch (this.befehlscode) {
+      case CpuBefehle.not:
+        this.res = ~this.op1
+        this.ovflag = false
+        this.crflag = false
+        this.a.WertSetzen(this.res)
+        this.res = this.a.WertGeben()
+        this.ltflag = this.res < 0
+        this.eqflag = this.res == 0
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '' + this.op1,
+          '',
+          '' + this.res,
+          true,
+          -1,
+          -1,
+          -1,
+          'exec_2',
+          '~'
+        )
+        break
+      case CpuBefehle.add:
+        this.res = this.op1 + this.op2
+        this.ovflag = this.res > 32767 || this.res < -32768
+        this.crflag =
+          this.NachVorzeichenlosKonvertieren(this.op1) +
+            this.NachVorzeichenlosKonvertieren(this.op2) >
+          65535
+        this.a.WertSetzen(this.res)
+        this.res = this.a.WertGeben()
+        this.ltflag = this.res < 0
+        this.eqflag = this.res == 0
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '' + this.op1,
+          '' + this.op2,
+          '' + this.res,
+          true,
+          -1,
+          -1,
+          -1,
+          'exec_2',
+          '+'
+        )
+        break
+      case CpuBefehle.sub:
+        this.res = this.op1 - this.op2
+        this.ovflag = this.res > 32767 || this.res < -32768
+        this.crflag =
+          this.NachVorzeichenlosKonvertieren(this.op1) -
+            this.NachVorzeichenlosKonvertieren(this.op2) <
+          0
+        this.a.WertSetzen(this.res)
+        this.res = this.a.WertGeben()
+        this.ltflag = this.res < 0
+        this.eqflag = this.res == 0
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '' + this.op1,
+          '' + this.op2,
+          '' + this.res,
+          true,
+          -1,
+          -1,
+          -1,
+          'exec_2',
+          '-'
+        )
+        break
+      case CpuBefehle.mul:
+        this.res = this.op1 * this.op2
+        this.ovflag = this.res > 32767 || this.res < -32768
+        this.crflag =
+          this.NachVorzeichenlosKonvertieren(this.op1) *
+            this.NachVorzeichenlosKonvertieren(this.op2) >
+          65535
+        this.a.WertSetzen(this.res)
+        this.res = this.a.WertGeben()
+        this.ltflag = this.res < 0
+        this.eqflag = this.res == 0
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '' + this.op1,
+          '' + this.op2,
+          '' + this.res,
+          true,
+          -1,
+          -1,
+          -1,
+          'exec_2',
+          '*'
+        )
+        break
+      case CpuBefehle.div:
+        if (this.op2 == 0) {
+          this.Fehlermeldung('Division durch 0')
+          this.res = this.op1
+          this.ovflag = true
+          this.crflag = true
+        } else {
+          this.res = Math.trunc(this.op1 / this.op2)
+          this.ovflag = false
+          this.crflag = false
+        }
+        this.a.WertSetzen(this.res)
+        this.res = this.a.WertGeben()
+        this.ltflag = this.res < 0
+        this.eqflag = this.res == 0
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '' + this.op1,
+          '' + this.op2,
+          '' + this.res,
+          true,
+          -1,
+          -1,
+          -1,
+          'exec_2',
+          '/'
+        )
+        break
+      case CpuBefehle.mod:
+        if (this.op2 == 0) {
+          this.Fehlermeldung('Division durch 0')
+          this.res = this.op1
+          this.ovflag = true
+          this.crflag = true
+        } else {
+          this.res = this.op1 % this.op2
+          this.ovflag = false
+          this.crflag = false
+        }
+        this.a.WertSetzen(this.res)
+        this.res = this.a.WertGeben()
+        this.ltflag = this.res < 0
+        this.eqflag = this.res == 0
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '' + this.op1,
+          '' + this.op2,
+          '' + this.res,
+          true,
+          -1,
+          -1,
+          -1,
+          'exec_2',
+          '%'
+        )
+        break
+      case CpuBefehle.cmp:
+        this.res = this.op1 - this.op2
+        this.ovflag = this.res > 32767 || this.res < -32768
+        this.crflag =
+          this.NachVorzeichenlosKonvertieren(this.op1) -
+            this.NachVorzeichenlosKonvertieren(this.op2) <
+          0
+        this.ltflag = (this.res & 0x8000) != 0
+        this.eqflag = this.op1 == this.op2
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '' + this.op1,
+          '' + this.op2,
+          '',
+          true,
+          -1,
+          -1,
+          -1,
+          'exec_2',
+          '-'
+        )
+        break
+      case CpuBefehle.mulh:
+        this.res = Math.trunc((this.op1 * this.op2) / 65536)
+        this.ovflag = false
+        this.crflag = false
+        this.a.WertSetzen(this.res)
+        this.res = this.a.WertGeben()
+        this.ltflag = this.res < 0
+        this.eqflag = this.res == 0
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '' + this.op1,
+          '' + this.op2,
+          '' + this.res,
+          true,
+          -1,
+          -1,
+          -1,
+          'exec_2',
+          '*'
+        )
+        break
+      case CpuBefehle.mulhu:
+        this.res = Math.trunc(
+          (this.NachVorzeichenlosKonvertieren(this.op1) *
+            this.NachVorzeichenlosKonvertieren(this.op2)) /
+            65536
+        )
+        this.ovflag = false
+        this.crflag = false
+        this.a.WertSetzen(this.res)
+        this.ltflag = false
+        this.eqflag = this.res == 0
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '' + this.NachVorzeichenlosKonvertieren(this.op1),
+          '' + this.NachVorzeichenlosKonvertieren(this.op2),
+          '' + this.res,
+          true,
+          -1,
+          -1,
+          -1,
+          'exec_2',
+          '*'
+        )
+        this.res = this.a.WertGeben()
+        break
+      case CpuBefehle.divu:
+        if (this.op2 == 0) {
+          this.Fehlermeldung('Division durch 0')
+          this.res = this.op1
+          this.ovflag = true
+          this.crflag = true
+        } else {
+          this.res = Math.trunc(
+            this.NachVorzeichenlosKonvertieren(this.op1) /
+              this.NachVorzeichenlosKonvertieren(this.op2)
+          )
+          this.ovflag = false
+          this.crflag = false
+        }
+        this.a.WertSetzen(this.res)
+        this.ltflag = false
+        this.eqflag = this.res == 0
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '' + this.NachVorzeichenlosKonvertieren(this.op1),
+          '' + this.NachVorzeichenlosKonvertieren(this.op2),
+          '' + this.res,
+          true,
+          -1,
+          -1,
+          -1,
+          'exec_2',
+          '/'
+        )
+        this.res = this.a.WertGeben()
+        break
+      case CpuBefehle.modu:
+        if (this.op2 == 0) {
+          this.Fehlermeldung('Division durch 0')
+          this.res = this.op1
+          this.ovflag = true
+          this.crflag = true
+        } else {
+          this.res =
+            this.NachVorzeichenlosKonvertieren(this.op1) %
+            this.NachVorzeichenlosKonvertieren(this.op2)
+          this.ovflag = false
+          this.crflag = false
+        }
+        this.a.WertSetzen(this.res)
+        this.ltflag = this.res < 0
+        this.eqflag = this.res == 0
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '' + this.NachVorzeichenlosKonvertieren(this.op1),
+          '' + this.NachVorzeichenlosKonvertieren(this.op2),
+          '' + this.res,
+          true,
+          -1,
+          -1,
+          -1,
+          'exec_2',
+          '%'
+        )
+        this.res = this.a.WertGeben()
+        break
+      case CpuBefehle.and:
+        this.res = this.op1 & this.op2
+        this.ovflag = false
+        this.crflag = false
+        this.a.WertSetzen(this.res)
+        this.res = this.a.WertGeben()
+        this.ltflag = this.res < 0
+        this.eqflag = this.res == 0
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '' + this.op1,
+          '' + this.op2,
+          '' + this.res,
+          true,
+          -1,
+          -1,
+          -1,
+          'exec_2',
+          '&'
+        )
+        break
+      case CpuBefehle.or:
+        this.res = this.op1 | this.op2
+        this.ovflag = false
+        this.crflag = false
+        this.a.WertSetzen(this.res)
+        this.res = this.a.WertGeben()
+        this.ltflag = this.res < 0
+        this.eqflag = this.res == 0
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '' + this.op1,
+          '' + this.op2,
+          '' + this.res,
+          true,
+          -1,
+          -1,
+          -1,
+          'exec_2',
+          '|'
+        )
+        break
+      case CpuBefehle.xor:
+        this.res = this.op1 ^ this.op2
+        this.ovflag = false
+        this.crflag = false
+        this.a.WertSetzen(this.res)
+        this.res = this.a.WertGeben()
+        this.ltflag = this.res < 0
+        this.eqflag = this.res == 0
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '' + this.op1,
+          '' + this.op2,
+          '' + this.res,
+          true,
+          -1,
+          -1,
+          -1,
+          'exec_2',
+          '^'
+        )
+        break
+      case CpuBefehle.shl:
+        this.res = this.op1 << this.op2
+        this.ovflag = false
+        this.crflag =
+          ((this.NachVorzeichenlosKonvertieren(this.op1) << this.op2) &
+            0x10000) !=
+          0
+        this.a.WertSetzen(this.res)
+        this.res = this.a.WertGeben()
+        this.ltflag = this.res < 0
+        this.eqflag = this.res == 0
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '' + this.op1,
+          '' + this.op2,
+          '' + this.res,
+          true,
+          -1,
+          -1,
+          -1,
+          'exec_2',
+          '<<'
+        )
+        break
+      case CpuBefehle.shr:
+        this.res = (this.op1 & 0x000ffff) >> this.op2
+        this.ovflag = false
+        this.crflag = false
+        this.a.WertSetzen(this.res)
+        this.res = this.a.WertGeben()
+        this.ltflag = this.res < 0
+        this.eqflag = this.res == 0
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '' + this.op1,
+          '' + this.op2,
+          '' + this.res,
+          true,
+          -1,
+          -1,
+          -1,
+          'exec_2',
+          '>>'
+        )
+        break
+      case CpuBefehle.shra:
+        this.res = this.op1 >> this.op2
+        this.ovflag = false
+        this.crflag = false
+        this.a.WertSetzen(this.res)
+        this.res = this.a.WertGeben()
+        this.ltflag = this.res < 0
+        this.eqflag = this.res == 0
+        this.mikroStatus = MikroSchritte.komplett
+        this.Melden(
+          '',
+          '',
+          '' + this.op1,
+          '' + this.op2,
+          '' + this.res,
+          true,
+          -1,
+          -1,
+          -1,
+          'exec_2',
+          '>>'
+        )
+        break
+      case CpuBefehle.push:
+        this.mikroStatus = MikroSchritte.komplett
+        this.steuerbusAnzeige = 'schreiben'
+        this.res = this.sp.WertGeben()
+        this.Melden(
+          '' + this.a.WertGeben(),
+          '' + (this.res < 0 ? 65536 + this.res : this.res),
+          '',
+          '',
+          '',
+          true,
+          -1,
+          -1,
+          this.res,
+          'exec_2',
+          ''
+        )
+        this.speicher.WortSetzen(this.res, this.a.WertGeben())
+        break
+      case CpuBefehle.pop:
+      case CpuBefehle.rts:
+        this.mikroStatus = MikroSchritte.komplett
+        this.res =
+          this.sp.WertGeben() < 0
+            ? this.sp.WertGeben() + 65536
+            : this.sp.WertGeben()
+        this.Melden(
+          '',
+          '',
+          '' + this.res,
+          '1',
+          '' + (this.res + 1),
+          true,
+          -1,
+          -1,
+          -1,
+          'exec_2',
+          ''
+        )
+        this.sp.Inkrementieren(1)
+        break
+      case CpuBefehle.jsr:
+        this.mikroStatus = MikroSchritte.komplett
+        this.steuerbusAnzeige = 'schreiben'
+        this.speicher.WortSetzen(this.sp.WertGeben(), this.pc.WertGeben())
+        this.res =
+          this.pc.WertGeben() < 0
+            ? this.pc.WertGeben() + 65536
+            : this.pc.WertGeben()
+        this.pc.WertSetzen(this.adresse)
+        this.Melden(
+          '' + this.res,
+          '' +
+            (this.sp.WertGeben() < 0
+              ? this.sp.WertGeben() + 65536
+              : this.sp.WertGeben()),
+          '',
+          '',
+          '',
+          true,
+          this.pc.WertGeben(),
+          -1,
+          -1,
+          'exec_2',
+          ''
+        )
+        break
+    }
+  }
+
+  Übertragen(ziel) {
+    if (this != ziel) {
+      while (this.mikroStatus != MikroSchritte.komplett) {
+        this.MikroSchritt()
+      }
+    }
+    super.Übertragen(ziel)
+  }
+}
+
+class CpuEinfach extends Cpu {
+  constructor(s) {
+    super(s)
+  }
+
+  Schritt() {
+    let op1, op2, res
+    let ende = false
+    this.befehlscode = this.speicher.WortOhneVorzeichenGeben(
+      this.pc.WertGeben()
+    )
+    this.pc.Inkrementieren(1)
+    this.adressmodus = Math.trunc(this.befehlscode / 256)
+    this.befehlscode = this.befehlscode % 256
+    this.adressmodusStart = this.adressmodus
+    this.adresse = this.speicher.WortMitVorzeichenGeben(this.pc.WertGeben())
+    this.OpcodeTesten()
+    this.pc.Inkrementieren(1)
+    switch (this.befehlscode) {
+      case CpuBefehle.noop:
+        break
+      case CpuBefehle.halt:
+        break
+      case CpuBefehle.reset:
+        this.ZurückSetzen()
+        this.speicher.SpeicherLöschen()
+        break
+      case CpuBefehle.not:
+        op1 = this.a.WertGeben()
+        res = ~op1
+        this.ovflag = false
+        this.crflag = false
+        this.a.WertSetzen(res)
+        res = this.a.WertGeben()
+        this.ltflag = res < 0
+        this.eqflag = res == 0
+      case CpuBefehle.add:
+        op1 = this.a.WertGeben()
+        op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
+        res = op1 + op2
+        this.ovflag = res > 32767 || res < -32768
+        this.crflag =
+          this.NachVorzeichenlosKonvertieren(op1) +
+            this.NachVorzeichenlosKonvertieren(op2) >
+          65535
+        this.a.WertSetzen(res)
+        res = this.a.WertGeben()
+        this.ltflag = res < 0
+        this.eqflag = res == 0
+        break
+      case CpuBefehle.sub:
+        op1 = this.a.WertGeben()
+        op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
+        res = op1 - op2
+        this.ovflag = res > 32767 || res < -32768
+        this.crflag =
+          this.NachVorzeichenlosKonvertieren(op1) -
+            this.NachVorzeichenlosKonvertieren(op2) <
+          0
+        this.a.WertSetzen(res)
+        res = this.a.WertGeben()
+        this.ltflag = res < 0
+        this.eqflag = res == 0
+        break
+      case CpuBefehle.mul:
+        op1 = this.a.WertGeben()
+        op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
+        res = op1 * op2
+        this.ovflag = res > 32767 || res < -32768
+        this.crflag =
+          this.NachVorzeichenlosKonvertieren(op1) *
+            this.NachVorzeichenlosKonvertieren(op2) >
+          65535
+        this.a.WertSetzen(res)
+        res = this.a.WertGeben()
+        this.ltflag = res < 0
+        this.eqflag = res == 0
+        break
+      case CpuBefehle.div:
+        op1 = this.a.WertGeben()
+        op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
+        if (op2 == 0) {
+          this.Fehlermeldung('Division durch 0')
+          res = op1
+          this.ovflag = true
+          this.crflag = true
+        } else {
+          res = Math.trunc(op1 / op2)
+          this.ovflag = false
+          this.crflag = false
+        }
+        this.a.WertSetzen(res)
+        res = this.a.WertGeben()
+        this.ltflag = res < 0
+        this.eqflag = res == 0
+        break
+      case CpuBefehle.mod:
+        op1 = this.a.WertGeben()
+        op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
+        if (op2 == 0) {
+          this.Fehlermeldung('Division durch 0')
+          res = 0
+          this.ovflag = true
+          this.crflag = true
+        } else {
+          res = op1 % op2
+          this.ovflag = false
+          this.crflag = false
+        }
+        this.a.WertSetzen(res)
+        res = this.a.WertGeben()
+        this.ltflag = res < 0
+        this.eqflag = res == 0
+        break
+      case CpuBefehle.cmp:
+        op1 = this.a.WertGeben()
+        op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
+        res = op1 - op2
+        this.ovflag = res > 32767 || res < -32768
+        this.crflag =
+          this.NachVorzeichenlosKonvertieren(op1) -
+            this.NachVorzeichenlosKonvertieren(op2) <
+          0
+        this.ltflag = (res & 0x8000) != 0
+        this.eqflag = op1 == op2
+        break
+      case CpuBefehle.divu:
+        op1 = this.NachVorzeichenlosKonvertieren(this.a.WertGeben())
+        op2 = this.NachVorzeichenlosKonvertieren(
+          this.OperandenwertGeben(this.adresse, this.adressmodus)
+        )
+        if (op2 == 0) {
+          this.Fehlermeldung('Division durch 0')
+          res = op1
+          this.ovflag = true
+          this.crflag = true
+        } else {
+          res = Math.trunc(op1 / op2)
+          this.ovflag = false
+          this.crflag = false
+        }
+        this.a.WertSetzen(res)
+        res = this.a.WertGeben()
+        this.ltflag = false
+        this.eqflag = res == 0
+        break
+      case CpuBefehle.modu:
+        op1 = this.NachVorzeichenlosKonvertieren(this.a.WertGeben())
+        op2 = this.NachVorzeichenlosKonvertieren(
+          this.OperandenwertGeben(this.adresse, this.adressmodus)
+        )
+        if (op2 == 0) {
+          this.Fehlermeldung('Division durch 0')
+          res = 0
+          this.ovflag = true
+          this.crflag = true
+        } else {
+          res = op1 % op2
+          this.ovflag = false
+          this.crflag = false
+        }
+        this.a.WertSetzen(res)
+        res = this.a.WertGeben()
+        this.ltflag = false
+        this.eqflag = res == 0
+        break
+      case CpuBefehle.mulh:
+        op1 = this.a.WertGeben()
+        op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
+        res = Math.trunc((op1 * op2) / 65536)
+        this.ovflag = false
+        this.crflag = false
+        this.a.WertSetzen(res)
+        res = this.a.WertGeben()
+        this.ltflag = res < 0
+        this.eqflag = res == 0
+        break
+      case CpuBefehle.mulhu:
+        op1 = this.NachVorzeichenlosKonvertieren(this.a.WertGeben())
+        op2 = this.NachVorzeichenlosKonvertieren(
+          this.OperandenwertGeben(this.adresse, this.adressmodus)
+        )
+        res = Math.trunc((op1 * op2) / 65536)
+        this.ovflag = false
+        this.crflag = false
+        this.a.WertSetzen(res)
+        res = this.a.WertGeben()
+        this.ltflag = false
+        this.eqflag = res == 0
+        break
+      case CpuBefehle.and:
+        op1 = this.a.WertGeben()
+        op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
+        res = op1 & op2
+        this.ovflag = false
+        this.crflag = false
+        this.a.WertSetzen(res)
+        res = this.a.WertGeben()
+        this.ltflag = res < 0
+        this.eqflag = res == 0
+        break
+      case CpuBefehle.or:
+        op1 = this.a.WertGeben()
+        op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
+        res = op1 | op2
+        this.ovflag = false
+        this.crflag = false
+        this.a.WertSetzen(res)
+        res = this.a.WertGeben()
+        this.ltflag = res < 0
+        this.eqflag = res == 0
+        break
+      case CpuBefehle.xor:
+        op1 = this.a.WertGeben()
+        op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
+        res = op1 ^ op2
+        this.ovflag = false
+        this.crflag = false
+        this.a.WertSetzen(res)
+        res = this.a.WertGeben()
+        this.ltflag = res < 0
+        this.eqflag = res == 0
+        break
+      case CpuBefehle.shl:
+        op1 = this.a.WertGeben()
+        op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
+        res = op1 << op2
+        this.ovflag = false
+        this.crflag =
+          ((this.NachVorzeichenlosKonvertieren(op1) << op2) & 0x10000) != 0
+        this.a.WertSetzen(res)
+        res = this.a.WertGeben()
+        this.ltflag = res < 0
+        this.eqflag = res == 0
+        break
+      case CpuBefehle.shr:
+        op1 = this.a.WertGeben()
+        op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
+        res = (op1 & 0x000ffff) >> op2
+        this.ovflag = false
+        this.crflag = false
+        this.a.WertSetzen(res)
+        res = this.a.WertGeben()
+        this.ltflag = res < 0
+        this.eqflag = res == 0
+        break
+      case CpuBefehle.shra:
+        op1 = this.a.WertGeben()
+        op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
+        res = op1 >> op2
+        this.ovflag = false
+        this.crflag = false
+        this.a.WertSetzen(res)
+        res = this.a.WertGeben()
+        this.ltflag = res < 0
+        this.eqflag = res == 0
+        break
+      case CpuBefehle.load:
+        this.a.WertSetzen(
+          this.OperandenwertGeben(this.adresse, this.adressmodus)
+        )
+        this.ovflag = false
+        this.crflag = false
+        res = this.a.WertGeben()
+        this.ltflag = res < 0
+        this.eqflag = res == 0
+        break
+      case CpuBefehle.loadc:
+        this.a.WertSetzen(this.crflag ? 1 : 0)
+        this.ovflag = false
+        this.crflag = false
+        res = this.a.WertGeben()
+        this.ltflag = false
+        this.eqflag = res == 0
+        break
+      case CpuBefehle.store:
+        if (this.adressmodus == CpuAdrArten.indadr) {
+          this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+        } else if (this.adressmodus == CpuAdrArten.offsetadr) {
+          this.adresse = this.adresse + this.sp.WertGeben()
+        } else if (this.adressmodus == CpuAdrArten.offsetindadr) {
+          this.adresse = this.speicher.WortOhneVorzeichenGeben(
+            this.adresse + this.sp.WertGeben()
+          )
+        }
+        this.speicher.WortSetzen(this.adresse, this.a.WertGeben())
+        break
+      case CpuBefehle.jgt:
+        if (!this.eqflag && this.ltflag == this.ovflag) {
+          if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+          {
+            this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+          }
+          this.pc.WertSetzen(this.adresse)
+        }
+        break
+      case CpuBefehle.jge:
+        if (this.ltflag == this.ovflag) {
+          if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+          {
+            this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+          }
+          this.pc.WertSetzen(this.adresse)
+        }
+        break
+      case CpuBefehle.jlt:
+        if (this.ltflag != this.ovflag) {
+          if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+          {
+            this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+          }
+          this.pc.WertSetzen(this.adresse)
+        }
+        break
+      case CpuBefehle.jle:
+        if (this.ltflag != this.ovflag || this.eqflag) {
+          if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+          {
+            this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+          }
+          this.pc.WertSetzen(this.adresse)
+        }
+        break
+      case CpuBefehle.jeq:
+        if (this.eqflag) {
+          if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+          {
+            this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+          }
+          this.pc.WertSetzen(this.adresse)
+        }
+        break
+      case CpuBefehle.jne:
+        if (!this.eqflag) {
+          if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+          {
+            this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+          }
+          this.pc.WertSetzen(this.adresse)
+        }
+        break
+      case CpuBefehle.jov:
+        if (this.ovflag) {
+          if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+          {
+            this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+          }
+          this.pc.WertSetzen(this.adresse)
+        }
+        break
+      case CpuBefehle.joc:
+        if (this.crflag) {
+          if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+          {
+            this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+          }
+          this.pc.WertSetzen(this.adresse)
+        }
+        break
+      case CpuBefehle.jmp:
+        if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+        {
+          this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+        }
+        this.pc.WertSetzen(this.adresse)
+        break
+      case CpuBefehle.jhi:
+        if (!this.eqflag && !this.crflag) {
+          if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+          {
+            this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+          }
+          this.pc.WertSetzen(this.adresse)
+        }
+        break
+      case CpuBefehle.jhs:
+        if (!this.crflag) {
+          if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+          {
+            this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+          }
+          this.pc.WertSetzen(this.adresse)
+        }
+        break
+      case CpuBefehle.jlo:
+        if (this.crflag) {
+          if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+          {
+            this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+          }
+          this.pc.WertSetzen(this.adresse)
+        }
+        break
+      case CpuBefehle.jls:
+        if (this.crflag || this.eqflag) {
+          if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+          {
+            this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+          }
+          this.pc.WertSetzen(this.adresse)
+        }
+        break
+      default:
+        if (this.erweitert) {
+          switch (this.befehlscode) {
+            case CpuBefehle.push:
+              this.sp.Dekrementieren(1)
+              this.speicher.WortSetzen(this.sp.WertGeben(), this.a.WertGeben())
+              break
+            case CpuBefehle.pop:
+              this.a.WertSetzen(
+                this.speicher.WortMitVorzeichenGeben(this.sp.WertGeben())
+              )
+              this.sp.Inkrementieren(1)
+              this.ovflag = false
+              this.crflag = false
+              this.res = this.a.WertGeben()
+              this.ltflag = res < 0
+              this.eqflag = res == 0
+              break
+            case CpuBefehle.rsv:
+              this.sp.Dekrementieren(this.adresse)
+              break
+            case CpuBefehle.rel:
+              this.sp.Inkrementieren(this.adresse)
+              break
+            case CpuBefehle.rts:
+              this.pc.WertSetzen(
+                this.speicher.WortMitVorzeichenGeben(this.sp.WertGeben())
+              )
+              this.sp.Inkrementieren(1)
+              break
+            case CpuBefehle.jsr:
+              if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+              {
+                this.adresse = this.speicher.WortOhneVorzeichenGeben(
+                  this.adresse
+                )
+              }
+              this.sp.Dekrementieren(1)
+              this.speicher.WortSetzen(this.sp.WertGeben(), this.pc.WertGeben())
+              this.pc.WertSetzen(this.adresse)
+              break
+            default:
+              this.Fehlermeldung('Illegaler Befehlscode')
+              this.befehlscode = CpuBefehle.ill
+              break
+          }
+        } else {
+          this.Fehlermeldung('Illegaler Befehlscode')
+          this.befehlscode = CpuBefehle.ill
+        }
+        break
+    }
+    this.Melden(
+      '',
+      '',
+      '',
+      '',
+      '',
+      true,
+      this.pc.WertGeben() - 2,
+      this.adressmodus == CpuAdrArten.absadr ? this.adresse : -1,
+      this.sp.WertGeben(),
+      '',
+      ''
+    )
+    if (
+      this.befehlscode == CpuBefehle.halt ||
+      this.befehlscode == CpuBefehle.ill
+    ) {
+      for (const b of this.beobachter) {
+        b.KnöpfeAktivieren(false)
+      }
+    }
+  }
+
+  MikroSchritt() {
+    // nichts
+  }
+}
