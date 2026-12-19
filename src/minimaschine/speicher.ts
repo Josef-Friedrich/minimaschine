@@ -18,15 +18,18 @@ export interface SpeicherBeobachter {
  * Stores the machine's 65,536 signed 16-bit words and notifies observers.
  */
 export class Speicher {
-  declare beobachter: SpeicherBeobachter[]
-  declare geändert: number
   declare speicher: number[]
+
+  declare beobachter: SpeicherBeobachter[]
+
+  declare geändert: number
+
   /**
    * Creates and clears the machine memory.
    */
   constructor() {
-    this.beobachter = []
     this.speicher = []
+    this.beobachter = []
     this.geändert = -1
     this.SpeicherLöschen()
   }
