@@ -8,13 +8,13 @@
     "Programming Languages"
   ],
   "bugs": {
-    "url": "https://github.com/Josef-Friedrich/minimaschine-vscode-extension/issues",
+    "url": "https://github.com/Josef-Friedrich/minimaschine/issues",
     "email": "josef@friedrich.rocks"
   },
   "license": "GPL-3.0-only",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Josef-Friedrich/minimaschine-vscode-extension.git"
+    "url": "https://github.com/Josef-Friedrich/minimaschine.git"
   },
   "publisher": "JosefFriedrich",
   "type": "module",
