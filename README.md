@@ -15,8 +15,8 @@ sich nach dem aktiven VS-Code-Theme.
 Eine `.mia`- oder `.pseudo`-Datei im Editor öffnen und einen Befehl über die
 Befehlspalette oder die Symbole in der Editor-Titelleiste ausführen. Für
 `.mia`-Dateien stehen dort die beiden Assemblierbefehle zur Verfügung, für
-`.pseudo`-Dateien der Übersetzungsbefehl. Der aktuelle Editorinhalt einschließlich
-ungespeicherter Änderungen wird verwendet.
+`.pseudo`-Dateien der Übersetzungsbefehl. Der aktuelle Editorinhalt
+einschließlich ungespeicherter Änderungen wird verwendet.
 
 - **Minimaschine: neue Assembler-Datei** und **Minimaschine: neue
   Pseudocode-Datei** legen eine Datei unter dem eingegebenen Pfad an und öffnen
@@ -66,44 +66,59 @@ x = 7
 endeprogramm
 ```
 
-## 3. Die Assemblersprache
+## 3. Die Assemblersprache[^assembler]
 
-Diese Anleitung wurde aus der [Originalseite der Assemblersprache](https://schule.awiedemann.de/manualmini/assembler.html) als Markdown übernommen.
+[^assembler]:
+    Diese Beschreibung der Assemblersprache wurde aus der
+    [Originalseite](https://schule.awiedemann.de/manualmini/assembler.html) als
+    Markdown übernommen.
 
 ### 3.1 Aufbau der Assemblersprache
 
-Als typischer Vertreter einer einfachen Registermaschine hat die Minimaschine einen
-Akkumulator, der bei Rechenoperationen vor der jeweiligen Operation den ersten Operanden
-und nach Ausführung der Operation das
-Ergebnis beinhaltet. Bei Speicheroperationen ist er Ziel oder Quelle. Entsprechend ist
-die Maschine als Ein-Adress-Maschine konzipiert, d. h. die Befehle haben einen Adressteil
-(in der Regel Speicheradresse oder direkt verwendete Zahl); bei speziellen Befehlen wird der Adressteil nicht benutzt.
-Der Assembler erlaubt sowohl absolute Adressierung, d. h. Angabe betroffener Speicherzellen
-als konkrete Zahlenwerte, als auch symbolische Adressierung. Dabei wird als Adressteil
-eine Marke (Bezeichner) angegeben; diese Marke ist an anderer Stelle (Programm oder
-Daten) vereinbart. Der Assembler berechnet dann die Adresse automatisch.
+Als typischer Vertreter einer einfachen Registermaschine hat die Minimaschine
+einen Akkumulator, der bei Rechenoperationen vor der jeweiligen Operation den
+ersten Operanden und nach Ausführung der Operation das Ergebnis beinhaltet. Bei
+Speicheroperationen ist er Ziel oder Quelle. Entsprechend ist die Maschine als
+Ein-Adress-Maschine konzipiert, d. h. die Befehle haben einen Adressteil (in der
+Regel Speicheradresse oder direkt verwendete Zahl); bei speziellen Befehlen wird
+der Adressteil nicht benutzt.
+
+Der Assembler erlaubt sowohl absolute Adressierung, d. h. Angabe betroffener
+Speicherzellen als konkrete Zahlenwerte, als auch symbolische Adressierung.
+Dabei wird als Adressteil eine Marke (Bezeichner) angegeben; diese Marke ist an
+anderer Stelle (Programm oder Daten) vereinbart. Der Assembler berechnet dann
+die Adresse automatisch.
 
 Die Adressierungsarten im Detail:
 
-- Direkte Adressierung der Form `<Adresse>`: der Adressteil bezeichent die Adresse der anzusprechenden Speicherzelle
-- Indirekte Adressierung der Form `(<Adresse>)`: der Adressteil bezeichent eine Speicherzelle, in der die Adresse der anzusprechenden Speicherzelle steht
-- Immediate-Adressierung der Form `$<Adresse>`: der Adressteil ist der Operand; die Immediate-Pseudobefehle mit der Endung "I" haben die gleiche Wirkung
+- Direkte Adressierung der Form `<Adresse>`: der Adressteil bezeichent die
+  Adresse der anzusprechenden Speicherzelle.
+- Indirekte Adressierung der Form `(<Adresse>)`: der Adressteil bezeichent eine
+  Speicherzelle, in der die Adresse der anzusprechenden Speicherzelle steht.
+- Immediate-Adressierung der Form `$<Adresse>`: der Adressteil ist der Operand;
+  die Immediate-Pseudobefehle mit der Endung `I` haben die gleiche Wirkung.
 
-Durch das Einschalten der Erweiterungen werden neben dem Stackpointerregister und zusätzlichen
-Befehlen auch weitere Adressierungsarten um Zugriff auf auf dem Stack gespeicherte Werte ermöglicht.
+Durch das Einschalten der Erweiterungen werden neben dem Stackpointerregister
+und zusätzlichen Befehlen auch weitere Adressierungsarten um Zugriff auf auf dem
+Stack gespeicherte Werte ermöglicht.
 
-- Offset-Adressierung der Form `<Adresse>`(SP): die Summe aus Adresse und Stackpointerwert bezeichent die Adresse der anzusprechenden Speicherzelle
-- Offset-Indirekt-Adressierung der Form `@<Adresse>(SP)`: die Summe aus Adresse und Stackpointerwert bezeichnet eine Speicherzelle, in der die Adresse der anzusprechenden Speicherzelle steht
-- Immediate-Offset-Adressierung der Form `$<Adresse>`(SP): der Adressteil, d. h. die Summe aus Stackpointerwert und Adresse, ist der Operand
+- Offset-Adressierung der Form `<Adresse>`(SP): die Summe aus Adresse und
+  Stackpointerwert bezeichnet die Adresse der anzusprechenden Speicherzelle.
+- Offset-Indirekt-Adressierung der Form `@<Adresse>(SP)`: die Summe aus Adresse
+  und Stackpointerwert bezeichnet eine Speicherzelle, in der die Adresse der
+  anzusprechenden Speicherzelle steht.
+- Immediate-Offset-Adressierung der Form `$<Adresse>`(SP): der Adressteil, d. h.
+  die Summe aus Stackpointerwert und Adresse, ist der Operand.
 
 ### 3.2 Programmaufbau
 
-Assemblerprogramme haben einen sehr einfach strukturierten Aufbau. Ein Assemblerprogramm
-besteht aus einer Folge von Befehlszeilen. Jede Befehlszeile besteht aus einer
-optionalen Marke, dem Befehl und einem optionalen (vom Befehl abhängenden)
-Adressteil. Leere Zeilen oder Zeilen, die nur eine Marke enthalten, sind ebenfalls möglich.
+Assemblerprogramme haben einen sehr einfach strukturierten Aufbau. Ein
+Assemblerprogramm besteht aus einer Folge von Befehlszeilen. Jede Befehlszeile
+besteht aus einer optionalen Marke, dem Befehl und einem optionalen (vom Befehl
+abhängenden) Adressteil. Leere Zeilen oder Zeilen, die nur eine Marke enthalten,
+sind ebenfalls möglich.
 
-Das Zeichen "#" leitet einen Kommentar ein. Kommentare gehen grundsätzlich
+Das Zeichen `#` leitet einen Kommentar ein. Kommentare gehen grundsätzlich
 bis zum Ende der Zeile.
 
 ```text
@@ -129,7 +144,7 @@ Produkt:    WORD    0      # Platz für das Ergebnis
 
 ### 3.3 Syntax der Assemblersprache
 
-In EBNF lässt sich die Syntax der Assemblersprache kurz zusammenfassen. Die Erweiterungen sind _kursiv_ dargestellt.
+In EBNF lässt sich die Syntax der Assemblersprache kurz zusammenfassen.
 
 ```ebnf
 Programm            = {Zeile} .
@@ -161,16 +176,19 @@ HexZahl             = "0" ("x" | "X" ) ( "0" .. "9" | "A" .. "F" | "a" .. "f" ) 
 Zahl                = ( "0" .. "9" ) { "0" .. "9" } .
 ```
 
-Die Erweiterungen in der Syntax sind `Adresse(SP)`, `@Adresse(SP)`, `$Adresse(SP)` sowie die Befehle `JSR`, `RTS`, `PUSH`, `POP`, `RSV`, `REL`, `CALL` und `RETURN`.
+Die Erweiterungen in der Syntax sind `Adresse(SP)`, `@Adresse(SP)`,
+`$Adresse(SP)` sowie die Befehle `JSR`, `RTS`, `PUSH`, `POP`, `RSV`, `REL`,
+`CALL` und `RETURN`.
 
-Die mit "#" eingeleiteten Kommentare treten im Syntaxdiagramm nicht auf, da sie entsprechend
-den Leerzeichen, Tabulatoren oder Zeilenwechseln bereits bei der Zerlegung des Quelltextes in Terminalsymbole
-abgearbeitet werden.
+Die mit `#` eingeleiteten Kommentare treten im Syntaxdiagramm nicht auf, da sie
+entsprechend den Leerzeichen, Tabulatoren oder Zeilenwechseln bereits bei der
+Zerlegung des Quelltextes in Terminalsymbole abgearbeitet werden.
 
 ### 3.4 Befehlsübersicht
 
-Die folgende Tabelle beschreibt die Befehle der Minimaschine geordnet nach Funktionsgruppen. Wiedergegeben sind
-nur die großgeschriebenen Varianten der Befehlsmnemonics.
+Die folgende Tabelle beschreibt die Befehle der Minimaschine geordnet nach
+Funktionsgruppen. Wiedergegeben sind nur die großgeschriebenen Varianten der
+Befehlsmnemonics.
 
 #### Speicherbefehle
 
@@ -288,9 +306,12 @@ nur die großgeschriebenen Varianten der Befehlsmnemonics.
 | ----------- | --------------------------------------------------------------------------------- |
 | `WORD zahl` | Besetzt eine Speicherzelle mit der angegebenen Zahl, negative Werte sind möglich. |
 
-## 4. Pseudocode
+## 4. Pseudocode[^pseudocode]
 
-Diese Anleitung wurde aus der [Originalseite des Pseudocodes](https://schule.awiedemann.de/manualmini/pseudocode.html) als Markdown übernommen.
+[^pseudocode]:
+    Diese Beschreibung der Pseudocode-Sprache wurde aus der
+    [Originalseite](https://schule.awiedemann.de/manualmini/pseudocode.html) als
+    Markdown übernommen.
 
 ### 4.1 Pseudocode ist eine Hochsprache
 
@@ -512,7 +533,12 @@ Kommentar =
     "//" { Alle Zeichen außer \n } .
 ```
 
-## 5. Die Minisprache
+## 5. Die Minisprache[^minisprache]
+
+[^minisprache]:
+    Diese Beschreibung der Minisprache wurde aus der
+    [Originalseite](https://schule.awiedemann.de/manualmini/minisprache.html) als
+    Markdown übernommen.
 
 Die Minisprache ist von der Syntax her den späteren Wirth-Sprachen
 (Modula-2, Oberon) nachempfunden. Alle Strukturen sind selbstklammernd, und
