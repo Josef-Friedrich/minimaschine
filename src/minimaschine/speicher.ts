@@ -57,6 +57,7 @@ export class Speicher {
     }
     this.speicher[65535] = -1
     this.speicher[65534] = -1
+    this.geändert = -1
     this.Melden()
   }
 
