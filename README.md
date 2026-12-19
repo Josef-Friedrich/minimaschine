@@ -131,7 +131,7 @@ Produkt:    WORD    0      # Platz für das Ergebnis
 
 In EBNF lässt sich die Syntax der Assemblersprache kurz zusammenfassen. Die Erweiterungen sind _kursiv_ dargestellt.
 
-```text
+```ebnf
 Programm            = {Zeile} .
 Zeile               = [Markenvereinbarung] [Befehl] .
 Markenvereinbarung  = Marke ":" .
