@@ -7,62 +7,64 @@
 /**
  * Numeric opcode values used by the Minimaschine instruction set.
  */
-export const CpuBefehle: Record<string, number> = {}
-CpuBefehle.noop = 0
-CpuBefehle.reset = 1
-CpuBefehle.jsr = 5
-CpuBefehle.rts = 6
-CpuBefehle.rsv = 7
-CpuBefehle.rel = 8
-CpuBefehle.add = 10
-CpuBefehle.sub = 11
-CpuBefehle.mul = 12
-CpuBefehle.div = 13
-CpuBefehle.mod = 14
-CpuBefehle.cmp = 15
-CpuBefehle.divu = 16
-CpuBefehle.modu = 17
-CpuBefehle.mulh = 18
-CpuBefehle.mulhu = 19
-CpuBefehle.load = 20
-CpuBefehle.store = 21
-CpuBefehle.loadc = 22
-CpuBefehle.push = 25
-CpuBefehle.pop = 26
-CpuBefehle.jgt = 30
-CpuBefehle.jge = 31
-CpuBefehle.jlt = 32
-CpuBefehle.jle = 33
-CpuBefehle.jeq = 34
-CpuBefehle.jne = 35
-CpuBefehle.jmp = 36
-CpuBefehle.jov = 37
-CpuBefehle.joc = 38
-CpuBefehle.jhi = 40
-CpuBefehle.jhs = 41
-CpuBefehle.jlo = 42
-CpuBefehle.jls = 43
-CpuBefehle.and = 50
-CpuBefehle.or = 51
-CpuBefehle.xor = 52
-CpuBefehle.shl = 53
-CpuBefehle.shr = 54
-CpuBefehle.shra = 55
-CpuBefehle.not = 56
-CpuBefehle.halt = 99
-CpuBefehle.ill = -1
+export const CpuBefehle: Record<string, number> = {
+  noop: 0,
+  reset: 1,
+  jsr: 5,
+  rts: 6,
+  rsv: 7,
+  rel: 8,
+  add: 10,
+  sub: 11,
+  mul: 12,
+  div: 13,
+  mod: 14,
+  cmp: 15,
+  divu: 16,
+  modu: 17,
+  mulh: 18,
+  mulhu: 19,
+  load: 20,
+  store: 21,
+  loadc: 22,
+  push: 25,
+  pop: 26,
+  jgt: 30,
+  jge: 31,
+  jlt: 32,
+  jle: 33,
+  jeq: 34,
+  jne: 35,
+  jmp: 36,
+  jov: 37,
+  joc: 38,
+  jhi: 40,
+  jhs: 41,
+  jlo: 42,
+  jls: 43,
+  and: 50,
+  or: 51,
+  xor: 52,
+  shl: 53,
+  shr: 54,
+  shra: 55,
+  not: 56,
+  halt: 99,
+  ill: -1
+}
 
 /**
  * Encoded addressing mode values stored alongside instruction opcodes.
  */
-export const CpuAdrArten: Record<string, number> = {}
-CpuAdrArten.keineadr = 0
-CpuAdrArten.absadr = 1
-CpuAdrArten.immedadr = 2
-CpuAdrArten.indadr = 3
-CpuAdrArten.offsetadr = 4
-CpuAdrArten.offsetindadr = 5
-CpuAdrArten.offsetimmedadr = 6
+export const CpuAdrArten: Record<string, number> = {
+  keineadr: 0,
+  absadr: 1,
+  immedadr: 2,
+  indadr: 3,
+  offsetadr: 4,
+  offsetindadr: 5,
+  offsetimmedadr: 6
+}
 
 /**
  * Maps assembler mnemonics to opcodes and opcodes back to display mnemonics.

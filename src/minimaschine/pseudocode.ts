@@ -210,11 +210,12 @@ class StackVerwaltung {
 /**
  * Numeric identifiers for the pseudocode type categories.
  */
-const Typ: Record<string, number> = {}
-Typ.ganzzahl = 0
-Typ.wahrheitswert = 1
-Typ.feld = 2
-Typ.leer = 3
+const Typ: Record<string, number> = {
+  ganzzahl: 0,
+  wahrheitswert: 1,
+  feld: 2,
+  leer: 3
+}
 
 /**
  * Describes a source-language type and its storage requirements.
@@ -723,11 +724,12 @@ class AttributBedingung extends Attribut {
 /**
  * Numeric categories used to distinguish declared identifiers.
  */
-const Bezeichnerart: Record<string, number> = {}
-Bezeichnerart.konstante = 0
-Bezeichnerart.variable = 1
-Bezeichnerart.typ = 2
-Bezeichnerart.methode = 3
+const Bezeichnerart: Record<string, number> = {
+  konstante: 0,
+  variable: 1,
+  typ: 2,
+  methode: 3
+}
 
 /**
  * Stores a declared source identifier, its category, and its type.
@@ -878,64 +880,63 @@ class BezeichnerMethode extends Bezeichner {
 /**
  * Token identifiers shared by the pseudocode scanner and parsers.
  */
-const ScannerToken: Record<string, number> = {}
-ScannerToken.eof = 0
-ScannerToken.illegal = 1
-ScannerToken.bezeichner = 2
-ScannerToken.zahl = 3
-ScannerToken.zeile = 4
-ScannerToken.programm_token = 10
-ScannerToken.endeprogramm_token = 11
-ScannerToken.var_token = 12
-ScannerToken.feld_token = 13
-ScannerToken.falls_token = 20
-ScannerToken.dann_token = 21
-ScannerToken.sonstfalls_token = 22
-ScannerToken.sonst_token = 23
-ScannerToken.endefalls_token = 24
-ScannerToken.wiederhole_token = 30
-ScannerToken.solange_token = 31
-ScannerToken.endewiederhole_token = 32
-ScannerToken.bis_token = 33
-ScannerToken.zähle_token = 35
-ScannerToken.von_token = 36
-ScannerToken.schritt_token = 37
-ScannerToken.endezähle_token = 38
-ScannerToken.für_token = 40
-ScannerToken.alle_token = 41
-ScannerToken.in_token = 42
-ScannerToken.endefür_token = 43
-ScannerToken.unterscheide_token = 45
-ScannerToken.fall_token = 46
-ScannerToken.endeunterscheide_token = 47
-ScannerToken.pfeil = 48
-
-ScannerToken.doppelpunkt = 50
-ScannerToken.punkt = 51
-ScannerToken.komma = 52
-ScannerToken.zuweisung = 53
-ScannerToken.plus = 54
-ScannerToken.minus = 55
-ScannerToken.mal = 56
-ScannerToken.geteilt = 57
-ScannerToken.rest = 58
-ScannerToken.gleich = 60
-ScannerToken.ungleich = 61
-ScannerToken.kleiner = 62
-ScannerToken.kleinergleich = 63
-ScannerToken.größer = 64
-ScannerToken.größergleich = 65
-ScannerToken.und = 66
-ScannerToken.oder = 67
-ScannerToken.nicht = 68
-ScannerToken.klammerauf = 70
-ScannerToken.klammerzu = 71
-ScannerToken.eckigeauf = 72
-ScannerToken.eckigezu = 73
-
-ScannerToken.methoden_token = 102
-ScannerToken.endemethoden_token = 103
-ScannerToken.return_token = 104
+const ScannerToken: Record<string, number> = {
+  eof: 0,
+  illegal: 1,
+  bezeichner: 2,
+  zahl: 3,
+  zeile: 4,
+  programm_token: 10,
+  endeprogramm_token: 11,
+  var_token: 12,
+  feld_token: 13,
+  falls_token: 20,
+  dann_token: 21,
+  sonstfalls_token: 22,
+  sonst_token: 23,
+  endefalls_token: 24,
+  wiederhole_token: 30,
+  solange_token: 31,
+  endewiederhole_token: 32,
+  bis_token: 33,
+  zähle_token: 35,
+  von_token: 36,
+  schritt_token: 37,
+  endezähle_token: 38,
+  für_token: 40,
+  alle_token: 41,
+  in_token: 42,
+  endefür_token: 43,
+  unterscheide_token: 45,
+  fall_token: 46,
+  endeunterscheide_token: 47,
+  pfeil: 48,
+  doppelpunkt: 50,
+  punkt: 51,
+  komma: 52,
+  zuweisung: 53,
+  plus: 54,
+  minus: 55,
+  mal: 56,
+  geteilt: 57,
+  rest: 58,
+  gleich: 60,
+  ungleich: 61,
+  kleiner: 62,
+  kleinergleich: 63,
+  größer: 64,
+  größergleich: 65,
+  und: 66,
+  oder: 67,
+  nicht: 68,
+  klammerauf: 70,
+  klammerzu: 71,
+  eckigeauf: 72,
+  eckigezu: 73,
+  methoden_token: 102,
+  endemethoden_token: 103,
+  return_token: 104
+}
 
 /**
  * Scans pseudocode text into language tokens and source positions.
