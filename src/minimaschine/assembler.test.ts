@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import { FehlerVerwaltung } from './fehler-verwaltung.js'
-import { Speicher } from './speicher.js'
+import { Memory } from './speicher.js'
 import { Parser, Scanner } from './assembler.js'
 
 function parse(source: string, erweitert = false) {
-  const speicher = new Speicher()
+  const speicher = new Memory()
   const fehler = new FehlerVerwaltung()
   new Parser(new Scanner(source), speicher, fehler, erweitert).Parse()
   return { speicher, fehler }
 }
 
-function words(speicher: Speicher, length: number): number[] {
+function words(speicher: Memory, length: number): number[] {
   return Array.from({ length }, (_, adresse) =>
-    speicher.WortMitVorzeichenGeben(adresse)
+    speicher.getSignedWord(adresse)
   )
 }
 

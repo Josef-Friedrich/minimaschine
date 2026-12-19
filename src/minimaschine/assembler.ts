@@ -6,7 +6,7 @@
 
 import { assemblerbefehle, CpuAdrArten, CpuBefehle } from './cpu-konstanten.js'
 import type { FehlerVerwaltung } from './fehler-verwaltung.js'
-import type { Speicher } from './speicher.js'
+import type { Memory } from './speicher.js'
 
 /**
  * Converts assembly source text into tokens and tracks source positions.
@@ -261,14 +261,14 @@ export class Parser {
   declare marken: Map<string, number>
   declare pc: number
   declare scanner: Scanner
-  declare speicher: Speicher
+  declare speicher: Memory
 
   /**
    * Creates an assembler parser with its scanner, memory, and error sink.
    */
   constructor(
     sc: Scanner,
-    sp: Speicher,
+    sp: Memory,
     f: FehlerVerwaltung,
     erweitert: boolean
   ) {
@@ -368,20 +368,20 @@ export class Parser {
               this.aktToken = this.scanner.NächstesToken()
             }
             if (this.aktToken == this.scanner.zahl) {
-              this.speicher.WortSetzen(this.pc, vz * this.scanner.ZahlGeben())
+              this.speicher.setWord(this.pc, vz * this.scanner.ZahlGeben())
               this.pc += 1
               this.aktToken = this.scanner.NächstesToken()
             } else if (this.aktToken == this.scanner.bezeichner && vz == 1) {
               name = this.scanner.BezeichnerGeben()
               if (this.marken.has(name)) {
-                this.speicher.WortSetzen(this.pc, this.marken.get(name)!)
+                this.speicher.setWord(this.pc, this.marken.get(name)!)
               } else {
                 this.fixierungen.set(this.pc, name)
               }
               this.pc += 1
               this.aktToken = this.scanner.NächstesToken()
             } else {
-              this.speicher.WortSetzen(this.pc, 0)
+              this.speicher.setWord(this.pc, 0)
               this.pc += 1
               this.fehler.FehlerEintragen(
                 'Zahl erwartet',
@@ -421,9 +421,9 @@ export class Parser {
                 )
               }
             }
-            this.speicher.WortSetzen(this.pc, adrmodus * 256 + opcode)
+            this.speicher.setWord(this.pc, adrmodus * 256 + opcode)
             this.pc += 1
-            this.speicher.WortSetzen(this.pc, adresse)
+            this.speicher.setWord(this.pc, adresse)
             this.pc += 1
           } else {
             this.adresse = 0
@@ -639,9 +639,9 @@ export class Parser {
                 )
               }
             }
-            this.speicher.WortSetzen(this.pc, adrmodus * 256 + opcode)
+            this.speicher.setWord(this.pc, adrmodus * 256 + opcode)
             this.pc += 1
-            this.speicher.WortSetzen(this.pc, this.adresse)
+            this.speicher.setWord(this.pc, this.adresse)
             this.pc += 1
           }
           switch (opcode) {
@@ -809,7 +809,7 @@ export class Parser {
     for (const pc of this.fixierungen.keys()) {
       const name = this.fixierungen.get(pc)!
       if (this.marken.has(name)) {
-        this.speicher.WortSetzen(pc, this.marken.get(name)!)
+        this.speicher.setWord(pc, this.marken.get(name)!)
       } else {
         this.fehler.FehlerEintragen(
           'Marke nicht definiert: ' + name,
@@ -821,13 +821,13 @@ export class Parser {
     if (this.fehler.FehlerAufgetreten()) {
       if (this.pc > 65536) {
         this.pc = 65534
-        this.speicher.WortSetzen(65534, -1)
-        this.speicher.WortSetzen(65535, -1)
+        this.speicher.setWord(65534, -1)
+        this.speicher.setWord(65535, -1)
       }
       for (let i = 0; i < this.pc; i++) {
-        this.speicher.WortSetzen(i, 0)
+        this.speicher.setWord(i, 0)
       }
     }
-    this.speicher.WortSetzen(0, this.speicher.WortOhneVorzeichenGeben(0))
+    this.speicher.setWord(0, this.speicher.getUnsignedWord(0))
   }
 }

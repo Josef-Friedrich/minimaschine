@@ -10,7 +10,7 @@ import {
   CpuBefehle,
   type AssemblerBefehle
 } from './cpu-konstanten.js'
-import type { Speicher, SpeicherBeobachter } from './speicher.js'
+import type { Memory, MemoryObserver } from './speicher.js'
 
 /**
  * Receives machine display updates and control-state notifications.
@@ -142,7 +142,7 @@ export abstract class Cpu {
   declare progmem: string[]
   declare schranke: number
   declare sp: Register
-  declare speicher: Speicher
+  declare speicher: Memory
   declare stackAdrAlt: number
   declare stackadr: string[]
   declare stackmem: string[]
@@ -152,7 +152,7 @@ export abstract class Cpu {
   /**
    * Creates a CPU attached to memory and initializes its architectural state.
    */
-  constructor(s: Speicher) {
+  constructor(s: Memory) {
     this.ltflag = false
     this.eqflag = false
     this.ovflag = false
@@ -331,7 +331,7 @@ export abstract class Cpu {
         this.progmem[i] =
           '0000' +
           this.speicher
-            .WortOhneVorzeichenGeben(this.progAdrAlt + i)
+            .getUnsignedWord(this.progAdrAlt + i)
             .toString(16)
         this.progmem[i] = this.progmem[i].substring(
           this.progmem[i].length - 4,
@@ -339,10 +339,10 @@ export abstract class Cpu {
         )
       } else if (this.unsignedAnzeige) {
         this.progmem[i] =
-          '' + this.speicher.WortOhneVorzeichenGeben(this.progAdrAlt + i)
+          '' + this.speicher.getUnsignedWord(this.progAdrAlt + i)
       } else {
         this.progmem[i] =
-          '' + this.speicher.WortMitVorzeichenGeben(this.progAdrAlt + i)
+          '' + this.speicher.getSignedWord(this.progAdrAlt + i)
       }
     }
     for (let i = 0; i < this.datamem.length; i++) {
@@ -355,7 +355,7 @@ export abstract class Cpu {
         this.datamem[i] =
           '0000' +
           this.speicher
-            .WortOhneVorzeichenGeben(this.dataAdrAlt + i)
+            .getUnsignedWord(this.dataAdrAlt + i)
             .toString(16)
         this.datamem[i] = this.datamem[i].substring(
           this.datamem[i].length - 4,
@@ -363,10 +363,10 @@ export abstract class Cpu {
         )
       } else if (this.unsignedAnzeige) {
         this.datamem[i] =
-          '' + this.speicher.WortOhneVorzeichenGeben(this.dataAdrAlt + i)
+          '' + this.speicher.getUnsignedWord(this.dataAdrAlt + i)
       } else {
         this.datamem[i] =
-          '' + this.speicher.WortMitVorzeichenGeben(this.dataAdrAlt + i)
+          '' + this.speicher.getSignedWord(this.dataAdrAlt + i)
       }
     }
     for (let i = 0; i < this.stackmem.length; i++) {
@@ -379,7 +379,7 @@ export abstract class Cpu {
         this.stackmem[i] =
           '0000' +
           this.speicher
-            .WortOhneVorzeichenGeben(this.stackAdrAlt + i)
+            .getUnsignedWord(this.stackAdrAlt + i)
             .toString(16)
         this.stackmem[i] = this.stackmem[i].substring(
           this.stackmem[i].length - 4,
@@ -387,10 +387,10 @@ export abstract class Cpu {
         )
       } else if (this.unsignedAnzeige) {
         this.stackmem[i] =
-          '' + this.speicher.WortOhneVorzeichenGeben(this.stackAdrAlt + i)
+          '' + this.speicher.getUnsignedWord(this.stackAdrAlt + i)
       } else {
         this.stackmem[i] =
-          '' + this.speicher.WortMitVorzeichenGeben(this.stackAdrAlt + i)
+          '' + this.speicher.getSignedWord(this.stackAdrAlt + i)
       }
     }
     let op = this.mnemos.MnemonicGeben(this.befehlscode)
@@ -618,21 +618,21 @@ export abstract class Cpu {
     this.steuerbusAnzeige = 'lesen'
     switch (adressmodus) {
       case CpuAdrArten.absadr:
-        return this.speicher.WortMitVorzeichenGeben(adresse)
+        return this.speicher.getSignedWord(adresse)
       case CpuAdrArten.immedadr:
         this.steuerbusAnzeige = ''
         return adresse
       case CpuAdrArten.indadr:
-        return this.speicher.WortMitVorzeichenGeben(
-          this.speicher.WortOhneVorzeichenGeben(adresse)
+        return this.speicher.getSignedWord(
+          this.speicher.getUnsignedWord(adresse)
         )
       case CpuAdrArten.offsetadr:
-        return this.speicher.WortMitVorzeichenGeben(
+        return this.speicher.getSignedWord(
           adresse + this.sp.WertGeben()
         )
       case CpuAdrArten.offsetindadr:
-        return this.speicher.WortMitVorzeichenGeben(
-          this.speicher.WortOhneVorzeichenGeben(adresse + this.sp.WertGeben())
+        return this.speicher.getSignedWord(
+          this.speicher.getUnsignedWord(adresse + this.sp.WertGeben())
         )
       case CpuAdrArten.offsetimmedadr:
         return adresse + this.sp.WertGeben()
@@ -746,8 +746,8 @@ export abstract class Cpu {
   /**
    * Registers an observer with the memory used by this CPU.
    */
-  SpeicherbeobachterSetzen(beobachter: SpeicherBeobachter): void {
-    this.speicher.Registrieren(beobachter)
+  SpeicherbeobachterSetzen(beobachter: MemoryObserver): void {
+    this.speicher.registerObserver(beobachter)
   }
 
   /**
@@ -782,7 +782,7 @@ export class CpuDetail extends Cpu {
   /**
    * Creates a detailed CPU attached to the supplied memory.
    */
-  constructor(s: Speicher) {
+  constructor(s: Memory) {
     super(s)
     this.op1 = 0
     this.op2 = 0
@@ -856,7 +856,7 @@ export class CpuDetail extends Cpu {
       case MikroSchritte.fetch_opcode:
         this.steuerbusAnzeige = 'lesen'
         this.pcAlt = this.pc.WertGeben()
-        this.op = this.speicher.WortOhneVorzeichenGeben(this.pcAlt)
+        this.op = this.speicher.getUnsignedWord(this.pcAlt)
         this.pc.Inkrementieren(1)
         this.adressmodus = Math.trunc(this.op / 256)
         this.befehlscode = this.op % 256
@@ -879,7 +879,7 @@ export class CpuDetail extends Cpu {
       case MikroSchritte.fetch_adressteil:
         this.steuerbusAnzeige = 'lesen'
         this.pcAlt = this.pc.WertGeben()
-        this.adresse = this.speicher.WortMitVorzeichenGeben(this.pcAlt)
+        this.adresse = this.speicher.getSignedWord(this.pcAlt)
         this.pc.Inkrementieren(1)
         if (
           this.adressmodus == CpuAdrArten.offsetadr ||
@@ -950,7 +950,7 @@ export class CpuDetail extends Cpu {
         this.steuerbusAnzeige = 'lesen'
         this.mikroStatus = MikroSchritte.decode
         const adralt = this.adresse
-        this.adresse = this.speicher.WortMitVorzeichenGeben(this.adresse)
+        this.adresse = this.speicher.getSignedWord(this.adresse)
         this.Melden(
           '' + this.adresse,
           '' + adralt,
@@ -997,7 +997,7 @@ export class CpuDetail extends Cpu {
         break
       case CpuBefehle.reset:
         this.ZurückSetzen()
-        this.speicher.SpeicherLöschen()
+        this.speicher.clearMemory()
         this.mikroStatus = MikroSchritte.komplett
         this.Melden('', '', '', '', '', true, -1, -1, -1, 'exec_1', '')
         break
@@ -1143,7 +1143,7 @@ export class CpuDetail extends Cpu {
         break
       case CpuBefehle.store:
         this.steuerbusAnzeige = 'schreiben'
-        this.speicher.WortSetzen(this.adresse, this.a.WertGeben())
+        this.speicher.setWord(this.adresse, this.a.WertGeben())
         this.mikroStatus = MikroSchritte.komplett
         this.Melden(
           '' + this.a.WertGeben(),
@@ -1431,7 +1431,7 @@ export class CpuDetail extends Cpu {
             case CpuBefehle.pop:
               this.mikroStatus = MikroSchritte.execute_2
               this.a.WertSetzen(
-                this.speicher.WortMitVorzeichenGeben(this.sp.WertGeben())
+                this.speicher.getSignedWord(this.sp.WertGeben())
               )
               this.ovflag = false
               this.crflag = false
@@ -1509,7 +1509,7 @@ export class CpuDetail extends Cpu {
             case CpuBefehle.rts:
               this.steuerbusAnzeige = 'lesen'
               this.mikroStatus = MikroSchritte.execute_2
-              this.res = this.speicher.WortMitVorzeichenGeben(
+              this.res = this.speicher.getSignedWord(
                 this.sp.WertGeben()
               )
               this.pc.WertSetzen(this.res)
@@ -2031,7 +2031,7 @@ export class CpuDetail extends Cpu {
           'exec_2',
           ''
         )
-        this.speicher.WortSetzen(this.res, this.a.WertGeben())
+        this.speicher.setWord(this.res, this.a.WertGeben())
         break
       case CpuBefehle.pop:
       case CpuBefehle.rts:
@@ -2058,7 +2058,7 @@ export class CpuDetail extends Cpu {
       case CpuBefehle.jsr:
         this.mikroStatus = MikroSchritte.komplett
         this.steuerbusAnzeige = 'schreiben'
-        this.speicher.WortSetzen(this.sp.WertGeben(), this.pc.WertGeben())
+        this.speicher.setWord(this.sp.WertGeben(), this.pc.WertGeben())
         this.res =
           this.pc.WertGeben() < 0
             ? this.pc.WertGeben() + 65536
@@ -2104,7 +2104,7 @@ export class CpuEinfach extends Cpu {
   /**
    * Creates a simple CPU attached to the supplied memory.
    */
-  constructor(s: Speicher) {
+  constructor(s: Memory) {
     super(s)
   }
 
@@ -2114,14 +2114,14 @@ export class CpuEinfach extends Cpu {
   Schritt(): void {
     let op1, op2, res
     let ende = false
-    this.befehlscode = this.speicher.WortOhneVorzeichenGeben(
+    this.befehlscode = this.speicher.getUnsignedWord(
       this.pc.WertGeben()
     )
     this.pc.Inkrementieren(1)
     this.adressmodus = Math.trunc(this.befehlscode / 256)
     this.befehlscode = this.befehlscode % 256
     this.adressmodusStart = this.adressmodus
-    this.adresse = this.speicher.WortMitVorzeichenGeben(this.pc.WertGeben())
+    this.adresse = this.speicher.getSignedWord(this.pc.WertGeben())
     this.OpcodeTesten()
     this.pc.Inkrementieren(1)
     switch (this.befehlscode) {
@@ -2131,7 +2131,7 @@ export class CpuEinfach extends Cpu {
         break
       case CpuBefehle.reset:
         this.ZurückSetzen()
-        this.speicher.SpeicherLöschen()
+        this.speicher.clearMemory()
         break
       case CpuBefehle.not:
         op1 = this.a.WertGeben()
@@ -2383,21 +2383,21 @@ export class CpuEinfach extends Cpu {
         break
       case CpuBefehle.store:
         if (this.adressmodus == CpuAdrArten.indadr) {
-          this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+          this.adresse = this.speicher.getUnsignedWord(this.adresse)
         } else if (this.adressmodus == CpuAdrArten.offsetadr) {
           this.adresse = this.adresse + this.sp.WertGeben()
         } else if (this.adressmodus == CpuAdrArten.offsetindadr) {
-          this.adresse = this.speicher.WortOhneVorzeichenGeben(
+          this.adresse = this.speicher.getUnsignedWord(
             this.adresse + this.sp.WertGeben()
           )
         }
-        this.speicher.WortSetzen(this.adresse, this.a.WertGeben())
+        this.speicher.setWord(this.adresse, this.a.WertGeben())
         break
       case CpuBefehle.jgt:
         if (!this.eqflag && this.ltflag == this.ovflag) {
           if (this.adressmodus == CpuAdrArten.indadr) //V3.2
           {
-            this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+            this.adresse = this.speicher.getUnsignedWord(this.adresse)
           }
           this.pc.WertSetzen(this.adresse)
         }
@@ -2406,7 +2406,7 @@ export class CpuEinfach extends Cpu {
         if (this.ltflag == this.ovflag) {
           if (this.adressmodus == CpuAdrArten.indadr) //V3.2
           {
-            this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+            this.adresse = this.speicher.getUnsignedWord(this.adresse)
           }
           this.pc.WertSetzen(this.adresse)
         }
@@ -2415,7 +2415,7 @@ export class CpuEinfach extends Cpu {
         if (this.ltflag != this.ovflag) {
           if (this.adressmodus == CpuAdrArten.indadr) //V3.2
           {
-            this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+            this.adresse = this.speicher.getUnsignedWord(this.adresse)
           }
           this.pc.WertSetzen(this.adresse)
         }
@@ -2424,7 +2424,7 @@ export class CpuEinfach extends Cpu {
         if (this.ltflag != this.ovflag || this.eqflag) {
           if (this.adressmodus == CpuAdrArten.indadr) //V3.2
           {
-            this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+            this.adresse = this.speicher.getUnsignedWord(this.adresse)
           }
           this.pc.WertSetzen(this.adresse)
         }
@@ -2433,7 +2433,7 @@ export class CpuEinfach extends Cpu {
         if (this.eqflag) {
           if (this.adressmodus == CpuAdrArten.indadr) //V3.2
           {
-            this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+            this.adresse = this.speicher.getUnsignedWord(this.adresse)
           }
           this.pc.WertSetzen(this.adresse)
         }
@@ -2442,7 +2442,7 @@ export class CpuEinfach extends Cpu {
         if (!this.eqflag) {
           if (this.adressmodus == CpuAdrArten.indadr) //V3.2
           {
-            this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+            this.adresse = this.speicher.getUnsignedWord(this.adresse)
           }
           this.pc.WertSetzen(this.adresse)
         }
@@ -2451,7 +2451,7 @@ export class CpuEinfach extends Cpu {
         if (this.ovflag) {
           if (this.adressmodus == CpuAdrArten.indadr) //V3.2
           {
-            this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+            this.adresse = this.speicher.getUnsignedWord(this.adresse)
           }
           this.pc.WertSetzen(this.adresse)
         }
@@ -2460,7 +2460,7 @@ export class CpuEinfach extends Cpu {
         if (this.crflag) {
           if (this.adressmodus == CpuAdrArten.indadr) //V3.2
           {
-            this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+            this.adresse = this.speicher.getUnsignedWord(this.adresse)
           }
           this.pc.WertSetzen(this.adresse)
         }
@@ -2468,7 +2468,7 @@ export class CpuEinfach extends Cpu {
       case CpuBefehle.jmp:
         if (this.adressmodus == CpuAdrArten.indadr) //V3.2
         {
-          this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+          this.adresse = this.speicher.getUnsignedWord(this.adresse)
         }
         this.pc.WertSetzen(this.adresse)
         break
@@ -2476,7 +2476,7 @@ export class CpuEinfach extends Cpu {
         if (!this.eqflag && !this.crflag) {
           if (this.adressmodus == CpuAdrArten.indadr) //V3.2
           {
-            this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+            this.adresse = this.speicher.getUnsignedWord(this.adresse)
           }
           this.pc.WertSetzen(this.adresse)
         }
@@ -2485,7 +2485,7 @@ export class CpuEinfach extends Cpu {
         if (!this.crflag) {
           if (this.adressmodus == CpuAdrArten.indadr) //V3.2
           {
-            this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+            this.adresse = this.speicher.getUnsignedWord(this.adresse)
           }
           this.pc.WertSetzen(this.adresse)
         }
@@ -2494,7 +2494,7 @@ export class CpuEinfach extends Cpu {
         if (this.crflag) {
           if (this.adressmodus == CpuAdrArten.indadr) //V3.2
           {
-            this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+            this.adresse = this.speicher.getUnsignedWord(this.adresse)
           }
           this.pc.WertSetzen(this.adresse)
         }
@@ -2503,7 +2503,7 @@ export class CpuEinfach extends Cpu {
         if (this.crflag || this.eqflag) {
           if (this.adressmodus == CpuAdrArten.indadr) //V3.2
           {
-            this.adresse = this.speicher.WortOhneVorzeichenGeben(this.adresse)
+            this.adresse = this.speicher.getUnsignedWord(this.adresse)
           }
           this.pc.WertSetzen(this.adresse)
         }
@@ -2513,11 +2513,11 @@ export class CpuEinfach extends Cpu {
           switch (this.befehlscode) {
             case CpuBefehle.push:
               this.sp.Dekrementieren(1)
-              this.speicher.WortSetzen(this.sp.WertGeben(), this.a.WertGeben())
+              this.speicher.setWord(this.sp.WertGeben(), this.a.WertGeben())
               break
             case CpuBefehle.pop:
               this.a.WertSetzen(
-                this.speicher.WortMitVorzeichenGeben(this.sp.WertGeben())
+                this.speicher.getSignedWord(this.sp.WertGeben())
               )
               this.sp.Inkrementieren(1)
               this.ovflag = false
@@ -2534,19 +2534,19 @@ export class CpuEinfach extends Cpu {
               break
             case CpuBefehle.rts:
               this.pc.WertSetzen(
-                this.speicher.WortMitVorzeichenGeben(this.sp.WertGeben())
+                this.speicher.getSignedWord(this.sp.WertGeben())
               )
               this.sp.Inkrementieren(1)
               break
             case CpuBefehle.jsr:
               if (this.adressmodus == CpuAdrArten.indadr) //V3.2
               {
-                this.adresse = this.speicher.WortOhneVorzeichenGeben(
+                this.adresse = this.speicher.getUnsignedWord(
                   this.adresse
                 )
               }
               this.sp.Dekrementieren(1)
-              this.speicher.WortSetzen(this.sp.WertGeben(), this.pc.WertGeben())
+              this.speicher.setWord(this.sp.WertGeben(), this.pc.WertGeben())
               this.pc.WertSetzen(this.adresse)
               break
             default:

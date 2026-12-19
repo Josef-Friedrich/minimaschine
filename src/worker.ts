@@ -9,7 +9,7 @@ import {
 import { assemblerbefehle } from './minimaschine/cpu-konstanten.js'
 import { FehlerVerwaltung } from './minimaschine/fehler-verwaltung.js'
 import { ParserEinfach, ParserErweitert } from './minimaschine/pseudocode.js'
-import { derSpeicher } from './minimaschine/speicher.js'
+import { sharedMemory } from './minimaschine/speicher.js'
 
 /**
  * Discriminated requests accepted by the machine worker.
@@ -61,7 +61,7 @@ type WorkerResult = {
 /**
  * Shared machine state and the two CPU implementations used by this worker.
  */
-const memory = derSpeicher
+const memory = sharedMemory
 const detail = new CpuDetail(memory)
 const simple = new CpuEinfach(memory)
 let cpu: CpuDetail | CpuEinfach = detail
@@ -126,7 +126,7 @@ function assemble(
   generated: boolean = false
 ): MachineError | undefined {
   if (clear) {
-    memory.SpeicherLöschen()
+    memory.clearMemory()
   }
   const errors = new FehlerVerwaltung()
   new Parser(new Scanner(sourceText), memory, errors, extended).Parse()
@@ -172,7 +172,7 @@ function state(): MachineState {
     opcodes.push(assemblerbefehle.MnemonicGeben(i))
   }
   return {
-    memory: memory.speicher.slice(),
+    memory: memory.memory.slice(),
     display,
     enabled,
     detailed,
@@ -293,7 +293,7 @@ function handle(message: WorkerRequest): WorkerResult {
       ) {
         throw new Error('Wert muss zwischen -32768 und 65535 liegen')
       }
-      memory.WortSetzen(message.address, message.value)
+      memory.setWord(message.address, message.value)
       cpu.AnzeigeWiederholen()
       break
     default:

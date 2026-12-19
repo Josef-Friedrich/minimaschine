@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 import { CpuAdrArten, CpuBefehle } from './cpu-konstanten.js'
 import { Cpu, CpuDetail, CpuEinfach, MikroSchritte } from './cpus.js'
-import { Speicher } from './speicher.js'
+import { Memory } from './speicher.js'
 
-type CpuConstructor = new (speicher: Speicher) => Cpu
+type CpuConstructor = new (speicher: Memory) => Cpu
 
 const cpuImplementierungen: [string, CpuConstructor][] = [
   ['CpuEinfach', CpuEinfach],
@@ -11,18 +11,18 @@ const cpuImplementierungen: [string, CpuConstructor][] = [
 ]
 
 function BefehlSetzen(
-  speicher: Speicher,
+  speicher: Memory,
   adresse: number,
   befehl: number,
   operand = 0
 ): void {
-  speicher.WortSetzen(adresse, befehl)
-  speicher.WortSetzen(adresse + 1, operand)
+  speicher.setWord(adresse, befehl)
+  speicher.setWord(adresse + 1, operand)
 }
 
 describe('Cpu gemeinsame Funktionen', (): void => {
   it('konvertiert Werte für Hex-, Vorzeichenlos- und Vorzeichenanzeigen', (): void => {
-    const cpu = new CpuEinfach(new Speicher())
+    const cpu = new CpuEinfach(new Memory())
 
     expect(cpu.HexaString(-1)).toBe('ffff')
     expect(cpu.HexaString(16)).toBe('0010')
@@ -32,13 +32,13 @@ describe('Cpu gemeinsame Funktionen', (): void => {
   })
 
   it('wertet direkte, unmittelbare, indirekte und Stack-Adressierungen aus', (): void => {
-    const speicher = new Speicher()
+    const speicher = new Memory()
     const cpu = new CpuEinfach(speicher)
     cpu.sp.WertSetzen(100)
-    speicher.WortSetzen(10, 20)
-    speicher.WortSetzen(20, 37)
-    speicher.WortSetzen(105, 200)
-    speicher.WortSetzen(200, 41)
+    speicher.setWord(10, 20)
+    speicher.setWord(20, 37)
+    speicher.setWord(105, 200)
+    speicher.setWord(200, 41)
 
     expect(cpu.OperandenwertGeben(10, CpuAdrArten.absadr)).toBe(20)
     expect(cpu.OperandenwertGeben(10, CpuAdrArten.immedadr)).toBe(10)
@@ -49,14 +49,14 @@ describe('Cpu gemeinsame Funktionen', (): void => {
   })
 
   it('aktualisiert die Anzeige bei Formatwechsel und setzt den CPU-Zustand zurück', (): void => {
-    const speicher = new Speicher()
+    const speicher = new Memory()
     const cpu = new CpuEinfach(speicher)
     const beobachter = {
       Befehlsmeldung: vi.fn(),
       KnöpfeAktivieren: vi.fn(),
       Fehlermeldung: vi.fn()
     }
-    speicher.WortSetzen(0, -1)
+    speicher.setWord(0, -1)
     cpu.Registrieren(beobachter)
 
     cpu.HexaSetzen(true)
@@ -84,14 +84,14 @@ describe('Cpu gemeinsame Funktionen', (): void => {
     expect(cpu.pc.WertGeben()).toBe(0)
     expect(cpu.sp.WertGeben()).toBe(-2)
     expect(cpu.eqflag).toBe(false)
-    expect(speicher.WortMitVorzeichenGeben(0)).toBe(-1)
+    expect(speicher.getSignedWord(0)).toBe(-1)
     expect(beobachter.KnöpfeAktivieren).toHaveBeenLastCalledWith(true)
   })
 })
 
 describe.each(cpuImplementierungen)('%s', (_name, CpuTyp): void => {
   it('führt unmittelbares Laden, Addition und direktes Speichern aus', (): void => {
-    const speicher = new Speicher()
+    const speicher = new Memory()
     const cpu = new CpuTyp(speicher)
     BefehlSetzen(speicher, 0, CpuBefehle.load + CpuAdrArten.immedadr * 256, 7)
     BefehlSetzen(speicher, 2, CpuBefehle.add + CpuAdrArten.immedadr * 256, 5)
@@ -106,12 +106,12 @@ describe.each(cpuImplementierungen)('%s', (_name, CpuTyp): void => {
     expect(cpu.pc.WertGeben()).toBe(4)
 
     cpu.Schritt()
-    expect(speicher.WortMitVorzeichenGeben(20)).toBe(12)
+    expect(speicher.getSignedWord(20)).toBe(12)
     expect(cpu.pc.WertGeben()).toBe(6)
   })
 
   it('setzt Überlauf- und Vergleichsflags bei Addition und Vergleich', (): void => {
-    const speicher = new Speicher()
+    const speicher = new Memory()
     const cpu = new CpuTyp(speicher)
     BefehlSetzen(speicher, 0, CpuBefehle.add + CpuAdrArten.immedadr * 256, 1)
     BefehlSetzen(
@@ -135,7 +135,7 @@ describe.each(cpuImplementierungen)('%s', (_name, CpuTyp): void => {
   })
 
   it('führt einen unbedingten Sprung auf die angegebene Adresse aus', (): void => {
-    const speicher = new Speicher()
+    const speicher = new Memory()
     const cpu = new CpuTyp(speicher)
     BefehlSetzen(speicher, 0, CpuBefehle.jmp + CpuAdrArten.absadr * 256, 8)
 
@@ -147,7 +147,7 @@ describe.each(cpuImplementierungen)('%s', (_name, CpuTyp): void => {
 
 describe('CpuDetail Mikroschritte', (): void => {
   it('führt den Abruf, Decode und die Ausführung einzeln aus', (): void => {
-    const speicher = new Speicher()
+    const speicher = new Memory()
     const cpu = new CpuDetail(speicher)
     BefehlSetzen(speicher, 0, CpuBefehle.load + CpuAdrArten.immedadr * 256, 9)
 
