@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { CpuAdrArten, CpuBefehle } from './cpu-konstanten.js'
-import { Cpu, DetailedCpu, SimpleCpu, MicroSteps } from './cpus.js'
+import { Cpu, DetailedCpu, SimpleCpu, microSteps } from './cpus.js'
 import { Memory } from './memory.js'
 
 type CpuConstructor = new (memory: Memory) => Cpu
@@ -153,18 +153,18 @@ describe('CPU detail microsteps', (): void => {
     writeInstruction(memory, 0, CpuBefehle.load + CpuAdrArten.immedadr * 256, 9)
 
     cpu.executeMicroStep()
-    expect(cpu.microStepState).toBe(MicroSteps.fetchOperand)
+    expect(cpu.microStepState).toBe(microSteps.fetchOperand)
     expect(cpu.pc.getValue()).toBe(1)
 
     cpu.executeMicroStep()
-    expect(cpu.microStepState).toBe(MicroSteps.decode)
+    expect(cpu.microStepState).toBe(microSteps.decode)
     cpu.executeMicroStep()
-    expect(cpu.microStepState).toBe(MicroSteps.executeFirst)
+    expect(cpu.microStepState).toBe(microSteps.executeFirst)
     cpu.executeMicroStep()
     expect(cpu.a.getValue()).toBe(9)
-    expect(cpu.microStepState).toBe(MicroSteps.complete)
+    expect(cpu.microStepState).toBe(microSteps.complete)
 
     cpu.executeMicroStep()
-    expect(cpu.microStepState).toBe(MicroSteps.fetchOpcode)
+    expect(cpu.microStepState).toBe(microSteps.fetchOpcode)
   })
 })

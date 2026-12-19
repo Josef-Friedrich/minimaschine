@@ -2,7 +2,7 @@ import { parentPort } from 'node:worker_threads'
 
 import { Parser, Scanner } from './minimaschine/assembler.js'
 import { assemblerbefehle } from './minimaschine/cpu-konstanten.js'
-import { Cpu, DetailedCpu, SimpleCpu, MicroSteps } from './minimaschine/cpus.js'
+import { Cpu, DetailedCpu, SimpleCpu, microSteps } from './minimaschine/cpus.js'
 import { FehlerVerwaltung } from './minimaschine/fehler-verwaltung.js'
 import { sharedMemory } from './minimaschine/memory.js'
 import { ParserEinfach, ParserErweitert } from './minimaschine/pseudocode.js'
@@ -221,7 +221,7 @@ function handle(message: WorkerRequest): WorkerResult {
         const next = message.value ? detail : simple
         if (
           cpu instanceof DetailedCpu &&
-          cpu.microStepState === MicroSteps.fetchOpcode
+          cpu.microStepState === microSteps.fetchOpcode
         ) {
           Cpu.prototype.copyStateTo.call(cpu, next)
         } else {

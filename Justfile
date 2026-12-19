@@ -7,6 +7,9 @@ format:
 test:
     npm run test
 
+test_unit:
+    npm run test:unit
+
 build:
     npm run build
 
