@@ -12,25 +12,25 @@ import type { Memory } from './memory.js'
  * Converts assembly source text into tokens and tracks source positions.
  */
 export class Scanner {
-  declare at: number
-  declare bezeichner: number
-  declare ch: string
-  declare doppelpunkt: number
   declare eof: number
   declare illegal: number
+  declare bezeichner: number
+  declare zahl: number
+  declare doppelpunkt: number
+  declare trennung: number
+  declare plus: number
+  declare minus: number
+  declare raute: number
   declare klammerauf: number
   declare klammerzu: number
-  declare minus: number
-  declare name: string
-  declare plus: number
+  declare at: number
+  declare quelle: string
   declare pos: number
   declare posStart: number
-  declare quelle: string
-  declare raute: number
-  declare trennung: number
-  declare zahl: number
-  declare zahlenwert: number
   declare zeile: number
+  declare ch: string
+  declare zahlenwert: number
+  declare name: string
 
   /**
    * Initializes a scanner for the provided source text.
@@ -253,15 +253,15 @@ export class Scanner {
  * Parses assembler statements and writes their machine code to memory.
  */
 export class Parser {
-  declare adresse: number
-  declare aktToken: number
-  declare erweitert: boolean
-  declare fehler: FehlerVerwaltung
-  declare fixierungen: Map<number, string>
-  declare marken: Map<string, number>
-  declare pc: number
   declare scanner: Scanner
   declare speicher: Memory
+  declare fehler: FehlerVerwaltung
+  declare erweitert: boolean
+  declare pc: number
+  declare marken: Map<string, number>
+  declare fixierungen: Map<number, string>
+  declare aktToken: number
+  declare adresse: number
 
   /**
    * Creates an assembler parser with its scanner, memory, and error sink.

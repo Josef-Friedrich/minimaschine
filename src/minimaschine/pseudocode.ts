@@ -10,9 +10,9 @@ import type { FehlerVerwaltung } from './fehler-verwaltung.js'
  * Accumulates labels, instructions, and operands before assembly output.
  */
 class Codeablage {
-  declare adressteile: string[]
-  declare befehle: string[]
   declare marken: string[]
+  declare befehle: string[]
+  declare adressteile: string[]
   declare markennummer: number
   /**
    * Initializes empty instruction, operand, and label lists.
@@ -138,8 +138,8 @@ class Codeablage {
  * Tracks stack offsets and local-variable storage while generating code.
  */
 class StackVerwaltung {
-  declare lokaleLänge: number
   declare offset: number
+  declare lokaleLänge: number
   /**
    * Starts with no allocated stack storage.
    */
@@ -492,8 +492,8 @@ class AttributKonstante extends Attribut {
  * Represents a named variable used by generated load and operation commands.
  */
 class AttributVariable extends Attribut {
-  declare name: string
   declare t: any
+  declare name: string
   /**
    * Creates a descriptor for a named variable.
    */
@@ -532,10 +532,10 @@ class AttributVariable extends Attribut {
  * Represents a parameter or local variable stored relative to the stack.
  */
 class AttributStack extends Attribut {
-  declare indirekt: boolean
-  declare offset: number
-  declare stack: any
   declare t: any
+  declare offset: number
+  declare indirekt: boolean
+  declare stack: any
   /**
    * Creates a descriptor for a stack-relative value or address.
    */
@@ -594,10 +594,10 @@ class AttributStack extends Attribut {
  * Represents a boolean expression using unresolved true and false branches.
  */
 class AttributBedingung extends Attribut {
-  declare codeindex: any
-  declare falsch: any
   declare t: any
   declare wahr: any
+  declare falsch: any
+  declare codeindex: any
 
   /**
    * Creates a condition descriptor with its initial unresolved branch.
@@ -733,8 +733,8 @@ Bezeichnerart.methode = 3
  * Stores a declared source identifier, its category, and its type.
  */
 class Bezeichner {
-  declare art: number
   declare name: string
+  declare art: number
   declare typ: TypFeld | TypGanzzahl | TypWahrheitswert
   /**
    * Creates an identifier with its category and declared type.
@@ -824,10 +824,10 @@ class BezeichnerFrame extends Bezeichner {
  * Stores a method's frame size, parameters, locals, and statements.
  */
 class BezeichnerMethode extends Bezeichner {
-  declare anweisungen: any
-  declare bezeichner: any
   declare länge: number
+  declare bezeichner: any
   declare parameterliste: BezeichnerFrame[]
+  declare anweisungen: any
   /**
    * Stores the parsed signature, frame size, locals, and method body.
    */
@@ -941,13 +941,13 @@ ScannerToken.return_token = 104
  * Scans pseudocode text into language tokens and source positions.
  */
 class ScannerPeudo {
-  declare ch: any
-  declare erweitert: any
-  declare name: string
-  declare pos: number
   declare quelle: any
-  declare zahlenwert: number
+  declare pos: number
   declare zeilenNummer: number
+  declare erweitert: any
+  declare ch: any
+  declare zahlenwert: number
+  declare name: string
   /**
    * Initializes scanning for source text in the selected language mode.
    */
@@ -1241,12 +1241,12 @@ const tokenListe = new TextToken()
  * Shared scanner state and recovery helpers for pseudocode parsers.
  */
 class ParserPseudo {
-  declare aktToken: any
   declare ausgabe: Codeablage
-  declare bezeichner: Map<string, Bezeichner | BezeichnerKonstante>
-  declare fehler: any
-  declare programmname: string
   declare scanner: ScannerPeudo
+  declare fehler: any
+  declare aktToken: any
+  declare programmname: string
+  declare bezeichner: Map<string, Bezeichner | BezeichnerKonstante>
   /**
    * Initializes shared parser state, built-in types, and boolean constants.
    */
@@ -1313,18 +1313,18 @@ class ParserPseudo {
  * Parses the simple pseudocode language and emits assembler instructions.
  */
 export class ParserEinfach extends ParserPseudo {
+  declare ausgabe: any
+  declare scanner: any
+  declare fehler: any
+  declare aktToken: any
+  declare programmname: any
+  declare bezeichner: any
+  declare akthilfsplatz: number
+  declare maxhilfsplatz: number
+  declare hilfsbezeichner: Set<string>
+  declare hilfsStack: any
   declare BlockendeTesten: any
   declare SkipBisZeile: any
-  declare aktToken: any
-  declare akthilfsplatz: number
-  declare ausgabe: any
-  declare bezeichner: any
-  declare fehler: any
-  declare hilfsStack: any
-  declare hilfsbezeichner: Set<string>
-  declare maxhilfsplatz: number
-  declare programmname: any
-  declare scanner: any
   /**
    * Creates a parser for the simple pseudocode syntax.
    */
@@ -3153,8 +3153,8 @@ class AufrufAusdruck extends Ausdruck {
  * Represents a variable or array-element reference in an expression.
  */
 class BezeichnerAusdruck extends Ausdruck {
-  declare bezeichner: any
   declare dateiPosition: any
+  declare bezeichner: any
   declare index: any
   declare istZiel: boolean
   /**
@@ -3305,8 +3305,8 @@ class BezeichnerAusdruck extends Ausdruck {
  */
 class BinaerAusdruck extends Ausdruck {
   declare dateiPosition: any
-  declare linkerOperand: any
   declare operator: number
+  declare linkerOperand: any
   declare rechterOperand: any
   /**
    * Creates a binary expression from its operator and two operands.
@@ -3580,8 +3580,8 @@ class KonstantenAusdruck extends Ausdruck {
  */
 class UnaerAusdruck extends Ausdruck {
   declare dateiPosition: any
-  declare operand: any
   declare operator: number
+  declare operand: any
   /**
    * Creates a unary expression from its operator and operand.
    */
@@ -3680,12 +3680,12 @@ class Anweisung {
  * Represents a conditional statement with alternative branches.
  */
 class BedingteAnweisung extends Anweisung {
-  declare anweisungenFalls: any
-  declare anweisungenSonst: any
-  declare anweisungenSonstFalls: any
-  declare bedingungFalls: any
-  declare bedingungenSonstFalls: any
   declare dateiPosition: any
+  declare bedingungFalls: any
+  declare anweisungenFalls: any
+  declare bedingungenSonstFalls: any
+  declare anweisungenSonstFalls: any
+  declare anweisungenSonst: any
   /**
    * Stores the condition and statement lists for all conditional branches.
    */
@@ -3783,11 +3783,11 @@ class BedingteAnweisung extends Anweisung {
  * Represents a multi-branch selection statement.
  */
 class MehrfachAuswahl extends Anweisung {
+  declare dateiPosition: any
+  declare selektor: any
+  declare label: number[][]
   declare anweisungen: any
   declare anweisungenSonst: any
-  declare dateiPosition: any
-  declare label: number[][]
-  declare selektor: any
   /**
    * Stores the selector, case labels, and statement lists for a selection.
    */
@@ -4146,10 +4146,10 @@ class RueckkehrAnweisung extends Anweisung {
  * Represents an iteration over every element in an array.
  */
 class WiederholungAlle extends Anweisung {
-  declare anweisungen: any
   declare dateiPosition: any
-  declare werte: any
   declare werteName: any
+  declare werte: any
+  declare anweisungen: any
   /**
    * Creates a loop that iterates over a named array.
    */
@@ -4243,9 +4243,9 @@ class WiederholungAlle extends Anweisung {
  * Represents a loop that checks its condition before each iteration.
  */
 class WiederholungEingang extends Anweisung {
-  declare anweisungen: any
-  declare bedingung: any
   declare dateiPosition: any
+  declare bedingung: any
+  declare anweisungen: any
   /**
    * Creates a condition-first loop with its body.
    */
@@ -4299,8 +4299,8 @@ class WiederholungEingang extends Anweisung {
  * Represents a loop that checks its condition after each iteration.
  */
 class WiederholungEnde extends Anweisung {
-  declare anweisungen: any
   declare bedingung: any
+  declare anweisungen: any
   /**
    * Creates a condition-last loop with its body.
    */
@@ -4356,12 +4356,12 @@ class WiederholungEnde extends Anweisung {
  * Represents a counted loop with an initialization, bound, and step.
  */
 class WiederholungZaehler extends Anweisung {
-  declare anweisungen: any
   declare dateiPosition: any
+  declare zählerName: any
+  declare startWert: any
   declare endWert: any
   declare schrittweite: any
-  declare startWert: any
-  declare zählerName: any
+  declare anweisungen: any
   /**
    * Creates a counted loop with bounds, step, and body.
    */
@@ -4460,8 +4460,8 @@ class WiederholungZaehler extends Anweisung {
  */
 class Zuweisung extends Anweisung {
   declare dateiPosition: any
-  declare rechts: any
   declare ziel: BezeichnerAusdruck
+  declare rechts: any
   /**
    * Creates an assignment node from its target and value expressions.
    */
@@ -4583,18 +4583,18 @@ class Zuweisung extends Anweisung {
  * Parses and compiles the extended pseudocode language in two passes.
  */
 export class ParserErweitert extends ParserPseudo {
-  declare BlockendeTesten: any
-  declare SkipBisZeile: any
-  declare aktTiefe: number
-  declare aktToken: any
-  declare anweisungenRumpf: any
   declare ausgabe: any
-  declare bezeichner: any
+  declare scanner: any
   declare fehler: any
+  declare aktToken: any
+  declare programmname: any
+  declare bezeichner: any
+  declare aktTiefe: number
   declare maxTiefe: number
   declare maxTiefeProgramm: number
-  declare programmname: any
-  declare scanner: any
+  declare anweisungenRumpf: any
+  declare BlockendeTesten: any
+  declare SkipBisZeile: any
   /**
    * Creates a parser for the extended language and its compilation passes.
    */

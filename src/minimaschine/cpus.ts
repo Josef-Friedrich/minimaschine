@@ -153,153 +153,189 @@ class Register {
  */
 export abstract class Cpu {
   /**
-   * Accumulator register.
+   * Less-than flag or negative.
    */
-  declare accumulator: Register
-  /**
-   * Address-bus value from the most recently emitted display update.
-   */
-  declare lastAddressBusValue: string
-  /**
-   * Current effective operand address or immediate value.
-   */
-  declare address: number
-  /**
-   * Addressing mode of the current instruction operand.
-   */
-  declare addressingMode: number
-  /**
-   * Addressing mode captured when the current instruction was fetched.
-   */
-  declare initialAddressingMode: number
-  /**
-   * First ALU display value from the most recent update.
-   */
-  declare lastAluInput1: string
-  /**
-   * Second ALU display value from the most recent update.
-   */
-  declare lastAluInput2: string
-  /**
-   * ALU result display value from the most recent update.
-   */
-  declare lastAluResult: string
-  /**
-   * ALU operation label from the most recent update.
-   */
-  declare lastAluOperation: string
-  /**
-   * Opcode of the current instruction.
-   */
-  declare opcode: number
-  /**
-   * Observers notified of CPU display and control-state changes.
-   */
-  declare observers: CpuObserver[]
-  /**
-   * Carry flag.
-   */
-  declare crFlag: boolean
-  /**
-   * Starting address of the last data-memory display window.
-   */
-  declare dataWindowStartAddress: number
-  /**
-   * Addresses currently shown in the data-memory display window.
-   */
-  declare dataAddresses: string[]
-  /**
-   * Values currently shown in the data-memory display window.
-   */
-  declare dataMemory: string[]
-  /**
-   * Data-bus value from the most recent display update.
-   */
-  declare lastDataBusValue: string
+  declare ltFlag: boolean
+
   /**
    * Equality flag or zero flag.
    */
   declare eqFlag: boolean
-  /**
-   * Whether instructions from the extended instruction set are enabled.
-   */
-  declare extendedMode: boolean
-  /**
-   * Whether displayed numeric values use hexadecimal notation.
-   */
-  declare hexadecimalDisplay: boolean
-  /**
-   * Whether at least one display snapshot has been emitted.
-   */
-  declare hasDisplaySnapshot: boolean
-  /**
-   * Less-than flag or negative.
-   */
-  declare ltFlag: boolean
-  /**
-   * Micro-step label from the most recent display update.
-   */
-  declare lastMicroStep: string
-  /**
-   * Instruction mnemonic table used to format opcodes.
-   */
-  declare mnemonics: AssemblerBefehle
-  /**
-   * Whether the last display update requested mnemonic instruction output.
-   */
-  declare lastDisplayUsesMnemonic: boolean
+
   /**
    * Overflow flag.
    */
   declare ovFlag: boolean
+
   /**
-   * Program counter register.
+   * Carry flag.
    */
-  declare progamCounter: Register
+  declare crFlag: boolean
+
+  /**
+   * Opcode of the current instruction.
+   */
+  declare opcode: number
+
+  /**
+   * Addressing mode of the current instruction operand.
+   */
+  declare addressingMode: number
+
+  /**
+   * Addressing mode captured when the current instruction was fetched.
+   */
+  declare initialAddressingMode: number
+
+  /**
+   * Current effective operand address or immediate value.
+   */
+  declare address: number
+
   /**
    * Starting address of the last program-memory display window.
    */
   declare programWindowStartAddress: number
+
   /**
-   * Addresses currently shown in the program-memory display window.
+   * Starting address of the last data-memory display window.
    */
-  declare programAddresses: string[]
-  /**
-   * Values currently shown in the program-memory display window.
-   */
-  declare programMemory: string[]
-  /**
-   * Maximum duration for continuous execution, in seconds.
-   */
-  declare executionTimeLimit: number
-  /**
-   * Stack pointer register.
-   */
-  declare stackPointer: Register
-  /**
-   * Memory accessed by this CPU.
-   */
-  declare memory: Memory
+  declare dataWindowStartAddress: number
+
   /**
    * Starting address of the last stack-memory display window.
    */
   declare stackWindowStartAddress: number
+
+  /**
+   * Addresses currently shown in the program-memory display window.
+   */
+  declare programAddresses: string[]
+
+  /**
+   * Values currently shown in the program-memory display window.
+   */
+  declare programMemory: string[]
+
+  /**
+   * Addresses currently shown in the data-memory display window.
+   */
+  declare dataAddresses: string[]
+
+  /**
+   * Values currently shown in the data-memory display window.
+   */
+  declare dataMemory: string[]
+
   /**
    * Addresses currently shown in the stack-memory display window.
    */
   declare stackAddresses: string[]
+
   /**
    * Values currently shown in the stack-memory display window.
    */
   declare stackMemory: string[]
+
   /**
-   * Current control-bus activity label displayed to observers.
+   * Memory accessed by this CPU.
    */
-  declare controlBusDisplay: string
+  declare memory: Memory
+
+  /**
+   * Program counter register.
+   */
+  declare progamCounter: Register
+
+  /**
+   * Accumulator register.
+   */
+  declare accumulator: Register
+
+  /**
+   * Stack pointer register.
+   */
+  declare stackPointer: Register
+
+  /**
+   * Instruction mnemonic table used to format opcodes.
+   */
+  declare mnemonics: AssemblerBefehle
+
+  /**
+   * Observers notified of CPU display and control-state changes.
+   */
+  declare observers: CpuObserver[]
+
+  /**
+   * Maximum duration for continuous execution, in seconds.
+   */
+  declare executionTimeLimit: number
+
+  /**
+   * Whether displayed numeric values use hexadecimal notation.
+   */
+  declare hexadecimalDisplay: boolean
+
   /**
    * Whether displayed numeric values use unsigned decimal notation.
    */
   declare unsignedDisplay: boolean
+
+  /**
+   * Whether at least one display snapshot has been emitted.
+   */
+  declare hasDisplaySnapshot: boolean
+
+  /**
+   * Whether instructions from the extended instruction set are enabled.
+   */
+  declare extendedMode: boolean
+
+  /**
+   * Current control-bus activity label displayed to observers.
+   */
+  declare controlBusDisplay: string
+
+  /**
+   * Data-bus value from the most recent display update.
+   */
+  declare lastDataBusValue: string
+
+  /**
+   * Address-bus value from the most recently emitted display update.
+   */
+  declare lastAddressBusValue: string
+
+  /**
+   * First ALU display value from the most recent update.
+   */
+  declare lastAluInput1: string
+
+  /**
+   * Second ALU display value from the most recent update.
+   */
+  declare lastAluInput2: string
+
+  /**
+   * ALU result display value from the most recent update.
+   */
+  declare lastAluResult: string
+
+  /**
+   * Micro-step label from the most recent display update.
+   */
+  declare lastMicroStep: string
+
+  /**
+   * Whether the last display update requested mnemonic instruction output.
+   */
+  declare lastDisplayUsesMnemonic: boolean
+
+  /**
+   * ALU operation label from the most recent update.
+   */
+  declare lastAluOperation: string
 
   /**
    * Creates a CPU attached to memory and initializes its architectural state.

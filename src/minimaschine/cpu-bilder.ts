@@ -20,19 +20,19 @@ function getButton(id: string): HTMLButtonElement {
  */
 abstract class CpuBild {
   declare ac: string
-  declare ctx: CanvasRenderingContext2D
-  declare dataadr: string[]
-  declare datamem: string[]
-  declare erweitert: boolean
   declare ir1: string
   declare ir2: string
-  declare myCanvas: HTMLCanvasElement
   declare pc: string
+  declare sp: string
+  declare erweitert: boolean
   declare progadr: string[]
   declare progmem: string[]
-  declare sp: string
+  declare dataadr: string[]
+  declare datamem: string[]
   declare stackadr: string[]
   declare stackmem: string[]
+  declare myCanvas: HTMLCanvasElement
+  declare ctx: CanvasRenderingContext2D
   /**
    * Initializes the canvas and its drawing context.
    */
@@ -96,36 +96,36 @@ abstract class CpuBild {
  */
 export class CpuBildDetail extends CpuBild {
   declare ac: string
+  declare ir1: string
+  declare ir2: string
+  declare pc: string
+  declare sp: string
+  declare erweitert: boolean
+  declare progadr: string[]
+  declare progmem: string[]
+  declare dataadr: string[]
+  declare datamem: string[]
+  declare stackadr: string[]
+  declare stackmem: string[]
+  declare myCanvas: HTMLCanvasElement
+  declare ctx: CanvasRenderingContext2D
+  declare breiteCpu: number
+  declare höheCpu: number
+  declare breiteSpeicher: number
+  declare höheSpeicher: number
+  declare breiteKasten: number
+  declare höheKasten: number
+  declare xKoordinaten: number[]
+  declare yKoordinaten: number[]
+  declare datenWert: string
   declare adressWert: string
+  declare steuerWert: string
   declare alu1: string
   declare alu2: string
   declare alu3: string
-  declare aluOp: string
-  declare breiteCpu: number
-  declare breiteKasten: number
-  declare breiteSpeicher: number
-  declare ctx: CanvasRenderingContext2D
-  declare dataadr: string[]
-  declare datamem: string[]
-  declare datenWert: string
-  declare erweitert: boolean
-  declare höheCpu: number
-  declare höheKasten: number
-  declare höheSpeicher: number
-  declare ir1: string
-  declare ir2: string
-  declare mikroschritt: string
-  declare myCanvas: HTMLCanvasElement
-  declare pc: string
-  declare progadr: string[]
-  declare progmem: string[]
-  declare sp: string
   declare sr: string
-  declare stackadr: string[]
-  declare stackmem: string[]
-  declare steuerWert: string
-  declare xKoordinaten: number[]
-  declare yKoordinaten: number[]
+  declare mikroschritt: string
+  declare aluOp: string
   /**
    * Initializes the detailed CPU diagram's dimensions and display values.
    */
@@ -672,23 +672,23 @@ export class CpuBildDetail extends CpuBild {
  */
 export class CpuBildEinfach extends CpuBild {
   declare ac: string
-  declare ctx: CanvasRenderingContext2D
-  declare dataadr: string[]
-  declare datamem: string[]
-  declare erweitert: boolean
   declare ir1: string
   declare ir2: string
-  declare myCanvas: HTMLCanvasElement
   declare pc: string
+  declare sp: string
+  declare erweitert: boolean
   declare progadr: string[]
   declare progmem: string[]
-  declare sp: string
-  declare src: string
-  declare srn: string
-  declare srv: string
-  declare srz: string
+  declare dataadr: string[]
+  declare datamem: string[]
   declare stackadr: string[]
   declare stackmem: string[]
+  declare myCanvas: HTMLCanvasElement
+  declare ctx: CanvasRenderingContext2D
+  declare srz: string
+  declare srn: string
+  declare srv: string
+  declare src: string
   /**
    * Initializes the compact view's status-flag display.
    */

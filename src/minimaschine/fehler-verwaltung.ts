@@ -9,8 +9,8 @@
  */
 export class FehlerVerwaltung {
   declare meldungen: string[]
-  declare positionen: number[]
   declare zeilen: number[]
+  declare positionen: number[]
   /**
    * Creates an empty error collection.
    */
