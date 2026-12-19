@@ -5,7 +5,7 @@ export class Register {
   /**
    * Current signed 16-bit value of the register.
    */
-  declare value: number
+  declare private _value: number
 
   /**
    * Initializes the register to zero.
@@ -15,22 +15,15 @@ export class Register {
   }
 
   /**
-   * Returns the current signed register value.
-   *
-   * @returns The current signed 16-bit register value.
+   * Gets or sets the signed 16-bit register value.
    */
-  getValue(): number {
-    return this.value
+  get value(): number {
+    return this._value
   }
 
-  /**
-   * Sets the register, wrapping the value into the signed 16-bit range.
-   *
-   * @param newValue - Value to store before signed 16-bit wrapping.
-   */
-  setValue(newValue: number): void {
+  set value(newValue: number) {
     const unsignedValue = ((newValue % 65536) + 65536) % 65536
-    this.value = unsignedValue >= 32768 ? unsignedValue - 65536 : unsignedValue
+    this._value = unsignedValue >= 32768 ? unsignedValue - 65536 : unsignedValue
   }
 
   /**
@@ -39,7 +32,7 @@ export class Register {
    * @param incrementBy - Amount to add to the register.
    */
   increment(incrementBy: number): void {
-    this.setValue(this.value + incrementBy)
+    this.value = this.value + incrementBy
   }
 
   /**
@@ -48,6 +41,6 @@ export class Register {
    * @param decrementBy - Amount to subtract from the register.
    */
   decrement(decrementBy: number): void {
-    this.setValue(this.value - decrementBy)
+    this.value = this.value - decrementBy
   }
 }
