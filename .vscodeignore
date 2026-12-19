@@ -4,3 +4,5 @@ vitest.config.ts
 .test-dist/**
 .vscode/**
 .gitignore
+orig/**
+examples/**

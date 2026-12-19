@@ -17,4 +17,4 @@ lint:
     npm run lint
 
 webversion:
-    xdg-open ./resources/web-version/index.html
+    xdg-open ./orig/web/index.html
