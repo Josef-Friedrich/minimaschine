@@ -18,6 +18,31 @@ import type { Memory, MemoryObserver } from './memory.js'
 interface CpuBeobachter {
   /**
    * Receives formatted register, memory, flag, bus, and micro-step values.
+   *
+   * @param datenWert - Formatted value on the data bus.
+   * @param adressWert - Formatted value on the address bus.
+   * @param alu1 - First formatted ALU input.
+   * @param alu2 - Second formatted ALU input.
+   * @param alu3 - Formatted ALU result.
+   * @param ac - Formatted accumulator value.
+   * @param sp - Formatted stack pointer value.
+   * @param eqflag - Whether the equality flag is set.
+   * @param ltflag - Whether the less-than flag is set.
+   * @param ovflag - Whether the overflow flag is set.
+   * @param crflag - Whether the carry flag is set.
+   * @param ir1 - Instruction mnemonic or encoded instruction value, if
+   *   available.
+   * @param ir2 - Formatted address or operand portion of the instruction.
+   * @param pc - Formatted program counter value.
+   * @param progadr - Addresses displayed in the program-memory view.
+   * @param progmem - Values displayed in the program-memory view.
+   * @param dataadr - Addresses displayed in the data-memory view.
+   * @param datamem - Values displayed in the data-memory view.
+   * @param stackadr - Addresses displayed in the stack-memory view.
+   * @param stackmem - Values displayed in the stack-memory view.
+   * @param mikro - Name of the current micro-step.
+   * @param steuerbusanzeige - Current control-bus activity label.
+   * @param aluOp - Symbol for the current ALU operation.
    */
   Befehlsmeldung(
     datenWert: string,
@@ -46,10 +71,14 @@ interface CpuBeobachter {
   ): void
   /**
    * Enables or disables the controls associated with CPU execution.
+   *
+   * @param value - Whether execution controls should be enabled.
    */
   KnöpfeAktivieren(value: boolean): void
   /**
    * Receives a runtime error produced by the CPU.
+   *
+   * @param text - Error message to display.
    */
   Fehlermeldung(text: string): void
 }
@@ -58,6 +87,9 @@ interface CpuBeobachter {
  * Stores a signed 16-bit CPU register value.
  */
 class Register {
+  /**
+   * Current signed 16-bit value of the register.
+   */
   declare wert: number
   /**
    * Initializes the register to zero.
@@ -68,6 +100,8 @@ class Register {
 
   /**
    * Returns the current signed register value.
+   *
+   * @returns The current signed 16-bit register value.
    */
   WertGeben(): number {
     return this.wert
@@ -75,6 +109,8 @@ class Register {
 
   /**
    * Sets the register, wrapping the value into the signed 16-bit range.
+   *
+   * @param neuerWert - Value to store before signed 16-bit wrapping.
    */
   WertSetzen(neuerWert: number): void {
     while (neuerWert >= 32768) {
@@ -88,6 +124,8 @@ class Register {
 
   /**
    * Increments the register with 16-bit wraparound.
+   *
+   * @param inc - Amount to add to the register.
    */
   Inkrementieren(inc: number): void {
     this.wert += inc
@@ -98,6 +136,8 @@ class Register {
 
   /**
    * Decrements the register with 16-bit wraparound.
+   *
+   * @param dec - Amount to subtract from the register.
    */
   Dekrementieren(dec: number): void {
     this.wert -= dec
@@ -111,46 +151,159 @@ class Register {
  * Shared registers, execution options, and display behavior for CPU variants.
  */
 export abstract class Cpu {
+  /**
+   * Accumulator register.
+   */
   declare a: Register
+  /**
+   * Address-bus value from the most recently emitted display update.
+   */
   declare adressWert_letzter: string
+  /**
+   * Current effective operand address or immediate value.
+   */
   declare adresse: number
+  /**
+   * Addressing mode of the current instruction operand.
+   */
   declare adressmodus: number
+  /**
+   * Addressing mode captured when the current instruction was fetched.
+   */
   declare adressmodusStart: number
+  /**
+   * First ALU display value from the most recent update.
+   */
   declare alu1_letzter: string
+  /**
+   * Second ALU display value from the most recent update.
+   */
   declare alu2_letzter: string
+  /**
+   * ALU result display value from the most recent update.
+   */
   declare alu3_letzter: string
+  /**
+   * ALU operation label from the most recent update.
+   */
   declare aluOp_Letzter: string
+  /**
+   * Opcode of the current instruction.
+   */
   declare befehlscode: number
+  /**
+   * Observers notified of CPU display and control-state changes.
+   */
   declare beobachter: CpuBeobachter[]
+  /**
+   * Carry flag.
+   */
   declare crflag: boolean
+  /**
+   * Starting address of the last data-memory display window.
+   */
   declare dataAdrAlt: number
+  /**
+   * Addresses currently shown in the data-memory display window.
+   */
   declare dataadr: string[]
+  /**
+   * Values currently shown in the data-memory display window.
+   */
   declare datamem: string[]
+  /**
+   * Data-bus value from the most recent display update.
+   */
   declare datenWert_letzter: string
+  /**
+   * Equality flag.
+   */
   declare eqflag: boolean
+  /**
+   * Whether instructions from the extended instruction set are enabled.
+   */
   declare erweitert: boolean
+  /**
+   * Whether displayed numeric values use hexadecimal notation.
+   */
   declare hexaAnzeige: boolean
+  /**
+   * Whether at least one display snapshot has been emitted.
+   */
   declare letzterDa: boolean
+  /**
+   * Less-than flag.
+   */
   declare ltflag: boolean
+  /**
+   * Micro-step label from the most recent display update.
+   */
   declare mikro_letzter: string
+  /**
+   * Instruction mnemonic table used to format opcodes.
+   */
   declare mnemos: AssemblerBefehle
+  /**
+   * Whether the last display update requested mnemonic instruction output.
+   */
   declare opMnemo_letzter: boolean
+  /**
+   * Overflow flag.
+   */
   declare ovflag: boolean
+  /**
+   * Program counter register.
+   */
   declare pc: Register
+  /**
+   * Starting address of the last program-memory display window.
+   */
   declare progAdrAlt: number
+  /**
+   * Addresses currently shown in the program-memory display window.
+   */
   declare progadr: string[]
+  /**
+   * Values currently shown in the program-memory display window.
+   */
   declare progmem: string[]
+  /**
+   * Maximum duration for continuous execution, in seconds.
+   */
   declare schranke: number
+  /**
+   * Stack pointer register.
+   */
   declare sp: Register
+  /**
+   * Memory accessed by this CPU.
+   */
   declare speicher: Memory
+  /**
+   * Starting address of the last stack-memory display window.
+   */
   declare stackAdrAlt: number
+  /**
+   * Addresses currently shown in the stack-memory display window.
+   */
   declare stackadr: string[]
+  /**
+   * Values currently shown in the stack-memory display window.
+   */
   declare stackmem: string[]
+  /**
+   * Current control-bus activity label displayed to observers.
+   */
   declare steuerbusAnzeige: string
+  /**
+   * Whether displayed numeric values use unsigned decimal notation.
+   */
   declare unsignedAnzeige: boolean
 
   /**
    * Creates a CPU attached to memory and initializes its architectural state.
+   *
+   * @param s - Memory used by this CPU.
    */
   constructor(s: Memory) {
     this.ltflag = false
@@ -196,6 +349,9 @@ export abstract class Cpu {
 
   /**
    * Registers a display observer for future machine updates.
+   *
+   * @param beobachter - Observer to notify of display and control-state
+   *   changes.
    */
   Registrieren(beobachter: CpuBeobachter): void {
     this.beobachter.push(beobachter)
@@ -203,6 +359,8 @@ export abstract class Cpu {
 
   /**
    * Selects hexadecimal display and refreshes the current display state.
+   *
+   * @param hexa - Whether hexadecimal notation should be used.
    */
   HexaSetzen(hexa: boolean): void {
     this.hexaAnzeige = hexa
@@ -211,6 +369,8 @@ export abstract class Cpu {
 
   /**
    * Selects unsigned display and refreshes the current display state.
+   *
+   * @param unsigend - Whether unsigned decimal notation should be used.
    */
   UnsigendSetzen(unsigend: boolean): void {
     this.unsignedAnzeige = unsigend
@@ -219,6 +379,8 @@ export abstract class Cpu {
 
   /**
    * Enables or disables the extended instruction set.
+   *
+   * @param erweitert - Whether extended instructions should be enabled.
    */
   ErweitertSetzen(erweitert: boolean): void {
     this.erweitert = erweitert
@@ -226,6 +388,10 @@ export abstract class Cpu {
 
   /**
    * Formats a 16-bit value as four hexadecimal digits.
+   *
+   * @param dez - Numeric value, or a string containing one, to format.
+   *
+   * @returns The value as four lowercase hexadecimal digits.
    */
   HexaString(dez: number | string): string {
     let wert = Number(dez)
@@ -238,6 +404,10 @@ export abstract class Cpu {
 
   /**
    * Formats a 16-bit value using its unsigned decimal representation.
+   *
+   * @param dez - Numeric value, or a string containing one, to format.
+   *
+   * @returns The unsigned decimal representation of the value.
    */
   UnsigendString(dez: number | string): string {
     let wert = Number(dez)
@@ -249,6 +419,10 @@ export abstract class Cpu {
 
   /**
    * Converts a signed 16-bit value to its unsigned numeric equivalent.
+   *
+   * @param zahl - Signed 16-bit value to convert.
+   *
+   * @returns The equivalent unsigned value in the range 0 through 65535.
    */
   NachVorzeichenlosKonvertieren(zahl: number): number {
     if (zahl >= 0) {
@@ -260,6 +434,21 @@ export abstract class Cpu {
 
   /**
    * Sends a formatted CPU and memory snapshot to all registered observers.
+   *
+   * @param datenWert - Data-bus value to display.
+   * @param adressWert - Address-bus value to display.
+   * @param alu1 - First ALU input to display.
+   * @param alu2 - Second ALU input to display.
+   * @param alu3 - ALU result to display.
+   * @param opMnemo - Whether to display the instruction mnemonic.
+   * @param progAdrNeu - New program-memory window start address, or `-1` to
+   *   keep it.
+   * @param dataAdrNeu - New data-memory window start address, or `-1` to keep
+   *   it.
+   * @param stackAdrNeu - New stack-memory window start address, or `-1` to keep
+   *   it.
+   * @param mikro - Micro-step label to display.
+   * @param aluOp - ALU operation symbol to display.
    */
   Melden(
     datenWert: string,
@@ -465,6 +654,8 @@ export abstract class Cpu {
 
   /**
    * Reports a runtime error to all registered observers.
+   *
+   * @param text - Error message to send to observers.
    */
   Fehlermeldung(text: string): void {
     for (const b of this.beobachter) {
@@ -605,6 +796,13 @@ export abstract class Cpu {
 
   /**
    * Reads or computes an operand according to its addressing mode.
+   *
+   * @param adresse - Encoded operand address or immediate value.
+   * @param adressmodus - Addressing mode that determines how to read the
+   *   operand.
+   *
+   * @returns The signed operand value, or the computed address for
+   *   address-valued modes.
    */
   OperandenwertGeben(adresse: number, adressmodus: number): number {
     this.steuerbusAnzeige = 'lesen'
@@ -669,6 +867,9 @@ export abstract class Cpu {
 
   /**
    * Copies architectural state and display settings to another CPU variant.
+   *
+   * @param ziel - CPU that receives this CPU's architectural state and
+   *   settings.
    */
   Übertragen(ziel: Cpu): void {
     if (this != ziel) {
@@ -728,6 +929,8 @@ export abstract class Cpu {
 
   /**
    * Sets the maximum duration for continuous program execution, in seconds.
+   *
+   * @param schrankeNeu - Execution time limit in seconds.
    */
   AbbruchSchrankeSetzen(schrankeNeu: number): void {
     this.schranke = schrankeNeu
@@ -735,6 +938,8 @@ export abstract class Cpu {
 
   /**
    * Registers an observer with the memory used by this CPU.
+   *
+   * @param beobachter - Memory observer to register.
    */
   SpeicherbeobachterSetzen(beobachter: MemoryObserver): void {
     this.speicher.registerObserver(beobachter)
@@ -762,15 +967,35 @@ MikroSchritte.execute_2 = 6
  * CPU implementation that exposes instruction execution as micro-steps.
  */
 export class CpuDetail extends Cpu {
+  /**
+   * Current stage in the detailed CPU's micro-operation state machine.
+   */
   declare mikroStatus: number
+  /**
+   * Encoded instruction word fetched from memory.
+   */
   declare op: number
+  /**
+   * First operand supplied to the ALU.
+   */
   declare op1: number
+  /**
+   * Second operand supplied to the ALU.
+   */
   declare op2: number
+  /**
+   * Program counter value captured before the current memory fetch.
+   */
   declare pcAlt: number
+  /**
+   * Intermediate result produced during instruction execution.
+   */
   declare res: number
 
   /**
    * Creates a detailed CPU attached to the supplied memory.
+   *
+   * @param s - Memory used by this CPU.
    */
   constructor(s: Memory) {
     super(s)
@@ -2074,6 +2299,9 @@ export class CpuDetail extends Cpu {
 
   /**
    * Copies shared CPU state and detailed execution state to another CPU.
+   *
+   * @param ziel - CPU that receives this CPU's architectural state and
+   *   settings.
    */
   Übertragen(ziel: Cpu): void {
     if (this != ziel) {
@@ -2091,6 +2319,8 @@ export class CpuDetail extends Cpu {
 export class CpuEinfach extends Cpu {
   /**
    * Creates a simple CPU attached to the supplied memory.
+   *
+   * @param s - Memory used by this CPU.
    */
   constructor(s: Memory) {
     super(s)
