@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
+
+import { Parser, Scanner } from './assembler.js'
 import { FehlerVerwaltung } from './fehler-verwaltung.js'
 import { Memory } from './memory.js'
-import { Parser, Scanner } from './assembler.js'
 
 function parse(source: string, erweitert = false) {
   const speicher = new Memory()

@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest'
 import { Worker } from 'node:worker_threads'
+
+import { afterEach, describe, expect, it } from 'vitest'
 
 type WorkerRequest =
   | { type: 'state' }

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+
 import { sharedMemory, Memory, MemoryObserver } from './memory.js'
 
 describe('Memory', (): void => {

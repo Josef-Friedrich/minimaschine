@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+
 import { CpuAdrArten, CpuBefehle } from './cpu-konstanten.js'
 import { Cpu, DetailedCpu, SimpleCpu, MicroSteps } from './cpus.js'
 import { Memory } from './memory.js'

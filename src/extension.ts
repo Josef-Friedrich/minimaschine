@@ -1,7 +1,8 @@
-import * as vscode from 'vscode'
 import { randomBytes } from 'node:crypto'
 import * as path from 'node:path'
 import { Worker } from 'node:worker_threads'
+
+import * as vscode from 'vscode'
 
 /**
  * Kind of the machine webview panel managed by the extension.

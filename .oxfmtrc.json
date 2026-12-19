@@ -9,6 +9,7 @@
   "trailingComma": "none",
   "sortPackageJson": true,
   "ignorePatterns": [],
+  "sortImports": true,
   "jsdoc": {
     "commentLineStrategy": "multiline",
     "separateTagGroups": true

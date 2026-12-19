@@ -1,9 +1,10 @@
-import { runTests } from '@vscode/test-electron'
 import * as fs from 'node:fs/promises'
 import * as os from 'node:os'
 import * as path from 'node:path'
 import { Writable } from 'node:stream'
 import { fileURLToPath } from 'node:url'
+
+import { runTests } from '@vscode/test-electron'
 import { expect, it } from 'vitest'
 import type * as vscodeTypes from 'vscode'
 

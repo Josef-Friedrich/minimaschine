@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { FehlerVerwaltung } from './fehler-verwaltung.js'
 import { ParserEinfach, ParserErweitert } from './pseudocode.js'
 

@@ -1,10 +1,11 @@
 import { parentPort } from 'node:worker_threads'
+
 import { Parser, Scanner } from './minimaschine/assembler.js'
-import { Cpu, DetailedCpu, SimpleCpu, MicroSteps } from './minimaschine/cpus.js'
 import { assemblerbefehle } from './minimaschine/cpu-konstanten.js'
+import { Cpu, DetailedCpu, SimpleCpu, MicroSteps } from './minimaschine/cpus.js'
 import { FehlerVerwaltung } from './minimaschine/fehler-verwaltung.js'
-import { ParserEinfach, ParserErweitert } from './minimaschine/pseudocode.js'
 import { sharedMemory } from './minimaschine/memory.js'
+import { ParserEinfach, ParserErweitert } from './minimaschine/pseudocode.js'
 
 /**
  * Discriminated requests accepted by the machine worker.
