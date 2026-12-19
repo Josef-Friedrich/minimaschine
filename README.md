@@ -368,7 +368,7 @@ Indexkontrolle findet nicht statt.
 
 Die vollständige Syntax des Pseudocodes in EBNF:
 
-```text
+```ebnf
 Programm =
     "programm" Zeile { Variablenvereinbarung } Block "endeprogramm" Zeile .
 Variablenvereinbarung =
@@ -443,7 +443,7 @@ Rückgabewerts nach der Parameterliste mit `:` getrennt angegeben.
 Die vollständige Syntax des Pseudocodes einschließlich der Erweiterungen in
 EBNF. Die Erweiterungen sind zur besseren Übersicht fett hervorgehoben:
 
-```text
+```ebnf
 Programm =
     "programm" Zeile { Variablenvereinbarung | **Prozedurvereinbarung** } Block "endeprogramm" Zeile .
 Variablenvereinbarung =

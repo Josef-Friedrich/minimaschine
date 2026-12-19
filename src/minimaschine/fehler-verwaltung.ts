@@ -14,6 +14,7 @@ export class FehlerVerwaltung {
   declare meldungen: string[]
   declare zeilen: number[]
   declare positionen: (number | undefined)[]
+
   /**
    * Creates an empty error collection.
    *

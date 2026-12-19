@@ -1,7 +1,7 @@
 /**
  * @module
  *
- * @see https://schule.awiedemann.de/Minimaschine/inc/Pseudocode.js
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js|Original Javascript source code}
  */
 
 import type { FehlerVerwaltung } from './fehler-verwaltung.js'
@@ -996,11 +996,7 @@ class Bezeichner {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Bezeichner.java#L8|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L442|Original Javascript source code}
    */
-  constructor(
-    name: string,
-    art: number,
-    typ: TypenBeschreibung
-  ) {
+  constructor(name: string, art: number, typ: TypenBeschreibung) {
     this.name = name
     this.art = art
     this.typ = typ
@@ -1876,8 +1872,7 @@ export class ParserEinfach extends ParserPseudo {
                   this.scanner.PositionGeben()
                 )
               } else {
-                elementtyp =
-                  this.bezeichner.get(name)?.TypGeben() ?? elementtyp
+                elementtyp = this.bezeichner.get(name)?.TypGeben() ?? elementtyp
               }
               this.aktToken = this.scanner.NächstesToken()
               if (this.aktToken == ScannerToken.größer) {
@@ -3402,14 +3397,7 @@ abstract class Ausdruck {
     f: FehlerVerwaltung,
     ergebnisfeld: Attribut | null
   ): Attribut {
-    return this.Abarbeiten(
-      ausgabe,
-      stack,
-      global,
-      lokal,
-      hilfsStack,
-      f
-    )
+    return this.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
   }
 }
 
@@ -3428,7 +3416,11 @@ class AufrufAusdruck extends Ausdruck {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AufrufAusdruck.java#L11|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2415|Original Javascript source code}
    */
-  constructor(dateiPosition: number, methodenName: string, parameter: Ausdruck[]) {
+  constructor(
+    dateiPosition: number,
+    methodenName: string,
+    parameter: Ausdruck[]
+  ) {
     super(dateiPosition)
     this.methodenName = methodenName
     this.parameter = parameter
@@ -5406,8 +5398,7 @@ export class ParserErweitert extends ParserPseudo {
               this.scanner.PositionGeben()
             )
           } else {
-            elementtyp =
-              this.bezeichner.get(name)?.TypGeben() ?? elementtyp
+            elementtyp = this.bezeichner.get(name)?.TypGeben() ?? elementtyp
           }
           this.aktToken = this.scanner.NächstesToken()
           if (this.aktToken == ScannerToken.größer) {
