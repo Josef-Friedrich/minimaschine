@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { CpuAdrArten, CpuBefehle } from './cpu-konstanten.js'
-import { Cpu, DetailedCpu, SimpleCpu, microSteps } from './cpus.js'
+import { Cpu, DetailedCpu, SimpleCpu, microSteps } from './cpu.js'
 import { Memory } from './memory.js'
 
 type CpuConstructor = new (memory: Memory) => Cpu

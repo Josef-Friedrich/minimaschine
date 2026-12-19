@@ -2,7 +2,7 @@ import { parentPort } from 'node:worker_threads'
 
 import { Parser, Scanner } from './minimaschine/assembler.js'
 import { assemblerbefehle } from './minimaschine/cpu-konstanten.js'
-import { Cpu, DetailedCpu, SimpleCpu, microSteps } from './minimaschine/cpus.js'
+import { Cpu, DetailedCpu, SimpleCpu, microSteps } from './minimaschine/cpu.js'
 import { FehlerVerwaltung } from './minimaschine/fehler-verwaltung.js'
 import { sharedMemory } from './minimaschine/memory.js'
 import { ParserEinfach, ParserErweitert } from './minimaschine/pseudocode.js'
