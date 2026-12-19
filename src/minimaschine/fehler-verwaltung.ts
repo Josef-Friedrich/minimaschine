@@ -13,7 +13,7 @@
 export class FehlerVerwaltung {
   declare meldungen: string[]
   declare zeilen: number[]
-  declare positionen: number[]
+  declare positionen: (number | undefined)[]
   /**
    * Creates an empty error collection.
    *
@@ -31,7 +31,7 @@ export class FehlerVerwaltung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/FehlerVerwaltung.java#L9|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/FehlerVerwaltung.js#L11|Original Javascript source code}
    */
-  FehlerEintragen(meldung: string, zeile: number, position: number): void {
+  FehlerEintragen(meldung: string, zeile: number, position?: number): void {
     this.meldungen.push(meldung)
     this.zeilen.push(zeile)
     this.positionen.push(position)

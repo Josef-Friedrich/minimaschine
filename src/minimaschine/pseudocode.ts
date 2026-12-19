@@ -15,7 +15,7 @@ import type { FehlerVerwaltung } from './fehler-verwaltung.js'
 class Codeablage {
   declare marken: string[]
   declare befehle: string[]
-  declare adressteile: string[]
+  declare adressteile: (string | null)[]
   declare markennummer: number
   /**
    * Initializes empty instruction, operand, and label lists.
@@ -35,7 +35,7 @@ class Codeablage {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/CodeAblage.java#L11|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L16|Original Javascript source code}
    */
-  MarkeEintragen(marke: any): void {
+  MarkeEintragen(marke: string): void {
     this.MarkeUndBefehlEintragen(marke, '', '')
   }
 
@@ -45,7 +45,7 @@ class Codeablage {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/CodeAblage.java#L17|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L20|Original Javascript source code}
    */
-  BefehlEintragen(befehl: any, adresse: any): void {
+  BefehlEintragen(befehl: string, adresse: string | null): void {
     this.MarkeUndBefehlEintragen('', befehl, adresse)
   }
 
@@ -59,7 +59,7 @@ class Codeablage {
   MarkeUndBefehlEintragen(
     marke: string,
     befehl: string,
-    adresse: string
+    adresse: string | null
   ): void {
     this.marken.push(marke)
     this.befehle.push(befehl)
@@ -82,7 +82,7 @@ class Codeablage {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/CodeAblage.java#L33|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L34|Original Javascript source code}
    */
-  SprungInvertieren(pos: any): void {
+  SprungInvertieren(pos: number): void {
     switch (this.befehle[pos]) {
       case 'JMPNZ':
         this.befehle[pos] = 'JMPZ'
@@ -120,7 +120,7 @@ class Codeablage {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/CodeAblage.java#L62|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L66|Original Javascript source code}
    */
-  AdressteilSetzen(pos: any, adressteil: any): void {
+  AdressteilSetzen(pos: number, adressteil: string): void {
     this.adressteile[pos] = adressteil
   }
 
@@ -208,7 +208,7 @@ class StackVerwaltung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/StackVerwaltung.java#L15|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L111|Original Javascript source code}
    */
-  Dekrementieren2(länge: any): void {
+  Dekrementieren2(länge: number): void {
     this.offset -= länge
   }
 
@@ -259,7 +259,7 @@ class StackVerwaltung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/StackVerwaltung.java#L36|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L132|Original Javascript source code}
    */
-  OffsetFürNeueVariableGeben(länge: any): number {
+  OffsetFürNeueVariableGeben(länge: number): number {
     this.offset -= länge
     return this.offset
   }
@@ -338,7 +338,7 @@ class TypGanzzahl extends TypenBeschreibung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypGanzzahl.java#L15|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L161|Original Javascript source code}
    */
-  TypIstGleich(typ: any): boolean {
+  TypIstGleich(typ: TypenBeschreibung): boolean {
     return typ.TypGeben() == Typ.ganzzahl
   }
 }
@@ -376,7 +376,7 @@ class TypWahrheitswert extends TypenBeschreibung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypWahrheitswert.java#L15|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L175|Original Javascript source code}
    */
-  TypIstGleich(typ: any): boolean {
+  TypIstGleich(typ: TypenBeschreibung): boolean {
     return typ.TypGeben() == Typ.wahrheitswert
   }
 }
@@ -438,7 +438,7 @@ class TypFeld extends TypenBeschreibung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypFeld.java#L27|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L199|Original Javascript source code}
    */
-  TypIstGleich(typ: any): boolean {
+  TypIstGleich(typ: TypenBeschreibung): boolean {
     if (typ instanceof TypFeld) {
       return (
         this.elementTyp.TypIstGleich(typ.ElementTypGeben()) &&
@@ -483,7 +483,7 @@ class TypLeer extends TypenBeschreibung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypLeer.java#L15|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L220|Original Javascript source code}
    */
-  TypIstGleich(typ: any): boolean {
+  TypIstGleich(typ: TypenBeschreibung): boolean {
     return typ.TypGeben() == Typ.leer
   }
 }
@@ -495,7 +495,7 @@ class TypLeer extends TypenBeschreibung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L225|Original Javascript source code}
  */
 abstract class Attribut {
-  declare t: any
+  declare t: Codeablage
   declare typ: TypenBeschreibung
 
   /**
@@ -504,7 +504,7 @@ abstract class Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Attribut.java#L7|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L226|Original Javascript source code}
    */
-  constructor(t: any, typ: TypWahrheitswert) {
+  constructor(t: Codeablage, typ: TypWahrheitswert) {
     this.t = t
     this.typ = typ
   }
@@ -555,7 +555,7 @@ abstract class Attribut {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L242|Original Javascript source code}
  */
 class AttributGeladen extends Attribut {
-  declare t: any
+  declare t: Codeablage
   /**
    * Creates a descriptor for a value already present in the accumulator.
    *
@@ -563,7 +563,7 @@ class AttributGeladen extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L243|Original Javascript source code}
    */
   constructor(
-    t: any,
+    t: Codeablage,
     typ: TypFeld | TypGanzzahl | TypGanzzahl | TypWahrheitswert
   ) {
     super(t, typ)
@@ -596,7 +596,7 @@ class AttributGeladen extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributGeladen.java#L18|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L256|Original Javascript source code}
    */
-  AdresseLaden(addieren: any): void {
+  AdresseLaden(addieren: boolean): void {
     //geht nicht
     this.t.BefehlEintragen('ill', null)
   }
@@ -609,7 +609,7 @@ class AttributGeladen extends Attribut {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L262|Original Javascript source code}
  */
 class AttributKonstante extends Attribut {
-  declare t: any
+  declare t: Codeablage
   declare wert: number
   /**
    * Creates a descriptor for a compile-time constant.
@@ -617,7 +617,11 @@ class AttributKonstante extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributKonstante.java#L6|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L263|Original Javascript source code}
    */
-  constructor(t: any, typ: TypFeld | TypGanzzahl | TypGanzzahl, wert: number) {
+  constructor(
+    t: Codeablage,
+    typ: TypFeld | TypGanzzahl | TypGanzzahl,
+    wert: number
+  ) {
     super(t, typ)
     this.wert = wert
   }
@@ -638,7 +642,7 @@ class AttributKonstante extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributKonstante.java#L17|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L272|Original Javascript source code}
    */
-  Operation(operand: any): void {
+  Operation(operand: string): void {
     this.t.BefehlEintragen(operand + 'I', '' + this.wert)
   }
 
@@ -648,7 +652,7 @@ class AttributKonstante extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributKonstante.java#L22|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L276|Original Javascript source code}
    */
-  AdresseLaden(addieren: any): void {
+  AdresseLaden(addieren: boolean): void {
     //geht nicht
     this.t.BefehlEintragen('ill', null)
   }
@@ -671,7 +675,7 @@ class AttributKonstante extends Attribut {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L286|Original Javascript source code}
  */
 class AttributVariable extends Attribut {
-  declare t: any
+  declare t: Codeablage
   declare name: string
   /**
    * Creates a descriptor for a named variable.
@@ -679,7 +683,11 @@ class AttributVariable extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributVariable.java#L6|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L287|Original Javascript source code}
    */
-  constructor(t: any, typ: TypFeld | TypGanzzahl | TypGanzzahl, name: string) {
+  constructor(
+    t: Codeablage,
+    typ: TypFeld | TypGanzzahl | TypGanzzahl,
+    name: string
+  ) {
     super(t, typ)
     this.name = name
   }
@@ -726,10 +734,10 @@ class AttributVariable extends Attribut {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L309|Original Javascript source code}
  */
 class AttributStack extends Attribut {
-  declare t: any
+  declare t: Codeablage
   declare offset: number
   declare indirekt: boolean
-  declare stack: any
+  declare stack: StackVerwaltung
   /**
    * Creates a descriptor for a stack-relative value or address.
    *
@@ -737,9 +745,9 @@ class AttributStack extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L310|Original Javascript source code}
    */
   constructor(
-    t: any,
+    t: Codeablage,
     typ: TypFeld | TypGanzzahl | TypGanzzahl,
-    stack: any,
+    stack: StackVerwaltung,
     offset: number,
     indirekt: boolean
   ) {
@@ -789,7 +797,7 @@ class AttributStack extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributStack.java#L30|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L333|Original Javascript source code}
    */
-  AdresseLaden(addieren: any): void {
+  AdresseLaden(addieren: boolean): void {
     this.t.BefehlEintragen(
       addieren ? 'ADD' : 'LOAD',
       (this.indirekt ? '' : '$') +
@@ -806,10 +814,10 @@ class AttributStack extends Attribut {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L343|Original Javascript source code}
  */
 class AttributBedingung extends Attribut {
-  declare t: any
-  declare wahr: any
-  declare falsch: any
-  declare codeindex: any
+  declare t: Codeablage
+  declare wahr: number[]
+  declare falsch: number[]
+  declare codeindex: number
 
   /**
    * Creates a condition descriptor with its initial unresolved branch.
@@ -817,7 +825,7 @@ class AttributBedingung extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributBedingung.java#L10|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L344|Original Javascript source code}
    */
-  constructor(t: any, codeindex: any) {
+  constructor(t: Codeablage, codeindex: number) {
     super(t, new TypWahrheitswert())
     this.wahr = []
     this.falsch = []
@@ -850,7 +858,7 @@ class AttributBedingung extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributBedingung.java#L31|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L365|Original Javascript source code}
    */
-  Operation(operand: any): void {
+  Operation(operand: string | null): void {
     //geht nicht
     this.t.BefehlEintragen(operand + 'ill', null)
   }
@@ -861,7 +869,7 @@ class AttributBedingung extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributBedingung.java#L36|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L370|Original Javascript source code}
    */
-  AdresseLaden(addieren: any): void {
+  AdresseLaden(addieren: boolean): void {
     //geht nicht
     this.t.BefehlEintragen('ill', null)
   }
@@ -891,7 +899,7 @@ class AttributBedingung extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributBedingung.java#L53|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L388|Original Javascript source code}
    */
-  SprüngeAnfügen(wahrListe: boolean, sprünge: any): void {
+  SprüngeAnfügen(wahrListe: boolean, sprünge: number[]): void {
     if (wahrListe) {
       this.wahr = this.wahr.concat(sprünge)
     } else {
@@ -905,7 +913,7 @@ class AttributBedingung extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributBedingung.java#L61|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L396|Original Javascript source code}
    */
-  SprüngeFixieren(sprünge: any): void {
+  SprüngeFixieren(sprünge: number[]): void {
     const markennummer = this.t.MarkennummerGeben()
     for (const i of sprünge) {
       this.t.AdressteilSetzen(i, 'M$' + markennummer)
@@ -932,7 +940,7 @@ class AttributBedingung extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributBedingung.java#L78|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L411|Original Javascript source code}
    */
-  SprüngeFixierenAnMarke(sprünge: any, markennummer: any): void {
+  SprüngeFixierenAnMarke(sprünge: number[], markennummer: number): void {
     for (const i of sprünge) {
       this.t.AdressteilSetzen(i, 'M$' + markennummer)
     }
@@ -941,7 +949,10 @@ class AttributBedingung extends Attribut {
   /**
    * Converts a value descriptor into a condition with branch lists.
    */
-  static BedingungErzeugen(attribut: any, c: any): AttributBedingung {
+  static BedingungErzeugen(
+    attribut: Attribut,
+    c: Codeablage
+  ): AttributBedingung {
     if (attribut instanceof AttributBedingung) {
       return attribut
     } else if (attribut instanceof AttributKonstante) {
@@ -1070,7 +1081,7 @@ class BezeichnerFrame extends Bezeichner {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerFrame.java#L6|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L473|Original Javascript source code}
    */
-  constructor(name: any, art: number, typ: TypGanzzahl, offset: number) {
+  constructor(name: string, art: number, typ: TypGanzzahl, offset: number) {
     super(name, art, typ)
     this.offset = offset
   }
@@ -1104,9 +1115,10 @@ class BezeichnerFrame extends Bezeichner {
  */
 class BezeichnerMethode extends Bezeichner {
   declare länge: number
-  declare bezeichner: any
+  declare bezeichner: Map<string, Bezeichner>
   declare parameterliste: BezeichnerFrame[]
-  declare anweisungen: any
+  declare anweisungen: Anweisung[]
+
   /**
    * Stores the parsed signature, frame size, locals, and method body.
    *
@@ -1117,9 +1129,9 @@ class BezeichnerMethode extends Bezeichner {
     name: string,
     länge: number,
     typ: TypLeer,
-    bezeichner: Map<any, any>,
+    bezeichner: Map<string, Bezeichner>,
     parameterliste: BezeichnerFrame[],
-    anweisungen: any
+    anweisungen: Anweisung[]
   ) {
     super(name, Bezeichnerart.methode, typ)
     this.länge = länge
@@ -1584,8 +1596,8 @@ const tokenListe = new TextToken()
 class ParserPseudo {
   declare ausgabe: Codeablage
   declare scanner: ScannerPeudo
-  declare fehler: any
-  declare aktToken: any
+  declare fehler: FehlerVerwaltung
+  declare aktToken: number
   declare programmname: string
   declare bezeichner: Map<string, Bezeichner | BezeichnerKonstante>
   /**
@@ -3345,15 +3357,16 @@ export class ParserEinfach extends ParserPseudo {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Ausdruck.java#L7|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2400|Original Javascript source code}
  */
-class Ausdruck {
-  declare dateiPosition: any
+abstract class Ausdruck {
+  declare dateiPosition: number
+
   /**
    * Stores the source position associated with this expression.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Ausdruck.java#L10|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2401|Original Javascript source code}
    */
-  constructor(dateiPosition: any) {
+  constructor(dateiPosition: number) {
     this.dateiPosition = dateiPosition
   }
 
@@ -3373,16 +3386,14 @@ class Ausdruck {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Ausdruck.java#L18|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2409|Original Javascript source code}
    */
-  Abarbeiten(
-    ausgabe: any,
-    stack: any,
-    global: any,
-    lokal: any,
-    hilfsStack: any,
-    f: any
-  ): Attribut | null {
-    return null
-  }
+  abstract Abarbeiten(
+    ausgabe: Codeablage,
+    stack: StackVerwaltung,
+    global: Map<string, Bezeichner>,
+    lokal: Map<string, Bezeichner>,
+    hilfsStack: Bezeichner[],
+    f: FehlerVerwaltung
+  ): Attribut | null
 }
 
 /**
@@ -3393,7 +3404,7 @@ class Ausdruck {
  */
 class AufrufAusdruck extends Ausdruck {
   declare dateiPosition: any
-  declare methodenName: any
+  declare methodenName: string
   declare parameter: any
   /**
    * Creates an expression node for a call and its argument expressions.
@@ -3401,7 +3412,7 @@ class AufrufAusdruck extends Ausdruck {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AufrufAusdruck.java#L11|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2415|Original Javascript source code}
    */
-  constructor(dateiPosition: any, methodenName: any, parameter: any[]) {
+  constructor(dateiPosition: any, methodenName: string, parameter: any[]) {
     super(dateiPosition)
     this.methodenName = methodenName
     this.parameter = parameter
@@ -3414,12 +3425,12 @@ class AufrufAusdruck extends Ausdruck {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2421|Original Javascript source code}
    */
   Abarbeiten(
-    ausgabe: any,
-    stack: any,
-    global: any,
-    lokal: any,
-    hilfsStack: any,
-    f: any
+    ausgabe: Codeablage,
+    stack: StackVerwaltung,
+    global: Map<string, Bezeichner>,
+    lokal: Map<string, Bezeichner>,
+    hilfsStack: Bezeichner[],
+    f: FehlerVerwaltung
   ): AttributGeladen {
     return this.Abarbeiten2(ausgabe, stack, global, lokal, hilfsStack, f, null)
   }
@@ -3431,12 +3442,12 @@ class AufrufAusdruck extends Ausdruck {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2425|Original Javascript source code}
    */
   Abarbeiten2(
-    ausgabe: any,
-    stack: any,
-    global: any,
-    lokal: any,
-    hilfsStack: any,
-    f: any,
+    ausgabe: Codeablage,
+    stack: StackVerwaltung,
+    global: Map<string, Bezeichner>,
+    lokal: Map<string, Bezeichner>,
+    hilfsStack: Bezeichner[],
+    f: FehlerVerwaltung,
     ergebnisfeld:
       | AttributGeladen
       | AttributKonstante
@@ -3663,12 +3674,12 @@ class BezeichnerAusdruck extends Ausdruck {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2599|Original Javascript source code}
    */
   Abarbeiten(
-    ausgabe: any,
-    stack: any,
-    global: any,
-    lokal: any,
-    hilfsStack: any,
-    f: any
+    ausgabe: Codeablage,
+    stack: StackVerwaltung,
+    global: Map<string, Bezeichner>,
+    lokal: Map<string, Bezeichner>,
+    hilfsStack: Bezeichner[],
+    f: FehlerVerwaltung
   ): AttributGeladen | AttributKonstante | AttributVariable | AttributStack {
     let ergebnis
     let typ =
@@ -3791,12 +3802,12 @@ class BinaerAusdruck extends Ausdruck {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2693|Original Javascript source code}
    */
   Abarbeiten(
-    ausgabe: any,
-    stack: any,
-    global: any,
-    lokal: any,
-    hilfsStack: any,
-    f: any
+    ausgabe: Codeablage,
+    stack: StackVerwaltung,
+    global: Map<string, Bezeichner>,
+    lokal: Map<string, Bezeichner>,
+    hilfsStack: Bezeichner[],
+    f: FehlerVerwaltung
   ): AttributGeladen | AttributBedingung {
     let operatorBefehl
     switch (this.operator) {
@@ -4040,12 +4051,12 @@ class KonstantenAusdruck extends Ausdruck {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2910|Original Javascript source code}
    */
   Abarbeiten(
-    ausgabe: any,
-    stack: any,
-    global: any,
-    lokal: any,
-    hilfsStack: any,
-    f: any
+    ausgabe: Codeablage,
+    stack: StackVerwaltung,
+    global: Map<string, Bezeichner>,
+    lokal: Map<string, Bezeichner>,
+    hilfsStack: Bezeichner[],
+    f: FehlerVerwaltung
   ): AttributKonstante {
     return new AttributKonstante(ausgabe, new TypGanzzahl(), this.zahl)
   }
@@ -4080,12 +4091,12 @@ class UnaerAusdruck extends Ausdruck {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2922|Original Javascript source code}
    */
   Abarbeiten(
-    ausgabe: any,
-    stack: any,
-    global: any,
-    lokal: any,
-    hilfsStack: any,
-    f: any
+    ausgabe: Codeablage,
+    stack: StackVerwaltung,
+    global: Map<string, Bezeichner>,
+    lokal: Map<string, Bezeichner>,
+    hilfsStack: Bezeichner[],
+    f: FehlerVerwaltung
   ): Attribut {
     let ergebnis = this.operand.Abarbeiten(
       ausgabe,
@@ -4139,15 +4150,16 @@ class UnaerAusdruck extends Ausdruck {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2968|Original Javascript source code}
  */
 class Anweisung {
-  declare dateiPosition: any
-  declare zeilenNummer: any
+  declare dateiPosition: number
+  declare zeilenNummer: number
+
   /**
    * Stores the source position and line associated with this statement.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Anweisung.java#L11|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2969|Original Javascript source code}
    */
-  constructor(dateiPosition: any, zeilenNummer: any) {
+  constructor(dateiPosition: number, zeilenNummer: number) {
     this.dateiPosition = dateiPosition
     this.zeilenNummer = zeilenNummer
   }
@@ -4159,12 +4171,12 @@ class Anweisung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2974-L2976|Original Javascript source code}
    */
   Abarbeiten(
-    ausgabe: any,
-    stack: any,
-    global: any,
-    lokal: any,
-    hilfsStack: any,
-    f: any
+    ausgabe: Codeablage,
+    stack: StackVerwaltung,
+    global: Map<string, Bezeichner>,
+    lokal: Map<string, Bezeichner>,
+    hilfsStack: Bezeichner[],
+    f: FehlerVerwaltung
   ): void {
     ausgabe.MarkeEintragen('#Zeile ' + this.zeilenNummer)
   }
@@ -4177,7 +4189,6 @@ class Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2979|Original Javascript source code}
  */
 class BedingteAnweisung extends Anweisung {
-  declare dateiPosition: any
   declare bedingungFalls: any
   declare anweisungenFalls: any
   declare bedingungenSonstFalls: any
@@ -4213,12 +4224,12 @@ class BedingteAnweisung extends Anweisung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2997|Original Javascript source code}
    */
   Abarbeiten(
-    ausgabe: any,
-    stack: any,
-    global: any,
-    lokal: any,
-    hilfsStack: any,
-    f: any
+    ausgabe: Codeablage,
+    stack: StackVerwaltung,
+    global: Map<string, Bezeichner>,
+    lokal: Map<string, Bezeichner>,
+    hilfsStack: Bezeichner[],
+    f: FehlerVerwaltung
   ): void {
     super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
     const markeEnde = ausgabe.MarkennummerGeben()
@@ -4289,7 +4300,6 @@ class BedingteAnweisung extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3060|Original Javascript source code}
  */
 class MehrfachAuswahl extends Anweisung {
-  declare dateiPosition: any
   declare selektor: any
   declare label: number[][]
   declare anweisungen: any
@@ -4322,12 +4332,12 @@ class MehrfachAuswahl extends Anweisung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3076|Original Javascript source code}
    */
   Abarbeiten(
-    ausgabe: any,
-    stack: any,
-    global: any,
-    lokal: any,
-    hilfsStack: any,
-    f: any
+    ausgabe: Codeablage,
+    stack: StackVerwaltung,
+    global: Map<string, Bezeichner>,
+    lokal: Map<string, Bezeichner>,
+    hilfsStack: Bezeichner[],
+    f: FehlerVerwaltung
   ): void {
     super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
     let minLabel = Number.MAX_SAFE_INTEGER
@@ -4417,7 +4427,6 @@ class MehrfachAuswahl extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3158|Original Javascript source code}
  */
 class ProzedurAufruf extends Anweisung {
-  declare dateiPosition: any
   declare methodenName: any
   declare parameter: any
   /**
@@ -4444,12 +4453,12 @@ class ProzedurAufruf extends Anweisung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3165|Original Javascript source code}
    */
   Abarbeiten(
-    ausgabe: any,
-    stack: any,
-    global: any,
-    lokal: any,
-    hilfsStack: any,
-    f: any
+    ausgabe: Codeablage,
+    stack: StackVerwaltung,
+    global: Map<string, Bezeichner>,
+    lokal: Map<string, Bezeichner>,
+    hilfsStack: Bezeichner[],
+    f: FehlerVerwaltung
   ): void {
     super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
     let methode = null
@@ -4579,7 +4588,6 @@ let RueckkehrAnweisung_resTyp: TypenBeschreibung | null = null
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3287|Original Javascript source code}
  */
 class RueckkehrAnweisung extends Anweisung {
-  declare dateiPosition: any
   declare wert: any
   /**
    * Creates a return statement with an optional result expression.
@@ -4599,12 +4607,12 @@ class RueckkehrAnweisung extends Anweisung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3293|Original Javascript source code}
    */
   Abarbeiten(
-    ausgabe: any,
-    stack: any,
-    global: any,
-    lokal: any,
-    hilfsStack: any,
-    f: any
+    ausgabe: Codeablage,
+    stack: StackVerwaltung,
+    global: Map<string, Bezeichner>,
+    lokal: Map<string, Bezeichner>,
+    hilfsStack: Bezeichner[],
+    f: FehlerVerwaltung
   ): void {
     super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
     if (this.wert == null) {
@@ -4679,7 +4687,6 @@ class RueckkehrAnweisung extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3354|Original Javascript source code}
  */
 class WiederholungAlle extends Anweisung {
-  declare dateiPosition: any
   declare werteName: any
   declare werte: any
   declare anweisungen: any
@@ -4709,12 +4716,12 @@ class WiederholungAlle extends Anweisung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3362|Original Javascript source code}
    */
   Abarbeiten(
-    ausgabe: any,
-    stack: any,
-    global: any,
-    lokal: any,
-    hilfsStack: any,
-    f: any
+    ausgabe: Codeablage,
+    stack: StackVerwaltung,
+    global: Map<string, Bezeichner>,
+    lokal: Map<string, Bezeichner>,
+    hilfsStack: Bezeichner[],
+    f: FehlerVerwaltung
   ): void {
     super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
     const markeStart = ausgabe.MarkennummerGeben()
@@ -4785,7 +4792,6 @@ class WiederholungAlle extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3425|Original Javascript source code}
  */
 class WiederholungEingang extends Anweisung {
-  declare dateiPosition: any
   declare bedingung: any
   declare anweisungen: any
   /**
@@ -4812,12 +4818,12 @@ class WiederholungEingang extends Anweisung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3432|Original Javascript source code}
    */
   Abarbeiten(
-    ausgabe: any,
-    stack: any,
-    global: any,
-    lokal: any,
-    hilfsStack: any,
-    f: any
+    ausgabe: Codeablage,
+    stack: StackVerwaltung,
+    global: Map<string, Bezeichner>,
+    lokal: Map<string, Bezeichner>,
+    hilfsStack: Bezeichner[],
+    f: FehlerVerwaltung
   ): void {
     super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
     const markeStart = ausgabe.MarkennummerGeben()
@@ -4859,10 +4865,10 @@ class WiederholungEnde extends Anweisung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3458|Original Javascript source code}
    */
   constructor(
-    dateiPosition: any,
-    zeilenNummer: any,
-    bedingung: any,
-    anweisungen: any
+    dateiPosition: number,
+    zeilenNummer: number,
+    bedingung: Ausdruck,
+    anweisungen: Anweisung[]
   ) {
     super(dateiPosition, zeilenNummer)
     this.bedingung = bedingung
@@ -4876,12 +4882,12 @@ class WiederholungEnde extends Anweisung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3464|Original Javascript source code}
    */
   Abarbeiten(
-    ausgabe: any,
-    stack: any,
-    global: any,
-    lokal: any,
-    hilfsStack: any,
-    f: any
+    ausgabe: Codeablage,
+    stack: StackVerwaltung,
+    global: Map<string, Bezeichner>,
+    lokal: Map<string, Bezeichner>,
+    hilfsStack: Bezeichner[],
+    f: FehlerVerwaltung
   ): void {
     super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
     const markeStart = ausgabe.MarkennummerGeben()
@@ -4916,12 +4922,11 @@ class WiederholungEnde extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3491|Original Javascript source code}
  */
 class WiederholungZaehler extends Anweisung {
-  declare dateiPosition: any
-  declare zählerName: any
-  declare startWert: any
-  declare endWert: any
-  declare schrittweite: any
-  declare anweisungen: any
+  declare zählerName: string
+  declare startWert: Ausdruck
+  declare endWert: Ausdruck
+  declare schrittweite: number
+  declare anweisungen: Anweisung[]
   /**
    * Creates a counted loop with bounds, step, and body.
    *
@@ -4929,13 +4934,13 @@ class WiederholungZaehler extends Anweisung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3492|Original Javascript source code}
    */
   constructor(
-    dateiPosition: any,
-    zeilenNummer: any,
-    zählerName: any,
-    startWert: any,
-    endWert: any,
-    schrittweite: any,
-    anweisungen: any
+    dateiPosition: number,
+    zeilenNummer: number,
+    zählerName: string,
+    startWert: Ausdruck,
+    endWert: Ausdruck,
+    schrittweite: number,
+    anweisungen: Anweisung[]
   ) {
     super(dateiPosition, zeilenNummer)
     this.zählerName = zählerName
@@ -4952,11 +4957,11 @@ class WiederholungZaehler extends Anweisung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3509|Original Javascript source code}
    */
   Abarbeiten(
-    ausgabe: any,
-    stack: any,
-    global: any,
-    lokal: any,
-    hilfsStack: any,
+    ausgabe: Codeablage,
+    stack: StackVerwaltung,
+    global: Map<string, Bezeichner>,
+    lokal: Map<string, Bezeichner>,
+    hilfsStack: Bezeichner[],
     f: any
   ): void {
     super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
@@ -5028,9 +5033,8 @@ class WiederholungZaehler extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3572|Original Javascript source code}
  */
 class Zuweisung extends Anweisung {
-  declare dateiPosition: any
   declare ziel: BezeichnerAusdruck
-  declare rechts: any
+  declare rechts: Ausdruck
   /**
    * Creates an assignment node from its target and value expressions.
    *
@@ -5038,10 +5042,10 @@ class Zuweisung extends Anweisung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3573|Original Javascript source code}
    */
   constructor(
-    dateiPosition: any,
-    zeilenNummer: any,
+    dateiPosition: number,
+    zeilenNummer: number,
     ziel: BezeichnerAusdruck,
-    rechts: any
+    rechts: Ausdruck
   ) {
     super(dateiPosition, zeilenNummer)
     this.ziel = ziel
@@ -5055,12 +5059,12 @@ class Zuweisung extends Anweisung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3579|Original Javascript source code}
    */
   Abarbeiten(
-    ausgabe: any,
-    stack: any,
-    global: any,
-    lokal: any,
-    hilfsStack: any,
-    f: any
+    ausgabe: Codeablage,
+    stack: StackVerwaltung,
+    global: Map<string, Bezeichner>,
+    lokal: Map<string, Bezeichner>,
+    hilfsStack: Bezeichner[],
+    f: FehlerVerwaltung
   ): void {
     super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
     const res = this.ziel.Abarbeiten(
