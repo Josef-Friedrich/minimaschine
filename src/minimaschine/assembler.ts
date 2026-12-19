@@ -6,7 +6,7 @@
 
 import { assemblerbefehle, CpuAdrArten, CpuBefehle } from './cpu-konstanten.js'
 import type { FehlerVerwaltung } from './fehler-verwaltung.js'
-import type { Memory } from './speicher.js'
+import type { Memory } from './memory.js'
 
 /**
  * Converts assembly source text into tokens and tracks source positions.

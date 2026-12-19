@@ -10,7 +10,7 @@ import {
   CpuBefehle,
   type AssemblerBefehle
 } from './cpu-konstanten.js'
-import type { Memory, MemoryObserver } from './speicher.js'
+import type { Memory, MemoryObserver } from './memory.js'
 
 /**
  * Receives machine display updates and control-state notifications.

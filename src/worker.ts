@@ -9,7 +9,7 @@ import {
 import { assemblerbefehle } from './minimaschine/cpu-konstanten.js'
 import { FehlerVerwaltung } from './minimaschine/fehler-verwaltung.js'
 import { ParserEinfach, ParserErweitert } from './minimaschine/pseudocode.js'
-import { sharedMemory } from './minimaschine/speicher.js'
+import { sharedMemory } from './minimaschine/memory.js'
 
 /**
  * Discriminated requests accepted by the machine worker.
