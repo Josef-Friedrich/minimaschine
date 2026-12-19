@@ -15,7 +15,7 @@ function words(speicher: Memory, length: number): number[] {
 }
 
 describe('Scanner', (): void => {
-  it('erkennt Bezeichner, Dezimal- und Hexzahlen, Adressierungszeichen und Zeilenenden', (): void => {
+  it('recognizes identifiers, decimal and hexadecimal numbers, addressing characters, and line endings', (): void => {
     const scanner = new Scanner('Äpfel_2$: 42 0x2a\r\n# Kommentar\nLOAD $-1')
 
     expect(scanner.NächstesToken()).toBe(scanner.bezeichner)
@@ -38,7 +38,7 @@ describe('Scanner', (): void => {
     expect(scanner.NächstesToken()).toBe(scanner.eof)
   })
 
-  it('meldet ungültige Zeichen und ungültige Hexzahlen als illegal', (): void => {
+  it('reports invalid characters and invalid hexadecimal numbers as illegal', (): void => {
     const scanner = new Scanner('? 0xG')
 
     expect(scanner.NächstesToken()).toBe(scanner.illegal)
@@ -47,7 +47,7 @@ describe('Scanner', (): void => {
 })
 
 describe('Parser', (): void => {
-  it('kodiert direkte, indirekte und unmittelbare Adressierung samt Hex- und Negativwerten', (): void => {
+  it('encodes direct, indirect, and immediate addressing with hexadecimal and negative values', (): void => {
     const { speicher, fehler } = parse(
       'LOAD 10\nLOAD (0x10)\nLOAD $-2\nWORD -7\n'
     )
@@ -56,7 +56,7 @@ describe('Parser', (): void => {
     expect(words(speicher, 7)).toEqual([276, 10, 788, 16, 532, -2, -7])
   })
 
-  it('löst vorwärts und rückwärts referenzierte Marken auf', (): void => {
+  it('resolves forward and backward referenced labels', (): void => {
     const { speicher, fehler } = parse(
       'JMP Ende\nStart:\nJMP Start\nEnde: HALT\n'
     )
@@ -65,7 +65,7 @@ describe('Parser', (): void => {
     expect(words(speicher, 6)).toEqual([292, 4, 292, 2, 99, 0])
   })
 
-  it('akzeptiert die erweiterte Stack-Adressierung und Stack-Befehle', (): void => {
+  it('accepts extended stack addressing and stack instructions', (): void => {
     const { speicher, fehler } = parse(
       'LOAD 3(SP)\nLOAD @2(SP)\nLOAD $4(SP)\nJSR Unterprogramm\nPUSH\nRSV $2\nUnterprogramm: RTS\n',
       true
@@ -77,7 +77,7 @@ describe('Parser', (): void => {
     ])
   })
 
-  it('meldet unbekannte Befehle mit der Quellzeile', (): void => {
+  it('reports unknown instructions with the source line', (): void => {
     const { fehler } = parse('HALT\nQUATSCH\n')
 
     expect(fehler.FehlertextMelden()).toBe('Kein gültiger Befehl: QUATSCH')
@@ -90,13 +90,13 @@ describe('Parser', (): void => {
     ['STORE $1', 'Unzulässige Adressart'],
     ['WORD ?', 'Zahl erwartet'],
     ['PUSH', 'Erweiterte Befehle nicht zulässig']
-  ])('meldet ungültige Eingabe für "%s"', (source, meldung): void => {
+  ])('reports invalid input for "%s"', (source, meldung): void => {
     const { fehler } = parse(source)
 
     expect(fehler.FehlertextMelden()).toBe(meldung)
   })
 
-  it('meldet doppelte und nicht definierte Marken', (): void => {
+  it('reports duplicate and undefined labels', (): void => {
     const { fehler } = parse('Start: NOOP\nStart: HALT\nJMP Fehlt\n')
 
     expect(fehler.FehlerAufgetreten()).toBe(true)

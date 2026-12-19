@@ -20,8 +20,8 @@ function parseErweitert(source: string): {
   return { assembler, fehler }
 }
 
-describe('ParserEinfach', (): void => {
-  it('übersetzt Variablenvereinbarungen und Ganzzahlzuweisungen', (): void => {
+describe('SimpleParser', (): void => {
+  it('translates variable declarations and integer assignments', (): void => {
     const { assembler, fehler } = parseEinfach(
       'programm Zuweisung\nvar a, b: GANZZAHL\na = 7\nb = a + 5\nendeprogramm\n'
     )
@@ -37,7 +37,7 @@ describe('ParserEinfach', (): void => {
     expect(assembler).toContain('b:\tWORD\t0')
   })
 
-  it('übersetzt eine bedingte Anweisung mit sonst-Zweig', (): void => {
+  it('translates a conditional statement with an else branch', (): void => {
     const { assembler, fehler } = parseEinfach(
       'programm Bedingung\nvar x: GANZZAHL\nfalls x == 0 dann\nx = 1\nsonst\nx = 2\nendefalls\nendeprogramm\n'
     )
@@ -49,7 +49,7 @@ describe('ParserEinfach', (): void => {
     expect(assembler).toContain('LOADI\t2')
   })
 
-  it('übersetzt Eintritts-, Abgangs- und Zählschleifen', (): void => {
+  it('translates pre-test, post-test, and counted loops', (): void => {
     const eingang = parseEinfach(
       'programm Schleife\nvar i: GANZZAHL\ni = 1\nwiederhole solange i < 3\ni = i + 1\nendewiederhole\nendeprogramm\n'
     )
@@ -73,7 +73,7 @@ describe('ParserEinfach', (): void => {
     expect(zaehler.assembler).toContain('STORE\tsumme')
   })
 
-  it('übersetzt Feldvereinbarung und indizierte Zuweisungen', (): void => {
+  it('translates array declarations and indexed assignments', (): void => {
     const { assembler, fehler } = parseEinfach(
       'programm Feld\nvar feld: FELD<GANZZAHL>[3]\nfeld[0] = 15\nfeld[1] = feld[0]\nendeprogramm\n'
     )
@@ -84,7 +84,7 @@ describe('ParserEinfach', (): void => {
     expect(assembler).toMatch(/STORE\t\(hi\$1\)|STORE/)
   })
 
-  it('übersetzt unterscheide mit mehreren Auswahlwerten und sonst', (): void => {
+  it('translates switch statements with multiple case values and an else branch', (): void => {
     const { assembler, fehler } = parseEinfach(
       'programm Auswahl\nvar i, wert: GANZZAHL\ni = 2\nunterscheide i\nfall 1:\nwert = 10\nfall 2, 3:\nwert = 20\nsonst:\nwert = -1\nendeunterscheide\nendeprogramm\n'
     )
@@ -95,7 +95,7 @@ describe('ParserEinfach', (): void => {
     expect(assembler).toContain('WORD')
   })
 
-  it('meldet fehlendes Programm und unbekannte Variablen', (): void => {
+  it('reports missing programs and unknown variables', (): void => {
     const fehlendesProgramm = parseEinfach('x = 1\n')
     expect(fehlendesProgramm.fehler.FehlertextMelden()).toBe(
       "'programm' erwartet"
@@ -109,7 +109,7 @@ describe('ParserEinfach', (): void => {
     )
   })
 
-  it('meldet Typkonflikte und doppelte Bezeichner', (): void => {
+  it('reports type conflicts and duplicate identifiers', (): void => {
     const typkonflikt = parseEinfach(
       'programm Fehler\nvar wahr: WAHRHEITSWERT\nvar zahl: GANZZAHL\nzahl = WAHR\nendeprogramm\n'
     )
@@ -123,7 +123,7 @@ describe('ParserEinfach', (): void => {
     )
   })
 
-  it('meldet fehlende Blockenden', (): void => {
+  it('reports missing block ends', (): void => {
     const { fehler } = parseEinfach(
       'programm Fehler\nvar x: GANZZAHL\nfalls WAHR dann\nx = 1\n'
     )
@@ -133,8 +133,8 @@ describe('ParserEinfach', (): void => {
   })
 })
 
-describe('ParserErweitert', (): void => {
-  it('übersetzt rekursive Methoden mit Rückgabewert', (): void => {
+describe('ExtendedParser', (): void => {
+  it('translates recursive methods with a return value', (): void => {
     const { assembler, fehler } = parseErweitert(
       'programm Fakultaet\nvar res: GANZZAHL\nmethode Fak(nr: GANZZAHL) -> GANZZAHL\nfalls nr == 1 dann\nreturn 1\nsonst\nreturn nr * Fak(nr - 1)\nendefalls\nendemethode\nres = Fak(6)\nendeprogramm\n'
     )
@@ -145,7 +145,7 @@ describe('ParserErweitert', (): void => {
     expect(assembler).toContain('RTS')
   })
 
-  it('übersetzt Verfahren ohne Rückgabewert und gegenseitige Aufrufe', (): void => {
+  it('translates procedures without return values and mutual calls', (): void => {
     const { assembler, fehler } = parseErweitert(
       'programm FlipFlop\nvar res: WAHRHEITSWERT\nmethode Odd(n: GANZZAHL)\nfalls n == 0 dann\nres = FALSCH\nreturn\nsonst\nEven(n - 1)\nendefalls\nendemethode\nmethode Even(n: GANZZAHL)\nfalls n == 0 dann\nres = WAHR\nreturn\nsonst\nOdd(n - 1)\nendefalls\nendemethode\nres = FALSCH\nEven(4)\nendeprogramm\n'
     )
@@ -157,7 +157,7 @@ describe('ParserErweitert', (): void => {
     expect(assembler).toContain('RTS')
   })
 
-  it('übersetzt für-alle über ein Feld', (): void => {
+  it('translates for-all loops over an array', (): void => {
     const { assembler, fehler } = parseErweitert(
       'programm FuerAlle\nvar feld: FELD<GANZZAHL>[3]\nvar summe: GANZZAHL\nfeld[0] = 1\nfeld[1] = 2\nfeld[2] = 3\nfür alle elt in feld\nsumme = summe + elt\nendefür\nendeprogramm\n'
     )
@@ -168,7 +168,7 @@ describe('ParserErweitert', (): void => {
     expect(assembler).toContain('JMP')
   })
 
-  it('übersetzt erweiterte Schleifen und Mehrfachauswahl', (): void => {
+  it('translates extended loops and multiple-selection statements', (): void => {
     const { assembler, fehler } = parseErweitert(
       'programm Auswahl\nvar i, wert: GANZZAHL\nzähle i von 0 bis 3\nunterscheide i\nfall 0:\nwert = 5\nfall 2, 3:\nwert = 7\nsonst:\nwert = -1\nendeunterscheide\nendezähle\nendeprogramm\n'
     )
@@ -178,7 +178,7 @@ describe('ParserErweitert', (): void => {
     expect(assembler).toContain('M$')
   })
 
-  it('meldet fehlende Methodenparameter oder Methodenenden', (): void => {
+  it('reports missing method parameters or method ends', (): void => {
     const fehlenderParameter = parseErweitert(
       'programm Fehler\nmethode Test(n GANZZAHL)\nreturn\nendemethode\nendeprogramm\n'
     )
@@ -192,7 +192,7 @@ describe('ParserErweitert', (): void => {
     expect(fehlendesEnde.fehler.meldungen).toContain("'endemethode' erwartet")
   })
 
-  it('meldet unbekannte Methodenaufrufe', (): void => {
+  it('reports unknown method calls', (): void => {
     const { fehler } = parseErweitert(
       'programm Fehler\nUnbekannt(1)\nendeprogramm\n'
     )

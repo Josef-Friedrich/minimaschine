@@ -73,9 +73,9 @@ function machine(): (message: WorkerRequest) => Promise<WorkerResult> {
     )
 }
 
-describe('Maschinenprozess', (): void => {
-  describe('Assemblieren und Übersetzen', (): void => {
-    it('löscht oder erhält den übrigen Speicher beim Assemblieren', async (): Promise<void> => {
+describe('Machine process', (): void => {
+  describe('Assembly and translation', (): void => {
+    it('clears or preserves the remaining memory when assembling', async (): Promise<void> => {
       const send = machine()
       await send({ type: 'write', address: 100, value: 42 })
       let result = await send({
@@ -91,7 +91,7 @@ describe('Maschinenprozess', (): void => {
       expect(result.state.memory[65535]).toBe(-1)
     })
 
-    it('zeigt Pseudocode ohne Speicheränderung und lädt Übersetzungen', async (): Promise<void> => {
+    it('shows pseudocode without memory changes and loads translations', async (): Promise<void> => {
       const send = machine()
       const source = 'programm Test\nvar x: GANZZAHL\nx = 7\nendeprogramm\n'
       await send({ type: 'write', address: 100, value: 42 })
@@ -108,7 +108,7 @@ describe('Maschinenprozess', (): void => {
       expect(result.state.enabled).toBe(false)
     })
 
-    it('meldet ungültige Eingaben mit Zeilen- und Spaltenangaben', async (): Promise<void> => {
+    it('reports invalid input with line and column numbers', async (): Promise<void> => {
       const send = machine()
       const invalid = await send({
         type: 'assemble',
@@ -137,8 +137,8 @@ describe('Maschinenprozess', (): void => {
     })
   })
 
-  describe('Ausführung und Darstellung', (): void => {
-    it('verwendet für Schritte, Speicheränderungen und Darstellung denselben Zustand', async (): Promise<void> => {
+  describe('Execution and rendering', (): void => {
+    it('uses the same state for steps, memory changes, and rendering', async (): Promise<void> => {
       const send = machine()
       await send({
         type: 'assemble',
@@ -162,7 +162,7 @@ describe('Maschinenprozess', (): void => {
       ).rejects.toThrow(/Adresse/)
     })
 
-    it('meldet Laufzeitüberschreitungen bei Endlosprogrammen', async (): Promise<void> => {
+    it('reports runtime limit exceeded for infinite loops', async (): Promise<void> => {
       const send = machine()
       await send({ type: 'assemble', source: 'JMP 0\n', keep: false })
       await send({ type: 'limit', value: 0.01 })
@@ -171,7 +171,7 @@ describe('Maschinenprozess', (): void => {
       expect(stopped.runtimeError).toMatch(/Zeitüberschreitung/)
     })
 
-    it('unterstützt Stack-Adressierung im erweiterten Mikroschrittmodus', async (): Promise<void> => {
+    it('supports stack addressing in extended microstep mode', async (): Promise<void> => {
       const send = machine()
       await send({ type: 'extended', value: true })
       const invalid = await send({
@@ -194,7 +194,7 @@ describe('Maschinenprozess', (): void => {
       expect(result.state.extended).toBe(true)
     })
 
-    it('wechselt die CPU-Darstellung am Befehlsanfang ohne Befehlsausführung', async (): Promise<void> => {
+    it('switches the CPU view at the start of an instruction without executing it', async (): Promise<void> => {
       const send = machine()
       await send({ type: 'assemble', source: 'LOADI 7\nHALT\n', keep: false })
       const switched = await send({ type: 'detail', value: false })

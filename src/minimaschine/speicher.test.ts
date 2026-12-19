@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { sharedMemory, Memory, MemoryObserver } from './speicher.js'
 
 describe('Memory', (): void => {
-  it('initialisiert den gesamten Speicher und reservierte Worte', (): void => {
+  it('initializes the entire memory and reserved words', (): void => {
     const speicher = new Memory()
 
     expect(speicher.memory).toHaveLength(65536)
@@ -16,7 +16,7 @@ describe('Memory', (): void => {
     expect(speicher.changedAddress).toBe(-1)
   })
 
-  it('setzt und gibt vorzeichenbehaftete und vorzeichenlose Werte aus', (): void => {
+  it('sets and returns signed and unsigned values', (): void => {
     const speicher = new Memory()
 
     speicher.setWord(10, -32768)
@@ -31,7 +31,7 @@ describe('Memory', (): void => {
     expect(speicher.getUnsignedWord(12)).toBe(32767)
   })
 
-  it('konvertiert vorzeichenlose 16-Bit-Werte beim Schreiben', (): void => {
+  it('converts unsigned 16-bit values when writing', (): void => {
     const speicher = new Memory()
 
     speicher.setWord(20, 32768)
@@ -43,7 +43,7 @@ describe('Memory', (): void => {
     expect(speicher.getUnsignedWord(21)).toBe(65535)
   })
 
-  it('behandelt negative Adressen als Addition von 65536', (): void => {
+  it('treats negative addresses as addition of 65536', (): void => {
     const speicher = new Memory()
 
     speicher.setWord(-1, 123)
@@ -55,7 +55,7 @@ describe('Memory', (): void => {
     expect(speicher.getSignedWord(65534)).toBe(-456)
   })
 
-  it('meldet die zuletzt geänderte Adresse an alle Beobachter', (): void => {
+  it('reports the last changed address to all observers', (): void => {
     const speicher = new Memory()
     const erster: MemoryObserver = {
       onMemoryChanged: vi.fn()
@@ -78,7 +78,7 @@ describe('Memory', (): void => {
     expect(erster.onMemoryChanged).toHaveBeenLastCalledWith(42)
   })
 
-  it('löscht alle Worte und stellt die reservierten Worte wieder her', (): void => {
+  it('clears all words and restores the reserved words', (): void => {
     const speicher = new Memory()
     const beobachter: MemoryObserver = {
       onMemoryChanged: vi.fn()
@@ -96,7 +96,7 @@ describe('Memory', (): void => {
     expect(beobachter.onMemoryChanged).toHaveBeenCalledWith(-1)
   })
 
-  it('liefert die gemeinsame Speicherinstanz', (): void => {
+  it('returns the shared memory instance', (): void => {
     expect(Memory.getMemory()).toBe(sharedMemory)
   })
 })

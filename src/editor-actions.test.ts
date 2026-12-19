@@ -19,8 +19,8 @@ const manifest: Manifest = JSON.parse(
   readFileSync(new URL('../package.json', import.meta.url), 'utf8')
 )
 
-describe('Editoraktionen', (): void => {
-  it('bietet die passenden Befehle nur für den jeweiligen Dateityp an', (): void => {
+describe('Editor actions', (): void => {
+  it('offers the appropriate commands only for their respective file type', (): void => {
     const items = manifest.contributes.menus['editor/title'].filter((item) =>
       actionCommands.includes(item.command)
     )
@@ -43,7 +43,7 @@ describe('Editoraktionen', (): void => {
     ])
   })
 
-  it('verwendet für die drei Befehle unterscheidbare Standardicons', (): void => {
+  it('uses distinguishable default icons for the three commands', (): void => {
     const icons = manifest.contributes.commands
       .filter((command): boolean => actionCommands.includes(command.command))
       .map((command): string | undefined => command.icon)

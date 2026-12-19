@@ -20,8 +20,8 @@ function BefehlSetzen(
   speicher.setWord(adresse + 1, operand)
 }
 
-describe('Cpu gemeinsame Funktionen', (): void => {
-  it('konvertiert Werte für Hex-, Vorzeichenlos- und Vorzeichenanzeigen', (): void => {
+describe('Common CPU functions', (): void => {
+  it('converts values for hexadecimal, unsigned, and signed displays', (): void => {
     const cpu = new CpuEinfach(new Memory())
 
     expect(cpu.HexaString(-1)).toBe('ffff')
@@ -31,7 +31,7 @@ describe('Cpu gemeinsame Funktionen', (): void => {
     expect(cpu.NachVorzeichenlosKonvertieren(32767)).toBe(32767)
   })
 
-  it('wertet direkte, unmittelbare, indirekte und Stack-Adressierungen aus', (): void => {
+  it('evaluates direct, immediate, indirect, and stack addressing modes', (): void => {
     const speicher = new Memory()
     const cpu = new CpuEinfach(speicher)
     cpu.sp.WertSetzen(100)
@@ -48,7 +48,7 @@ describe('Cpu gemeinsame Funktionen', (): void => {
     expect(cpu.OperandenwertGeben(5, CpuAdrArten.offsetimmedadr)).toBe(105)
   })
 
-  it('aktualisiert die Anzeige bei Formatwechsel und setzt den CPU-Zustand zurück', (): void => {
+  it('updates the display when changing format and resets the CPU state', (): void => {
     const speicher = new Memory()
     const cpu = new CpuEinfach(speicher)
     const beobachter = {
@@ -90,7 +90,7 @@ describe('Cpu gemeinsame Funktionen', (): void => {
 })
 
 describe.each(cpuImplementierungen)('%s', (_name, CpuTyp): void => {
-  it('führt unmittelbares Laden, Addition und direktes Speichern aus', (): void => {
+  it('executes immediate loading, addition, and direct storing', (): void => {
     const speicher = new Memory()
     const cpu = new CpuTyp(speicher)
     BefehlSetzen(speicher, 0, CpuBefehle.load + CpuAdrArten.immedadr * 256, 7)
@@ -110,7 +110,7 @@ describe.each(cpuImplementierungen)('%s', (_name, CpuTyp): void => {
     expect(cpu.pc.WertGeben()).toBe(6)
   })
 
-  it('setzt Überlauf- und Vergleichsflags bei Addition und Vergleich', (): void => {
+  it('sets overflow and comparison flags for addition and comparison', (): void => {
     const speicher = new Memory()
     const cpu = new CpuTyp(speicher)
     BefehlSetzen(speicher, 0, CpuBefehle.add + CpuAdrArten.immedadr * 256, 1)
@@ -134,7 +134,7 @@ describe.each(cpuImplementierungen)('%s', (_name, CpuTyp): void => {
     expect(cpu.a.WertGeben()).toBe(-32768)
   })
 
-  it('führt einen unbedingten Sprung auf die angegebene Adresse aus', (): void => {
+  it('executes an unconditional jump to the specified address', (): void => {
     const speicher = new Memory()
     const cpu = new CpuTyp(speicher)
     BefehlSetzen(speicher, 0, CpuBefehle.jmp + CpuAdrArten.absadr * 256, 8)
@@ -145,8 +145,8 @@ describe.each(cpuImplementierungen)('%s', (_name, CpuTyp): void => {
   })
 })
 
-describe('CpuDetail Mikroschritte', (): void => {
-  it('führt den Abruf, Decode und die Ausführung einzeln aus', (): void => {
+describe('CPU detail microsteps', (): void => {
+  it('executes fetching, decoding, and execution separately', (): void => {
     const speicher = new Memory()
     const cpu = new CpuDetail(speicher)
     BefehlSetzen(speicher, 0, CpuBefehle.load + CpuAdrArten.immedadr * 256, 9)

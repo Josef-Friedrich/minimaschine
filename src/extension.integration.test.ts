@@ -11,7 +11,7 @@ const silentOutput = new Writable({
   }
 })
 
-it('führt die Integrationstests im VS-Code-Erweiterungshost aus', async (): Promise<void> => {
+it('runs the integration tests in the VS Code extension host', async (): Promise<void> => {
   expect(
     await runTests({
       extensionDevelopmentPath: root,
