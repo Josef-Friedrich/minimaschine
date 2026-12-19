@@ -1,11 +1,6 @@
 import { parentPort } from 'node:worker_threads'
 import { Parser, Scanner } from './minimaschine/assembler.js'
-import {
-  Cpu,
-  CpuDetail,
-  CpuEinfach,
-  MikroSchritte
-} from './minimaschine/cpus.js'
+import { Cpu, DetailedCpu, SimpleCpu, MicroSteps } from './minimaschine/cpus.js'
 import { assemblerbefehle } from './minimaschine/cpu-konstanten.js'
 import { FehlerVerwaltung } from './minimaschine/fehler-verwaltung.js'
 import { ParserEinfach, ParserErweitert } from './minimaschine/pseudocode.js'
@@ -62,9 +57,9 @@ type WorkerResult = {
  * Shared machine state and the two CPU implementations used by this worker.
  */
 const memory = sharedMemory
-const detail = new CpuDetail(memory)
-const simple = new CpuEinfach(memory)
-let cpu: CpuDetail | CpuEinfach = detail
+const detail = new DetailedCpu(memory)
+const simple = new SimpleCpu(memory)
+let cpu: DetailedCpu | SimpleCpu = detail
 let detailed = true
 let extended = false
 let format = 0
@@ -77,19 +72,19 @@ let cpuError: string | undefined
  * Captures CPU display callbacks for forwarding to the extension host.
  */
 const observer = {
-  Befehlsmeldung(...args: unknown[]): void {
+  onDisplayUpdate(...args: unknown[]): void {
     display = structuredClone(args)
   },
-  KnöpfeAktivieren(value: boolean): void {
+  setExecutionControlsEnabled(value: boolean): void {
     enabled = value
   },
-  Fehlermeldung(text: string): void {
+  reportError(text: string): void {
     cpuError = text
   }
 }
-detail.Registrieren(observer)
-simple.Registrieren(observer)
-cpu.ZurückSetzen()
+detail.registerObserver(observer)
+simple.registerObserver(observer)
+cpu.reset()
 
 /**
  * Converts the first parser error into the worker's transport shape.
@@ -132,7 +127,7 @@ function assemble(
   new Parser(new Scanner(sourceText), memory, errors, extended).Parse()
   const error = failure(errors, generated)
   if (!error) {
-    cpu.ZurückSetzen()
+    cpu.reset()
   }
   return error
 }
@@ -206,16 +201,16 @@ function handle(message: WorkerRequest): WorkerResult {
       break
     }
     case 'run':
-      cpu.Ausführen()
+      cpu.run()
       break
     case 'step':
-      cpu.Schritt()
+      cpu.step()
       break
     case 'micro':
-      cpu.MikroSchritt()
+      cpu.executeMicroStep()
       break
     case 'reset':
-      cpu.ZurückSetzen()
+      cpu.reset()
       break
     case 'detail':
       if (typeof message.value !== 'boolean') {
@@ -224,26 +219,26 @@ function handle(message: WorkerRequest): WorkerResult {
       if (message.value !== detailed) {
         const next = message.value ? detail : simple
         if (
-          cpu instanceof CpuDetail &&
-          cpu.mikroStatus === MikroSchritte.fetch_opcode
+          cpu instanceof DetailedCpu &&
+          cpu.microStepState === MicroSteps.fetchOpcode
         ) {
-          Cpu.prototype.Übertragen.call(cpu, next)
+          Cpu.prototype.copyStateTo.call(cpu, next)
         } else {
-          cpu.Übertragen(next)
+          cpu.copyStateTo(next)
         }
         cpu = next
         detailed = message.value
-        cpu.AbbruchSchrankeSetzen(seconds)
-        cpu.Melden(
+        cpu.setExecutionTimeLimit(seconds)
+        cpu.publishDisplayUpdate(
           '',
           '',
           '',
           '',
           '',
           true,
-          cpu.pc.WertGeben(),
+          cpu.pc.getValue(),
           -1,
-          cpu.sp.WertGeben(),
+          cpu.sp.getValue(),
           '',
           ''
         )
@@ -254,7 +249,7 @@ function handle(message: WorkerRequest): WorkerResult {
         throw new Error('Ungültiger erweiterter Modus')
       }
       extended = message.value
-      cpu.ErweitertSetzen(extended)
+      cpu.setExtendedMode(extended)
       break
     case 'format':
       if (
@@ -266,17 +261,17 @@ function handle(message: WorkerRequest): WorkerResult {
       }
       format = message.value
       for (const item of [detail, simple]) {
-        item.UnsigendSetzen(format === 1)
-        item.HexaSetzen(format === 2)
+        item.setUnsignedDisplay(format === 1)
+        item.setHexadecimalDisplay(format === 2)
       }
-      cpu.AnzeigeWiederholen()
+      cpu.refreshDisplay()
       break
     case 'limit':
       if (!Number.isFinite(message.value) || message.value <= 0) {
         throw new Error('Die Abbruchschranke muss positiv sein')
       }
       seconds = message.value
-      cpu.AbbruchSchrankeSetzen(seconds)
+      cpu.setExecutionTimeLimit(seconds)
       break
     case 'write':
       if (
@@ -294,7 +289,7 @@ function handle(message: WorkerRequest): WorkerResult {
         throw new Error('Wert muss zwischen -32768 und 65535 liegen')
       }
       memory.setWord(message.address, message.value)
-      cpu.AnzeigeWiederholen()
+      cpu.refreshDisplay()
       break
     default:
       throw new Error('Unbekannte Aktion')

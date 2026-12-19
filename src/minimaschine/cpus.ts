@@ -15,12 +15,12 @@ import type { Memory, MemoryObserver } from './memory.js'
 /**
  * Receives machine display updates and control-state notifications.
  */
-interface CpuBeobachter {
+interface CpuObserver {
   /**
    * Receives formatted register, memory, flag, bus, and micro-step values.
    *
-   * @param datenWert - Formatted value on the data bus.
-   * @param adressWert - Formatted value on the address bus.
+   * @param dataValue - Formatted value on the data bus.
+   * @param addressValue - Formatted value on the address bus.
    * @param alu1 - First formatted ALU input.
    * @param alu2 - Second formatted ALU input.
    * @param alu3 - Formatted ALU result.
@@ -34,19 +34,19 @@ interface CpuBeobachter {
    *   available.
    * @param ir2 - Formatted address or operand portion of the instruction.
    * @param pc - Formatted program counter value.
-   * @param progadr - Addresses displayed in the program-memory view.
-   * @param progmem - Values displayed in the program-memory view.
-   * @param dataadr - Addresses displayed in the data-memory view.
-   * @param datamem - Values displayed in the data-memory view.
-   * @param stackadr - Addresses displayed in the stack-memory view.
-   * @param stackmem - Values displayed in the stack-memory view.
-   * @param mikro - Name of the current micro-step.
-   * @param steuerbusanzeige - Current control-bus activity label.
+   * @param programAddresses - Addresses displayed in the program-memory view.
+   * @param programMemory - Values displayed in the program-memory view.
+   * @param dataAddresses - Addresses displayed in the data-memory view.
+   * @param dataMemory - Values displayed in the data-memory view.
+   * @param stackAddresses - Addresses displayed in the stack-memory view.
+   * @param stackMemory - Values displayed in the stack-memory view.
+   * @param microStep - Name of the current micro-step.
+   * @param controlBusDisplay - Current control-bus activity label.
    * @param aluOp - Symbol for the current ALU operation.
    */
-  Befehlsmeldung(
-    datenWert: string,
-    adressWert: string,
+  onDisplayUpdate(
+    dataValue: string,
+    addressValue: string,
     alu1: string,
     alu2: string,
     alu3: string,
@@ -59,14 +59,14 @@ interface CpuBeobachter {
     ir1: string | undefined,
     ir2: string,
     pc: string,
-    progadr: string[],
-    progmem: string[],
-    dataadr: string[],
-    datamem: string[],
-    stackadr: string[],
-    stackmem: string[],
-    mikro: string,
-    steuerbusanzeige: string,
+    programAddresses: string[],
+    programMemory: string[],
+    dataAddresses: string[],
+    dataMemory: string[],
+    stackAddresses: string[],
+    stackMemory: string[],
+    microStep: string,
+    controlBusDisplay: string,
     aluOp: string
   ): void
   /**
@@ -74,13 +74,13 @@ interface CpuBeobachter {
    *
    * @param value - Whether execution controls should be enabled.
    */
-  KnöpfeAktivieren(value: boolean): void
+  setExecutionControlsEnabled(value: boolean): void
   /**
    * Receives a runtime error produced by the CPU.
    *
    * @param text - Error message to display.
    */
-  Fehlermeldung(text: string): void
+  reportError(text: string): void
 }
 
 /**
@@ -90,12 +90,12 @@ class Register {
   /**
    * Current signed 16-bit value of the register.
    */
-  declare wert: number
+  declare value: number
   /**
    * Initializes the register to zero.
    */
   constructor() {
-    this.wert = 0
+    this.value = 0
   }
 
   /**
@@ -103,46 +103,46 @@ class Register {
    *
    * @returns The current signed 16-bit register value.
    */
-  WertGeben(): number {
-    return this.wert
+  getValue(): number {
+    return this.value
   }
 
   /**
    * Sets the register, wrapping the value into the signed 16-bit range.
    *
-   * @param neuerWert - Value to store before signed 16-bit wrapping.
+   * @param newValue - Value to store before signed 16-bit wrapping.
    */
-  WertSetzen(neuerWert: number): void {
-    while (neuerWert >= 32768) {
-      neuerWert -= 65536
+  setValue(newValue: number): void {
+    while (newValue >= 32768) {
+      newValue -= 65536
     }
-    while (neuerWert < -32768) {
-      neuerWert += 65536
+    while (newValue < -32768) {
+      newValue += 65536
     }
-    this.wert = neuerWert
+    this.value = newValue
   }
 
   /**
    * Increments the register with 16-bit wraparound.
    *
-   * @param inc - Amount to add to the register.
+   * @param incrementBy - Amount to add to the register.
    */
-  Inkrementieren(inc: number): void {
-    this.wert += inc
-    if (this.wert > 32767) {
-      this.wert -= 65536
+  increment(incrementBy: number): void {
+    this.value += incrementBy
+    if (this.value > 32767) {
+      this.value -= 65536
     }
   }
 
   /**
    * Decrements the register with 16-bit wraparound.
    *
-   * @param dec - Amount to subtract from the register.
+   * @param decrementBy - Amount to subtract from the register.
    */
-  Dekrementieren(dec: number): void {
-    this.wert -= dec
-    if (this.wert < -32268) {
-      this.wert += 65536
+  decrement(decrementBy: number): void {
+    this.value -= decrementBy
+    if (this.value < -32268) {
+      this.value += 65536
     }
   }
 }
@@ -158,43 +158,43 @@ export abstract class Cpu {
   /**
    * Address-bus value from the most recently emitted display update.
    */
-  declare adressWert_letzter: string
+  declare lastAddressBusValue: string
   /**
    * Current effective operand address or immediate value.
    */
-  declare adresse: number
+  declare address: number
   /**
    * Addressing mode of the current instruction operand.
    */
-  declare adressmodus: number
+  declare addressingMode: number
   /**
    * Addressing mode captured when the current instruction was fetched.
    */
-  declare adressmodusStart: number
+  declare initialAddressingMode: number
   /**
    * First ALU display value from the most recent update.
    */
-  declare alu1_letzter: string
+  declare lastAluInput1: string
   /**
    * Second ALU display value from the most recent update.
    */
-  declare alu2_letzter: string
+  declare lastAluInput2: string
   /**
    * ALU result display value from the most recent update.
    */
-  declare alu3_letzter: string
+  declare lastAluResult: string
   /**
    * ALU operation label from the most recent update.
    */
-  declare aluOp_Letzter: string
+  declare lastAluOperation: string
   /**
    * Opcode of the current instruction.
    */
-  declare befehlscode: number
+  declare opcode: number
   /**
    * Observers notified of CPU display and control-state changes.
    */
-  declare beobachter: CpuBeobachter[]
+  declare observers: CpuObserver[]
   /**
    * Carry flag.
    */
@@ -202,19 +202,19 @@ export abstract class Cpu {
   /**
    * Starting address of the last data-memory display window.
    */
-  declare dataAdrAlt: number
+  declare dataWindowStartAddress: number
   /**
    * Addresses currently shown in the data-memory display window.
    */
-  declare dataadr: string[]
+  declare dataAddresses: string[]
   /**
    * Values currently shown in the data-memory display window.
    */
-  declare datamem: string[]
+  declare dataMemory: string[]
   /**
    * Data-bus value from the most recent display update.
    */
-  declare datenWert_letzter: string
+  declare lastDataBusValue: string
   /**
    * Equality flag.
    */
@@ -222,15 +222,15 @@ export abstract class Cpu {
   /**
    * Whether instructions from the extended instruction set are enabled.
    */
-  declare erweitert: boolean
+  declare extendedMode: boolean
   /**
    * Whether displayed numeric values use hexadecimal notation.
    */
-  declare hexaAnzeige: boolean
+  declare hexadecimalDisplay: boolean
   /**
    * Whether at least one display snapshot has been emitted.
    */
-  declare letzterDa: boolean
+  declare hasDisplaySnapshot: boolean
   /**
    * Less-than flag.
    */
@@ -238,15 +238,15 @@ export abstract class Cpu {
   /**
    * Micro-step label from the most recent display update.
    */
-  declare mikro_letzter: string
+  declare lastMicroStep: string
   /**
    * Instruction mnemonic table used to format opcodes.
    */
-  declare mnemos: AssemblerBefehle
+  declare mnemonics: AssemblerBefehle
   /**
    * Whether the last display update requested mnemonic instruction output.
    */
-  declare opMnemo_letzter: boolean
+  declare lastDisplayUsesMnemonic: boolean
   /**
    * Overflow flag.
    */
@@ -258,19 +258,19 @@ export abstract class Cpu {
   /**
    * Starting address of the last program-memory display window.
    */
-  declare progAdrAlt: number
+  declare programWindowStartAddress: number
   /**
    * Addresses currently shown in the program-memory display window.
    */
-  declare progadr: string[]
+  declare programAddresses: string[]
   /**
    * Values currently shown in the program-memory display window.
    */
-  declare progmem: string[]
+  declare programMemory: string[]
   /**
    * Maximum duration for continuous execution, in seconds.
    */
-  declare schranke: number
+  declare executionTimeLimit: number
   /**
    * Stack pointer register.
    */
@@ -278,321 +278,330 @@ export abstract class Cpu {
   /**
    * Memory accessed by this CPU.
    */
-  declare speicher: Memory
+  declare memory: Memory
   /**
    * Starting address of the last stack-memory display window.
    */
-  declare stackAdrAlt: number
+  declare stackWindowStartAddress: number
   /**
    * Addresses currently shown in the stack-memory display window.
    */
-  declare stackadr: string[]
+  declare stackAddresses: string[]
   /**
    * Values currently shown in the stack-memory display window.
    */
-  declare stackmem: string[]
+  declare stackMemory: string[]
   /**
    * Current control-bus activity label displayed to observers.
    */
-  declare steuerbusAnzeige: string
+  declare controlBusDisplay: string
   /**
    * Whether displayed numeric values use unsigned decimal notation.
    */
-  declare unsignedAnzeige: boolean
+  declare unsignedDisplay: boolean
 
   /**
    * Creates a CPU attached to memory and initializes its architectural state.
    *
-   * @param s - Memory used by this CPU.
+   * @param memory - Memory used by this CPU.
    */
-  constructor(s: Memory) {
+  constructor(memory: Memory) {
     this.ltflag = false
     this.eqflag = false
     this.ovflag = false
     this.crflag = false
-    this.befehlscode = -1
-    this.adressmodus = CpuAdrArten.keineadr
-    this.adressmodusStart = CpuAdrArten.keineadr
-    this.adresse = 0
-    this.progAdrAlt = 0
-    this.dataAdrAlt = 0
-    this.stackAdrAlt = -2
-    this.progadr = ['', '', '', '']
-    this.progmem = ['', '', '', '']
-    this.dataadr = ['', '']
-    this.datamem = ['', '']
-    this.stackadr = ['', '', '']
-    this.stackmem = ['', '', '']
-    this.speicher = s
+    this.opcode = -1
+    this.addressingMode = CpuAdrArten.keineadr
+    this.initialAddressingMode = CpuAdrArten.keineadr
+    this.address = 0
+    this.programWindowStartAddress = 0
+    this.dataWindowStartAddress = 0
+    this.stackWindowStartAddress = -2
+    this.programAddresses = ['', '', '', '']
+    this.programMemory = ['', '', '', '']
+    this.dataAddresses = ['', '']
+    this.dataMemory = ['', '']
+    this.stackAddresses = ['', '', '']
+    this.stackMemory = ['', '', '']
+    this.memory = memory
     this.pc = new Register()
     this.a = new Register()
     this.sp = new Register()
-    this.sp.WertSetzen(-2)
-    this.mnemos = assemblerbefehle
-    this.beobachter = []
-    this.schranke = 5
-    this.hexaAnzeige = false
-    this.unsignedAnzeige = false
-    this.letzterDa = false
-    this.erweitert = false
-    this.steuerbusAnzeige = ''
-    this.datenWert_letzter = ''
-    this.adressWert_letzter = ''
-    this.alu1_letzter = ''
-    this.alu2_letzter = ''
-    this.alu3_letzter = ''
-    this.mikro_letzter = ''
-    this.opMnemo_letzter = false
-    this.aluOp_Letzter = ''
-    this.ZurückSetzen()
+    this.sp.setValue(-2)
+    this.mnemonics = assemblerbefehle
+    this.observers = []
+    this.executionTimeLimit = 5
+    this.hexadecimalDisplay = false
+    this.unsignedDisplay = false
+    this.hasDisplaySnapshot = false
+    this.extendedMode = false
+    this.controlBusDisplay = ''
+    this.lastDataBusValue = ''
+    this.lastAddressBusValue = ''
+    this.lastAluInput1 = ''
+    this.lastAluInput2 = ''
+    this.lastAluResult = ''
+    this.lastMicroStep = ''
+    this.lastDisplayUsesMnemonic = false
+    this.lastAluOperation = ''
+    this.reset()
   }
 
   /**
    * Registers a display observer for future machine updates.
    *
-   * @param beobachter - Observer to notify of display and control-state
-   *   changes.
+   * @param observer - Observer to notify of display and control-state changes.
    */
-  Registrieren(beobachter: CpuBeobachter): void {
-    this.beobachter.push(beobachter)
+  registerObserver(observer: CpuObserver): void {
+    this.observers.push(observer)
   }
 
   /**
    * Selects hexadecimal display and refreshes the current display state.
    *
-   * @param hexa - Whether hexadecimal notation should be used.
+   * @param enabled - Whether hexadecimal notation should be used.
    */
-  HexaSetzen(hexa: boolean): void {
-    this.hexaAnzeige = hexa
-    this.AnzeigeWiederholen()
+  setHexadecimalDisplay(enabled: boolean): void {
+    this.hexadecimalDisplay = enabled
+    this.refreshDisplay()
   }
 
   /**
    * Selects unsigned display and refreshes the current display state.
    *
-   * @param unsigend - Whether unsigned decimal notation should be used.
+   * @param enabled - Whether unsigned decimal notation should be used.
    */
-  UnsigendSetzen(unsigend: boolean): void {
-    this.unsignedAnzeige = unsigend
-    this.AnzeigeWiederholen()
+  setUnsignedDisplay(enabled: boolean): void {
+    this.unsignedDisplay = enabled
+    this.refreshDisplay()
   }
 
   /**
    * Enables or disables the extended instruction set.
    *
-   * @param erweitert - Whether extended instructions should be enabled.
+   * @param extendedMode - Whether extended instructions should be enabled.
    */
-  ErweitertSetzen(erweitert: boolean): void {
-    this.erweitert = erweitert
+  setExtendedMode(extendedMode: boolean): void {
+    this.extendedMode = extendedMode
   }
 
   /**
    * Formats a 16-bit value as four hexadecimal digits.
    *
-   * @param dez - Numeric value, or a string containing one, to format.
+   * @param decimalValue - Numeric value, or a string containing one, to format.
    *
    * @returns The value as four lowercase hexadecimal digits.
    */
-  HexaString(dez: number | string): string {
-    let wert = Number(dez)
-    if (wert < 0) {
-      wert += 65536
+  formatHexadecimal(decimalValue: number | string): string {
+    let value = Number(decimalValue)
+    if (value < 0) {
+      value += 65536
     }
-    let res = '0000' + wert.toString(16)
+    let res = '0000' + value.toString(16)
     return res.substring(res.length - 4, res.length)
   }
 
   /**
    * Formats a 16-bit value using its unsigned decimal representation.
    *
-   * @param dez - Numeric value, or a string containing one, to format.
+   * @param decimalValue - Numeric value, or a string containing one, to format.
    *
    * @returns The unsigned decimal representation of the value.
    */
-  UnsigendString(dez: number | string): string {
-    let wert = Number(dez)
-    if (wert < 0) {
-      wert += 65536
+  formatUnsigned(decimalValue: number | string): string {
+    let value = Number(decimalValue)
+    if (value < 0) {
+      value += 65536
     }
-    return '' + wert
+    return '' + value
   }
 
   /**
    * Converts a signed 16-bit value to its unsigned numeric equivalent.
    *
-   * @param zahl - Signed 16-bit value to convert.
+   * @param value - Signed 16-bit value to convert.
    *
    * @returns The equivalent unsigned value in the range 0 through 65535.
    */
-  NachVorzeichenlosKonvertieren(zahl: number): number {
-    if (zahl >= 0) {
-      return zahl
+  toUnsigned(value: number): number {
+    if (value >= 0) {
+      return value
     } else {
-      return zahl + 65536
+      return value + 65536
     }
   }
 
   /**
    * Sends a formatted CPU and memory snapshot to all registered observers.
    *
-   * @param datenWert - Data-bus value to display.
-   * @param adressWert - Address-bus value to display.
+   * @param dataValue - Data-bus value to display.
+   * @param addressValue - Address-bus value to display.
    * @param alu1 - First ALU input to display.
    * @param alu2 - Second ALU input to display.
    * @param alu3 - ALU result to display.
-   * @param opMnemo - Whether to display the instruction mnemonic.
-   * @param progAdrNeu - New program-memory window start address, or `-1` to
-   *   keep it.
-   * @param dataAdrNeu - New data-memory window start address, or `-1` to keep
-   *   it.
-   * @param stackAdrNeu - New stack-memory window start address, or `-1` to keep
-   *   it.
-   * @param mikro - Micro-step label to display.
+   * @param showMnemonic - Whether to display the instruction mnemonic.
+   * @param newProgramWindowStart - New program-memory window start address, or
+   *   `-1` to keep it.
+   * @param newDataWindowStart - New data-memory window start address, or `-1`
+   *   to keep it.
+   * @param newStackWindowStart - New stack-memory window start address, or `-1`
+   *   to keep it.
+   * @param microStep - Micro-step label to display.
    * @param aluOp - ALU operation symbol to display.
    */
-  Melden(
-    datenWert: string,
-    adressWert: string,
+  publishDisplayUpdate(
+    dataValue: string,
+    addressValue: string,
     alu1: string,
     alu2: string,
     alu3: string,
-    opMnemo: boolean,
-    progAdrNeu: number,
-    dataAdrNeu: number,
-    stackAdrNeu: number,
-    mikro: string,
+    showMnemonic: boolean,
+    newProgramWindowStart: number,
+    newDataWindowStart: number,
+    newStackWindowStart: number,
+    microStep: string,
     aluOp: string
   ): void {
-    this.letzterDa = true
-    this.datenWert_letzter = datenWert
-    this.adressWert_letzter = adressWert
-    this.alu1_letzter = alu1
-    this.alu2_letzter = alu2
-    this.alu3_letzter = alu3
-    this.mikro_letzter = mikro
-    this.opMnemo_letzter = opMnemo
-    this.aluOp_Letzter = aluOp
-    let akkuWert = '' + this.a.WertGeben()
-    let adressTeil = '' + this.adresse
-    let befehlsCode = '' + (this.befehlscode + this.adressmodus * 256)
-    let pcWert = '' + this.pc.WertGeben()
-    if (this.hexaAnzeige) {
-      datenWert = this.HexaString(datenWert)
-      alu1 = this.HexaString(alu1)
-      alu2 = this.HexaString(alu2)
-      alu3 = this.HexaString(alu3)
-      akkuWert = this.HexaString(akkuWert)
-      adressTeil = this.HexaString(adressTeil)
-      befehlsCode = this.HexaString(befehlsCode)
-      pcWert = this.HexaString(pcWert)
-      if (adressWert.length > 0 && adressWert != ' ') {
-        adressWert = adressWert + ' [' + this.HexaString(adressWert) + ']'
+    this.hasDisplaySnapshot = true
+    this.lastDataBusValue = dataValue
+    this.lastAddressBusValue = addressValue
+    this.lastAluInput1 = alu1
+    this.lastAluInput2 = alu2
+    this.lastAluResult = alu3
+    this.lastMicroStep = microStep
+    this.lastDisplayUsesMnemonic = showMnemonic
+    this.lastAluOperation = aluOp
+    let accumulatorValue = '' + this.a.getValue()
+    let addressPart = '' + this.address
+    let instructionCode = '' + (this.opcode + this.addressingMode * 256)
+    let programCounterValue = '' + this.pc.getValue()
+    if (this.hexadecimalDisplay) {
+      dataValue = this.formatHexadecimal(dataValue)
+      alu1 = this.formatHexadecimal(alu1)
+      alu2 = this.formatHexadecimal(alu2)
+      alu3 = this.formatHexadecimal(alu3)
+      accumulatorValue = this.formatHexadecimal(accumulatorValue)
+      addressPart = this.formatHexadecimal(addressPart)
+      instructionCode = this.formatHexadecimal(instructionCode)
+      programCounterValue = this.formatHexadecimal(programCounterValue)
+      if (addressValue.length > 0 && addressValue != ' ') {
+        addressValue =
+          addressValue + ' [' + this.formatHexadecimal(addressValue) + ']'
       }
-    } else if (this.unsignedAnzeige) {
-      datenWert = this.UnsigendString(datenWert)
-      alu1 = this.UnsigendString(alu1)
-      alu2 = this.UnsigendString(alu2)
-      alu3 = this.UnsigendString(alu3)
-      akkuWert = this.UnsigendString(akkuWert)
-      adressTeil = this.UnsigendString(adressTeil)
-      befehlsCode = this.UnsigendString(befehlsCode)
-      pcWert = this.UnsigendString(pcWert)
-      if (adressWert.length > 0 && adressWert != ' ') {
-        adressWert = adressWert + ' [' + this.UnsigendString(adressWert) + ']'
+    } else if (this.unsignedDisplay) {
+      dataValue = this.formatUnsigned(dataValue)
+      alu1 = this.formatUnsigned(alu1)
+      alu2 = this.formatUnsigned(alu2)
+      alu3 = this.formatUnsigned(alu3)
+      accumulatorValue = this.formatUnsigned(accumulatorValue)
+      addressPart = this.formatUnsigned(addressPart)
+      instructionCode = this.formatUnsigned(instructionCode)
+      programCounterValue = this.formatUnsigned(programCounterValue)
+      if (addressValue.length > 0 && addressValue != ' ') {
+        addressValue =
+          addressValue + ' [' + this.formatUnsigned(addressValue) + ']'
       }
     }
-    if (progAdrNeu != -1) {
-      this.progAdrAlt = progAdrNeu
+    if (newProgramWindowStart != -1) {
+      this.programWindowStartAddress = newProgramWindowStart
     }
-    if (dataAdrNeu != -1) {
-      this.dataAdrAlt = dataAdrNeu
+    if (newDataWindowStart != -1) {
+      this.dataWindowStartAddress = newDataWindowStart
     }
-    if (stackAdrNeu != -1) {
-      this.stackAdrAlt = stackAdrNeu
+    if (newStackWindowStart != -1) {
+      this.stackWindowStartAddress = newStackWindowStart
     }
-    for (let i = 0; i < this.progmem.length; i++) {
-      this.progadr[i] =
+    for (let i = 0; i < this.programMemory.length; i++) {
+      this.programAddresses[i] =
         '' +
-        (this.progAdrAlt + i < 0
-          ? 65536 + (this.progAdrAlt + i)
-          : this.progAdrAlt + i)
-      if (this.hexaAnzeige) {
-        this.progmem[i] =
+        (this.programWindowStartAddress + i < 0
+          ? 65536 + (this.programWindowStartAddress + i)
+          : this.programWindowStartAddress + i)
+      if (this.hexadecimalDisplay) {
+        this.programMemory[i] =
           '0000' +
-          this.speicher.getUnsignedWord(this.progAdrAlt + i).toString(16)
-        this.progmem[i] = this.progmem[i].substring(
-          this.progmem[i].length - 4,
-          this.progmem[i].length
+          this.memory
+            .getUnsignedWord(this.programWindowStartAddress + i)
+            .toString(16)
+        this.programMemory[i] = this.programMemory[i].substring(
+          this.programMemory[i].length - 4,
+          this.programMemory[i].length
         )
-      } else if (this.unsignedAnzeige) {
-        this.progmem[i] =
-          '' + this.speicher.getUnsignedWord(this.progAdrAlt + i)
+      } else if (this.unsignedDisplay) {
+        this.programMemory[i] =
+          '' + this.memory.getUnsignedWord(this.programWindowStartAddress + i)
       } else {
-        this.progmem[i] = '' + this.speicher.getSignedWord(this.progAdrAlt + i)
+        this.programMemory[i] =
+          '' + this.memory.getSignedWord(this.programWindowStartAddress + i)
       }
     }
-    for (let i = 0; i < this.datamem.length; i++) {
-      this.dataadr[i] =
+    for (let i = 0; i < this.dataMemory.length; i++) {
+      this.dataAddresses[i] =
         '' +
-        (this.dataAdrAlt + i < 0
-          ? 65536 + (this.dataAdrAlt + i)
-          : this.dataAdrAlt + i)
-      if (this.hexaAnzeige) {
-        this.datamem[i] =
+        (this.dataWindowStartAddress + i < 0
+          ? 65536 + (this.dataWindowStartAddress + i)
+          : this.dataWindowStartAddress + i)
+      if (this.hexadecimalDisplay) {
+        this.dataMemory[i] =
           '0000' +
-          this.speicher.getUnsignedWord(this.dataAdrAlt + i).toString(16)
-        this.datamem[i] = this.datamem[i].substring(
-          this.datamem[i].length - 4,
-          this.datamem[i].length
+          this.memory
+            .getUnsignedWord(this.dataWindowStartAddress + i)
+            .toString(16)
+        this.dataMemory[i] = this.dataMemory[i].substring(
+          this.dataMemory[i].length - 4,
+          this.dataMemory[i].length
         )
-      } else if (this.unsignedAnzeige) {
-        this.datamem[i] =
-          '' + this.speicher.getUnsignedWord(this.dataAdrAlt + i)
+      } else if (this.unsignedDisplay) {
+        this.dataMemory[i] =
+          '' + this.memory.getUnsignedWord(this.dataWindowStartAddress + i)
       } else {
-        this.datamem[i] = '' + this.speicher.getSignedWord(this.dataAdrAlt + i)
+        this.dataMemory[i] =
+          '' + this.memory.getSignedWord(this.dataWindowStartAddress + i)
       }
     }
-    for (let i = 0; i < this.stackmem.length; i++) {
-      this.stackadr[i] =
+    for (let i = 0; i < this.stackMemory.length; i++) {
+      this.stackAddresses[i] =
         '' +
-        (this.stackAdrAlt + i < 0
-          ? 65536 + (this.stackAdrAlt + i)
-          : this.stackAdrAlt + i)
-      if (this.hexaAnzeige) {
-        this.stackmem[i] =
+        (this.stackWindowStartAddress + i < 0
+          ? 65536 + (this.stackWindowStartAddress + i)
+          : this.stackWindowStartAddress + i)
+      if (this.hexadecimalDisplay) {
+        this.stackMemory[i] =
           '0000' +
-          this.speicher.getUnsignedWord(this.stackAdrAlt + i).toString(16)
-        this.stackmem[i] = this.stackmem[i].substring(
-          this.stackmem[i].length - 4,
-          this.stackmem[i].length
+          this.memory
+            .getUnsignedWord(this.stackWindowStartAddress + i)
+            .toString(16)
+        this.stackMemory[i] = this.stackMemory[i].substring(
+          this.stackMemory[i].length - 4,
+          this.stackMemory[i].length
         )
-      } else if (this.unsignedAnzeige) {
-        this.stackmem[i] =
-          '' + this.speicher.getUnsignedWord(this.stackAdrAlt + i)
+      } else if (this.unsignedDisplay) {
+        this.stackMemory[i] =
+          '' + this.memory.getUnsignedWord(this.stackWindowStartAddress + i)
       } else {
-        this.stackmem[i] =
-          '' + this.speicher.getSignedWord(this.stackAdrAlt + i)
+        this.stackMemory[i] =
+          '' + this.memory.getSignedWord(this.stackWindowStartAddress + i)
       }
     }
-    let op = this.mnemos.MnemonicGeben(this.befehlscode)
-    switch (this.adressmodusStart) {
+    let mnemonic = this.mnemonics.MnemonicGeben(this.opcode)
+    switch (this.initialAddressingMode) {
       case CpuAdrArten.immedadr:
-        op += 'I'
+        mnemonic += 'I'
         break
       case CpuAdrArten.indadr:
-        op += '()'
+        mnemonic += '()'
         break
       case CpuAdrArten.offsetadr:
-        op += 'x(SP)'
+        mnemonic += 'x(SP)'
         break
       case CpuAdrArten.offsetindadr:
-        op += '@x(SP)'
+        mnemonic += '@x(SP)'
         break
       case CpuAdrArten.offsetimmedadr:
-        op += '$x(SP)'
+        mnemonic += '$x(SP)'
         break
     }
-    for (const b of this.beobachter) {
+    for (const observer of this.observers) {
       /*
 			b.Befehlsmeldung(this.datenWert, this.adressWert, this.alu1, this.alu2, this.alu3, this.akkuWert,
 							 this.sp.WertGeben() < 0 ? "" + (this.sp.WertGeben() + 65536) : "" + this.sp.WertGeben(),
@@ -601,31 +610,31 @@ export abstract class Cpu {
 							 this.adressTeil, this.pcWert, this.progadr, this.progmem, this.dataadr, this.datamem,
 							 this.stackadr, this.stackmem, this.mikro, this.steuerbusAnzeige, this.aluOp);
 			 */
-      b.Befehlsmeldung(
-        datenWert,
-        adressWert,
+      observer.onDisplayUpdate(
+        dataValue,
+        addressValue,
         alu1,
         alu2,
         alu3,
-        akkuWert,
-        this.sp.WertGeben() < 0
-          ? '' + (this.sp.WertGeben() + 65536)
-          : '' + this.sp.WertGeben(),
+        accumulatorValue,
+        this.sp.getValue() < 0
+          ? '' + (this.sp.getValue() + 65536)
+          : '' + this.sp.getValue(),
         this.eqflag,
         this.ltflag,
         this.ovflag,
         this.crflag,
-        opMnemo ? op : befehlsCode,
-        adressTeil,
-        pcWert,
-        this.progadr,
-        this.progmem,
-        this.dataadr,
-        this.datamem,
-        this.stackadr,
-        this.stackmem,
-        mikro,
-        this.steuerbusAnzeige,
+        showMnemonic ? mnemonic : instructionCode,
+        addressPart,
+        programCounterValue,
+        this.programAddresses,
+        this.programMemory,
+        this.dataAddresses,
+        this.dataMemory,
+        this.stackAddresses,
+        this.stackMemory,
+        microStep,
+        this.controlBusDisplay,
         aluOp
       )
     }
@@ -634,20 +643,20 @@ export abstract class Cpu {
   /**
    * Re-emits the most recent display state using the current formatting mode.
    */
-  AnzeigeWiederholen(): void {
-    if (this.letzterDa) {
-      this.Melden(
-        this.datenWert_letzter,
-        this.adressWert_letzter,
-        this.alu1_letzter,
-        this.alu2_letzter,
-        this.alu3_letzter,
-        this.opMnemo_letzter,
+  refreshDisplay(): void {
+    if (this.hasDisplaySnapshot) {
+      this.publishDisplayUpdate(
+        this.lastDataBusValue,
+        this.lastAddressBusValue,
+        this.lastAluInput1,
+        this.lastAluInput2,
+        this.lastAluResult,
+        this.lastDisplayUsesMnemonic,
         -1,
         -1,
         -1,
-        this.mikro_letzter,
-        this.aluOp_Letzter
+        this.lastMicroStep,
+        this.lastAluOperation
       )
     }
   }
@@ -657,24 +666,24 @@ export abstract class Cpu {
    *
    * @param text - Error message to send to observers.
    */
-  Fehlermeldung(text: string): void {
-    for (const b of this.beobachter) {
-      b.Fehlermeldung(text)
+  reportError(text: string): void {
+    for (const observer of this.observers) {
+      observer.reportError(text)
     }
   }
 
   /**
    * Marks the current instruction invalid when its opcode or mode is illegal.
    */
-  OpcodeTesten(): void {
-    switch (this.befehlscode) {
+  validateOpcode(): void {
+    switch (this.opcode) {
       case CpuBefehle.noop:
       case CpuBefehle.reset:
       case CpuBefehle.halt:
       case CpuBefehle.not:
       case CpuBefehle.loadc:
-        if (this.adressmodus != CpuAdrArten.keineadr || this.adresse != 0) {
-          this.befehlscode = CpuBefehle.ill
+        if (this.addressingMode != CpuAdrArten.keineadr || this.address != 0) {
+          this.opcode = CpuBefehle.ill
         }
         break
       case CpuBefehle.add:
@@ -694,17 +703,17 @@ export abstract class Cpu {
       case CpuBefehle.shl:
       case CpuBefehle.shr:
       case CpuBefehle.shra:
-        if (this.adressmodus == CpuAdrArten.keineadr) {
-          this.befehlscode = CpuBefehle.ill
+        if (this.addressingMode == CpuAdrArten.keineadr) {
+          this.opcode = CpuBefehle.ill
         }
         break
       case CpuBefehle.store:
         if (
-          this.adressmodus == CpuAdrArten.keineadr ||
-          this.adressmodus == CpuAdrArten.immedadr ||
-          this.adressmodus == CpuAdrArten.offsetimmedadr
+          this.addressingMode == CpuAdrArten.keineadr ||
+          this.addressingMode == CpuAdrArten.immedadr ||
+          this.addressingMode == CpuAdrArten.offsetimmedadr
         ) {
-          this.befehlscode = CpuBefehle.ill
+          this.opcode = CpuBefehle.ill
         }
         break
       case CpuBefehle.jgt:
@@ -721,46 +730,46 @@ export abstract class Cpu {
       case CpuBefehle.jlo:
       case CpuBefehle.jls:
         if (
-          this.adressmodus == CpuAdrArten.keineadr ||
-          this.adressmodus == CpuAdrArten.immedadr
+          this.addressingMode == CpuAdrArten.keineadr ||
+          this.addressingMode == CpuAdrArten.immedadr
         ) //V3.2
         {
-          this.befehlscode = CpuBefehle.ill
+          this.opcode = CpuBefehle.ill
         }
         break
       default:
-        if (this.erweitert) {
-          switch (this.befehlscode) {
+        if (this.extendedMode) {
+          switch (this.opcode) {
             case CpuBefehle.push:
             case CpuBefehle.pop:
             case CpuBefehle.rts:
               if (
-                this.adressmodus != CpuAdrArten.keineadr ||
-                this.adresse != 0
+                this.addressingMode != CpuAdrArten.keineadr ||
+                this.address != 0
               ) {
-                this.befehlscode = CpuBefehle.ill
+                this.opcode = CpuBefehle.ill
               }
               break
             case CpuBefehle.rsv:
             case CpuBefehle.rel:
-              if (this.adressmodus != CpuAdrArten.immedadr) {
-                this.befehlscode = CpuBefehle.ill
+              if (this.addressingMode != CpuAdrArten.immedadr) {
+                this.opcode = CpuBefehle.ill
               }
               break
             case CpuBefehle.jsr:
               if (
-                this.adressmodus == CpuAdrArten.keineadr ||
-                this.adressmodus == CpuAdrArten.immedadr
+                this.addressingMode == CpuAdrArten.keineadr ||
+                this.addressingMode == CpuAdrArten.immedadr
               ) //V3.2
               {
-                this.befehlscode = CpuBefehle.ill
+                this.opcode = CpuBefehle.ill
               }
               break
             default:
-              this.befehlscode = CpuBefehle.ill
+              this.opcode = CpuBefehle.ill
           }
         } else {
-          this.befehlscode = CpuBefehle.ill
+          this.opcode = CpuBefehle.ill
         }
     }
   }
@@ -768,62 +777,57 @@ export abstract class Cpu {
   /**
    * Runs instructions until halt, an invalid opcode, or the time limit.
    */
-  Ausführen(): void {
-    const endZeit = Date.now() + this.schranke * 1000
+  run(): void {
+    const endTime = Date.now() + this.executionTimeLimit * 1000
     do {
-      this.Schritt()
+      this.step()
     } while (
-      this.befehlscode != CpuBefehle.halt &&
-      this.befehlscode != CpuBefehle.ill &&
-      endZeit > Date.now()
+      this.opcode != CpuBefehle.halt &&
+      this.opcode != CpuBefehle.ill &&
+      endTime > Date.now()
     )
-    if (
-      this.befehlscode != CpuBefehle.halt &&
-      this.befehlscode != CpuBefehle.ill
-    ) {
-      this.Fehlermeldung('Programmabbruch wegen Zeitüberschreitung')
+    if (this.opcode != CpuBefehle.halt && this.opcode != CpuBefehle.ill) {
+      this.reportError('Programmabbruch wegen Zeitüberschreitung')
     }
-    for (const b of this.beobachter) {
-      b.KnöpfeAktivieren(false)
+    for (const observer of this.observers) {
+      observer.setExecutionControlsEnabled(false)
     }
   }
 
   /*
-	abstract Schritt();
+	abstract step();
 
-	abstract MikroSchritt();
+	abstract executeMicroStep();
 	 */
 
   /**
    * Reads or computes an operand according to its addressing mode.
    *
-   * @param adresse - Encoded operand address or immediate value.
-   * @param adressmodus - Addressing mode that determines how to read the
+   * @param address - Encoded operand address or immediate value.
+   * @param addressingMode - Addressing mode that determines how to read the
    *   operand.
    *
    * @returns The signed operand value, or the computed address for
    *   address-valued modes.
    */
-  OperandenwertGeben(adresse: number, adressmodus: number): number {
-    this.steuerbusAnzeige = 'lesen'
-    switch (adressmodus) {
+  getOperandValue(address: number, addressingMode: number): number {
+    this.controlBusDisplay = 'lesen'
+    switch (addressingMode) {
       case CpuAdrArten.absadr:
-        return this.speicher.getSignedWord(adresse)
+        return this.memory.getSignedWord(address)
       case CpuAdrArten.immedadr:
-        this.steuerbusAnzeige = ''
-        return adresse
+        this.controlBusDisplay = ''
+        return address
       case CpuAdrArten.indadr:
-        return this.speicher.getSignedWord(
-          this.speicher.getUnsignedWord(adresse)
-        )
+        return this.memory.getSignedWord(this.memory.getUnsignedWord(address))
       case CpuAdrArten.offsetadr:
-        return this.speicher.getSignedWord(adresse + this.sp.WertGeben())
+        return this.memory.getSignedWord(address + this.sp.getValue())
       case CpuAdrArten.offsetindadr:
-        return this.speicher.getSignedWord(
-          this.speicher.getUnsignedWord(adresse + this.sp.WertGeben())
+        return this.memory.getSignedWord(
+          this.memory.getUnsignedWord(address + this.sp.getValue())
         )
       case CpuAdrArten.offsetimmedadr:
-        return adresse + this.sp.WertGeben()
+        return address + this.sp.getValue()
     }
     return 0
   }
@@ -831,66 +835,66 @@ export abstract class Cpu {
   /**
    * Restores registers, flags, and display state to their initial values.
    */
-  ZurückSetzen(): void {
-    this.pc.WertSetzen(0)
-    this.a.WertSetzen(0)
-    this.sp.WertSetzen(-2)
+  reset(): void {
+    this.pc.setValue(0)
+    this.a.setValue(0)
+    this.sp.setValue(-2)
     this.ltflag = false
     this.eqflag = false
     this.ovflag = false
     this.crflag = false
-    this.befehlscode = -1
-    this.adressmodus = CpuAdrArten.keineadr
-    this.adressmodusStart = CpuAdrArten.keineadr
-    this.adresse = 0
-    for (let i = 0; i < this.progmem.length; i++) {
-      this.progadr[i] = ''
-      this.progmem[i] = ''
+    this.opcode = -1
+    this.addressingMode = CpuAdrArten.keineadr
+    this.initialAddressingMode = CpuAdrArten.keineadr
+    this.address = 0
+    for (let i = 0; i < this.programMemory.length; i++) {
+      this.programAddresses[i] = ''
+      this.programMemory[i] = ''
     }
-    for (let i = 0; i < this.datamem.length; i++) {
-      this.dataadr[i] = ''
-      this.datamem[i] = ''
+    for (let i = 0; i < this.dataMemory.length; i++) {
+      this.dataAddresses[i] = ''
+      this.dataMemory[i] = ''
     }
-    for (let i = 0; i < this.stackmem.length; i++) {
-      this.stackadr[i] = ''
-      this.stackmem[i] = ''
+    for (let i = 0; i < this.stackMemory.length; i++) {
+      this.stackAddresses[i] = ''
+      this.stackMemory[i] = ''
     }
-    this.progAdrAlt = 0
-    this.dataAdrAlt = 0
-    this.stackAdrAlt = -2
-    this.steuerbusAnzeige = ''
-    this.Melden('', '', '', '', '', true, -1, -1, -1, '', '')
-    for (const b of this.beobachter) {
-      b.KnöpfeAktivieren(true)
+    this.programWindowStartAddress = 0
+    this.dataWindowStartAddress = 0
+    this.stackWindowStartAddress = -2
+    this.controlBusDisplay = ''
+    this.publishDisplayUpdate('', '', '', '', '', true, -1, -1, -1, '', '')
+    for (const observer of this.observers) {
+      observer.setExecutionControlsEnabled(true)
     }
   }
 
   /**
    * Copies architectural state and display settings to another CPU variant.
    *
-   * @param ziel - CPU that receives this CPU's architectural state and
+   * @param targetCpu - CPU that receives this CPU's architectural state and
    *   settings.
    */
-  Übertragen(ziel: Cpu): void {
-    if (this != ziel) {
-      ziel.pc.WertSetzen(this.pc.WertGeben())
-      ziel.a.WertSetzen(this.a.WertGeben())
-      ziel.sp.WertSetzen(this.sp.WertGeben())
-      ziel.ltflag = this.ltflag
-      ziel.eqflag = this.eqflag
-      ziel.ovflag = this.ovflag
-      ziel.crflag = this.crflag
-      ziel.befehlscode = this.befehlscode
-      ziel.adressmodus = this.adressmodus
-      ziel.adressmodusStart = this.adressmodusStart
-      ziel.adresse = this.adresse
-      ziel.progAdrAlt = this.progAdrAlt
-      ziel.dataAdrAlt = this.dataAdrAlt
-      ziel.stackAdrAlt = this.stackAdrAlt
-      ziel.erweitert = this.erweitert
-      ziel.steuerbusAnzeige = this.steuerbusAnzeige
-      ziel.unsignedAnzeige = this.unsignedAnzeige
-      ziel.hexaAnzeige = this.hexaAnzeige
+  copyStateTo(targetCpu: Cpu): void {
+    if (this != targetCpu) {
+      targetCpu.pc.setValue(this.pc.getValue())
+      targetCpu.a.setValue(this.a.getValue())
+      targetCpu.sp.setValue(this.sp.getValue())
+      targetCpu.ltflag = this.ltflag
+      targetCpu.eqflag = this.eqflag
+      targetCpu.ovflag = this.ovflag
+      targetCpu.crflag = this.crflag
+      targetCpu.opcode = this.opcode
+      targetCpu.addressingMode = this.addressingMode
+      targetCpu.initialAddressingMode = this.initialAddressingMode
+      targetCpu.address = this.address
+      targetCpu.programWindowStartAddress = this.programWindowStartAddress
+      targetCpu.dataWindowStartAddress = this.dataWindowStartAddress
+      targetCpu.stackWindowStartAddress = this.stackWindowStartAddress
+      targetCpu.extendedMode = this.extendedMode
+      targetCpu.controlBusDisplay = this.controlBusDisplay
+      targetCpu.unsignedDisplay = this.unsignedDisplay
+      targetCpu.hexadecimalDisplay = this.hexadecimalDisplay
     }
   }
 
@@ -930,63 +934,63 @@ export abstract class Cpu {
   /**
    * Sets the maximum duration for continuous program execution, in seconds.
    *
-   * @param schrankeNeu - Execution time limit in seconds.
+   * @param newTimeLimit - Execution time limit in seconds.
    */
-  AbbruchSchrankeSetzen(schrankeNeu: number): void {
-    this.schranke = schrankeNeu
+  setExecutionTimeLimit(newTimeLimit: number): void {
+    this.executionTimeLimit = newTimeLimit
   }
 
   /**
    * Registers an observer with the memory used by this CPU.
    *
-   * @param beobachter - Memory observer to register.
+   * @param observer - Memory observer to register.
    */
-  SpeicherbeobachterSetzen(beobachter: MemoryObserver): void {
-    this.speicher.registerObserver(beobachter)
+  registerMemoryObserver(observer: MemoryObserver): void {
+    this.memory.registerObserver(observer)
   }
 
   /**
    * Executes one instruction; each CPU variant defines its own step logic.
    */
-  abstract Schritt(): void
+  abstract step(): void
 }
 
 /**
  * Micro-operation states used by the detailed CPU implementation.
  */
-export const MikroSchritte: Record<string, number> = {}
-MikroSchritte.komplett = 0
-MikroSchritte.fetch_opcode = 1
-MikroSchritte.fetch_adressteil = 2
-MikroSchritte.fetch_indirekt = 3
-MikroSchritte.decode = 4
-MikroSchritte.execute_1 = 5
-MikroSchritte.execute_2 = 6
+export const MicroSteps: Record<string, number> = {}
+MicroSteps.complete = 0
+MicroSteps.fetchOpcode = 1
+MicroSteps.fetchOperand = 2
+MicroSteps.fetchIndirect = 3
+MicroSteps.decode = 4
+MicroSteps.executeFirst = 5
+MicroSteps.executeSecond = 6
 
 /**
  * CPU implementation that exposes instruction execution as micro-steps.
  */
-export class CpuDetail extends Cpu {
+export class DetailedCpu extends Cpu {
   /**
    * Current stage in the detailed CPU's micro-operation state machine.
    */
-  declare mikroStatus: number
+  declare microStepState: number
   /**
    * Encoded instruction word fetched from memory.
    */
-  declare op: number
+  declare instructionWord: number
   /**
    * First operand supplied to the ALU.
    */
-  declare op1: number
+  declare operand1: number
   /**
    * Second operand supplied to the ALU.
    */
-  declare op2: number
+  declare operand2: number
   /**
    * Program counter value captured before the current memory fetch.
    */
-  declare pcAlt: number
+  declare previousProgramCounter: number
   /**
    * Intermediate result produced during instruction execution.
    */
@@ -995,44 +999,44 @@ export class CpuDetail extends Cpu {
   /**
    * Creates a detailed CPU attached to the supplied memory.
    *
-   * @param s - Memory used by this CPU.
+   * @param memory - Memory used by this CPU.
    */
-  constructor(s: Memory) {
-    super(s)
-    this.op1 = 0
-    this.op2 = 0
+  constructor(memory: Memory) {
+    super(memory)
+    this.operand1 = 0
+    this.operand2 = 0
     this.res = 0
-    this.mikroStatus = MikroSchritte.fetch_opcode
-    this.pcAlt = 0
-    this.op = 0
+    this.microStepState = MicroSteps.fetchOpcode
+    this.previousProgramCounter = 0
+    this.instructionWord = 0
   }
 
   /**
    * Resets both shared CPU state and the micro-operation state machine.
    */
-  ZurückSetzen(): void {
-    this.mikroStatus = MikroSchritte.fetch_opcode
-    this.pcAlt = 0
-    super.ZurückSetzen()
+  reset(): void {
+    this.microStepState = MicroSteps.fetchOpcode
+    this.previousProgramCounter = 0
+    super.reset()
   }
 
   /**
    * Executes micro-operations until one full instruction has completed.
    */
-  Schritt(): void {
+  step(): void {
     do {
-      this.MikroSchritt()
-    } while (this.mikroStatus != MikroSchritte.fetch_opcode)
-    this.Melden(
+      this.executeMicroStep()
+    } while (this.microStepState != MicroSteps.fetchOpcode)
+    this.publishDisplayUpdate(
       '',
       '',
       '',
       '',
       '',
       true,
-      this.pc.WertGeben(),
+      this.pc.getValue(),
       -1,
-      this.sp.WertGeben(),
+      this.sp.getValue(),
       '',
       ''
     )
@@ -1041,79 +1045,84 @@ export class CpuDetail extends Cpu {
   /**
    * Executes the next stage of instruction fetch, decode, or execution.
    */
-  MikroSchritt(): void {
-    switch (this.mikroStatus) {
-      case MikroSchritte.komplett:
-        this.mikroStatus = MikroSchritte.fetch_opcode
-        this.steuerbusAnzeige = ''
-        this.Melden(
+  executeMicroStep(): void {
+    switch (this.microStepState) {
+      case MicroSteps.complete:
+        this.microStepState = MicroSteps.fetchOpcode
+        this.controlBusDisplay = ''
+        this.publishDisplayUpdate(
           '',
           '',
           '',
           '',
           '',
           true,
-          this.pc.WertGeben(),
+          this.pc.getValue(),
           -1,
-          this.sp.WertGeben(),
+          this.sp.getValue(),
           'complete',
           ''
         )
-        if (
-          this.befehlscode == CpuBefehle.halt ||
-          this.befehlscode == CpuBefehle.ill
-        ) {
-          for (const b of this.beobachter) {
-            b.KnöpfeAktivieren(false)
+        if (this.opcode == CpuBefehle.halt || this.opcode == CpuBefehle.ill) {
+          for (const observer of this.observers) {
+            observer.setExecutionControlsEnabled(false)
           }
         }
         break
-      case MikroSchritte.fetch_opcode:
-        this.steuerbusAnzeige = 'lesen'
-        this.pcAlt = this.pc.WertGeben()
-        this.op = this.speicher.getUnsignedWord(this.pcAlt)
-        this.pc.Inkrementieren(1)
-        this.adressmodus = Math.trunc(this.op / 256)
-        this.befehlscode = this.op % 256
-        this.adressmodusStart = this.adressmodus
-        this.mikroStatus = MikroSchritte.fetch_adressteil
-        this.Melden(
-          '' + this.op,
-          '' + (this.pcAlt < 0 ? 65536 + this.pcAlt : this.pcAlt),
+      case MicroSteps.fetchOpcode:
+        this.controlBusDisplay = 'lesen'
+        this.previousProgramCounter = this.pc.getValue()
+        this.instructionWord = this.memory.getUnsignedWord(
+          this.previousProgramCounter
+        )
+        this.pc.increment(1)
+        this.addressingMode = Math.trunc(this.instructionWord / 256)
+        this.opcode = this.instructionWord % 256
+        this.initialAddressingMode = this.addressingMode
+        this.microStepState = MicroSteps.fetchOperand
+        this.publishDisplayUpdate(
+          '' + this.instructionWord,
+          '' +
+            (this.previousProgramCounter < 0
+              ? 65536 + this.previousProgramCounter
+              : this.previousProgramCounter),
           '',
           '',
           '',
           false,
-          this.pcAlt,
+          this.previousProgramCounter,
           -1,
-          this.sp.WertGeben(),
+          this.sp.getValue(),
           'fetch_operator',
           ''
         )
         break
-      case MikroSchritte.fetch_adressteil:
-        this.steuerbusAnzeige = 'lesen'
-        this.pcAlt = this.pc.WertGeben()
-        this.adresse = this.speicher.getSignedWord(this.pcAlt)
-        this.pc.Inkrementieren(1)
+      case MicroSteps.fetchOperand:
+        this.controlBusDisplay = 'lesen'
+        this.previousProgramCounter = this.pc.getValue()
+        this.address = this.memory.getSignedWord(this.previousProgramCounter)
+        this.pc.increment(1)
         if (
-          this.adressmodus == CpuAdrArten.offsetadr ||
-          this.adressmodus == CpuAdrArten.offsetindadr
+          this.addressingMode == CpuAdrArten.offsetadr ||
+          this.addressingMode == CpuAdrArten.offsetindadr
         ) {
-          const alu1Wert = '' + this.adresse
-          this.adresse = this.adresse + this.sp.WertGeben()
-          if (this.adressmodus == CpuAdrArten.offsetindadr) {
-            this.mikroStatus = MikroSchritte.fetch_indirekt
+          const aluInput1Value = '' + this.address
+          this.address = this.address + this.sp.getValue()
+          if (this.addressingMode == CpuAdrArten.offsetindadr) {
+            this.microStepState = MicroSteps.fetchIndirect
           } else {
-            this.mikroStatus = MikroSchritte.decode
+            this.microStepState = MicroSteps.decode
           }
-          this.adressmodus = CpuAdrArten.absadr
-          this.Melden(
-            '' + this.adresse + '(SP)',
-            '' + (this.pcAlt < 0 ? 65536 + this.pcAlt : this.pcAlt),
-            alu1Wert,
-            '' + this.sp.WertGeben(),
-            '' + this.adresse,
+          this.addressingMode = CpuAdrArten.absadr
+          this.publishDisplayUpdate(
+            '' + this.address + '(SP)',
+            '' +
+              (this.previousProgramCounter < 0
+                ? 65536 + this.previousProgramCounter
+                : this.previousProgramCounter),
+            aluInput1Value,
+            '' + this.sp.getValue(),
+            '' + this.address,
             false,
             -1,
             -1,
@@ -1121,17 +1130,20 @@ export class CpuDetail extends Cpu {
             'fetch_operand',
             ''
           )
-        } else if (this.adressmodus == CpuAdrArten.offsetimmedadr) {
-          const alu1Wert = '' + this.adresse
-          this.adresse = this.adresse + this.sp.WertGeben()
-          this.adressmodus = CpuAdrArten.immedadr
-          this.mikroStatus = MikroSchritte.decode
-          this.Melden(
-            '$' + this.adresse + '(SP)',
-            '' + (this.pcAlt < 0 ? 65536 + this.pcAlt : this.pcAlt),
-            alu1Wert,
-            '' + this.sp.WertGeben(),
-            '' + this.adresse,
+        } else if (this.addressingMode == CpuAdrArten.offsetimmedadr) {
+          const aluInput1Value = '' + this.address
+          this.address = this.address + this.sp.getValue()
+          this.addressingMode = CpuAdrArten.immedadr
+          this.microStepState = MicroSteps.decode
+          this.publishDisplayUpdate(
+            '$' + this.address + '(SP)',
+            '' +
+              (this.previousProgramCounter < 0
+                ? 65536 + this.previousProgramCounter
+                : this.previousProgramCounter),
+            aluInput1Value,
+            '' + this.sp.getValue(),
+            '' + this.address,
             false,
             -1,
             -1,
@@ -1140,15 +1152,18 @@ export class CpuDetail extends Cpu {
             ''
           )
         } else {
-          if (this.adressmodus == CpuAdrArten.indadr) {
-            this.mikroStatus = MikroSchritte.fetch_indirekt
-            this.adressmodus = CpuAdrArten.absadr
+          if (this.addressingMode == CpuAdrArten.indadr) {
+            this.microStepState = MicroSteps.fetchIndirect
+            this.addressingMode = CpuAdrArten.absadr
           } else {
-            this.mikroStatus = MikroSchritte.decode
+            this.microStepState = MicroSteps.decode
           }
-          this.Melden(
-            '' + this.adresse,
-            '' + (this.pcAlt < 0 ? 65536 + this.pcAlt : this.pcAlt),
+          this.publishDisplayUpdate(
+            '' + this.address,
+            '' +
+              (this.previousProgramCounter < 0
+                ? 65536 + this.previousProgramCounter
+                : this.previousProgramCounter),
             '',
             '',
             '',
@@ -1161,14 +1176,14 @@ export class CpuDetail extends Cpu {
           )
         }
         break
-      case MikroSchritte.fetch_indirekt:
-        this.steuerbusAnzeige = 'lesen'
-        this.mikroStatus = MikroSchritte.decode
-        const adralt = this.adresse
-        this.adresse = this.speicher.getSignedWord(this.adresse)
-        this.Melden(
-          '' + this.adresse,
-          '' + adralt,
+      case MicroSteps.fetchIndirect:
+        this.controlBusDisplay = 'lesen'
+        this.microStepState = MicroSteps.decode
+        const previousAddress = this.address
+        this.address = this.memory.getSignedWord(this.address)
+        this.publishDisplayUpdate(
+          '' + this.address,
+          '' + previousAddress,
           '',
           '',
           '',
@@ -1180,17 +1195,29 @@ export class CpuDetail extends Cpu {
           ''
         )
         break
-      case MikroSchritte.decode:
-        this.steuerbusAnzeige = ''
-        this.OpcodeTesten()
-        this.mikroStatus = MikroSchritte.execute_1
-        this.Melden('', '', '', '', '', true, -1, -1, -1, 'decode', '')
+      case MicroSteps.decode:
+        this.controlBusDisplay = ''
+        this.validateOpcode()
+        this.microStepState = MicroSteps.executeFirst
+        this.publishDisplayUpdate(
+          '',
+          '',
+          '',
+          '',
+          '',
+          true,
+          -1,
+          -1,
+          -1,
+          'decode',
+          ''
+        )
         break
-      case MikroSchritte.execute_1:
-        this.Excecute1()
+      case MicroSteps.executeFirst:
+        this.executeFirstStage()
         break
-      case MikroSchritte.execute_2:
-        this.Excecute2()
+      case MicroSteps.executeSecond:
+        this.executeSecondStage()
         break
     }
   }
@@ -1198,31 +1225,67 @@ export class CpuDetail extends Cpu {
   /**
    * Performs the first execution stage for the decoded instruction.
    */
-  Excecute1(): void {
-    let alt = 0
-    this.steuerbusAnzeige = ''
-    switch (this.befehlscode) {
+  executeFirstStage(): void {
+    let previousValue = 0
+    this.controlBusDisplay = ''
+    switch (this.opcode) {
       case CpuBefehle.noop:
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden('', '', '', '', '', true, -1, -1, -1, 'exec_1', '')
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
+          '',
+          '',
+          '',
+          '',
+          '',
+          true,
+          -1,
+          -1,
+          -1,
+          'exec_1',
+          ''
+        )
         break
       case CpuBefehle.halt:
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden('', '', '', '', '', true, -1, -1, -1, 'exec_1', '')
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
+          '',
+          '',
+          '',
+          '',
+          '',
+          true,
+          -1,
+          -1,
+          -1,
+          'exec_1',
+          ''
+        )
         break
       case CpuBefehle.reset:
-        this.ZurückSetzen()
-        this.speicher.clearMemory()
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden('', '', '', '', '', true, -1, -1, -1, 'exec_1', '')
+        this.reset()
+        this.memory.clearMemory()
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
+          '',
+          '',
+          '',
+          '',
+          '',
+          true,
+          -1,
+          -1,
+          -1,
+          'exec_1',
+          ''
+        )
         break
       case CpuBefehle.not:
-        this.op1 = this.a.WertGeben()
-        this.mikroStatus = MikroSchritte.execute_2
-        this.Melden(
+        this.operand1 = this.a.getValue()
+        this.microStepState = MicroSteps.executeSecond
+        this.publishDisplayUpdate(
           '',
           '',
-          '' + this.op1,
+          '' + this.operand1,
           '',
           '',
           true,
@@ -1249,65 +1312,65 @@ export class CpuDetail extends Cpu {
       case CpuBefehle.shl:
       case CpuBefehle.shr:
       case CpuBefehle.shra:
-        this.op1 = this.a.WertGeben()
-        this.op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
-        this.mikroStatus = MikroSchritte.execute_2
+        this.operand1 = this.a.getValue()
+        this.operand2 = this.getOperandValue(this.address, this.addressingMode)
+        this.microStepState = MicroSteps.executeSecond
         let aluOp = ''
-        if (this.befehlscode == CpuBefehle.add) {
+        if (this.opcode == CpuBefehle.add) {
           aluOp = '+'
-        } else if (this.befehlscode == CpuBefehle.sub) {
+        } else if (this.opcode == CpuBefehle.sub) {
           aluOp = '-'
         } else if (
-          this.befehlscode == CpuBefehle.mul ||
-          this.befehlscode == CpuBefehle.mulh ||
-          this.befehlscode == CpuBefehle.mulhu
+          this.opcode == CpuBefehle.mul ||
+          this.opcode == CpuBefehle.mulh ||
+          this.opcode == CpuBefehle.mulhu
         ) {
           aluOp = '*'
         } else if (
-          this.befehlscode == CpuBefehle.div ||
-          this.befehlscode == CpuBefehle.divu
+          this.opcode == CpuBefehle.div ||
+          this.opcode == CpuBefehle.divu
         ) {
           aluOp = '/'
         } else if (
-          this.befehlscode == CpuBefehle.mod ||
-          this.befehlscode == CpuBefehle.modu
+          this.opcode == CpuBefehle.mod ||
+          this.opcode == CpuBefehle.modu
         ) {
           aluOp = '%'
-        } else if (this.befehlscode == CpuBefehle.cmp) {
+        } else if (this.opcode == CpuBefehle.cmp) {
           aluOp = '-'
-        } else if (this.befehlscode == CpuBefehle.and) {
+        } else if (this.opcode == CpuBefehle.and) {
           aluOp = '&'
-        } else if (this.befehlscode == CpuBefehle.or) {
+        } else if (this.opcode == CpuBefehle.or) {
           aluOp = '|'
-        } else if (this.befehlscode == CpuBefehle.xor) {
+        } else if (this.opcode == CpuBefehle.xor) {
           aluOp = '^'
-        } else if (this.befehlscode == CpuBefehle.shl) {
+        } else if (this.opcode == CpuBefehle.shl) {
           aluOp = '<<'
-        } else if (this.befehlscode == CpuBefehle.shr) {
+        } else if (this.opcode == CpuBefehle.shr) {
           aluOp = '>>'
-        } else if (this.befehlscode == CpuBefehle.shra) {
+        } else if (this.opcode == CpuBefehle.shra) {
           aluOp = '>>'
         }
-        if (this.adressmodus == CpuAdrArten.absadr) {
-          this.Melden(
-            '' + this.op2,
-            '' + (this.adresse < 0 ? 65536 + this.adresse : this.adresse),
-            '' + this.op1,
-            '' + this.op2,
+        if (this.addressingMode == CpuAdrArten.absadr) {
+          this.publishDisplayUpdate(
+            '' + this.operand2,
+            '' + (this.address < 0 ? 65536 + this.address : this.address),
+            '' + this.operand1,
+            '' + this.operand2,
             '',
             true,
             -1,
-            this.adresse,
+            this.address,
             -1,
             'exec_1',
             aluOp
           )
         } else {
-          this.Melden(
+          this.publishDisplayUpdate(
             '',
             '',
-            '' + this.op1,
-            '' + this.op2,
+            '' + this.operand1,
+            '' + this.operand2,
             '',
             true,
             -1,
@@ -1319,56 +1382,78 @@ export class CpuDetail extends Cpu {
         }
         break
       case CpuBefehle.load:
-        this.a.WertSetzen(
-          this.OperandenwertGeben(this.adresse, this.adressmodus)
-        )
+        this.a.setValue(this.getOperandValue(this.address, this.addressingMode))
         this.ovflag = false
         this.crflag = false
-        this.res = this.a.WertGeben()
+        this.res = this.a.getValue()
         this.ltflag = this.res < 0
         this.eqflag = this.res == 0
-        this.mikroStatus = MikroSchritte.komplett
-        if (this.adressmodus == CpuAdrArten.absadr) {
-          this.Melden(
+        this.microStepState = MicroSteps.complete
+        if (this.addressingMode == CpuAdrArten.absadr) {
+          this.publishDisplayUpdate(
             '' + this.res,
-            '' + (this.adresse < 0 ? 65536 + this.adresse : this.adresse),
+            '' + (this.address < 0 ? 65536 + this.address : this.address),
             '',
             '',
             '',
             true,
             -1,
-            this.adresse,
+            this.address,
             -1,
             'exec_1',
             ''
           )
         } else {
-          this.Melden('', '', '', '', '', true, -1, -1, -1, 'exec_1', '')
+          this.publishDisplayUpdate(
+            '',
+            '',
+            '',
+            '',
+            '',
+            true,
+            -1,
+            -1,
+            -1,
+            'exec_1',
+            ''
+          )
         }
         break
       case CpuBefehle.loadc:
-        this.a.WertSetzen(this.crflag ? 1 : 0)
+        this.a.setValue(this.crflag ? 1 : 0)
         this.ovflag = false
         this.crflag = false
-        this.res = this.a.WertGeben()
+        this.res = this.a.getValue()
         this.ltflag = false
         this.eqflag = this.res == 0
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden('', '', '', '', '', true, -1, -1, -1, 'exec_1', '')
-        break
-      case CpuBefehle.store:
-        this.steuerbusAnzeige = 'schreiben'
-        this.speicher.setWord(this.adresse, this.a.WertGeben())
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
-          '' + this.a.WertGeben(),
-          '' + (this.adresse < 0 ? 65536 + this.adresse : this.adresse),
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
+          '',
+          '',
           '',
           '',
           '',
           true,
           -1,
-          this.adresse,
+          -1,
+          -1,
+          'exec_1',
+          ''
+        )
+        break
+      case CpuBefehle.store:
+        this.controlBusDisplay = 'schreiben'
+        this.memory.setWord(this.address, this.a.getValue())
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
+          '' + this.a.getValue(),
+          '' + (this.address < 0 ? 65536 + this.address : this.address),
+          '',
+          '',
+          '',
+          true,
+          -1,
+          this.address,
           -1,
           'exec_1',
           ''
@@ -1376,17 +1461,17 @@ export class CpuDetail extends Cpu {
         break
       case CpuBefehle.jgt:
         if (!this.eqflag && this.ltflag == this.ovflag) {
-          this.pc.WertSetzen(this.adresse)
+          this.pc.setValue(this.address)
         }
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
           '',
           '',
           '',
           true,
-          this.pc.WertGeben(),
+          this.pc.getValue(),
           -1,
           -1,
           'exec_1',
@@ -1395,17 +1480,17 @@ export class CpuDetail extends Cpu {
         break
       case CpuBefehle.jge:
         if (this.ltflag == this.ovflag) {
-          this.pc.WertSetzen(this.adresse)
+          this.pc.setValue(this.address)
         }
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
           '',
           '',
           '',
           true,
-          this.pc.WertGeben(),
+          this.pc.getValue(),
           -1,
           -1,
           'exec_1',
@@ -1414,17 +1499,17 @@ export class CpuDetail extends Cpu {
         break
       case CpuBefehle.jlt:
         if (this.ltflag != this.ovflag) {
-          this.pc.WertSetzen(this.adresse)
+          this.pc.setValue(this.address)
         }
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
           '',
           '',
           '',
           true,
-          this.pc.WertGeben(),
+          this.pc.getValue(),
           -1,
           -1,
           'exec_1',
@@ -1433,17 +1518,17 @@ export class CpuDetail extends Cpu {
         break
       case CpuBefehle.jle:
         if (this.ltflag != this.ovflag || this.eqflag) {
-          this.pc.WertSetzen(this.adresse)
+          this.pc.setValue(this.address)
         }
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
           '',
           '',
           '',
           true,
-          this.pc.WertGeben(),
+          this.pc.getValue(),
           -1,
           -1,
           'exec_1',
@@ -1452,17 +1537,17 @@ export class CpuDetail extends Cpu {
         break
       case CpuBefehle.jeq:
         if (this.eqflag) {
-          this.pc.WertSetzen(this.adresse)
+          this.pc.setValue(this.address)
         }
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
           '',
           '',
           '',
           true,
-          this.pc.WertGeben(),
+          this.pc.getValue(),
           -1,
           -1,
           'exec_1',
@@ -1471,17 +1556,17 @@ export class CpuDetail extends Cpu {
         break
       case CpuBefehle.jne:
         if (!this.eqflag) {
-          this.pc.WertSetzen(this.adresse)
+          this.pc.setValue(this.address)
         }
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
           '',
           '',
           '',
           true,
-          this.pc.WertGeben(),
+          this.pc.getValue(),
           -1,
           -1,
           'exec_1',
@@ -1490,17 +1575,17 @@ export class CpuDetail extends Cpu {
         break
       case CpuBefehle.jov:
         if (this.ovflag) {
-          this.pc.WertSetzen(this.adresse)
+          this.pc.setValue(this.address)
         }
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
           '',
           '',
           '',
           true,
-          this.pc.WertGeben(),
+          this.pc.getValue(),
           -1,
           -1,
           'exec_1',
@@ -1509,17 +1594,17 @@ export class CpuDetail extends Cpu {
         break
       case CpuBefehle.joc:
         if (this.crflag) {
-          this.pc.WertSetzen(this.adresse)
+          this.pc.setValue(this.address)
         }
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
           '',
           '',
           '',
           true,
-          this.pc.WertGeben(),
+          this.pc.getValue(),
           -1,
           -1,
           'exec_1',
@@ -1527,16 +1612,16 @@ export class CpuDetail extends Cpu {
         )
         break
       case CpuBefehle.jmp:
-        this.pc.WertSetzen(this.adresse)
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.pc.setValue(this.address)
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
           '',
           '',
           '',
           true,
-          this.pc.WertGeben(),
+          this.pc.getValue(),
           -1,
           -1,
           'exec_1',
@@ -1545,17 +1630,17 @@ export class CpuDetail extends Cpu {
         break
       case CpuBefehle.jhi:
         if (!this.eqflag && !this.crflag) {
-          this.pc.WertSetzen(this.adresse)
+          this.pc.setValue(this.address)
         }
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
           '',
           '',
           '',
           true,
-          this.pc.WertGeben(),
+          this.pc.getValue(),
           -1,
           -1,
           'exec_1',
@@ -1564,17 +1649,17 @@ export class CpuDetail extends Cpu {
         break
       case CpuBefehle.jhs:
         if (!this.crflag) {
-          this.pc.WertSetzen(this.adresse)
+          this.pc.setValue(this.address)
         }
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
           '',
           '',
           '',
           true,
-          this.pc.WertGeben(),
+          this.pc.getValue(),
           -1,
           -1,
           'exec_1',
@@ -1583,17 +1668,17 @@ export class CpuDetail extends Cpu {
         break
       case CpuBefehle.jlo:
         if (this.crflag) {
-          this.pc.WertSetzen(this.adresse)
+          this.pc.setValue(this.address)
         }
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
           '',
           '',
           '',
           true,
-          this.pc.WertGeben(),
+          this.pc.getValue(),
           -1,
           -1,
           'exec_1',
@@ -1602,17 +1687,17 @@ export class CpuDetail extends Cpu {
         break
       case CpuBefehle.jls:
         if (this.crflag || this.eqflag) {
-          this.pc.WertSetzen(this.adresse)
+          this.pc.setValue(this.address)
         }
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
           '',
           '',
           '',
           true,
-          this.pc.WertGeben(),
+          this.pc.getValue(),
           -1,
           -1,
           'exec_1',
@@ -1620,15 +1705,15 @@ export class CpuDetail extends Cpu {
         )
         break
       default:
-        if (this.erweitert) {
-          switch (this.befehlscode) {
+        if (this.extendedMode) {
+          switch (this.opcode) {
             case CpuBefehle.push:
-              this.mikroStatus = MikroSchritte.execute_2
+              this.microStepState = MicroSteps.executeSecond
               this.res =
-                this.sp.WertGeben() < 0
-                  ? this.sp.WertGeben() + 65536
-                  : this.sp.WertGeben()
-              this.Melden(
+                this.sp.getValue() < 0
+                  ? this.sp.getValue() + 65536
+                  : this.sp.getValue()
+              this.publishDisplayUpdate(
                 '',
                 '',
                 '' + this.res,
@@ -1641,24 +1726,22 @@ export class CpuDetail extends Cpu {
                 'exec_1',
                 ''
               )
-              this.sp.Dekrementieren(1)
+              this.sp.decrement(1)
               break
             case CpuBefehle.pop:
-              this.mikroStatus = MikroSchritte.execute_2
-              this.a.WertSetzen(
-                this.speicher.getSignedWord(this.sp.WertGeben())
-              )
+              this.microStepState = MicroSteps.executeSecond
+              this.a.setValue(this.memory.getSignedWord(this.sp.getValue()))
               this.ovflag = false
               this.crflag = false
-              this.res = this.a.WertGeben()
+              this.res = this.a.getValue()
               this.ltflag = this.res < 0
               this.eqflag = this.res == 0
               this.res =
-                this.sp.WertGeben() < 0
-                  ? this.sp.WertGeben() + 65536
-                  : this.sp.WertGeben()
-              this.Melden(
-                '' + this.a.WertGeben(),
+                this.sp.getValue() < 0
+                  ? this.sp.getValue() + 65536
+                  : this.sp.getValue()
+              this.publishDisplayUpdate(
+                '' + this.a.getValue(),
                 '' + this.res,
                 '',
                 '',
@@ -1666,77 +1749,77 @@ export class CpuDetail extends Cpu {
                 true,
                 -1,
                 -1,
-                this.sp.WertGeben(),
+                this.sp.getValue(),
                 'exec_1',
                 ''
               )
               break
             case CpuBefehle.rsv:
-              this.mikroStatus = MikroSchritte.komplett
-              alt =
-                this.sp.WertGeben() < 0
-                  ? this.sp.WertGeben() + 65536
-                  : this.sp.WertGeben()
-              this.sp.Dekrementieren(this.adresse)
+              this.microStepState = MicroSteps.complete
+              previousValue =
+                this.sp.getValue() < 0
+                  ? this.sp.getValue() + 65536
+                  : this.sp.getValue()
+              this.sp.decrement(this.address)
               this.res =
-                this.sp.WertGeben() < 0
-                  ? this.sp.WertGeben() + 65536
-                  : this.sp.WertGeben()
-              this.Melden(
+                this.sp.getValue() < 0
+                  ? this.sp.getValue() + 65536
+                  : this.sp.getValue()
+              this.publishDisplayUpdate(
                 '',
                 '',
-                '' + alt,
-                '' + this.adresse,
+                '' + previousValue,
+                '' + this.address,
                 '' + this.res,
                 true,
                 -1,
                 -1,
-                this.sp.WertGeben(),
+                this.sp.getValue(),
                 'exec_1',
                 ''
               )
               break
             case CpuBefehle.rel:
-              this.mikroStatus = MikroSchritte.komplett
-              alt =
-                this.sp.WertGeben() < 0
-                  ? this.sp.WertGeben() + 65536
-                  : this.sp.WertGeben()
-              this.sp.Inkrementieren(this.adresse)
+              this.microStepState = MicroSteps.complete
+              previousValue =
+                this.sp.getValue() < 0
+                  ? this.sp.getValue() + 65536
+                  : this.sp.getValue()
+              this.sp.increment(this.address)
               this.res =
-                this.sp.WertGeben() < 0
-                  ? this.sp.WertGeben() + 65536
-                  : this.sp.WertGeben()
-              this.Melden(
+                this.sp.getValue() < 0
+                  ? this.sp.getValue() + 65536
+                  : this.sp.getValue()
+              this.publishDisplayUpdate(
                 '',
                 '',
-                '' + alt,
-                '' + this.adresse,
+                '' + previousValue,
+                '' + this.address,
                 '' + this.res,
                 true,
                 -1,
                 -1,
-                this.sp.WertGeben(),
+                this.sp.getValue(),
                 'exec_1',
                 ''
               )
               break
             case CpuBefehle.rts:
-              this.steuerbusAnzeige = 'lesen'
-              this.mikroStatus = MikroSchritte.execute_2
-              this.res = this.speicher.getSignedWord(this.sp.WertGeben())
-              this.pc.WertSetzen(this.res)
-              this.Melden(
+              this.controlBusDisplay = 'lesen'
+              this.microStepState = MicroSteps.executeSecond
+              this.res = this.memory.getSignedWord(this.sp.getValue())
+              this.pc.setValue(this.res)
+              this.publishDisplayUpdate(
                 '' + (this.res < 0 ? this.res + 65536 : this.res),
                 '' +
-                  (this.sp.WertGeben() < 0
-                    ? this.sp.WertGeben() + 65536
-                    : this.sp.WertGeben()),
+                  (this.sp.getValue() < 0
+                    ? this.sp.getValue() + 65536
+                    : this.sp.getValue()),
                 '',
                 '',
                 '',
                 true,
-                this.pc.WertGeben(),
+                this.pc.getValue(),
                 -1,
                 -1,
                 'exec_1',
@@ -1744,12 +1827,12 @@ export class CpuDetail extends Cpu {
               )
               break
             case CpuBefehle.jsr:
-              this.mikroStatus = MikroSchritte.execute_2
+              this.microStepState = MicroSteps.executeSecond
               this.res =
-                this.sp.WertGeben() < 0
-                  ? this.sp.WertGeben() + 65536
-                  : this.sp.WertGeben()
-              this.Melden(
+                this.sp.getValue() < 0
+                  ? this.sp.getValue() + 65536
+                  : this.sp.getValue()
+              this.publishDisplayUpdate(
                 '',
                 '',
                 '' + this.res,
@@ -1762,19 +1845,43 @@ export class CpuDetail extends Cpu {
                 'exec_1',
                 ''
               )
-              this.sp.Dekrementieren(1)
+              this.sp.decrement(1)
               break
             default:
-              this.mikroStatus = MikroSchritte.komplett
-              this.Melden('', '', '', '', '', false, -1, -1, -1, 'exec_1', '')
-              this.Fehlermeldung('Illegaler Befehlscode')
-              this.befehlscode = CpuBefehle.ill
+              this.microStepState = MicroSteps.complete
+              this.publishDisplayUpdate(
+                '',
+                '',
+                '',
+                '',
+                '',
+                false,
+                -1,
+                -1,
+                -1,
+                'exec_1',
+                ''
+              )
+              this.reportError('Illegaler Befehlscode')
+              this.opcode = CpuBefehle.ill
           }
         } else {
-          this.mikroStatus = MikroSchritte.komplett
-          this.Melden('', '', '', '', '', false, -1, -1, -1, 'exec_1', '')
-          this.Fehlermeldung('Illegaler Befehlscode')
-          this.befehlscode = CpuBefehle.ill
+          this.microStepState = MicroSteps.complete
+          this.publishDisplayUpdate(
+            '',
+            '',
+            '',
+            '',
+            '',
+            false,
+            -1,
+            -1,
+            -1,
+            'exec_1',
+            ''
+          )
+          this.reportError('Illegaler Befehlscode')
+          this.opcode = CpuBefehle.ill
         }
         break
     }
@@ -1783,22 +1890,22 @@ export class CpuDetail extends Cpu {
   /**
    * Performs any second execution stage required by the decoded instruction.
    */
-  Excecute2(): void {
-    this.steuerbusAnzeige = ''
-    switch (this.befehlscode) {
+  executeSecondStage(): void {
+    this.controlBusDisplay = ''
+    switch (this.opcode) {
       case CpuBefehle.not:
-        this.res = ~this.op1
+        this.res = ~this.operand1
         this.ovflag = false
         this.crflag = false
-        this.a.WertSetzen(this.res)
-        this.res = this.a.WertGeben()
+        this.a.setValue(this.res)
+        this.res = this.a.getValue()
         this.ltflag = this.res < 0
         this.eqflag = this.res == 0
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
-          '' + this.op1,
+          '' + this.operand1,
           '',
           '' + this.res,
           true,
@@ -1810,22 +1917,21 @@ export class CpuDetail extends Cpu {
         )
         break
       case CpuBefehle.add:
-        this.res = this.op1 + this.op2
+        this.res = this.operand1 + this.operand2
         this.ovflag = this.res > 32767 || this.res < -32768
         this.crflag =
-          this.NachVorzeichenlosKonvertieren(this.op1) +
-            this.NachVorzeichenlosKonvertieren(this.op2) >
+          this.toUnsigned(this.operand1) + this.toUnsigned(this.operand2) >
           65535
-        this.a.WertSetzen(this.res)
-        this.res = this.a.WertGeben()
+        this.a.setValue(this.res)
+        this.res = this.a.getValue()
         this.ltflag = this.res < 0
         this.eqflag = this.res == 0
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
-          '' + this.op1,
-          '' + this.op2,
+          '' + this.operand1,
+          '' + this.operand2,
           '' + this.res,
           true,
           -1,
@@ -1836,22 +1942,20 @@ export class CpuDetail extends Cpu {
         )
         break
       case CpuBefehle.sub:
-        this.res = this.op1 - this.op2
+        this.res = this.operand1 - this.operand2
         this.ovflag = this.res > 32767 || this.res < -32768
         this.crflag =
-          this.NachVorzeichenlosKonvertieren(this.op1) -
-            this.NachVorzeichenlosKonvertieren(this.op2) <
-          0
-        this.a.WertSetzen(this.res)
-        this.res = this.a.WertGeben()
+          this.toUnsigned(this.operand1) - this.toUnsigned(this.operand2) < 0
+        this.a.setValue(this.res)
+        this.res = this.a.getValue()
         this.ltflag = this.res < 0
         this.eqflag = this.res == 0
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
-          '' + this.op1,
-          '' + this.op2,
+          '' + this.operand1,
+          '' + this.operand2,
           '' + this.res,
           true,
           -1,
@@ -1862,22 +1966,21 @@ export class CpuDetail extends Cpu {
         )
         break
       case CpuBefehle.mul:
-        this.res = this.op1 * this.op2
+        this.res = this.operand1 * this.operand2
         this.ovflag = this.res > 32767 || this.res < -32768
         this.crflag =
-          this.NachVorzeichenlosKonvertieren(this.op1) *
-            this.NachVorzeichenlosKonvertieren(this.op2) >
+          this.toUnsigned(this.operand1) * this.toUnsigned(this.operand2) >
           65535
-        this.a.WertSetzen(this.res)
-        this.res = this.a.WertGeben()
+        this.a.setValue(this.res)
+        this.res = this.a.getValue()
         this.ltflag = this.res < 0
         this.eqflag = this.res == 0
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
-          '' + this.op1,
-          '' + this.op2,
+          '' + this.operand1,
+          '' + this.operand2,
           '' + this.res,
           true,
           -1,
@@ -1888,26 +1991,26 @@ export class CpuDetail extends Cpu {
         )
         break
       case CpuBefehle.div:
-        if (this.op2 == 0) {
-          this.Fehlermeldung('Division durch 0')
-          this.res = this.op1
+        if (this.operand2 == 0) {
+          this.reportError('Division durch 0')
+          this.res = this.operand1
           this.ovflag = true
           this.crflag = true
         } else {
-          this.res = Math.trunc(this.op1 / this.op2)
+          this.res = Math.trunc(this.operand1 / this.operand2)
           this.ovflag = false
           this.crflag = false
         }
-        this.a.WertSetzen(this.res)
-        this.res = this.a.WertGeben()
+        this.a.setValue(this.res)
+        this.res = this.a.getValue()
         this.ltflag = this.res < 0
         this.eqflag = this.res == 0
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
-          '' + this.op1,
-          '' + this.op2,
+          '' + this.operand1,
+          '' + this.operand2,
           '' + this.res,
           true,
           -1,
@@ -1918,26 +2021,26 @@ export class CpuDetail extends Cpu {
         )
         break
       case CpuBefehle.mod:
-        if (this.op2 == 0) {
-          this.Fehlermeldung('Division durch 0')
-          this.res = this.op1
+        if (this.operand2 == 0) {
+          this.reportError('Division durch 0')
+          this.res = this.operand1
           this.ovflag = true
           this.crflag = true
         } else {
-          this.res = this.op1 % this.op2
+          this.res = this.operand1 % this.operand2
           this.ovflag = false
           this.crflag = false
         }
-        this.a.WertSetzen(this.res)
-        this.res = this.a.WertGeben()
+        this.a.setValue(this.res)
+        this.res = this.a.getValue()
         this.ltflag = this.res < 0
         this.eqflag = this.res == 0
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
-          '' + this.op1,
-          '' + this.op2,
+          '' + this.operand1,
+          '' + this.operand2,
           '' + this.res,
           true,
           -1,
@@ -1948,20 +2051,18 @@ export class CpuDetail extends Cpu {
         )
         break
       case CpuBefehle.cmp:
-        this.res = this.op1 - this.op2
+        this.res = this.operand1 - this.operand2
         this.ovflag = this.res > 32767 || this.res < -32768
         this.crflag =
-          this.NachVorzeichenlosKonvertieren(this.op1) -
-            this.NachVorzeichenlosKonvertieren(this.op2) <
-          0
+          this.toUnsigned(this.operand1) - this.toUnsigned(this.operand2) < 0
         this.ltflag = (this.res & 0x8000) != 0
-        this.eqflag = this.op1 == this.op2
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.eqflag = this.operand1 == this.operand2
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
-          '' + this.op1,
-          '' + this.op2,
+          '' + this.operand1,
+          '' + this.operand2,
           '',
           true,
           -1,
@@ -1972,19 +2073,19 @@ export class CpuDetail extends Cpu {
         )
         break
       case CpuBefehle.mulh:
-        this.res = Math.trunc((this.op1 * this.op2) / 65536)
+        this.res = Math.trunc((this.operand1 * this.operand2) / 65536)
         this.ovflag = false
         this.crflag = false
-        this.a.WertSetzen(this.res)
-        this.res = this.a.WertGeben()
+        this.a.setValue(this.res)
+        this.res = this.a.getValue()
         this.ltflag = this.res < 0
         this.eqflag = this.res == 0
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
-          '' + this.op1,
-          '' + this.op2,
+          '' + this.operand1,
+          '' + this.operand2,
           '' + this.res,
           true,
           -1,
@@ -1996,21 +2097,20 @@ export class CpuDetail extends Cpu {
         break
       case CpuBefehle.mulhu:
         this.res = Math.trunc(
-          (this.NachVorzeichenlosKonvertieren(this.op1) *
-            this.NachVorzeichenlosKonvertieren(this.op2)) /
+          (this.toUnsigned(this.operand1) * this.toUnsigned(this.operand2)) /
             65536
         )
         this.ovflag = false
         this.crflag = false
-        this.a.WertSetzen(this.res)
+        this.a.setValue(this.res)
         this.ltflag = false
         this.eqflag = this.res == 0
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
-          '' + this.NachVorzeichenlosKonvertieren(this.op1),
-          '' + this.NachVorzeichenlosKonvertieren(this.op2),
+          '' + this.toUnsigned(this.operand1),
+          '' + this.toUnsigned(this.operand2),
           '' + this.res,
           true,
           -1,
@@ -2019,31 +2119,30 @@ export class CpuDetail extends Cpu {
           'exec_2',
           '*'
         )
-        this.res = this.a.WertGeben()
+        this.res = this.a.getValue()
         break
       case CpuBefehle.divu:
-        if (this.op2 == 0) {
-          this.Fehlermeldung('Division durch 0')
-          this.res = this.op1
+        if (this.operand2 == 0) {
+          this.reportError('Division durch 0')
+          this.res = this.operand1
           this.ovflag = true
           this.crflag = true
         } else {
           this.res = Math.trunc(
-            this.NachVorzeichenlosKonvertieren(this.op1) /
-              this.NachVorzeichenlosKonvertieren(this.op2)
+            this.toUnsigned(this.operand1) / this.toUnsigned(this.operand2)
           )
           this.ovflag = false
           this.crflag = false
         }
-        this.a.WertSetzen(this.res)
+        this.a.setValue(this.res)
         this.ltflag = false
         this.eqflag = this.res == 0
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
-          '' + this.NachVorzeichenlosKonvertieren(this.op1),
-          '' + this.NachVorzeichenlosKonvertieren(this.op2),
+          '' + this.toUnsigned(this.operand1),
+          '' + this.toUnsigned(this.operand2),
           '' + this.res,
           true,
           -1,
@@ -2052,30 +2151,29 @@ export class CpuDetail extends Cpu {
           'exec_2',
           '/'
         )
-        this.res = this.a.WertGeben()
+        this.res = this.a.getValue()
         break
       case CpuBefehle.modu:
-        if (this.op2 == 0) {
-          this.Fehlermeldung('Division durch 0')
-          this.res = this.op1
+        if (this.operand2 == 0) {
+          this.reportError('Division durch 0')
+          this.res = this.operand1
           this.ovflag = true
           this.crflag = true
         } else {
           this.res =
-            this.NachVorzeichenlosKonvertieren(this.op1) %
-            this.NachVorzeichenlosKonvertieren(this.op2)
+            this.toUnsigned(this.operand1) % this.toUnsigned(this.operand2)
           this.ovflag = false
           this.crflag = false
         }
-        this.a.WertSetzen(this.res)
+        this.a.setValue(this.res)
         this.ltflag = this.res < 0
         this.eqflag = this.res == 0
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
-          '' + this.NachVorzeichenlosKonvertieren(this.op1),
-          '' + this.NachVorzeichenlosKonvertieren(this.op2),
+          '' + this.toUnsigned(this.operand1),
+          '' + this.toUnsigned(this.operand2),
           '' + this.res,
           true,
           -1,
@@ -2084,22 +2182,22 @@ export class CpuDetail extends Cpu {
           'exec_2',
           '%'
         )
-        this.res = this.a.WertGeben()
+        this.res = this.a.getValue()
         break
       case CpuBefehle.and:
-        this.res = this.op1 & this.op2
+        this.res = this.operand1 & this.operand2
         this.ovflag = false
         this.crflag = false
-        this.a.WertSetzen(this.res)
-        this.res = this.a.WertGeben()
+        this.a.setValue(this.res)
+        this.res = this.a.getValue()
         this.ltflag = this.res < 0
         this.eqflag = this.res == 0
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
-          '' + this.op1,
-          '' + this.op2,
+          '' + this.operand1,
+          '' + this.operand2,
           '' + this.res,
           true,
           -1,
@@ -2110,19 +2208,19 @@ export class CpuDetail extends Cpu {
         )
         break
       case CpuBefehle.or:
-        this.res = this.op1 | this.op2
+        this.res = this.operand1 | this.operand2
         this.ovflag = false
         this.crflag = false
-        this.a.WertSetzen(this.res)
-        this.res = this.a.WertGeben()
+        this.a.setValue(this.res)
+        this.res = this.a.getValue()
         this.ltflag = this.res < 0
         this.eqflag = this.res == 0
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
-          '' + this.op1,
-          '' + this.op2,
+          '' + this.operand1,
+          '' + this.operand2,
           '' + this.res,
           true,
           -1,
@@ -2133,19 +2231,19 @@ export class CpuDetail extends Cpu {
         )
         break
       case CpuBefehle.xor:
-        this.res = this.op1 ^ this.op2
+        this.res = this.operand1 ^ this.operand2
         this.ovflag = false
         this.crflag = false
-        this.a.WertSetzen(this.res)
-        this.res = this.a.WertGeben()
+        this.a.setValue(this.res)
+        this.res = this.a.getValue()
         this.ltflag = this.res < 0
         this.eqflag = this.res == 0
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
-          '' + this.op1,
-          '' + this.op2,
+          '' + this.operand1,
+          '' + this.operand2,
           '' + this.res,
           true,
           -1,
@@ -2156,22 +2254,20 @@ export class CpuDetail extends Cpu {
         )
         break
       case CpuBefehle.shl:
-        this.res = this.op1 << this.op2
+        this.res = this.operand1 << this.operand2
         this.ovflag = false
         this.crflag =
-          ((this.NachVorzeichenlosKonvertieren(this.op1) << this.op2) &
-            0x10000) !=
-          0
-        this.a.WertSetzen(this.res)
-        this.res = this.a.WertGeben()
+          ((this.toUnsigned(this.operand1) << this.operand2) & 0x10000) != 0
+        this.a.setValue(this.res)
+        this.res = this.a.getValue()
         this.ltflag = this.res < 0
         this.eqflag = this.res == 0
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
-          '' + this.op1,
-          '' + this.op2,
+          '' + this.operand1,
+          '' + this.operand2,
           '' + this.res,
           true,
           -1,
@@ -2182,19 +2278,19 @@ export class CpuDetail extends Cpu {
         )
         break
       case CpuBefehle.shr:
-        this.res = (this.op1 & 0x000ffff) >> this.op2
+        this.res = (this.operand1 & 0x000ffff) >> this.operand2
         this.ovflag = false
         this.crflag = false
-        this.a.WertSetzen(this.res)
-        this.res = this.a.WertGeben()
+        this.a.setValue(this.res)
+        this.res = this.a.getValue()
         this.ltflag = this.res < 0
         this.eqflag = this.res == 0
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
-          '' + this.op1,
-          '' + this.op2,
+          '' + this.operand1,
+          '' + this.operand2,
           '' + this.res,
           true,
           -1,
@@ -2205,19 +2301,19 @@ export class CpuDetail extends Cpu {
         )
         break
       case CpuBefehle.shra:
-        this.res = this.op1 >> this.op2
+        this.res = this.operand1 >> this.operand2
         this.ovflag = false
         this.crflag = false
-        this.a.WertSetzen(this.res)
-        this.res = this.a.WertGeben()
+        this.a.setValue(this.res)
+        this.res = this.a.getValue()
         this.ltflag = this.res < 0
         this.eqflag = this.res == 0
-        this.mikroStatus = MikroSchritte.komplett
-        this.Melden(
+        this.microStepState = MicroSteps.complete
+        this.publishDisplayUpdate(
           '',
           '',
-          '' + this.op1,
-          '' + this.op2,
+          '' + this.operand1,
+          '' + this.operand2,
           '' + this.res,
           true,
           -1,
@@ -2228,11 +2324,11 @@ export class CpuDetail extends Cpu {
         )
         break
       case CpuBefehle.push:
-        this.mikroStatus = MikroSchritte.komplett
-        this.steuerbusAnzeige = 'schreiben'
-        this.res = this.sp.WertGeben()
-        this.Melden(
-          '' + this.a.WertGeben(),
+        this.microStepState = MicroSteps.complete
+        this.controlBusDisplay = 'schreiben'
+        this.res = this.sp.getValue()
+        this.publishDisplayUpdate(
+          '' + this.a.getValue(),
           '' + (this.res < 0 ? 65536 + this.res : this.res),
           '',
           '',
@@ -2244,16 +2340,16 @@ export class CpuDetail extends Cpu {
           'exec_2',
           ''
         )
-        this.speicher.setWord(this.res, this.a.WertGeben())
+        this.memory.setWord(this.res, this.a.getValue())
         break
       case CpuBefehle.pop:
       case CpuBefehle.rts:
-        this.mikroStatus = MikroSchritte.komplett
+        this.microStepState = MicroSteps.complete
         this.res =
-          this.sp.WertGeben() < 0
-            ? this.sp.WertGeben() + 65536
-            : this.sp.WertGeben()
-        this.Melden(
+          this.sp.getValue() < 0
+            ? this.sp.getValue() + 65536
+            : this.sp.getValue()
+        this.publishDisplayUpdate(
           '',
           '',
           '' + this.res,
@@ -2266,28 +2362,28 @@ export class CpuDetail extends Cpu {
           'exec_2',
           ''
         )
-        this.sp.Inkrementieren(1)
+        this.sp.increment(1)
         break
       case CpuBefehle.jsr:
-        this.mikroStatus = MikroSchritte.komplett
-        this.steuerbusAnzeige = 'schreiben'
-        this.speicher.setWord(this.sp.WertGeben(), this.pc.WertGeben())
+        this.microStepState = MicroSteps.complete
+        this.controlBusDisplay = 'schreiben'
+        this.memory.setWord(this.sp.getValue(), this.pc.getValue())
         this.res =
-          this.pc.WertGeben() < 0
-            ? this.pc.WertGeben() + 65536
-            : this.pc.WertGeben()
-        this.pc.WertSetzen(this.adresse)
-        this.Melden(
+          this.pc.getValue() < 0
+            ? this.pc.getValue() + 65536
+            : this.pc.getValue()
+        this.pc.setValue(this.address)
+        this.publishDisplayUpdate(
           '' + this.res,
           '' +
-            (this.sp.WertGeben() < 0
-              ? this.sp.WertGeben() + 65536
-              : this.sp.WertGeben()),
+            (this.sp.getValue() < 0
+              ? this.sp.getValue() + 65536
+              : this.sp.getValue()),
           '',
           '',
           '',
           true,
-          this.pc.WertGeben(),
+          this.pc.getValue(),
           -1,
           -1,
           'exec_2',
@@ -2300,499 +2396,479 @@ export class CpuDetail extends Cpu {
   /**
    * Copies shared CPU state and detailed execution state to another CPU.
    *
-   * @param ziel - CPU that receives this CPU's architectural state and
+   * @param targetCpu - CPU that receives this CPU's architectural state and
    *   settings.
    */
-  Übertragen(ziel: Cpu): void {
-    if (this != ziel) {
-      while (this.mikroStatus != MikroSchritte.komplett) {
-        this.MikroSchritt()
+  copyStateTo(targetCpu: Cpu): void {
+    if (this != targetCpu) {
+      while (this.microStepState != MicroSteps.complete) {
+        this.executeMicroStep()
       }
     }
-    super.Übertragen(ziel)
+    super.copyStateTo(targetCpu)
   }
 }
 
 /**
  * CPU implementation that executes each instruction in one visible step.
  */
-export class CpuEinfach extends Cpu {
+export class SimpleCpu extends Cpu {
   /**
    * Creates a simple CPU attached to the supplied memory.
    *
-   * @param s - Memory used by this CPU.
+   * @param memory - Memory used by this CPU.
    */
-  constructor(s: Memory) {
-    super(s)
+  constructor(memory: Memory) {
+    super(memory)
   }
 
   /**
    * Executes one complete instruction and publishes the resulting state.
    */
-  Schritt(): void {
-    let op1, op2, res
-    let ende = false
-    this.befehlscode = this.speicher.getUnsignedWord(this.pc.WertGeben())
-    this.pc.Inkrementieren(1)
-    this.adressmodus = Math.trunc(this.befehlscode / 256)
-    this.befehlscode = this.befehlscode % 256
-    this.adressmodusStart = this.adressmodus
-    this.adresse = this.speicher.getSignedWord(this.pc.WertGeben())
-    this.OpcodeTesten()
-    this.pc.Inkrementieren(1)
-    switch (this.befehlscode) {
+  step(): void {
+    let operand1, operand2, res
+    let finished = false
+    this.opcode = this.memory.getUnsignedWord(this.pc.getValue())
+    this.pc.increment(1)
+    this.addressingMode = Math.trunc(this.opcode / 256)
+    this.opcode = this.opcode % 256
+    this.initialAddressingMode = this.addressingMode
+    this.address = this.memory.getSignedWord(this.pc.getValue())
+    this.validateOpcode()
+    this.pc.increment(1)
+    switch (this.opcode) {
       case CpuBefehle.noop:
         break
       case CpuBefehle.halt:
         break
       case CpuBefehle.reset:
-        this.ZurückSetzen()
-        this.speicher.clearMemory()
+        this.reset()
+        this.memory.clearMemory()
         break
       case CpuBefehle.not:
-        op1 = this.a.WertGeben()
-        res = ~op1
+        operand1 = this.a.getValue()
+        res = ~operand1
         this.ovflag = false
         this.crflag = false
-        this.a.WertSetzen(res)
-        res = this.a.WertGeben()
+        this.a.setValue(res)
+        res = this.a.getValue()
         this.ltflag = res < 0
         this.eqflag = res == 0
       case CpuBefehle.add:
-        op1 = this.a.WertGeben()
-        op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
-        res = op1 + op2
+        operand1 = this.a.getValue()
+        operand2 = this.getOperandValue(this.address, this.addressingMode)
+        res = operand1 + operand2
         this.ovflag = res > 32767 || res < -32768
         this.crflag =
-          this.NachVorzeichenlosKonvertieren(op1) +
-            this.NachVorzeichenlosKonvertieren(op2) >
-          65535
-        this.a.WertSetzen(res)
-        res = this.a.WertGeben()
+          this.toUnsigned(operand1) + this.toUnsigned(operand2) > 65535
+        this.a.setValue(res)
+        res = this.a.getValue()
         this.ltflag = res < 0
         this.eqflag = res == 0
         break
       case CpuBefehle.sub:
-        op1 = this.a.WertGeben()
-        op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
-        res = op1 - op2
+        operand1 = this.a.getValue()
+        operand2 = this.getOperandValue(this.address, this.addressingMode)
+        res = operand1 - operand2
         this.ovflag = res > 32767 || res < -32768
-        this.crflag =
-          this.NachVorzeichenlosKonvertieren(op1) -
-            this.NachVorzeichenlosKonvertieren(op2) <
-          0
-        this.a.WertSetzen(res)
-        res = this.a.WertGeben()
+        this.crflag = this.toUnsigned(operand1) - this.toUnsigned(operand2) < 0
+        this.a.setValue(res)
+        res = this.a.getValue()
         this.ltflag = res < 0
         this.eqflag = res == 0
         break
       case CpuBefehle.mul:
-        op1 = this.a.WertGeben()
-        op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
-        res = op1 * op2
+        operand1 = this.a.getValue()
+        operand2 = this.getOperandValue(this.address, this.addressingMode)
+        res = operand1 * operand2
         this.ovflag = res > 32767 || res < -32768
         this.crflag =
-          this.NachVorzeichenlosKonvertieren(op1) *
-            this.NachVorzeichenlosKonvertieren(op2) >
-          65535
-        this.a.WertSetzen(res)
-        res = this.a.WertGeben()
+          this.toUnsigned(operand1) * this.toUnsigned(operand2) > 65535
+        this.a.setValue(res)
+        res = this.a.getValue()
         this.ltflag = res < 0
         this.eqflag = res == 0
         break
       case CpuBefehle.div:
-        op1 = this.a.WertGeben()
-        op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
-        if (op2 == 0) {
-          this.Fehlermeldung('Division durch 0')
-          res = op1
+        operand1 = this.a.getValue()
+        operand2 = this.getOperandValue(this.address, this.addressingMode)
+        if (operand2 == 0) {
+          this.reportError('Division durch 0')
+          res = operand1
           this.ovflag = true
           this.crflag = true
         } else {
-          res = Math.trunc(op1 / op2)
+          res = Math.trunc(operand1 / operand2)
           this.ovflag = false
           this.crflag = false
         }
-        this.a.WertSetzen(res)
-        res = this.a.WertGeben()
+        this.a.setValue(res)
+        res = this.a.getValue()
         this.ltflag = res < 0
         this.eqflag = res == 0
         break
       case CpuBefehle.mod:
-        op1 = this.a.WertGeben()
-        op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
-        if (op2 == 0) {
-          this.Fehlermeldung('Division durch 0')
+        operand1 = this.a.getValue()
+        operand2 = this.getOperandValue(this.address, this.addressingMode)
+        if (operand2 == 0) {
+          this.reportError('Division durch 0')
           res = 0
           this.ovflag = true
           this.crflag = true
         } else {
-          res = op1 % op2
+          res = operand1 % operand2
           this.ovflag = false
           this.crflag = false
         }
-        this.a.WertSetzen(res)
-        res = this.a.WertGeben()
+        this.a.setValue(res)
+        res = this.a.getValue()
         this.ltflag = res < 0
         this.eqflag = res == 0
         break
       case CpuBefehle.cmp:
-        op1 = this.a.WertGeben()
-        op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
-        res = op1 - op2
+        operand1 = this.a.getValue()
+        operand2 = this.getOperandValue(this.address, this.addressingMode)
+        res = operand1 - operand2
         this.ovflag = res > 32767 || res < -32768
-        this.crflag =
-          this.NachVorzeichenlosKonvertieren(op1) -
-            this.NachVorzeichenlosKonvertieren(op2) <
-          0
+        this.crflag = this.toUnsigned(operand1) - this.toUnsigned(operand2) < 0
         this.ltflag = (res & 0x8000) != 0
-        this.eqflag = op1 == op2
+        this.eqflag = operand1 == operand2
         break
       case CpuBefehle.divu:
-        op1 = this.NachVorzeichenlosKonvertieren(this.a.WertGeben())
-        op2 = this.NachVorzeichenlosKonvertieren(
-          this.OperandenwertGeben(this.adresse, this.adressmodus)
+        operand1 = this.toUnsigned(this.a.getValue())
+        operand2 = this.toUnsigned(
+          this.getOperandValue(this.address, this.addressingMode)
         )
-        if (op2 == 0) {
-          this.Fehlermeldung('Division durch 0')
-          res = op1
+        if (operand2 == 0) {
+          this.reportError('Division durch 0')
+          res = operand1
           this.ovflag = true
           this.crflag = true
         } else {
-          res = Math.trunc(op1 / op2)
+          res = Math.trunc(operand1 / operand2)
           this.ovflag = false
           this.crflag = false
         }
-        this.a.WertSetzen(res)
-        res = this.a.WertGeben()
+        this.a.setValue(res)
+        res = this.a.getValue()
         this.ltflag = false
         this.eqflag = res == 0
         break
       case CpuBefehle.modu:
-        op1 = this.NachVorzeichenlosKonvertieren(this.a.WertGeben())
-        op2 = this.NachVorzeichenlosKonvertieren(
-          this.OperandenwertGeben(this.adresse, this.adressmodus)
+        operand1 = this.toUnsigned(this.a.getValue())
+        operand2 = this.toUnsigned(
+          this.getOperandValue(this.address, this.addressingMode)
         )
-        if (op2 == 0) {
-          this.Fehlermeldung('Division durch 0')
+        if (operand2 == 0) {
+          this.reportError('Division durch 0')
           res = 0
           this.ovflag = true
           this.crflag = true
         } else {
-          res = op1 % op2
+          res = operand1 % operand2
           this.ovflag = false
           this.crflag = false
         }
-        this.a.WertSetzen(res)
-        res = this.a.WertGeben()
+        this.a.setValue(res)
+        res = this.a.getValue()
         this.ltflag = false
         this.eqflag = res == 0
         break
       case CpuBefehle.mulh:
-        op1 = this.a.WertGeben()
-        op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
-        res = Math.trunc((op1 * op2) / 65536)
+        operand1 = this.a.getValue()
+        operand2 = this.getOperandValue(this.address, this.addressingMode)
+        res = Math.trunc((operand1 * operand2) / 65536)
         this.ovflag = false
         this.crflag = false
-        this.a.WertSetzen(res)
-        res = this.a.WertGeben()
+        this.a.setValue(res)
+        res = this.a.getValue()
         this.ltflag = res < 0
         this.eqflag = res == 0
         break
       case CpuBefehle.mulhu:
-        op1 = this.NachVorzeichenlosKonvertieren(this.a.WertGeben())
-        op2 = this.NachVorzeichenlosKonvertieren(
-          this.OperandenwertGeben(this.adresse, this.adressmodus)
+        operand1 = this.toUnsigned(this.a.getValue())
+        operand2 = this.toUnsigned(
+          this.getOperandValue(this.address, this.addressingMode)
         )
-        res = Math.trunc((op1 * op2) / 65536)
+        res = Math.trunc((operand1 * operand2) / 65536)
         this.ovflag = false
         this.crflag = false
-        this.a.WertSetzen(res)
-        res = this.a.WertGeben()
+        this.a.setValue(res)
+        res = this.a.getValue()
         this.ltflag = false
         this.eqflag = res == 0
         break
       case CpuBefehle.and:
-        op1 = this.a.WertGeben()
-        op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
-        res = op1 & op2
+        operand1 = this.a.getValue()
+        operand2 = this.getOperandValue(this.address, this.addressingMode)
+        res = operand1 & operand2
         this.ovflag = false
         this.crflag = false
-        this.a.WertSetzen(res)
-        res = this.a.WertGeben()
+        this.a.setValue(res)
+        res = this.a.getValue()
         this.ltflag = res < 0
         this.eqflag = res == 0
         break
       case CpuBefehle.or:
-        op1 = this.a.WertGeben()
-        op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
-        res = op1 | op2
+        operand1 = this.a.getValue()
+        operand2 = this.getOperandValue(this.address, this.addressingMode)
+        res = operand1 | operand2
         this.ovflag = false
         this.crflag = false
-        this.a.WertSetzen(res)
-        res = this.a.WertGeben()
+        this.a.setValue(res)
+        res = this.a.getValue()
         this.ltflag = res < 0
         this.eqflag = res == 0
         break
       case CpuBefehle.xor:
-        op1 = this.a.WertGeben()
-        op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
-        res = op1 ^ op2
+        operand1 = this.a.getValue()
+        operand2 = this.getOperandValue(this.address, this.addressingMode)
+        res = operand1 ^ operand2
         this.ovflag = false
         this.crflag = false
-        this.a.WertSetzen(res)
-        res = this.a.WertGeben()
+        this.a.setValue(res)
+        res = this.a.getValue()
         this.ltflag = res < 0
         this.eqflag = res == 0
         break
       case CpuBefehle.shl:
-        op1 = this.a.WertGeben()
-        op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
-        res = op1 << op2
+        operand1 = this.a.getValue()
+        operand2 = this.getOperandValue(this.address, this.addressingMode)
+        res = operand1 << operand2
         this.ovflag = false
-        this.crflag =
-          ((this.NachVorzeichenlosKonvertieren(op1) << op2) & 0x10000) != 0
-        this.a.WertSetzen(res)
-        res = this.a.WertGeben()
+        this.crflag = ((this.toUnsigned(operand1) << operand2) & 0x10000) != 0
+        this.a.setValue(res)
+        res = this.a.getValue()
         this.ltflag = res < 0
         this.eqflag = res == 0
         break
       case CpuBefehle.shr:
-        op1 = this.a.WertGeben()
-        op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
-        res = (op1 & 0x000ffff) >> op2
+        operand1 = this.a.getValue()
+        operand2 = this.getOperandValue(this.address, this.addressingMode)
+        res = (operand1 & 0x000ffff) >> operand2
         this.ovflag = false
         this.crflag = false
-        this.a.WertSetzen(res)
-        res = this.a.WertGeben()
+        this.a.setValue(res)
+        res = this.a.getValue()
         this.ltflag = res < 0
         this.eqflag = res == 0
         break
       case CpuBefehle.shra:
-        op1 = this.a.WertGeben()
-        op2 = this.OperandenwertGeben(this.adresse, this.adressmodus)
-        res = op1 >> op2
+        operand1 = this.a.getValue()
+        operand2 = this.getOperandValue(this.address, this.addressingMode)
+        res = operand1 >> operand2
         this.ovflag = false
         this.crflag = false
-        this.a.WertSetzen(res)
-        res = this.a.WertGeben()
+        this.a.setValue(res)
+        res = this.a.getValue()
         this.ltflag = res < 0
         this.eqflag = res == 0
         break
       case CpuBefehle.load:
-        this.a.WertSetzen(
-          this.OperandenwertGeben(this.adresse, this.adressmodus)
-        )
+        this.a.setValue(this.getOperandValue(this.address, this.addressingMode))
         this.ovflag = false
         this.crflag = false
-        res = this.a.WertGeben()
+        res = this.a.getValue()
         this.ltflag = res < 0
         this.eqflag = res == 0
         break
       case CpuBefehle.loadc:
-        this.a.WertSetzen(this.crflag ? 1 : 0)
+        this.a.setValue(this.crflag ? 1 : 0)
         this.ovflag = false
         this.crflag = false
-        res = this.a.WertGeben()
+        res = this.a.getValue()
         this.ltflag = false
         this.eqflag = res == 0
         break
       case CpuBefehle.store:
-        if (this.adressmodus == CpuAdrArten.indadr) {
-          this.adresse = this.speicher.getUnsignedWord(this.adresse)
-        } else if (this.adressmodus == CpuAdrArten.offsetadr) {
-          this.adresse = this.adresse + this.sp.WertGeben()
-        } else if (this.adressmodus == CpuAdrArten.offsetindadr) {
-          this.adresse = this.speicher.getUnsignedWord(
-            this.adresse + this.sp.WertGeben()
+        if (this.addressingMode == CpuAdrArten.indadr) {
+          this.address = this.memory.getUnsignedWord(this.address)
+        } else if (this.addressingMode == CpuAdrArten.offsetadr) {
+          this.address = this.address + this.sp.getValue()
+        } else if (this.addressingMode == CpuAdrArten.offsetindadr) {
+          this.address = this.memory.getUnsignedWord(
+            this.address + this.sp.getValue()
           )
         }
-        this.speicher.setWord(this.adresse, this.a.WertGeben())
+        this.memory.setWord(this.address, this.a.getValue())
         break
       case CpuBefehle.jgt:
         if (!this.eqflag && this.ltflag == this.ovflag) {
-          if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+          if (this.addressingMode == CpuAdrArten.indadr) //V3.2
           {
-            this.adresse = this.speicher.getUnsignedWord(this.adresse)
+            this.address = this.memory.getUnsignedWord(this.address)
           }
-          this.pc.WertSetzen(this.adresse)
+          this.pc.setValue(this.address)
         }
         break
       case CpuBefehle.jge:
         if (this.ltflag == this.ovflag) {
-          if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+          if (this.addressingMode == CpuAdrArten.indadr) //V3.2
           {
-            this.adresse = this.speicher.getUnsignedWord(this.adresse)
+            this.address = this.memory.getUnsignedWord(this.address)
           }
-          this.pc.WertSetzen(this.adresse)
+          this.pc.setValue(this.address)
         }
         break
       case CpuBefehle.jlt:
         if (this.ltflag != this.ovflag) {
-          if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+          if (this.addressingMode == CpuAdrArten.indadr) //V3.2
           {
-            this.adresse = this.speicher.getUnsignedWord(this.adresse)
+            this.address = this.memory.getUnsignedWord(this.address)
           }
-          this.pc.WertSetzen(this.adresse)
+          this.pc.setValue(this.address)
         }
         break
       case CpuBefehle.jle:
         if (this.ltflag != this.ovflag || this.eqflag) {
-          if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+          if (this.addressingMode == CpuAdrArten.indadr) //V3.2
           {
-            this.adresse = this.speicher.getUnsignedWord(this.adresse)
+            this.address = this.memory.getUnsignedWord(this.address)
           }
-          this.pc.WertSetzen(this.adresse)
+          this.pc.setValue(this.address)
         }
         break
       case CpuBefehle.jeq:
         if (this.eqflag) {
-          if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+          if (this.addressingMode == CpuAdrArten.indadr) //V3.2
           {
-            this.adresse = this.speicher.getUnsignedWord(this.adresse)
+            this.address = this.memory.getUnsignedWord(this.address)
           }
-          this.pc.WertSetzen(this.adresse)
+          this.pc.setValue(this.address)
         }
         break
       case CpuBefehle.jne:
         if (!this.eqflag) {
-          if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+          if (this.addressingMode == CpuAdrArten.indadr) //V3.2
           {
-            this.adresse = this.speicher.getUnsignedWord(this.adresse)
+            this.address = this.memory.getUnsignedWord(this.address)
           }
-          this.pc.WertSetzen(this.adresse)
+          this.pc.setValue(this.address)
         }
         break
       case CpuBefehle.jov:
         if (this.ovflag) {
-          if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+          if (this.addressingMode == CpuAdrArten.indadr) //V3.2
           {
-            this.adresse = this.speicher.getUnsignedWord(this.adresse)
+            this.address = this.memory.getUnsignedWord(this.address)
           }
-          this.pc.WertSetzen(this.adresse)
+          this.pc.setValue(this.address)
         }
         break
       case CpuBefehle.joc:
         if (this.crflag) {
-          if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+          if (this.addressingMode == CpuAdrArten.indadr) //V3.2
           {
-            this.adresse = this.speicher.getUnsignedWord(this.adresse)
+            this.address = this.memory.getUnsignedWord(this.address)
           }
-          this.pc.WertSetzen(this.adresse)
+          this.pc.setValue(this.address)
         }
         break
       case CpuBefehle.jmp:
-        if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+        if (this.addressingMode == CpuAdrArten.indadr) //V3.2
         {
-          this.adresse = this.speicher.getUnsignedWord(this.adresse)
+          this.address = this.memory.getUnsignedWord(this.address)
         }
-        this.pc.WertSetzen(this.adresse)
+        this.pc.setValue(this.address)
         break
       case CpuBefehle.jhi:
         if (!this.eqflag && !this.crflag) {
-          if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+          if (this.addressingMode == CpuAdrArten.indadr) //V3.2
           {
-            this.adresse = this.speicher.getUnsignedWord(this.adresse)
+            this.address = this.memory.getUnsignedWord(this.address)
           }
-          this.pc.WertSetzen(this.adresse)
+          this.pc.setValue(this.address)
         }
         break
       case CpuBefehle.jhs:
         if (!this.crflag) {
-          if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+          if (this.addressingMode == CpuAdrArten.indadr) //V3.2
           {
-            this.adresse = this.speicher.getUnsignedWord(this.adresse)
+            this.address = this.memory.getUnsignedWord(this.address)
           }
-          this.pc.WertSetzen(this.adresse)
+          this.pc.setValue(this.address)
         }
         break
       case CpuBefehle.jlo:
         if (this.crflag) {
-          if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+          if (this.addressingMode == CpuAdrArten.indadr) //V3.2
           {
-            this.adresse = this.speicher.getUnsignedWord(this.adresse)
+            this.address = this.memory.getUnsignedWord(this.address)
           }
-          this.pc.WertSetzen(this.adresse)
+          this.pc.setValue(this.address)
         }
         break
       case CpuBefehle.jls:
         if (this.crflag || this.eqflag) {
-          if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+          if (this.addressingMode == CpuAdrArten.indadr) //V3.2
           {
-            this.adresse = this.speicher.getUnsignedWord(this.adresse)
+            this.address = this.memory.getUnsignedWord(this.address)
           }
-          this.pc.WertSetzen(this.adresse)
+          this.pc.setValue(this.address)
         }
         break
       default:
-        if (this.erweitert) {
-          switch (this.befehlscode) {
+        if (this.extendedMode) {
+          switch (this.opcode) {
             case CpuBefehle.push:
-              this.sp.Dekrementieren(1)
-              this.speicher.setWord(this.sp.WertGeben(), this.a.WertGeben())
+              this.sp.decrement(1)
+              this.memory.setWord(this.sp.getValue(), this.a.getValue())
               break
             case CpuBefehle.pop:
-              this.a.WertSetzen(
-                this.speicher.getSignedWord(this.sp.WertGeben())
-              )
-              this.sp.Inkrementieren(1)
+              this.a.setValue(this.memory.getSignedWord(this.sp.getValue()))
+              this.sp.increment(1)
               this.ovflag = false
               this.crflag = false
-              res = this.a.WertGeben()
+              res = this.a.getValue()
               this.ltflag = res < 0
               this.eqflag = res == 0
               break
             case CpuBefehle.rsv:
-              this.sp.Dekrementieren(this.adresse)
+              this.sp.decrement(this.address)
               break
             case CpuBefehle.rel:
-              this.sp.Inkrementieren(this.adresse)
+              this.sp.increment(this.address)
               break
             case CpuBefehle.rts:
-              this.pc.WertSetzen(
-                this.speicher.getSignedWord(this.sp.WertGeben())
-              )
-              this.sp.Inkrementieren(1)
+              this.pc.setValue(this.memory.getSignedWord(this.sp.getValue()))
+              this.sp.increment(1)
               break
             case CpuBefehle.jsr:
-              if (this.adressmodus == CpuAdrArten.indadr) //V3.2
+              if (this.addressingMode == CpuAdrArten.indadr) //V3.2
               {
-                this.adresse = this.speicher.getUnsignedWord(this.adresse)
+                this.address = this.memory.getUnsignedWord(this.address)
               }
-              this.sp.Dekrementieren(1)
-              this.speicher.setWord(this.sp.WertGeben(), this.pc.WertGeben())
-              this.pc.WertSetzen(this.adresse)
+              this.sp.decrement(1)
+              this.memory.setWord(this.sp.getValue(), this.pc.getValue())
+              this.pc.setValue(this.address)
               break
             default:
-              this.Fehlermeldung('Illegaler Befehlscode')
-              this.befehlscode = CpuBefehle.ill
+              this.reportError('Illegaler Befehlscode')
+              this.opcode = CpuBefehle.ill
               break
           }
         } else {
-          this.Fehlermeldung('Illegaler Befehlscode')
-          this.befehlscode = CpuBefehle.ill
+          this.reportError('Illegaler Befehlscode')
+          this.opcode = CpuBefehle.ill
         }
         break
     }
-    this.Melden(
+    this.publishDisplayUpdate(
       '',
       '',
       '',
       '',
       '',
       true,
-      this.pc.WertGeben() - 2,
-      this.adressmodus == CpuAdrArten.absadr ? this.adresse : -1,
-      this.sp.WertGeben(),
+      this.pc.getValue() - 2,
+      this.addressingMode == CpuAdrArten.absadr ? this.address : -1,
+      this.sp.getValue(),
       '',
       ''
     )
-    if (
-      this.befehlscode == CpuBefehle.halt ||
-      this.befehlscode == CpuBefehle.ill
-    ) {
-      for (const b of this.beobachter) {
-        b.KnöpfeAktivieren(false)
+    if (this.opcode == CpuBefehle.halt || this.opcode == CpuBefehle.ill) {
+      for (const observer of this.observers) {
+        observer.setExecutionControlsEnabled(false)
       }
     }
   }
@@ -2800,7 +2876,7 @@ export class CpuEinfach extends Cpu {
   /**
    * Does nothing because this CPU executes instructions as complete steps.
    */
-  MikroSchritt(): void {
-    // nichts
+  executeMicroStep(): void {
+    // Nothing to do.
   }
 }

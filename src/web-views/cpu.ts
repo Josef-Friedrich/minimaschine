@@ -12,7 +12,7 @@ type CpuState = {
   detailed: boolean
   extended: boolean
   seconds: number
-  display?: Parameters<CpuBildDetail['Befehlsmeldung']>
+  display?: Parameters<CpuBildDetail['onDisplayUpdate']>
   enabled: boolean
 }
 /**
@@ -70,11 +70,11 @@ window.addEventListener(
     const picture = state.detailed ? detailPicture : simplePicture
     picture.erweitert = state.extended
     if (state.display) {
-      picture.Befehlsmeldung(...state.display)
+      picture.onDisplayUpdate(...state.display)
     } else {
       picture.Zeichnen()
     }
-    picture.KnöpfeAktivieren(state.enabled)
+    picture.setExecutionControlsEnabled(state.enabled)
   }
 )
 vscodeCpu.postMessage({ type: 'state' })

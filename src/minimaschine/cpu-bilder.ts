@@ -69,7 +69,7 @@ abstract class CpuBild {
   /**
    * Shows a CPU runtime error in the webview.
    */
-  Fehlermeldung(text: string): void {
+  reportError(text: string): void {
     window.alert(text)
   }
 
@@ -84,7 +84,7 @@ abstract class CpuBild {
   /**
    * Enables or disables the CPU execution controls.
    */
-  KnöpfeAktivieren(aktivieren: boolean): void {
+  setExecutionControlsEnabled(aktivieren: boolean): void {
     getButton('cpuausführen').disabled = !aktivieren
     getButton('cpuschritt').disabled = !aktivieren
     getButton('cpumikro').disabled = !aktivieren
@@ -154,7 +154,7 @@ export class CpuBildDetail extends CpuBild {
   /**
    * Receives a CPU observer update and converts flags to display text.
    */
-  Befehlsmeldung(
+  onDisplayUpdate(
     datenWert: string,
     adressWert: string,
     alu1: string,
@@ -704,7 +704,7 @@ export class CpuBildEinfach extends CpuBild {
   /**
    * Receives a CPU observer update and forwards the values to the simple view.
    */
-  Befehlsmeldung(
+  onDisplayUpdate(
     datenWert: string,
     adressWert: string,
     alu1: string,
@@ -893,8 +893,8 @@ export class CpuBildEinfach extends CpuBild {
   /**
    * Updates controls and keeps the micro-step button disabled in this view.
    */
-  KnöpfeAktivieren(aktivieren: boolean): void {
-    super.KnöpfeAktivieren(aktivieren)
+  setExecutionControlsEnabled(aktivieren: boolean): void {
+    super.setExecutionControlsEnabled(aktivieren)
     getButton('cpumikro').disabled = true
   }
 }
