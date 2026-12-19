@@ -91,6 +91,7 @@ class Register {
    * Current signed 16-bit value of the register.
    */
   declare value: number
+
   /**
    * Initializes the register to zero.
    */
@@ -154,7 +155,7 @@ export abstract class Cpu {
   /**
    * Accumulator register.
    */
-  declare a: Register
+  declare accumulator: Register
   /**
    * Address-bus value from the most recently emitted display update.
    */
@@ -198,7 +199,7 @@ export abstract class Cpu {
   /**
    * Carry flag.
    */
-  declare crflag: boolean
+  declare crFlag: boolean
   /**
    * Starting address of the last data-memory display window.
    */
@@ -216,9 +217,9 @@ export abstract class Cpu {
    */
   declare lastDataBusValue: string
   /**
-   * Equality flag.
+   * Equality flag or zero flag.
    */
-  declare eqflag: boolean
+  declare eqFlag: boolean
   /**
    * Whether instructions from the extended instruction set are enabled.
    */
@@ -232,9 +233,9 @@ export abstract class Cpu {
    */
   declare hasDisplaySnapshot: boolean
   /**
-   * Less-than flag.
+   * Less-than flag or negative.
    */
-  declare ltflag: boolean
+  declare ltFlag: boolean
   /**
    * Micro-step label from the most recent display update.
    */
@@ -250,11 +251,11 @@ export abstract class Cpu {
   /**
    * Overflow flag.
    */
-  declare ovflag: boolean
+  declare ovFlag: boolean
   /**
    * Program counter register.
    */
-  declare pc: Register
+  declare progamCounter: Register
   /**
    * Starting address of the last program-memory display window.
    */
@@ -274,7 +275,7 @@ export abstract class Cpu {
   /**
    * Stack pointer register.
    */
-  declare sp: Register
+  declare stackPointer: Register
   /**
    * Memory accessed by this CPU.
    */
@@ -306,10 +307,10 @@ export abstract class Cpu {
    * @param memory - Memory used by this CPU.
    */
   constructor(memory: Memory) {
-    this.ltflag = false
-    this.eqflag = false
-    this.ovflag = false
-    this.crflag = false
+    this.ltFlag = false
+    this.eqFlag = false
+    this.ovFlag = false
+    this.crFlag = false
     this.opcode = -1
     this.addressingMode = CpuAdrArten.keineadr
     this.initialAddressingMode = CpuAdrArten.keineadr
@@ -324,10 +325,10 @@ export abstract class Cpu {
     this.stackAddresses = ['', '', '']
     this.stackMemory = ['', '', '']
     this.memory = memory
-    this.pc = new Register()
-    this.a = new Register()
-    this.sp = new Register()
-    this.sp.setValue(-2)
+    this.progamCounter = new Register()
+    this.accumulator = new Register()
+    this.stackPointer = new Register()
+    this.stackPointer.setValue(-2)
     this.mnemonics = assemblerbefehle
     this.observers = []
     this.executionTimeLimit = 5
@@ -471,10 +472,10 @@ export abstract class Cpu {
     this.lastMicroStep = microStep
     this.lastDisplayUsesMnemonic = showMnemonic
     this.lastAluOperation = aluOp
-    let accumulatorValue = '' + this.a.getValue()
+    let accumulatorValue = '' + this.accumulator.getValue()
     let addressPart = '' + this.address
     let instructionCode = '' + (this.opcode + this.addressingMode * 256)
-    let programCounterValue = '' + this.pc.getValue()
+    let programCounterValue = '' + this.progamCounter.getValue()
     if (this.hexadecimalDisplay) {
       dataValue = this.formatHexadecimal(dataValue)
       alu1 = this.formatHexadecimal(alu1)
@@ -617,13 +618,13 @@ export abstract class Cpu {
         alu2,
         alu3,
         accumulatorValue,
-        this.sp.getValue() < 0
-          ? '' + (this.sp.getValue() + 65536)
-          : '' + this.sp.getValue(),
-        this.eqflag,
-        this.ltflag,
-        this.ovflag,
-        this.crflag,
+        this.stackPointer.getValue() < 0
+          ? '' + (this.stackPointer.getValue() + 65536)
+          : '' + this.stackPointer.getValue(),
+        this.eqFlag,
+        this.ltFlag,
+        this.ovFlag,
+        this.crFlag,
         showMnemonic ? mnemonic : instructionCode,
         addressPart,
         programCounterValue,
@@ -821,13 +822,13 @@ export abstract class Cpu {
       case CpuAdrArten.indadr:
         return this.memory.getSignedWord(this.memory.getUnsignedWord(address))
       case CpuAdrArten.offsetadr:
-        return this.memory.getSignedWord(address + this.sp.getValue())
+        return this.memory.getSignedWord(address + this.stackPointer.getValue())
       case CpuAdrArten.offsetindadr:
         return this.memory.getSignedWord(
-          this.memory.getUnsignedWord(address + this.sp.getValue())
+          this.memory.getUnsignedWord(address + this.stackPointer.getValue())
         )
       case CpuAdrArten.offsetimmedadr:
-        return address + this.sp.getValue()
+        return address + this.stackPointer.getValue()
     }
     return 0
   }
@@ -836,13 +837,13 @@ export abstract class Cpu {
    * Restores registers, flags, and display state to their initial values.
    */
   reset(): void {
-    this.pc.setValue(0)
-    this.a.setValue(0)
-    this.sp.setValue(-2)
-    this.ltflag = false
-    this.eqflag = false
-    this.ovflag = false
-    this.crflag = false
+    this.progamCounter.setValue(0)
+    this.accumulator.setValue(0)
+    this.stackPointer.setValue(-2)
+    this.ltFlag = false
+    this.eqFlag = false
+    this.ovFlag = false
+    this.crFlag = false
     this.opcode = -1
     this.addressingMode = CpuAdrArten.keineadr
     this.initialAddressingMode = CpuAdrArten.keineadr
@@ -877,13 +878,13 @@ export abstract class Cpu {
    */
   copyStateTo(targetCpu: Cpu): void {
     if (this != targetCpu) {
-      targetCpu.pc.setValue(this.pc.getValue())
-      targetCpu.a.setValue(this.a.getValue())
-      targetCpu.sp.setValue(this.sp.getValue())
-      targetCpu.ltflag = this.ltflag
-      targetCpu.eqflag = this.eqflag
-      targetCpu.ovflag = this.ovflag
-      targetCpu.crflag = this.crflag
+      targetCpu.progamCounter.setValue(this.progamCounter.getValue())
+      targetCpu.accumulator.setValue(this.accumulator.getValue())
+      targetCpu.stackPointer.setValue(this.stackPointer.getValue())
+      targetCpu.ltFlag = this.ltFlag
+      targetCpu.eqFlag = this.eqFlag
+      targetCpu.ovFlag = this.ovFlag
+      targetCpu.crFlag = this.crFlag
       targetCpu.opcode = this.opcode
       targetCpu.addressingMode = this.addressingMode
       targetCpu.initialAddressingMode = this.initialAddressingMode
@@ -1040,9 +1041,9 @@ export class DetailedCpu extends Cpu {
       '',
       '',
       true,
-      this.pc.getValue(),
+      this.progamCounter.getValue(),
       -1,
-      this.sp.getValue(),
+      this.stackPointer.getValue(),
       '',
       ''
     )
@@ -1063,9 +1064,9 @@ export class DetailedCpu extends Cpu {
           '',
           '',
           true,
-          this.pc.getValue(),
+          this.progamCounter.getValue(),
           -1,
-          this.sp.getValue(),
+          this.stackPointer.getValue(),
           'complete',
           ''
         )
@@ -1077,11 +1078,11 @@ export class DetailedCpu extends Cpu {
         break
       case microSteps.fetchOpcode:
         this.controlBusDisplay = 'lesen'
-        this.previousProgramCounter = this.pc.getValue()
+        this.previousProgramCounter = this.progamCounter.getValue()
         this.instructionWord = this.memory.getUnsignedWord(
           this.previousProgramCounter
         )
-        this.pc.increment(1)
+        this.progamCounter.increment(1)
         this.addressingMode = Math.trunc(this.instructionWord / 256)
         this.opcode = this.instructionWord % 256
         this.initialAddressingMode = this.addressingMode
@@ -1098,22 +1099,22 @@ export class DetailedCpu extends Cpu {
           false,
           this.previousProgramCounter,
           -1,
-          this.sp.getValue(),
+          this.stackPointer.getValue(),
           'fetch_operator',
           ''
         )
         break
       case microSteps.fetchOperand:
         this.controlBusDisplay = 'lesen'
-        this.previousProgramCounter = this.pc.getValue()
+        this.previousProgramCounter = this.progamCounter.getValue()
         this.address = this.memory.getSignedWord(this.previousProgramCounter)
-        this.pc.increment(1)
+        this.progamCounter.increment(1)
         if (
           this.addressingMode == CpuAdrArten.offsetadr ||
           this.addressingMode == CpuAdrArten.offsetindadr
         ) {
           const aluInput1Value = '' + this.address
-          this.address = this.address + this.sp.getValue()
+          this.address = this.address + this.stackPointer.getValue()
           if (this.addressingMode == CpuAdrArten.offsetindadr) {
             this.microStepState = microSteps.fetchIndirect
           } else {
@@ -1127,7 +1128,7 @@ export class DetailedCpu extends Cpu {
                 ? 65536 + this.previousProgramCounter
                 : this.previousProgramCounter),
             aluInput1Value,
-            '' + this.sp.getValue(),
+            '' + this.stackPointer.getValue(),
             '' + this.address,
             false,
             -1,
@@ -1138,7 +1139,7 @@ export class DetailedCpu extends Cpu {
           )
         } else if (this.addressingMode == CpuAdrArten.offsetimmedadr) {
           const aluInput1Value = '' + this.address
-          this.address = this.address + this.sp.getValue()
+          this.address = this.address + this.stackPointer.getValue()
           this.addressingMode = CpuAdrArten.immedadr
           this.microStepState = microSteps.decode
           this.publishDisplayUpdate(
@@ -1148,7 +1149,7 @@ export class DetailedCpu extends Cpu {
                 ? 65536 + this.previousProgramCounter
                 : this.previousProgramCounter),
             aluInput1Value,
-            '' + this.sp.getValue(),
+            '' + this.stackPointer.getValue(),
             '' + this.address,
             false,
             -1,
@@ -1286,7 +1287,7 @@ export class DetailedCpu extends Cpu {
         )
         break
       case CpuBefehle.not:
-        this.operand1 = this.a.getValue()
+        this.operand1 = this.accumulator.getValue()
         this.microStepState = microSteps.executeSecond
         this.publishDisplayUpdate(
           '',
@@ -1318,7 +1319,7 @@ export class DetailedCpu extends Cpu {
       case CpuBefehle.shl:
       case CpuBefehle.shr:
       case CpuBefehle.shra:
-        this.operand1 = this.a.getValue()
+        this.operand1 = this.accumulator.getValue()
         this.operand2 = this.getOperandValue(this.address, this.addressingMode)
         this.microStepState = microSteps.executeSecond
         let aluOp = ''
@@ -1388,12 +1389,14 @@ export class DetailedCpu extends Cpu {
         }
         break
       case CpuBefehle.load:
-        this.a.setValue(this.getOperandValue(this.address, this.addressingMode))
-        this.ovflag = false
-        this.crflag = false
-        this.result = this.a.getValue()
-        this.ltflag = this.result < 0
-        this.eqflag = this.result == 0
+        this.accumulator.setValue(
+          this.getOperandValue(this.address, this.addressingMode)
+        )
+        this.ovFlag = false
+        this.crFlag = false
+        this.result = this.accumulator.getValue()
+        this.ltFlag = this.result < 0
+        this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
         if (this.addressingMode == CpuAdrArten.absadr) {
           this.publishDisplayUpdate(
@@ -1426,12 +1429,12 @@ export class DetailedCpu extends Cpu {
         }
         break
       case CpuBefehle.loadc:
-        this.a.setValue(this.crflag ? 1 : 0)
-        this.ovflag = false
-        this.crflag = false
-        this.result = this.a.getValue()
-        this.ltflag = false
-        this.eqflag = this.result == 0
+        this.accumulator.setValue(this.crFlag ? 1 : 0)
+        this.ovFlag = false
+        this.crFlag = false
+        this.result = this.accumulator.getValue()
+        this.ltFlag = false
+        this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
           '',
@@ -1449,10 +1452,10 @@ export class DetailedCpu extends Cpu {
         break
       case CpuBefehle.store:
         this.controlBusDisplay = 'schreiben'
-        this.memory.setWord(this.address, this.a.getValue())
+        this.memory.setWord(this.address, this.accumulator.getValue())
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
-          '' + this.a.getValue(),
+          '' + this.accumulator.getValue(),
           '' + (this.address < 0 ? 65536 + this.address : this.address),
           '',
           '',
@@ -1466,8 +1469,8 @@ export class DetailedCpu extends Cpu {
         )
         break
       case CpuBefehle.jgt:
-        if (!this.eqflag && this.ltflag == this.ovflag) {
-          this.pc.setValue(this.address)
+        if (!this.eqFlag && this.ltFlag == this.ovFlag) {
+          this.progamCounter.setValue(this.address)
         }
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
@@ -1477,7 +1480,7 @@ export class DetailedCpu extends Cpu {
           '',
           '',
           true,
-          this.pc.getValue(),
+          this.progamCounter.getValue(),
           -1,
           -1,
           'exec_1',
@@ -1485,8 +1488,8 @@ export class DetailedCpu extends Cpu {
         )
         break
       case CpuBefehle.jge:
-        if (this.ltflag == this.ovflag) {
-          this.pc.setValue(this.address)
+        if (this.ltFlag == this.ovFlag) {
+          this.progamCounter.setValue(this.address)
         }
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
@@ -1496,7 +1499,7 @@ export class DetailedCpu extends Cpu {
           '',
           '',
           true,
-          this.pc.getValue(),
+          this.progamCounter.getValue(),
           -1,
           -1,
           'exec_1',
@@ -1504,8 +1507,8 @@ export class DetailedCpu extends Cpu {
         )
         break
       case CpuBefehle.jlt:
-        if (this.ltflag != this.ovflag) {
-          this.pc.setValue(this.address)
+        if (this.ltFlag != this.ovFlag) {
+          this.progamCounter.setValue(this.address)
         }
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
@@ -1515,7 +1518,7 @@ export class DetailedCpu extends Cpu {
           '',
           '',
           true,
-          this.pc.getValue(),
+          this.progamCounter.getValue(),
           -1,
           -1,
           'exec_1',
@@ -1523,8 +1526,8 @@ export class DetailedCpu extends Cpu {
         )
         break
       case CpuBefehle.jle:
-        if (this.ltflag != this.ovflag || this.eqflag) {
-          this.pc.setValue(this.address)
+        if (this.ltFlag != this.ovFlag || this.eqFlag) {
+          this.progamCounter.setValue(this.address)
         }
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
@@ -1534,7 +1537,7 @@ export class DetailedCpu extends Cpu {
           '',
           '',
           true,
-          this.pc.getValue(),
+          this.progamCounter.getValue(),
           -1,
           -1,
           'exec_1',
@@ -1542,8 +1545,8 @@ export class DetailedCpu extends Cpu {
         )
         break
       case CpuBefehle.jeq:
-        if (this.eqflag) {
-          this.pc.setValue(this.address)
+        if (this.eqFlag) {
+          this.progamCounter.setValue(this.address)
         }
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
@@ -1553,7 +1556,7 @@ export class DetailedCpu extends Cpu {
           '',
           '',
           true,
-          this.pc.getValue(),
+          this.progamCounter.getValue(),
           -1,
           -1,
           'exec_1',
@@ -1561,8 +1564,8 @@ export class DetailedCpu extends Cpu {
         )
         break
       case CpuBefehle.jne:
-        if (!this.eqflag) {
-          this.pc.setValue(this.address)
+        if (!this.eqFlag) {
+          this.progamCounter.setValue(this.address)
         }
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
@@ -1572,7 +1575,7 @@ export class DetailedCpu extends Cpu {
           '',
           '',
           true,
-          this.pc.getValue(),
+          this.progamCounter.getValue(),
           -1,
           -1,
           'exec_1',
@@ -1580,8 +1583,8 @@ export class DetailedCpu extends Cpu {
         )
         break
       case CpuBefehle.jov:
-        if (this.ovflag) {
-          this.pc.setValue(this.address)
+        if (this.ovFlag) {
+          this.progamCounter.setValue(this.address)
         }
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
@@ -1591,7 +1594,7 @@ export class DetailedCpu extends Cpu {
           '',
           '',
           true,
-          this.pc.getValue(),
+          this.progamCounter.getValue(),
           -1,
           -1,
           'exec_1',
@@ -1599,8 +1602,8 @@ export class DetailedCpu extends Cpu {
         )
         break
       case CpuBefehle.joc:
-        if (this.crflag) {
-          this.pc.setValue(this.address)
+        if (this.crFlag) {
+          this.progamCounter.setValue(this.address)
         }
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
@@ -1610,7 +1613,7 @@ export class DetailedCpu extends Cpu {
           '',
           '',
           true,
-          this.pc.getValue(),
+          this.progamCounter.getValue(),
           -1,
           -1,
           'exec_1',
@@ -1618,7 +1621,7 @@ export class DetailedCpu extends Cpu {
         )
         break
       case CpuBefehle.jmp:
-        this.pc.setValue(this.address)
+        this.progamCounter.setValue(this.address)
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
           '',
@@ -1627,7 +1630,7 @@ export class DetailedCpu extends Cpu {
           '',
           '',
           true,
-          this.pc.getValue(),
+          this.progamCounter.getValue(),
           -1,
           -1,
           'exec_1',
@@ -1635,8 +1638,8 @@ export class DetailedCpu extends Cpu {
         )
         break
       case CpuBefehle.jhi:
-        if (!this.eqflag && !this.crflag) {
-          this.pc.setValue(this.address)
+        if (!this.eqFlag && !this.crFlag) {
+          this.progamCounter.setValue(this.address)
         }
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
@@ -1646,7 +1649,7 @@ export class DetailedCpu extends Cpu {
           '',
           '',
           true,
-          this.pc.getValue(),
+          this.progamCounter.getValue(),
           -1,
           -1,
           'exec_1',
@@ -1654,8 +1657,8 @@ export class DetailedCpu extends Cpu {
         )
         break
       case CpuBefehle.jhs:
-        if (!this.crflag) {
-          this.pc.setValue(this.address)
+        if (!this.crFlag) {
+          this.progamCounter.setValue(this.address)
         }
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
@@ -1665,7 +1668,7 @@ export class DetailedCpu extends Cpu {
           '',
           '',
           true,
-          this.pc.getValue(),
+          this.progamCounter.getValue(),
           -1,
           -1,
           'exec_1',
@@ -1673,8 +1676,8 @@ export class DetailedCpu extends Cpu {
         )
         break
       case CpuBefehle.jlo:
-        if (this.crflag) {
-          this.pc.setValue(this.address)
+        if (this.crFlag) {
+          this.progamCounter.setValue(this.address)
         }
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
@@ -1684,7 +1687,7 @@ export class DetailedCpu extends Cpu {
           '',
           '',
           true,
-          this.pc.getValue(),
+          this.progamCounter.getValue(),
           -1,
           -1,
           'exec_1',
@@ -1692,8 +1695,8 @@ export class DetailedCpu extends Cpu {
         )
         break
       case CpuBefehle.jls:
-        if (this.crflag || this.eqflag) {
-          this.pc.setValue(this.address)
+        if (this.crFlag || this.eqFlag) {
+          this.progamCounter.setValue(this.address)
         }
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
@@ -1703,7 +1706,7 @@ export class DetailedCpu extends Cpu {
           '',
           '',
           true,
-          this.pc.getValue(),
+          this.progamCounter.getValue(),
           -1,
           -1,
           'exec_1',
@@ -1716,9 +1719,9 @@ export class DetailedCpu extends Cpu {
             case CpuBefehle.push:
               this.microStepState = microSteps.executeSecond
               this.result =
-                this.sp.getValue() < 0
-                  ? this.sp.getValue() + 65536
-                  : this.sp.getValue()
+                this.stackPointer.getValue() < 0
+                  ? this.stackPointer.getValue() + 65536
+                  : this.stackPointer.getValue()
               this.publishDisplayUpdate(
                 '',
                 '',
@@ -1732,22 +1735,24 @@ export class DetailedCpu extends Cpu {
                 'exec_1',
                 ''
               )
-              this.sp.decrement(1)
+              this.stackPointer.decrement(1)
               break
             case CpuBefehle.pop:
               this.microStepState = microSteps.executeSecond
-              this.a.setValue(this.memory.getSignedWord(this.sp.getValue()))
-              this.ovflag = false
-              this.crflag = false
-              this.result = this.a.getValue()
-              this.ltflag = this.result < 0
-              this.eqflag = this.result == 0
+              this.accumulator.setValue(
+                this.memory.getSignedWord(this.stackPointer.getValue())
+              )
+              this.ovFlag = false
+              this.crFlag = false
+              this.result = this.accumulator.getValue()
+              this.ltFlag = this.result < 0
+              this.eqFlag = this.result == 0
               this.result =
-                this.sp.getValue() < 0
-                  ? this.sp.getValue() + 65536
-                  : this.sp.getValue()
+                this.stackPointer.getValue() < 0
+                  ? this.stackPointer.getValue() + 65536
+                  : this.stackPointer.getValue()
               this.publishDisplayUpdate(
-                '' + this.a.getValue(),
+                '' + this.accumulator.getValue(),
                 '' + this.result,
                 '',
                 '',
@@ -1755,7 +1760,7 @@ export class DetailedCpu extends Cpu {
                 true,
                 -1,
                 -1,
-                this.sp.getValue(),
+                this.stackPointer.getValue(),
                 'exec_1',
                 ''
               )
@@ -1763,14 +1768,14 @@ export class DetailedCpu extends Cpu {
             case CpuBefehle.rsv:
               this.microStepState = microSteps.complete
               previousValue =
-                this.sp.getValue() < 0
-                  ? this.sp.getValue() + 65536
-                  : this.sp.getValue()
-              this.sp.decrement(this.address)
+                this.stackPointer.getValue() < 0
+                  ? this.stackPointer.getValue() + 65536
+                  : this.stackPointer.getValue()
+              this.stackPointer.decrement(this.address)
               this.result =
-                this.sp.getValue() < 0
-                  ? this.sp.getValue() + 65536
-                  : this.sp.getValue()
+                this.stackPointer.getValue() < 0
+                  ? this.stackPointer.getValue() + 65536
+                  : this.stackPointer.getValue()
               this.publishDisplayUpdate(
                 '',
                 '',
@@ -1780,7 +1785,7 @@ export class DetailedCpu extends Cpu {
                 true,
                 -1,
                 -1,
-                this.sp.getValue(),
+                this.stackPointer.getValue(),
                 'exec_1',
                 ''
               )
@@ -1788,14 +1793,14 @@ export class DetailedCpu extends Cpu {
             case CpuBefehle.rel:
               this.microStepState = microSteps.complete
               previousValue =
-                this.sp.getValue() < 0
-                  ? this.sp.getValue() + 65536
-                  : this.sp.getValue()
-              this.sp.increment(this.address)
+                this.stackPointer.getValue() < 0
+                  ? this.stackPointer.getValue() + 65536
+                  : this.stackPointer.getValue()
+              this.stackPointer.increment(this.address)
               this.result =
-                this.sp.getValue() < 0
-                  ? this.sp.getValue() + 65536
-                  : this.sp.getValue()
+                this.stackPointer.getValue() < 0
+                  ? this.stackPointer.getValue() + 65536
+                  : this.stackPointer.getValue()
               this.publishDisplayUpdate(
                 '',
                 '',
@@ -1805,7 +1810,7 @@ export class DetailedCpu extends Cpu {
                 true,
                 -1,
                 -1,
-                this.sp.getValue(),
+                this.stackPointer.getValue(),
                 'exec_1',
                 ''
               )
@@ -1813,19 +1818,21 @@ export class DetailedCpu extends Cpu {
             case CpuBefehle.rts:
               this.controlBusDisplay = 'lesen'
               this.microStepState = microSteps.executeSecond
-              this.result = this.memory.getSignedWord(this.sp.getValue())
-              this.pc.setValue(this.result)
+              this.result = this.memory.getSignedWord(
+                this.stackPointer.getValue()
+              )
+              this.progamCounter.setValue(this.result)
               this.publishDisplayUpdate(
                 '' + (this.result < 0 ? this.result + 65536 : this.result),
                 '' +
-                  (this.sp.getValue() < 0
-                    ? this.sp.getValue() + 65536
-                    : this.sp.getValue()),
+                  (this.stackPointer.getValue() < 0
+                    ? this.stackPointer.getValue() + 65536
+                    : this.stackPointer.getValue()),
                 '',
                 '',
                 '',
                 true,
-                this.pc.getValue(),
+                this.progamCounter.getValue(),
                 -1,
                 -1,
                 'exec_1',
@@ -1835,9 +1842,9 @@ export class DetailedCpu extends Cpu {
             case CpuBefehle.jsr:
               this.microStepState = microSteps.executeSecond
               this.result =
-                this.sp.getValue() < 0
-                  ? this.sp.getValue() + 65536
-                  : this.sp.getValue()
+                this.stackPointer.getValue() < 0
+                  ? this.stackPointer.getValue() + 65536
+                  : this.stackPointer.getValue()
               this.publishDisplayUpdate(
                 '',
                 '',
@@ -1851,7 +1858,7 @@ export class DetailedCpu extends Cpu {
                 'exec_1',
                 ''
               )
-              this.sp.decrement(1)
+              this.stackPointer.decrement(1)
               break
             default:
               this.microStepState = microSteps.complete
@@ -1901,12 +1908,12 @@ export class DetailedCpu extends Cpu {
     switch (this.opcode) {
       case CpuBefehle.not:
         this.result = ~this.operand1
-        this.ovflag = false
-        this.crflag = false
-        this.a.setValue(this.result)
-        this.result = this.a.getValue()
-        this.ltflag = this.result < 0
-        this.eqflag = this.result == 0
+        this.ovFlag = false
+        this.crFlag = false
+        this.accumulator.setValue(this.result)
+        this.result = this.accumulator.getValue()
+        this.ltFlag = this.result < 0
+        this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
           '',
@@ -1924,14 +1931,14 @@ export class DetailedCpu extends Cpu {
         break
       case CpuBefehle.add:
         this.result = this.operand1 + this.operand2
-        this.ovflag = this.result > 32767 || this.result < -32768
-        this.crflag =
+        this.ovFlag = this.result > 32767 || this.result < -32768
+        this.crFlag =
           this.toUnsigned(this.operand1) + this.toUnsigned(this.operand2) >
           65535
-        this.a.setValue(this.result)
-        this.result = this.a.getValue()
-        this.ltflag = this.result < 0
-        this.eqflag = this.result == 0
+        this.accumulator.setValue(this.result)
+        this.result = this.accumulator.getValue()
+        this.ltFlag = this.result < 0
+        this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
           '',
@@ -1949,13 +1956,13 @@ export class DetailedCpu extends Cpu {
         break
       case CpuBefehle.sub:
         this.result = this.operand1 - this.operand2
-        this.ovflag = this.result > 32767 || this.result < -32768
-        this.crflag =
+        this.ovFlag = this.result > 32767 || this.result < -32768
+        this.crFlag =
           this.toUnsigned(this.operand1) - this.toUnsigned(this.operand2) < 0
-        this.a.setValue(this.result)
-        this.result = this.a.getValue()
-        this.ltflag = this.result < 0
-        this.eqflag = this.result == 0
+        this.accumulator.setValue(this.result)
+        this.result = this.accumulator.getValue()
+        this.ltFlag = this.result < 0
+        this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
           '',
@@ -1973,14 +1980,14 @@ export class DetailedCpu extends Cpu {
         break
       case CpuBefehle.mul:
         this.result = this.operand1 * this.operand2
-        this.ovflag = this.result > 32767 || this.result < -32768
-        this.crflag =
+        this.ovFlag = this.result > 32767 || this.result < -32768
+        this.crFlag =
           this.toUnsigned(this.operand1) * this.toUnsigned(this.operand2) >
           65535
-        this.a.setValue(this.result)
-        this.result = this.a.getValue()
-        this.ltflag = this.result < 0
-        this.eqflag = this.result == 0
+        this.accumulator.setValue(this.result)
+        this.result = this.accumulator.getValue()
+        this.ltFlag = this.result < 0
+        this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
           '',
@@ -2000,17 +2007,17 @@ export class DetailedCpu extends Cpu {
         if (this.operand2 == 0) {
           this.reportError('Division durch 0')
           this.result = this.operand1
-          this.ovflag = true
-          this.crflag = true
+          this.ovFlag = true
+          this.crFlag = true
         } else {
           this.result = Math.trunc(this.operand1 / this.operand2)
-          this.ovflag = false
-          this.crflag = false
+          this.ovFlag = false
+          this.crFlag = false
         }
-        this.a.setValue(this.result)
-        this.result = this.a.getValue()
-        this.ltflag = this.result < 0
-        this.eqflag = this.result == 0
+        this.accumulator.setValue(this.result)
+        this.result = this.accumulator.getValue()
+        this.ltFlag = this.result < 0
+        this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
           '',
@@ -2030,17 +2037,17 @@ export class DetailedCpu extends Cpu {
         if (this.operand2 == 0) {
           this.reportError('Division durch 0')
           this.result = this.operand1
-          this.ovflag = true
-          this.crflag = true
+          this.ovFlag = true
+          this.crFlag = true
         } else {
           this.result = this.operand1 % this.operand2
-          this.ovflag = false
-          this.crflag = false
+          this.ovFlag = false
+          this.crFlag = false
         }
-        this.a.setValue(this.result)
-        this.result = this.a.getValue()
-        this.ltflag = this.result < 0
-        this.eqflag = this.result == 0
+        this.accumulator.setValue(this.result)
+        this.result = this.accumulator.getValue()
+        this.ltFlag = this.result < 0
+        this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
           '',
@@ -2058,11 +2065,11 @@ export class DetailedCpu extends Cpu {
         break
       case CpuBefehle.cmp:
         this.result = this.operand1 - this.operand2
-        this.ovflag = this.result > 32767 || this.result < -32768
-        this.crflag =
+        this.ovFlag = this.result > 32767 || this.result < -32768
+        this.crFlag =
           this.toUnsigned(this.operand1) - this.toUnsigned(this.operand2) < 0
-        this.ltflag = (this.result & 0x8000) != 0
-        this.eqflag = this.operand1 == this.operand2
+        this.ltFlag = (this.result & 0x8000) != 0
+        this.eqFlag = this.operand1 == this.operand2
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
           '',
@@ -2080,12 +2087,12 @@ export class DetailedCpu extends Cpu {
         break
       case CpuBefehle.mulh:
         this.result = Math.trunc((this.operand1 * this.operand2) / 65536)
-        this.ovflag = false
-        this.crflag = false
-        this.a.setValue(this.result)
-        this.result = this.a.getValue()
-        this.ltflag = this.result < 0
-        this.eqflag = this.result == 0
+        this.ovFlag = false
+        this.crFlag = false
+        this.accumulator.setValue(this.result)
+        this.result = this.accumulator.getValue()
+        this.ltFlag = this.result < 0
+        this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
           '',
@@ -2106,11 +2113,11 @@ export class DetailedCpu extends Cpu {
           (this.toUnsigned(this.operand1) * this.toUnsigned(this.operand2)) /
             65536
         )
-        this.ovflag = false
-        this.crflag = false
-        this.a.setValue(this.result)
-        this.ltflag = false
-        this.eqflag = this.result == 0
+        this.ovFlag = false
+        this.crFlag = false
+        this.accumulator.setValue(this.result)
+        this.ltFlag = false
+        this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
           '',
@@ -2125,24 +2132,24 @@ export class DetailedCpu extends Cpu {
           'exec_2',
           '*'
         )
-        this.result = this.a.getValue()
+        this.result = this.accumulator.getValue()
         break
       case CpuBefehle.divu:
         if (this.operand2 == 0) {
           this.reportError('Division durch 0')
           this.result = this.operand1
-          this.ovflag = true
-          this.crflag = true
+          this.ovFlag = true
+          this.crFlag = true
         } else {
           this.result = Math.trunc(
             this.toUnsigned(this.operand1) / this.toUnsigned(this.operand2)
           )
-          this.ovflag = false
-          this.crflag = false
+          this.ovFlag = false
+          this.crFlag = false
         }
-        this.a.setValue(this.result)
-        this.ltflag = false
-        this.eqflag = this.result == 0
+        this.accumulator.setValue(this.result)
+        this.ltFlag = false
+        this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
           '',
@@ -2157,23 +2164,23 @@ export class DetailedCpu extends Cpu {
           'exec_2',
           '/'
         )
-        this.result = this.a.getValue()
+        this.result = this.accumulator.getValue()
         break
       case CpuBefehle.modu:
         if (this.operand2 == 0) {
           this.reportError('Division durch 0')
           this.result = this.operand1
-          this.ovflag = true
-          this.crflag = true
+          this.ovFlag = true
+          this.crFlag = true
         } else {
           this.result =
             this.toUnsigned(this.operand1) % this.toUnsigned(this.operand2)
-          this.ovflag = false
-          this.crflag = false
+          this.ovFlag = false
+          this.crFlag = false
         }
-        this.a.setValue(this.result)
-        this.ltflag = this.result < 0
-        this.eqflag = this.result == 0
+        this.accumulator.setValue(this.result)
+        this.ltFlag = this.result < 0
+        this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
           '',
@@ -2188,16 +2195,16 @@ export class DetailedCpu extends Cpu {
           'exec_2',
           '%'
         )
-        this.result = this.a.getValue()
+        this.result = this.accumulator.getValue()
         break
       case CpuBefehle.and:
         this.result = this.operand1 & this.operand2
-        this.ovflag = false
-        this.crflag = false
-        this.a.setValue(this.result)
-        this.result = this.a.getValue()
-        this.ltflag = this.result < 0
-        this.eqflag = this.result == 0
+        this.ovFlag = false
+        this.crFlag = false
+        this.accumulator.setValue(this.result)
+        this.result = this.accumulator.getValue()
+        this.ltFlag = this.result < 0
+        this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
           '',
@@ -2215,12 +2222,12 @@ export class DetailedCpu extends Cpu {
         break
       case CpuBefehle.or:
         this.result = this.operand1 | this.operand2
-        this.ovflag = false
-        this.crflag = false
-        this.a.setValue(this.result)
-        this.result = this.a.getValue()
-        this.ltflag = this.result < 0
-        this.eqflag = this.result == 0
+        this.ovFlag = false
+        this.crFlag = false
+        this.accumulator.setValue(this.result)
+        this.result = this.accumulator.getValue()
+        this.ltFlag = this.result < 0
+        this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
           '',
@@ -2238,12 +2245,12 @@ export class DetailedCpu extends Cpu {
         break
       case CpuBefehle.xor:
         this.result = this.operand1 ^ this.operand2
-        this.ovflag = false
-        this.crflag = false
-        this.a.setValue(this.result)
-        this.result = this.a.getValue()
-        this.ltflag = this.result < 0
-        this.eqflag = this.result == 0
+        this.ovFlag = false
+        this.crFlag = false
+        this.accumulator.setValue(this.result)
+        this.result = this.accumulator.getValue()
+        this.ltFlag = this.result < 0
+        this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
           '',
@@ -2261,13 +2268,13 @@ export class DetailedCpu extends Cpu {
         break
       case CpuBefehle.shl:
         this.result = this.operand1 << this.operand2
-        this.ovflag = false
-        this.crflag =
+        this.ovFlag = false
+        this.crFlag =
           ((this.toUnsigned(this.operand1) << this.operand2) & 0x10000) != 0
-        this.a.setValue(this.result)
-        this.result = this.a.getValue()
-        this.ltflag = this.result < 0
-        this.eqflag = this.result == 0
+        this.accumulator.setValue(this.result)
+        this.result = this.accumulator.getValue()
+        this.ltFlag = this.result < 0
+        this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
           '',
@@ -2285,12 +2292,12 @@ export class DetailedCpu extends Cpu {
         break
       case CpuBefehle.shr:
         this.result = (this.operand1 & 0x000ffff) >> this.operand2
-        this.ovflag = false
-        this.crflag = false
-        this.a.setValue(this.result)
-        this.result = this.a.getValue()
-        this.ltflag = this.result < 0
-        this.eqflag = this.result == 0
+        this.ovFlag = false
+        this.crFlag = false
+        this.accumulator.setValue(this.result)
+        this.result = this.accumulator.getValue()
+        this.ltFlag = this.result < 0
+        this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
           '',
@@ -2308,12 +2315,12 @@ export class DetailedCpu extends Cpu {
         break
       case CpuBefehle.shra:
         this.result = this.operand1 >> this.operand2
-        this.ovflag = false
-        this.crflag = false
-        this.a.setValue(this.result)
-        this.result = this.a.getValue()
-        this.ltflag = this.result < 0
-        this.eqflag = this.result == 0
+        this.ovFlag = false
+        this.crFlag = false
+        this.accumulator.setValue(this.result)
+        this.result = this.accumulator.getValue()
+        this.ltFlag = this.result < 0
+        this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
           '',
@@ -2332,9 +2339,9 @@ export class DetailedCpu extends Cpu {
       case CpuBefehle.push:
         this.microStepState = microSteps.complete
         this.controlBusDisplay = 'schreiben'
-        this.result = this.sp.getValue()
+        this.result = this.stackPointer.getValue()
         this.publishDisplayUpdate(
-          '' + this.a.getValue(),
+          '' + this.accumulator.getValue(),
           '' + (this.result < 0 ? 65536 + this.result : this.result),
           '',
           '',
@@ -2346,15 +2353,15 @@ export class DetailedCpu extends Cpu {
           'exec_2',
           ''
         )
-        this.memory.setWord(this.result, this.a.getValue())
+        this.memory.setWord(this.result, this.accumulator.getValue())
         break
       case CpuBefehle.pop:
       case CpuBefehle.rts:
         this.microStepState = microSteps.complete
         this.result =
-          this.sp.getValue() < 0
-            ? this.sp.getValue() + 65536
-            : this.sp.getValue()
+          this.stackPointer.getValue() < 0
+            ? this.stackPointer.getValue() + 65536
+            : this.stackPointer.getValue()
         this.publishDisplayUpdate(
           '',
           '',
@@ -2368,28 +2375,31 @@ export class DetailedCpu extends Cpu {
           'exec_2',
           ''
         )
-        this.sp.increment(1)
+        this.stackPointer.increment(1)
         break
       case CpuBefehle.jsr:
         this.microStepState = microSteps.complete
         this.controlBusDisplay = 'schreiben'
-        this.memory.setWord(this.sp.getValue(), this.pc.getValue())
+        this.memory.setWord(
+          this.stackPointer.getValue(),
+          this.progamCounter.getValue()
+        )
         this.result =
-          this.pc.getValue() < 0
-            ? this.pc.getValue() + 65536
-            : this.pc.getValue()
-        this.pc.setValue(this.address)
+          this.progamCounter.getValue() < 0
+            ? this.progamCounter.getValue() + 65536
+            : this.progamCounter.getValue()
+        this.progamCounter.setValue(this.address)
         this.publishDisplayUpdate(
           '' + this.result,
           '' +
-            (this.sp.getValue() < 0
-              ? this.sp.getValue() + 65536
-              : this.sp.getValue()),
+            (this.stackPointer.getValue() < 0
+              ? this.stackPointer.getValue() + 65536
+              : this.stackPointer.getValue()),
           '',
           '',
           '',
           true,
-          this.pc.getValue(),
+          this.progamCounter.getValue(),
           -1,
           -1,
           'exec_2',
@@ -2434,14 +2444,14 @@ export class SimpleCpu extends Cpu {
   step(): void {
     let operand1, operand2, res
     let finished = false
-    this.opcode = this.memory.getUnsignedWord(this.pc.getValue())
-    this.pc.increment(1)
+    this.opcode = this.memory.getUnsignedWord(this.progamCounter.getValue())
+    this.progamCounter.increment(1)
     this.addressingMode = Math.trunc(this.opcode / 256)
     this.opcode = this.opcode % 256
     this.initialAddressingMode = this.addressingMode
-    this.address = this.memory.getSignedWord(this.pc.getValue())
+    this.address = this.memory.getSignedWord(this.progamCounter.getValue())
     this.validateOpcode()
-    this.pc.increment(1)
+    this.progamCounter.increment(1)
     switch (this.opcode) {
       case CpuBefehle.noop:
         break
@@ -2452,322 +2462,324 @@ export class SimpleCpu extends Cpu {
         this.memory.clearMemory()
         break
       case CpuBefehle.not:
-        operand1 = this.a.getValue()
+        operand1 = this.accumulator.getValue()
         res = ~operand1
-        this.ovflag = false
-        this.crflag = false
-        this.a.setValue(res)
-        res = this.a.getValue()
-        this.ltflag = res < 0
-        this.eqflag = res == 0
+        this.ovFlag = false
+        this.crFlag = false
+        this.accumulator.setValue(res)
+        res = this.accumulator.getValue()
+        this.ltFlag = res < 0
+        this.eqFlag = res == 0
       case CpuBefehle.add:
-        operand1 = this.a.getValue()
+        operand1 = this.accumulator.getValue()
         operand2 = this.getOperandValue(this.address, this.addressingMode)
         res = operand1 + operand2
-        this.ovflag = res > 32767 || res < -32768
-        this.crflag =
+        this.ovFlag = res > 32767 || res < -32768
+        this.crFlag =
           this.toUnsigned(operand1) + this.toUnsigned(operand2) > 65535
-        this.a.setValue(res)
-        res = this.a.getValue()
-        this.ltflag = res < 0
-        this.eqflag = res == 0
+        this.accumulator.setValue(res)
+        res = this.accumulator.getValue()
+        this.ltFlag = res < 0
+        this.eqFlag = res == 0
         break
       case CpuBefehle.sub:
-        operand1 = this.a.getValue()
+        operand1 = this.accumulator.getValue()
         operand2 = this.getOperandValue(this.address, this.addressingMode)
         res = operand1 - operand2
-        this.ovflag = res > 32767 || res < -32768
-        this.crflag = this.toUnsigned(operand1) - this.toUnsigned(operand2) < 0
-        this.a.setValue(res)
-        res = this.a.getValue()
-        this.ltflag = res < 0
-        this.eqflag = res == 0
+        this.ovFlag = res > 32767 || res < -32768
+        this.crFlag = this.toUnsigned(operand1) - this.toUnsigned(operand2) < 0
+        this.accumulator.setValue(res)
+        res = this.accumulator.getValue()
+        this.ltFlag = res < 0
+        this.eqFlag = res == 0
         break
       case CpuBefehle.mul:
-        operand1 = this.a.getValue()
+        operand1 = this.accumulator.getValue()
         operand2 = this.getOperandValue(this.address, this.addressingMode)
         res = operand1 * operand2
-        this.ovflag = res > 32767 || res < -32768
-        this.crflag =
+        this.ovFlag = res > 32767 || res < -32768
+        this.crFlag =
           this.toUnsigned(operand1) * this.toUnsigned(operand2) > 65535
-        this.a.setValue(res)
-        res = this.a.getValue()
-        this.ltflag = res < 0
-        this.eqflag = res == 0
+        this.accumulator.setValue(res)
+        res = this.accumulator.getValue()
+        this.ltFlag = res < 0
+        this.eqFlag = res == 0
         break
       case CpuBefehle.div:
-        operand1 = this.a.getValue()
+        operand1 = this.accumulator.getValue()
         operand2 = this.getOperandValue(this.address, this.addressingMode)
         if (operand2 == 0) {
           this.reportError('Division durch 0')
           res = operand1
-          this.ovflag = true
-          this.crflag = true
+          this.ovFlag = true
+          this.crFlag = true
         } else {
           res = Math.trunc(operand1 / operand2)
-          this.ovflag = false
-          this.crflag = false
+          this.ovFlag = false
+          this.crFlag = false
         }
-        this.a.setValue(res)
-        res = this.a.getValue()
-        this.ltflag = res < 0
-        this.eqflag = res == 0
+        this.accumulator.setValue(res)
+        res = this.accumulator.getValue()
+        this.ltFlag = res < 0
+        this.eqFlag = res == 0
         break
       case CpuBefehle.mod:
-        operand1 = this.a.getValue()
+        operand1 = this.accumulator.getValue()
         operand2 = this.getOperandValue(this.address, this.addressingMode)
         if (operand2 == 0) {
           this.reportError('Division durch 0')
           res = 0
-          this.ovflag = true
-          this.crflag = true
+          this.ovFlag = true
+          this.crFlag = true
         } else {
           res = operand1 % operand2
-          this.ovflag = false
-          this.crflag = false
+          this.ovFlag = false
+          this.crFlag = false
         }
-        this.a.setValue(res)
-        res = this.a.getValue()
-        this.ltflag = res < 0
-        this.eqflag = res == 0
+        this.accumulator.setValue(res)
+        res = this.accumulator.getValue()
+        this.ltFlag = res < 0
+        this.eqFlag = res == 0
         break
       case CpuBefehle.cmp:
-        operand1 = this.a.getValue()
+        operand1 = this.accumulator.getValue()
         operand2 = this.getOperandValue(this.address, this.addressingMode)
         res = operand1 - operand2
-        this.ovflag = res > 32767 || res < -32768
-        this.crflag = this.toUnsigned(operand1) - this.toUnsigned(operand2) < 0
-        this.ltflag = (res & 0x8000) != 0
-        this.eqflag = operand1 == operand2
+        this.ovFlag = res > 32767 || res < -32768
+        this.crFlag = this.toUnsigned(operand1) - this.toUnsigned(operand2) < 0
+        this.ltFlag = (res & 0x8000) != 0
+        this.eqFlag = operand1 == operand2
         break
       case CpuBefehle.divu:
-        operand1 = this.toUnsigned(this.a.getValue())
+        operand1 = this.toUnsigned(this.accumulator.getValue())
         operand2 = this.toUnsigned(
           this.getOperandValue(this.address, this.addressingMode)
         )
         if (operand2 == 0) {
           this.reportError('Division durch 0')
           res = operand1
-          this.ovflag = true
-          this.crflag = true
+          this.ovFlag = true
+          this.crFlag = true
         } else {
           res = Math.trunc(operand1 / operand2)
-          this.ovflag = false
-          this.crflag = false
+          this.ovFlag = false
+          this.crFlag = false
         }
-        this.a.setValue(res)
-        res = this.a.getValue()
-        this.ltflag = false
-        this.eqflag = res == 0
+        this.accumulator.setValue(res)
+        res = this.accumulator.getValue()
+        this.ltFlag = false
+        this.eqFlag = res == 0
         break
       case CpuBefehle.modu:
-        operand1 = this.toUnsigned(this.a.getValue())
+        operand1 = this.toUnsigned(this.accumulator.getValue())
         operand2 = this.toUnsigned(
           this.getOperandValue(this.address, this.addressingMode)
         )
         if (operand2 == 0) {
           this.reportError('Division durch 0')
           res = 0
-          this.ovflag = true
-          this.crflag = true
+          this.ovFlag = true
+          this.crFlag = true
         } else {
           res = operand1 % operand2
-          this.ovflag = false
-          this.crflag = false
+          this.ovFlag = false
+          this.crFlag = false
         }
-        this.a.setValue(res)
-        res = this.a.getValue()
-        this.ltflag = false
-        this.eqflag = res == 0
+        this.accumulator.setValue(res)
+        res = this.accumulator.getValue()
+        this.ltFlag = false
+        this.eqFlag = res == 0
         break
       case CpuBefehle.mulh:
-        operand1 = this.a.getValue()
+        operand1 = this.accumulator.getValue()
         operand2 = this.getOperandValue(this.address, this.addressingMode)
         res = Math.trunc((operand1 * operand2) / 65536)
-        this.ovflag = false
-        this.crflag = false
-        this.a.setValue(res)
-        res = this.a.getValue()
-        this.ltflag = res < 0
-        this.eqflag = res == 0
+        this.ovFlag = false
+        this.crFlag = false
+        this.accumulator.setValue(res)
+        res = this.accumulator.getValue()
+        this.ltFlag = res < 0
+        this.eqFlag = res == 0
         break
       case CpuBefehle.mulhu:
-        operand1 = this.toUnsigned(this.a.getValue())
+        operand1 = this.toUnsigned(this.accumulator.getValue())
         operand2 = this.toUnsigned(
           this.getOperandValue(this.address, this.addressingMode)
         )
         res = Math.trunc((operand1 * operand2) / 65536)
-        this.ovflag = false
-        this.crflag = false
-        this.a.setValue(res)
-        res = this.a.getValue()
-        this.ltflag = false
-        this.eqflag = res == 0
+        this.ovFlag = false
+        this.crFlag = false
+        this.accumulator.setValue(res)
+        res = this.accumulator.getValue()
+        this.ltFlag = false
+        this.eqFlag = res == 0
         break
       case CpuBefehle.and:
-        operand1 = this.a.getValue()
+        operand1 = this.accumulator.getValue()
         operand2 = this.getOperandValue(this.address, this.addressingMode)
         res = operand1 & operand2
-        this.ovflag = false
-        this.crflag = false
-        this.a.setValue(res)
-        res = this.a.getValue()
-        this.ltflag = res < 0
-        this.eqflag = res == 0
+        this.ovFlag = false
+        this.crFlag = false
+        this.accumulator.setValue(res)
+        res = this.accumulator.getValue()
+        this.ltFlag = res < 0
+        this.eqFlag = res == 0
         break
       case CpuBefehle.or:
-        operand1 = this.a.getValue()
+        operand1 = this.accumulator.getValue()
         operand2 = this.getOperandValue(this.address, this.addressingMode)
         res = operand1 | operand2
-        this.ovflag = false
-        this.crflag = false
-        this.a.setValue(res)
-        res = this.a.getValue()
-        this.ltflag = res < 0
-        this.eqflag = res == 0
+        this.ovFlag = false
+        this.crFlag = false
+        this.accumulator.setValue(res)
+        res = this.accumulator.getValue()
+        this.ltFlag = res < 0
+        this.eqFlag = res == 0
         break
       case CpuBefehle.xor:
-        operand1 = this.a.getValue()
+        operand1 = this.accumulator.getValue()
         operand2 = this.getOperandValue(this.address, this.addressingMode)
         res = operand1 ^ operand2
-        this.ovflag = false
-        this.crflag = false
-        this.a.setValue(res)
-        res = this.a.getValue()
-        this.ltflag = res < 0
-        this.eqflag = res == 0
+        this.ovFlag = false
+        this.crFlag = false
+        this.accumulator.setValue(res)
+        res = this.accumulator.getValue()
+        this.ltFlag = res < 0
+        this.eqFlag = res == 0
         break
       case CpuBefehle.shl:
-        operand1 = this.a.getValue()
+        operand1 = this.accumulator.getValue()
         operand2 = this.getOperandValue(this.address, this.addressingMode)
         res = operand1 << operand2
-        this.ovflag = false
-        this.crflag = ((this.toUnsigned(operand1) << operand2) & 0x10000) != 0
-        this.a.setValue(res)
-        res = this.a.getValue()
-        this.ltflag = res < 0
-        this.eqflag = res == 0
+        this.ovFlag = false
+        this.crFlag = ((this.toUnsigned(operand1) << operand2) & 0x10000) != 0
+        this.accumulator.setValue(res)
+        res = this.accumulator.getValue()
+        this.ltFlag = res < 0
+        this.eqFlag = res == 0
         break
       case CpuBefehle.shr:
-        operand1 = this.a.getValue()
+        operand1 = this.accumulator.getValue()
         operand2 = this.getOperandValue(this.address, this.addressingMode)
         res = (operand1 & 0x000ffff) >> operand2
-        this.ovflag = false
-        this.crflag = false
-        this.a.setValue(res)
-        res = this.a.getValue()
-        this.ltflag = res < 0
-        this.eqflag = res == 0
+        this.ovFlag = false
+        this.crFlag = false
+        this.accumulator.setValue(res)
+        res = this.accumulator.getValue()
+        this.ltFlag = res < 0
+        this.eqFlag = res == 0
         break
       case CpuBefehle.shra:
-        operand1 = this.a.getValue()
+        operand1 = this.accumulator.getValue()
         operand2 = this.getOperandValue(this.address, this.addressingMode)
         res = operand1 >> operand2
-        this.ovflag = false
-        this.crflag = false
-        this.a.setValue(res)
-        res = this.a.getValue()
-        this.ltflag = res < 0
-        this.eqflag = res == 0
+        this.ovFlag = false
+        this.crFlag = false
+        this.accumulator.setValue(res)
+        res = this.accumulator.getValue()
+        this.ltFlag = res < 0
+        this.eqFlag = res == 0
         break
       case CpuBefehle.load:
-        this.a.setValue(this.getOperandValue(this.address, this.addressingMode))
-        this.ovflag = false
-        this.crflag = false
-        res = this.a.getValue()
-        this.ltflag = res < 0
-        this.eqflag = res == 0
+        this.accumulator.setValue(
+          this.getOperandValue(this.address, this.addressingMode)
+        )
+        this.ovFlag = false
+        this.crFlag = false
+        res = this.accumulator.getValue()
+        this.ltFlag = res < 0
+        this.eqFlag = res == 0
         break
       case CpuBefehle.loadc:
-        this.a.setValue(this.crflag ? 1 : 0)
-        this.ovflag = false
-        this.crflag = false
-        res = this.a.getValue()
-        this.ltflag = false
-        this.eqflag = res == 0
+        this.accumulator.setValue(this.crFlag ? 1 : 0)
+        this.ovFlag = false
+        this.crFlag = false
+        res = this.accumulator.getValue()
+        this.ltFlag = false
+        this.eqFlag = res == 0
         break
       case CpuBefehle.store:
         if (this.addressingMode == CpuAdrArten.indadr) {
           this.address = this.memory.getUnsignedWord(this.address)
         } else if (this.addressingMode == CpuAdrArten.offsetadr) {
-          this.address = this.address + this.sp.getValue()
+          this.address = this.address + this.stackPointer.getValue()
         } else if (this.addressingMode == CpuAdrArten.offsetindadr) {
           this.address = this.memory.getUnsignedWord(
-            this.address + this.sp.getValue()
+            this.address + this.stackPointer.getValue()
           )
         }
-        this.memory.setWord(this.address, this.a.getValue())
+        this.memory.setWord(this.address, this.accumulator.getValue())
         break
       case CpuBefehle.jgt:
-        if (!this.eqflag && this.ltflag == this.ovflag) {
+        if (!this.eqFlag && this.ltFlag == this.ovFlag) {
           if (this.addressingMode == CpuAdrArten.indadr) //V3.2
           {
             this.address = this.memory.getUnsignedWord(this.address)
           }
-          this.pc.setValue(this.address)
+          this.progamCounter.setValue(this.address)
         }
         break
       case CpuBefehle.jge:
-        if (this.ltflag == this.ovflag) {
+        if (this.ltFlag == this.ovFlag) {
           if (this.addressingMode == CpuAdrArten.indadr) //V3.2
           {
             this.address = this.memory.getUnsignedWord(this.address)
           }
-          this.pc.setValue(this.address)
+          this.progamCounter.setValue(this.address)
         }
         break
       case CpuBefehle.jlt:
-        if (this.ltflag != this.ovflag) {
+        if (this.ltFlag != this.ovFlag) {
           if (this.addressingMode == CpuAdrArten.indadr) //V3.2
           {
             this.address = this.memory.getUnsignedWord(this.address)
           }
-          this.pc.setValue(this.address)
+          this.progamCounter.setValue(this.address)
         }
         break
       case CpuBefehle.jle:
-        if (this.ltflag != this.ovflag || this.eqflag) {
+        if (this.ltFlag != this.ovFlag || this.eqFlag) {
           if (this.addressingMode == CpuAdrArten.indadr) //V3.2
           {
             this.address = this.memory.getUnsignedWord(this.address)
           }
-          this.pc.setValue(this.address)
+          this.progamCounter.setValue(this.address)
         }
         break
       case CpuBefehle.jeq:
-        if (this.eqflag) {
+        if (this.eqFlag) {
           if (this.addressingMode == CpuAdrArten.indadr) //V3.2
           {
             this.address = this.memory.getUnsignedWord(this.address)
           }
-          this.pc.setValue(this.address)
+          this.progamCounter.setValue(this.address)
         }
         break
       case CpuBefehle.jne:
-        if (!this.eqflag) {
+        if (!this.eqFlag) {
           if (this.addressingMode == CpuAdrArten.indadr) //V3.2
           {
             this.address = this.memory.getUnsignedWord(this.address)
           }
-          this.pc.setValue(this.address)
+          this.progamCounter.setValue(this.address)
         }
         break
       case CpuBefehle.jov:
-        if (this.ovflag) {
+        if (this.ovFlag) {
           if (this.addressingMode == CpuAdrArten.indadr) //V3.2
           {
             this.address = this.memory.getUnsignedWord(this.address)
           }
-          this.pc.setValue(this.address)
+          this.progamCounter.setValue(this.address)
         }
         break
       case CpuBefehle.joc:
-        if (this.crflag) {
+        if (this.crFlag) {
           if (this.addressingMode == CpuAdrArten.indadr) //V3.2
           {
             this.address = this.memory.getUnsignedWord(this.address)
           }
-          this.pc.setValue(this.address)
+          this.progamCounter.setValue(this.address)
         }
         break
       case CpuBefehle.jmp:
@@ -2775,78 +2787,88 @@ export class SimpleCpu extends Cpu {
         {
           this.address = this.memory.getUnsignedWord(this.address)
         }
-        this.pc.setValue(this.address)
+        this.progamCounter.setValue(this.address)
         break
       case CpuBefehle.jhi:
-        if (!this.eqflag && !this.crflag) {
+        if (!this.eqFlag && !this.crFlag) {
           if (this.addressingMode == CpuAdrArten.indadr) //V3.2
           {
             this.address = this.memory.getUnsignedWord(this.address)
           }
-          this.pc.setValue(this.address)
+          this.progamCounter.setValue(this.address)
         }
         break
       case CpuBefehle.jhs:
-        if (!this.crflag) {
+        if (!this.crFlag) {
           if (this.addressingMode == CpuAdrArten.indadr) //V3.2
           {
             this.address = this.memory.getUnsignedWord(this.address)
           }
-          this.pc.setValue(this.address)
+          this.progamCounter.setValue(this.address)
         }
         break
       case CpuBefehle.jlo:
-        if (this.crflag) {
+        if (this.crFlag) {
           if (this.addressingMode == CpuAdrArten.indadr) //V3.2
           {
             this.address = this.memory.getUnsignedWord(this.address)
           }
-          this.pc.setValue(this.address)
+          this.progamCounter.setValue(this.address)
         }
         break
       case CpuBefehle.jls:
-        if (this.crflag || this.eqflag) {
+        if (this.crFlag || this.eqFlag) {
           if (this.addressingMode == CpuAdrArten.indadr) //V3.2
           {
             this.address = this.memory.getUnsignedWord(this.address)
           }
-          this.pc.setValue(this.address)
+          this.progamCounter.setValue(this.address)
         }
         break
       default:
         if (this.extendedMode) {
           switch (this.opcode) {
             case CpuBefehle.push:
-              this.sp.decrement(1)
-              this.memory.setWord(this.sp.getValue(), this.a.getValue())
+              this.stackPointer.decrement(1)
+              this.memory.setWord(
+                this.stackPointer.getValue(),
+                this.accumulator.getValue()
+              )
               break
             case CpuBefehle.pop:
-              this.a.setValue(this.memory.getSignedWord(this.sp.getValue()))
-              this.sp.increment(1)
-              this.ovflag = false
-              this.crflag = false
-              res = this.a.getValue()
-              this.ltflag = res < 0
-              this.eqflag = res == 0
+              this.accumulator.setValue(
+                this.memory.getSignedWord(this.stackPointer.getValue())
+              )
+              this.stackPointer.increment(1)
+              this.ovFlag = false
+              this.crFlag = false
+              res = this.accumulator.getValue()
+              this.ltFlag = res < 0
+              this.eqFlag = res == 0
               break
             case CpuBefehle.rsv:
-              this.sp.decrement(this.address)
+              this.stackPointer.decrement(this.address)
               break
             case CpuBefehle.rel:
-              this.sp.increment(this.address)
+              this.stackPointer.increment(this.address)
               break
             case CpuBefehle.rts:
-              this.pc.setValue(this.memory.getSignedWord(this.sp.getValue()))
-              this.sp.increment(1)
+              this.progamCounter.setValue(
+                this.memory.getSignedWord(this.stackPointer.getValue())
+              )
+              this.stackPointer.increment(1)
               break
             case CpuBefehle.jsr:
               if (this.addressingMode == CpuAdrArten.indadr) //V3.2
               {
                 this.address = this.memory.getUnsignedWord(this.address)
               }
-              this.sp.decrement(1)
-              this.memory.setWord(this.sp.getValue(), this.pc.getValue())
-              this.pc.setValue(this.address)
+              this.stackPointer.decrement(1)
+              this.memory.setWord(
+                this.stackPointer.getValue(),
+                this.progamCounter.getValue()
+              )
+              this.progamCounter.setValue(this.address)
               break
             default:
               this.reportError('Illegaler Befehlscode')
@@ -2866,9 +2888,9 @@ export class SimpleCpu extends Cpu {
       '',
       '',
       true,
-      this.pc.getValue() - 2,
+      this.progamCounter.getValue() - 2,
       this.addressingMode == CpuAdrArten.absadr ? this.address : -1,
-      this.sp.getValue(),
+      this.stackPointer.getValue(),
       '',
       ''
     )

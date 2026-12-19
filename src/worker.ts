@@ -237,9 +237,9 @@ function handle(message: WorkerRequest): WorkerResult {
           '',
           '',
           true,
-          cpu.pc.getValue(),
+          cpu.progamCounter.getValue(),
           -1,
-          cpu.sp.getValue(),
+          cpu.stackPointer.getValue(),
           '',
           ''
         )

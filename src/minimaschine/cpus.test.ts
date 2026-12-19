@@ -35,7 +35,7 @@ describe('Common CPU functions', (): void => {
   it('evaluates direct, immediate, indirect, and stack addressing modes', (): void => {
     const memory = new Memory()
     const cpu = new SimpleCpu(memory)
-    cpu.sp.setValue(100)
+    cpu.stackPointer.setValue(100)
     memory.setWord(10, 20)
     memory.setWord(20, 37)
     memory.setWord(105, 200)
@@ -76,15 +76,15 @@ describe('Common CPU functions', (): void => {
       '0'
     ])
 
-    cpu.a.setValue(12)
-    cpu.pc.setValue(7)
-    cpu.eqflag = true
+    cpu.accumulator.setValue(12)
+    cpu.progamCounter.setValue(7)
+    cpu.eqFlag = true
     cpu.reset()
 
-    expect(cpu.a.getValue()).toBe(0)
-    expect(cpu.pc.getValue()).toBe(0)
-    expect(cpu.sp.getValue()).toBe(-2)
-    expect(cpu.eqflag).toBe(false)
+    expect(cpu.accumulator.getValue()).toBe(0)
+    expect(cpu.progamCounter.getValue()).toBe(0)
+    expect(cpu.stackPointer.getValue()).toBe(-2)
+    expect(cpu.eqFlag).toBe(false)
     expect(memory.getSignedWord(0)).toBe(-1)
     expect(observer.setExecutionControlsEnabled).toHaveBeenLastCalledWith(true)
   })
@@ -99,16 +99,16 @@ describe.each(cpuImplementations)('%s', (name, CpuType): void => {
     writeInstruction(memory, 4, CpuBefehle.store + CpuAdrArten.absadr * 256, 20)
 
     cpu.step()
-    expect(cpu.a.getValue()).toBe(7)
-    expect(cpu.pc.getValue()).toBe(2)
+    expect(cpu.accumulator.getValue()).toBe(7)
+    expect(cpu.progamCounter.getValue()).toBe(2)
 
     cpu.step()
-    expect(cpu.a.getValue()).toBe(12)
-    expect(cpu.pc.getValue()).toBe(4)
+    expect(cpu.accumulator.getValue()).toBe(12)
+    expect(cpu.progamCounter.getValue()).toBe(4)
 
     cpu.step()
     expect(memory.getSignedWord(20)).toBe(12)
-    expect(cpu.pc.getValue()).toBe(6)
+    expect(cpu.progamCounter.getValue()).toBe(6)
   })
 
   it('sets overflow and comparison flags for addition and comparison', (): void => {
@@ -121,18 +121,18 @@ describe.each(cpuImplementations)('%s', (name, CpuType): void => {
       CpuBefehle.cmp + CpuAdrArten.immedadr * 256,
       -32768
     )
-    cpu.a.setValue(32767)
+    cpu.accumulator.setValue(32767)
 
     cpu.step()
-    expect(cpu.a.getValue()).toBe(-32768)
-    expect(cpu.ovflag).toBe(true)
-    expect(cpu.crflag).toBe(false)
-    expect(cpu.ltflag).toBe(true)
+    expect(cpu.accumulator.getValue()).toBe(-32768)
+    expect(cpu.ovFlag).toBe(true)
+    expect(cpu.crFlag).toBe(false)
+    expect(cpu.ltFlag).toBe(true)
 
     cpu.step()
-    expect(cpu.eqflag).toBe(true)
-    expect(cpu.ltflag).toBe(false)
-    expect(cpu.a.getValue()).toBe(-32768)
+    expect(cpu.eqFlag).toBe(true)
+    expect(cpu.ltFlag).toBe(false)
+    expect(cpu.accumulator.getValue()).toBe(-32768)
   })
 
   it('executes an unconditional jump to the specified address', (): void => {
@@ -142,7 +142,7 @@ describe.each(cpuImplementations)('%s', (name, CpuType): void => {
 
     cpu.step()
 
-    expect(cpu.pc.getValue()).toBe(8)
+    expect(cpu.progamCounter.getValue()).toBe(8)
   })
 })
 
@@ -154,14 +154,14 @@ describe('CPU detail microsteps', (): void => {
 
     cpu.executeMicroStep()
     expect(cpu.microStepState).toBe(microSteps.fetchOperand)
-    expect(cpu.pc.getValue()).toBe(1)
+    expect(cpu.progamCounter.getValue()).toBe(1)
 
     cpu.executeMicroStep()
     expect(cpu.microStepState).toBe(microSteps.decode)
     cpu.executeMicroStep()
     expect(cpu.microStepState).toBe(microSteps.executeFirst)
     cpu.executeMicroStep()
-    expect(cpu.a.getValue()).toBe(9)
+    expect(cpu.accumulator.getValue()).toBe(9)
     expect(cpu.microStepState).toBe(microSteps.complete)
 
     cpu.executeMicroStep()
