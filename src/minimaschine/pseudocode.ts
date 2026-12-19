@@ -504,7 +504,7 @@ abstract class Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Attribut.java#L7|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L226|Original Javascript source code}
    */
-  constructor(t: Codeablage, typ: TypWahrheitswert) {
+  constructor(t: Codeablage, typ: TypenBeschreibung) {
     this.t = t
     this.typ = typ
   }
@@ -989,7 +989,7 @@ const Bezeichnerart: Record<string, number> = {
 class Bezeichner {
   declare name: string
   declare art: number
-  declare typ: TypFeld | TypGanzzahl | TypWahrheitswert
+  declare typ: TypenBeschreibung
   /**
    * Creates an identifier with its category and declared type.
    *
@@ -999,7 +999,7 @@ class Bezeichner {
   constructor(
     name: string,
     art: number,
-    typ: TypFeld | TypGanzzahl | TypGanzzahl | TypWahrheitswert
+    typ: TypenBeschreibung
   ) {
     this.name = name
     this.art = art
@@ -1032,7 +1032,7 @@ class Bezeichner {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Bezeichner.java#L22|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L456|Original Javascript source code}
    */
-  TypGeben(): TypFeld | TypWahrheitswert | TypGanzzahl {
+  TypGeben(): TypenBeschreibung {
     return this.typ
   }
 }
@@ -1081,7 +1081,12 @@ class BezeichnerFrame extends Bezeichner {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerFrame.java#L6|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L473|Original Javascript source code}
    */
-  constructor(name: string, art: number, typ: TypGanzzahl, offset: number) {
+  constructor(
+    name: string,
+    art: number,
+    typ: TypenBeschreibung,
+    offset: number
+  ) {
     super(name, art, typ)
     this.offset = offset
   }
@@ -1115,7 +1120,7 @@ class BezeichnerFrame extends Bezeichner {
  */
 class BezeichnerMethode extends Bezeichner {
   declare länge: number
-  declare bezeichner: Map<string, Bezeichner>
+  declare bezeichner: Map<string, BezeichnerFrame>
   declare parameterliste: BezeichnerFrame[]
   declare anweisungen: Anweisung[]
 
@@ -1129,7 +1134,7 @@ class BezeichnerMethode extends Bezeichner {
     name: string,
     länge: number,
     typ: TypLeer,
-    bezeichner: Map<string, Bezeichner>,
+    bezeichner: Map<string, BezeichnerFrame>,
     parameterliste: BezeichnerFrame[],
     anweisungen: Anweisung[]
   ) {
@@ -1249,11 +1254,11 @@ const ScannerToken: Record<string, number> = {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L572|Original Javascript source code}
  */
 class ScannerPeudo {
-  declare quelle: any
+  declare quelle: string
   declare pos: number
   declare zeilenNummer: number
-  declare erweitert: any
-  declare ch: any
+  declare erweitert: boolean
+  declare ch: string
   declare zahlenwert: number
   declare name: string
   /**
@@ -1262,7 +1267,7 @@ class ScannerPeudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Scanner.java#L67|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L573|Original Javascript source code}
    */
-  constructor(q: any, erweitert: boolean) {
+  constructor(q: string, erweitert: boolean) {
     this.quelle = q
     this.pos = 0
     this.zeilenNummer = 1
@@ -1297,7 +1302,7 @@ class ScannerPeudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Scanner.java#L86|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L596|Original Javascript source code}
    */
-  Bezeichner(): number | undefined {
+  Bezeichner(): number {
     let start = this.pos - 1
     let länge = 0
     let chUp = this.ch.toUpperCase()
@@ -1355,7 +1360,7 @@ class ScannerPeudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Scanner.java#L120|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L636|Original Javascript source code}
    */
-  NächstesToken(): number | undefined {
+  NächstesToken(): number {
     while (this.ch == ' ' || this.ch == '\t' || this.ch == '\r') {
       this.NächstesZeichen()
     }
@@ -1379,7 +1384,7 @@ class ScannerPeudo {
       return ScannerToken.plus
     } else if (this.ch == '-') {
       this.NächstesZeichen()
-      if (this.ch == '>') {
+      if ((this.ch as string) == '>') {
         this.NächstesZeichen()
         return ScannerToken.pfeil
       } else {
@@ -1401,7 +1406,7 @@ class ScannerPeudo {
       return ScannerToken.rest
     } else if (this.ch == '=') {
       this.NächstesZeichen()
-      if (this.ch == '=') {
+      if ((this.ch as string) == '=') {
         this.NächstesZeichen()
         return ScannerToken.gleich
       } else {
@@ -1409,10 +1414,10 @@ class ScannerPeudo {
       }
     } else if (this.ch == '<') {
       this.NächstesZeichen()
-      if (this.ch == '=') {
+      if ((this.ch as string) == '=') {
         this.NächstesZeichen()
         return ScannerToken.kleinergleich
-      } else if (this.ch == '>') {
+      } else if ((this.ch as string) == '>') {
         this.NächstesZeichen()
         return ScannerToken.ungleich
       } else {
@@ -1420,7 +1425,7 @@ class ScannerPeudo {
       }
     } else if (this.ch == '>') {
       this.NächstesZeichen()
-      if (this.ch == '=') {
+      if ((this.ch as string) == '=') {
         this.NächstesZeichen()
         return ScannerToken.größergleich
       } else {
@@ -1428,7 +1433,7 @@ class ScannerPeudo {
       }
     } else if (this.ch == '!') {
       this.NächstesZeichen()
-      if (this.ch == '=') {
+      if ((this.ch as string) == '=') {
         this.NächstesZeichen()
         return ScannerToken.ungleich
       } else {
@@ -1577,8 +1582,8 @@ class TextToken {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TextToken.java#L52|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L809|Original Javascript source code}
    */
-  TokenwertGeben(name: string): number | undefined {
-    return this.tokentabelle.get(name)
+  TokenwertGeben(name: string): number {
+    return this.tokentabelle.get(name) ?? ScannerToken.illegal
   }
 }
 
@@ -1599,7 +1604,7 @@ class ParserPseudo {
   declare fehler: FehlerVerwaltung
   declare aktToken: number
   declare programmname: string
-  declare bezeichner: Map<string, Bezeichner | BezeichnerKonstante>
+  declare bezeichner: Map<string, Bezeichner>
   /**
    * Initializes shared parser state, built-in types, and boolean constants.
    *
@@ -1678,25 +1683,17 @@ class ParserPseudo {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L870|Original Javascript source code}
  */
 export class ParserEinfach extends ParserPseudo {
-  declare ausgabe: any
-  declare scanner: any
-  declare fehler: any
-  declare aktToken: any
-  declare programmname: any
-  declare bezeichner: any
   declare akthilfsplatz: number
   declare maxhilfsplatz: number
   declare hilfsbezeichner: Set<string>
-  declare hilfsStack: any
-  declare BlockendeTesten: any
-  declare SkipBisZeile: any
+  declare hilfsStack: Bezeichner[]
   /**
    * Creates a parser for the simple pseudocode syntax.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L14|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L871|Original Javascript source code}
    */
-  constructor(text: any, f: any) {
+  constructor(text: string, f: FehlerVerwaltung) {
     super(text, f, false)
     this.akthilfsplatz = 0
     this.maxhilfsplatz = 0
@@ -1850,7 +1847,7 @@ export class ParserEinfach extends ParserPseudo {
         if (this.aktToken == ScannerToken.bezeichner) {
           if (
             !this.bezeichner.has(name) ||
-            this.bezeichner.get(name).ArtGeben() != Bezeichnerart.typ
+            this.bezeichner.get(name)?.ArtGeben() != Bezeichnerart.typ
           ) {
             this.fehler.FehlerEintragen(
               'Typenbezeichner erwartet',
@@ -1858,7 +1855,7 @@ export class ParserEinfach extends ParserPseudo {
               this.scanner.PositionGeben()
             )
           } else {
-            typ = this.bezeichner.get(name).TypGeben()
+            typ = this.bezeichner.get(name)?.TypGeben() ?? typ
           }
           this.aktToken = this.scanner.NächstesToken() //Skip Typ
         } else if (this.aktToken == ScannerToken.feld_token) {
@@ -1871,7 +1868,7 @@ export class ParserEinfach extends ParserPseudo {
               name = this.scanner.BezeichnerGeben()
               if (
                 !this.bezeichner.has(name) ||
-                this.bezeichner.get(name).ArtGeben() != Bezeichnerart.typ
+                this.bezeichner.get(name)?.ArtGeben() != Bezeichnerart.typ
               ) {
                 this.fehler.FehlerEintragen(
                   'Typenbezeichner erwartet',
@@ -1879,7 +1876,8 @@ export class ParserEinfach extends ParserPseudo {
                   this.scanner.PositionGeben()
                 )
               } else {
-                elementtyp = this.bezeichner.get(name).TypGeben()
+                elementtyp =
+                  this.bezeichner.get(name)?.TypGeben() ?? elementtyp
               }
               this.aktToken = this.scanner.NächstesToken()
               if (this.aktToken == ScannerToken.größer) {
@@ -3393,7 +3391,26 @@ abstract class Ausdruck {
     lokal: Map<string, Bezeichner>,
     hilfsStack: Bezeichner[],
     f: FehlerVerwaltung
-  ): Attribut | null
+  ): Attribut
+
+  Abarbeiten2(
+    ausgabe: Codeablage,
+    stack: StackVerwaltung,
+    global: Map<string, Bezeichner>,
+    lokal: Map<string, Bezeichner>,
+    hilfsStack: Bezeichner[],
+    f: FehlerVerwaltung,
+    ergebnisfeld: Attribut | null
+  ): Attribut {
+    return this.Abarbeiten(
+      ausgabe,
+      stack,
+      global,
+      lokal,
+      hilfsStack,
+      f
+    )
+  }
 }
 
 /**
@@ -3403,16 +3420,15 @@ abstract class Ausdruck {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2414|Original Javascript source code}
  */
 class AufrufAusdruck extends Ausdruck {
-  declare dateiPosition: any
   declare methodenName: string
-  declare parameter: any
+  declare parameter: Ausdruck[]
   /**
    * Creates an expression node for a call and its argument expressions.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AufrufAusdruck.java#L11|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2415|Original Javascript source code}
    */
-  constructor(dateiPosition: any, methodenName: string, parameter: any[]) {
+  constructor(dateiPosition: number, methodenName: string, parameter: Ausdruck[]) {
     super(dateiPosition)
     this.methodenName = methodenName
     this.parameter = parameter
@@ -3461,10 +3477,13 @@ class AufrufAusdruck extends Ausdruck {
         'Unbekannter Bezeichner ' + this.methodenName,
         this.dateiPosition
       )
-    } else if (global.get(this.methodenName) instanceof BezeichnerMethode) {
-      methode = global.get(this.methodenName)
     } else {
-      f.FehlerEintragen('Methodenbezeichner erwartet', this.dateiPosition)
+      const kandidat = global.get(this.methodenName)
+      if (kandidat instanceof BezeichnerMethode) {
+        methode = kandidat
+      } else {
+        f.FehlerEintragen('Methodenbezeichner erwartet', this.dateiPosition)
+      }
     }
     if (methode != null) {
       let resTyp = methode.TypGeben()
@@ -3604,9 +3623,8 @@ class AufrufAusdruck extends Ausdruck {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2568|Original Javascript source code}
  */
 class BezeichnerAusdruck extends Ausdruck {
-  declare dateiPosition: any
-  declare bezeichner: any
-  declare index: any
+  declare bezeichner: string
+  declare index: Ausdruck | null
   declare istZiel: boolean
   /**
    * Creates a variable reference, optionally with an array index.
@@ -3614,7 +3632,11 @@ class BezeichnerAusdruck extends Ausdruck {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerAusdruck.java#L12|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2569|Original Javascript source code}
    */
-  constructor(dateiPosition: any, bezeichner: any, index: any) {
+  constructor(
+    dateiPosition: number,
+    bezeichner: string,
+    index: Ausdruck | null
+  ) {
     super(dateiPosition)
     this.bezeichner = bezeichner
     this.index = index
@@ -3650,8 +3672,8 @@ class BezeichnerAusdruck extends Ausdruck {
   BezeichnerSuchen(
     name: string,
     global: Map<string, Bezeichner>,
-    lokal: Map<string, BezeichnerFrame>,
-    hilfsStack: BezeichnerFrame[]
+    lokal: Map<string, Bezeichner>,
+    hilfsStack: Bezeichner[]
   ): Bezeichner | null | undefined {
     for (let i = 0; i < hilfsStack.length; i += 1) {
       if (name == hilfsStack[i].NamenGeben()) {
@@ -3773,10 +3795,9 @@ class BezeichnerAusdruck extends Ausdruck {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2685|Original Javascript source code}
  */
 class BinaerAusdruck extends Ausdruck {
-  declare dateiPosition: any
   declare operator: number
-  declare linkerOperand: any
-  declare rechterOperand: any
+  declare linkerOperand: Ausdruck
+  declare rechterOperand: Ausdruck
   /**
    * Creates a binary expression from its operator and two operands.
    *
@@ -3784,10 +3805,10 @@ class BinaerAusdruck extends Ausdruck {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2686|Original Javascript source code}
    */
   constructor(
-    dateiPosition: any,
+    dateiPosition: number,
     operator: number,
-    linkerOperand: any,
-    rechterOperand: any
+    linkerOperand: Ausdruck,
+    rechterOperand: Ausdruck
   ) {
     super(dateiPosition)
     this.operator = operator
@@ -4029,7 +4050,7 @@ class KonstantenAusdruck extends Ausdruck {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/KonstantenAusdruck.java#L10|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2901|Original Javascript source code}
    */
-  constructor(dateiPosition: any, zahl: number) {
+  constructor(dateiPosition: number, zahl: number) {
     super(dateiPosition)
     this.zahl = zahl
   }
@@ -4069,16 +4090,15 @@ class KonstantenAusdruck extends Ausdruck {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2915|Original Javascript source code}
  */
 class UnaerAusdruck extends Ausdruck {
-  declare dateiPosition: any
   declare operator: number
-  declare operand: any
+  declare operand: Ausdruck
   /**
    * Creates a unary expression from its operator and operand.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/UnaerAusdruck.java#L11|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2916|Original Javascript source code}
    */
-  constructor(dateiPosition: any, operator: number, operand: any) {
+  constructor(dateiPosition: number, operator: number, operand: Ausdruck) {
     super(dateiPosition)
     this.operator = operator
     this.operand = operand
@@ -4189,11 +4209,11 @@ class Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2979|Original Javascript source code}
  */
 class BedingteAnweisung extends Anweisung {
-  declare bedingungFalls: any
-  declare anweisungenFalls: any
-  declare bedingungenSonstFalls: any
-  declare anweisungenSonstFalls: any
-  declare anweisungenSonst: any
+  declare bedingungFalls: Ausdruck
+  declare anweisungenFalls: Anweisung[]
+  declare bedingungenSonstFalls: Ausdruck[]
+  declare anweisungenSonstFalls: Anweisung[][]
+  declare anweisungenSonst: Anweisung[]
   /**
    * Stores the condition and statement lists for all conditional branches.
    *
@@ -4300,10 +4320,10 @@ class BedingteAnweisung extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3060|Original Javascript source code}
  */
 class MehrfachAuswahl extends Anweisung {
-  declare selektor: any
+  declare selektor: Ausdruck
   declare label: number[][]
-  declare anweisungen: any
-  declare anweisungenSonst: any
+  declare anweisungen: Anweisung[][]
+  declare anweisungenSonst: Anweisung[]
   /**
    * Stores the selector, case labels, and statement lists for a selection.
    *
@@ -4427,8 +4447,8 @@ class MehrfachAuswahl extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3158|Original Javascript source code}
  */
 class ProzedurAufruf extends Anweisung {
-  declare methodenName: any
-  declare parameter: any
+  declare methodenName: string
+  declare parameter: Ausdruck[]
   /**
    * Creates a procedure-call statement with its argument expressions.
    *
@@ -4436,10 +4456,10 @@ class ProzedurAufruf extends Anweisung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3159|Original Javascript source code}
    */
   constructor(
-    dateiPosition: any,
-    zeilenNummer: any,
-    methodenName: any,
-    parameter: any[]
+    dateiPosition: number,
+    zeilenNummer: number,
+    methodenName: string,
+    parameter: Ausdruck[]
   ) {
     super(dateiPosition, zeilenNummer)
     this.methodenName = methodenName
@@ -4467,10 +4487,13 @@ class ProzedurAufruf extends Anweisung {
         'Unbekannter Bezeichner ' + this.methodenName,
         this.dateiPosition
       )
-    } else if (global.get(this.methodenName) instanceof BezeichnerMethode) {
-      methode = global.get(this.methodenName)
     } else {
-      f.FehlerEintragen('Methodenbezeichner erwartet', this.dateiPosition)
+      const kandidat = global.get(this.methodenName)
+      if (kandidat instanceof BezeichnerMethode) {
+        methode = kandidat
+      } else {
+        f.FehlerEintragen('Methodenbezeichner erwartet', this.dateiPosition)
+      }
     }
     if (methode != null) {
       const formaleParameter = methode.ParameterlisteGeben()
@@ -4588,14 +4611,18 @@ let RueckkehrAnweisung_resTyp: TypenBeschreibung | null = null
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3287|Original Javascript source code}
  */
 class RueckkehrAnweisung extends Anweisung {
-  declare wert: any
+  declare wert: Ausdruck | null
   /**
    * Creates a return statement with an optional result expression.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/RueckkehrAnweisung.java#L12|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3288|Original Javascript source code}
    */
-  constructor(dateiPosition: any, zeilenNummer: any, wert: any) {
+  constructor(
+    dateiPosition: number,
+    zeilenNummer: number,
+    wert: Ausdruck | null
+  ) {
     super(dateiPosition, zeilenNummer)
     this.wert = wert
   }
@@ -4687,9 +4714,9 @@ class RueckkehrAnweisung extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3354|Original Javascript source code}
  */
 class WiederholungAlle extends Anweisung {
-  declare werteName: any
-  declare werte: any
-  declare anweisungen: any
+  declare werteName: string
+  declare werte: Ausdruck
+  declare anweisungen: Anweisung[]
   /**
    * Creates a loop that iterates over a named array.
    *
@@ -4697,11 +4724,11 @@ class WiederholungAlle extends Anweisung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3355|Original Javascript source code}
    */
   constructor(
-    dateiPosition: any,
-    zeilenNummer: any,
-    werteName: any,
-    werte: any,
-    anweisungen: any
+    dateiPosition: number,
+    zeilenNummer: number,
+    werteName: string,
+    werte: Ausdruck,
+    anweisungen: Anweisung[]
   ) {
     super(dateiPosition, zeilenNummer)
     this.werteName = werteName
@@ -4792,8 +4819,8 @@ class WiederholungAlle extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3425|Original Javascript source code}
  */
 class WiederholungEingang extends Anweisung {
-  declare bedingung: any
-  declare anweisungen: any
+  declare bedingung: Ausdruck
+  declare anweisungen: Anweisung[]
   /**
    * Creates a condition-first loop with its body.
    *
@@ -4856,8 +4883,8 @@ class WiederholungEingang extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3457|Original Javascript source code}
  */
 class WiederholungEnde extends Anweisung {
-  declare bedingung: any
-  declare anweisungen: any
+  declare bedingung: Ausdruck
+  declare anweisungen: Anweisung[]
   /**
    * Creates a condition-last loop with its body.
    *
@@ -4962,7 +4989,7 @@ class WiederholungZaehler extends Anweisung {
     global: Map<string, Bezeichner>,
     lokal: Map<string, Bezeichner>,
     hilfsStack: Bezeichner[],
-    f: any
+    f: FehlerVerwaltung
   ): void {
     super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
     const markeStart = ausgabe.MarkennummerGeben()
@@ -5165,18 +5192,10 @@ class Zuweisung extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3672|Original Javascript source code}
  */
 export class ParserErweitert extends ParserPseudo {
-  declare ausgabe: any
-  declare scanner: any
-  declare fehler: any
-  declare aktToken: any
-  declare programmname: any
-  declare bezeichner: any
   declare aktTiefe: number
   declare maxTiefe: number
   declare maxTiefeProgramm: number
-  declare anweisungenRumpf: any
-  declare BlockendeTesten: any
-  declare SkipBisZeile: any
+  declare anweisungenRumpf: Anweisung[]
   /**
    * Creates a parser for the extended language and its compilation passes.
    *
@@ -5314,7 +5333,7 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3779|Original Javascript source code}
    */
   NamenslisteAuswerten(
-    lokaleBezeichner: Map<string, BezeichnerFrame>
+    lokaleBezeichner: ReadonlyMap<string, Bezeichner>
   ): string[] {
     let name
     let namen = []
@@ -5353,21 +5372,21 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L127|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3811|Original Javascript source code}
    */
-  TypenangabeAuswerten(): TypGanzzahl {
+  TypenangabeAuswerten(): TypenBeschreibung {
     let name
     let typ = new TypGanzzahl()
     if (this.aktToken == ScannerToken.bezeichner) {
       name = this.scanner.BezeichnerGeben()
       if (
         !this.bezeichner.has(name) ||
-        this.bezeichner.get(name).ArtGeben() != Bezeichnerart.typ
+        this.bezeichner.get(name)?.ArtGeben() != Bezeichnerart.typ
       ) {
         this.fehler.FehlerEintragen(
           'Typenbezeichner erwartet',
           this.scanner.PositionGeben()
         )
       } else {
-        typ = this.bezeichner.get(name).TypGeben()
+        typ = this.bezeichner.get(name)?.TypGeben() ?? typ
       }
       this.aktToken = this.scanner.NächstesToken() //Skip Typ
     } else if (this.aktToken == ScannerToken.feld_token) {
@@ -5380,14 +5399,15 @@ export class ParserErweitert extends ParserPseudo {
           name = this.scanner.BezeichnerGeben()
           if (
             !this.bezeichner.has(name) ||
-            this.bezeichner.get(name).ArtGeben() != Bezeichnerart.typ
+            this.bezeichner.get(name)?.ArtGeben() != Bezeichnerart.typ
           ) {
             this.fehler.FehlerEintragen(
               'Typenbezeichner erwartet',
               this.scanner.PositionGeben()
             )
           } else {
-            elementtyp = this.bezeichner.get(name).TypGeben()
+            elementtyp =
+              this.bezeichner.get(name)?.TypGeben() ?? elementtyp
           }
           this.aktToken = this.scanner.NächstesToken()
           if (this.aktToken == ScannerToken.größer) {
@@ -5657,7 +5677,7 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L357|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4097|Original Javascript source code}
    */
-  Zuweisung(ergebnisName: any): Zuweisung {
+  Zuweisung(ergebnisName: string): Zuweisung {
     let index = null
     if (this.aktToken == ScannerToken.eckigeauf) {
       this.aktToken = this.scanner.NächstesToken()
@@ -5698,7 +5718,7 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L386|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4132|Original Javascript source code}
    */
-  Prozeduraufruf(methodenName: any): ProzedurAufruf {
+  Prozeduraufruf(methodenName: string): ProzedurAufruf {
     const pos = this.scanner.PositionGeben()
     const zeile = this.scanner.ZeileGeben()
     this.aktToken = this.scanner.NächstesToken() //Skip '('
