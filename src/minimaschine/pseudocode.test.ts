@@ -201,4 +201,59 @@ describe('ExtendedParser', (): void => {
     expect(fehler.FehlerAufgetreten()).toBe(true)
     expect(fehler.meldungen).toContain('Unbekannter Bezeichner Unbekannt')
   })
+
+  it('Fakultät', () => {
+    const { assembler } = parseErweitert(`programm Fakultaet2
+var res: GANZZAHL
+
+methode Fak(nr:GANZZAHL) -> GANZZAHL
+    falls nr == 1 dann
+        return 1
+    sonst
+        return nr * Fak(nr - 1)
+    endefalls
+endemethode
+
+    res = Fak(6)
+endeprogramm
+`)
+
+    expect(assembler).toBe(`	JMP	M$Start
+Fak:
+#Zeile 5
+	LOAD	1(SP)
+	CMPI	1
+	JMPNZ	M$4
+M$3:
+#Zeile 7
+	LOADI	1
+	JMP	M$1
+	JMP	M$2
+M$4:
+#Zeile 8
+	LOAD	1(SP)
+	SUBI	1
+	PUSH
+	JSR	Fak
+	REL	$1
+	PUSH
+	LOAD	2(SP)
+	MUL	0(SP)
+	REL	$1
+	JMP	M$1
+M$2:
+M$1:
+	RTS
+M$Start:
+#Zeile 12
+	LOADI	6
+	PUSH
+	JSR	Fak
+	REL	$1
+	STORE	res
+M$5:
+	HALT
+res:	WORD	0
+`)
+  })
 })
