@@ -533,6 +533,7 @@ abstract class Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L231|Original Javascript source code}
    */
   abstract Laden(): void
+
   /**
    * Applies an instruction using the represented value as its operand.
    *
@@ -540,6 +541,7 @@ abstract class Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L233|Original Javascript source code}
    */
   abstract Operation(operand: string): void
+
   /**
    * Loads the represented address, optionally adding it to the accumulator.
    *
@@ -556,7 +558,6 @@ abstract class Attribut {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L242|Original Javascript source code}
  */
 class AttributGeladen extends Attribut {
-  declare t: Codeablage
   /**
    * Creates a descriptor for a value already present in the accumulator.
    *
@@ -610,7 +611,6 @@ class AttributGeladen extends Attribut {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L262|Original Javascript source code}
  */
 class AttributKonstante extends Attribut {
-  declare t: Codeablage
   declare wert: number
   /**
    * Creates a descriptor for a compile-time constant.
@@ -676,8 +676,8 @@ class AttributKonstante extends Attribut {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L286|Original Javascript source code}
  */
 class AttributVariable extends Attribut {
-  declare t: Codeablage
   declare name: string
+
   /**
    * Creates a descriptor for a named variable.
    *
@@ -735,10 +735,10 @@ class AttributVariable extends Attribut {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L309|Original Javascript source code}
  */
 class AttributStack extends Attribut {
-  declare t: Codeablage
   declare offset: number
   declare indirekt: boolean
   declare stack: StackVerwaltung
+
   /**
    * Creates a descriptor for a stack-relative value or address.
    *
@@ -815,7 +815,6 @@ class AttributStack extends Attribut {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L343|Original Javascript source code}
  */
 class AttributBedingung extends Attribut {
-  declare t: Codeablage
   declare wahr: number[]
   declare falsch: number[]
   declare codeindex: number
@@ -1042,6 +1041,7 @@ class Bezeichner {
  */
 class BezeichnerKonstante extends Bezeichner {
   declare wert: number
+
   /**
    * Creates a named constant with its declared type and value.
    *
@@ -1072,6 +1072,7 @@ class BezeichnerKonstante extends Bezeichner {
  */
 class BezeichnerFrame extends Bezeichner {
   declare offset: number
+
   /**
    * Creates a frame-relative identifier at the supplied offset.
    *
@@ -1258,6 +1259,7 @@ class ScannerPeudo {
   declare ch: string
   declare zahlenwert: number
   declare name: string
+
   /**
    * Initializes scanning for source text in the selected language mode.
    *
@@ -1602,6 +1604,7 @@ class ParserPseudo {
   declare aktToken: number
   declare programmname: string
   declare bezeichner: Map<string, Bezeichner>
+
   /**
    * Initializes shared parser state, built-in types, and boolean constants.
    *
@@ -1684,6 +1687,7 @@ export class ParserEinfach extends ParserPseudo {
   declare maxhilfsplatz: number
   declare hilfsbezeichner: Set<string>
   declare hilfsStack: Bezeichner[]
+
   /**
    * Creates a parser for the simple pseudocode syntax.
    *
@@ -3619,6 +3623,7 @@ class BezeichnerAusdruck extends Ausdruck {
   declare bezeichner: string
   declare index: Ausdruck | null
   declare istZiel: boolean
+
   /**
    * Creates a variable reference, optionally with an array index.
    *
@@ -3791,6 +3796,7 @@ class BinaerAusdruck extends Ausdruck {
   declare operator: number
   declare linkerOperand: Ausdruck
   declare rechterOperand: Ausdruck
+
   /**
    * Creates a binary expression from its operator and two operands.
    *
@@ -4037,6 +4043,7 @@ class BinaerAusdruck extends Ausdruck {
  */
 class KonstantenAusdruck extends Ausdruck {
   declare zahl: number
+
   /**
    * Creates a literal expression with its source position and value.
    *
@@ -4085,6 +4092,7 @@ class KonstantenAusdruck extends Ausdruck {
 class UnaerAusdruck extends Ausdruck {
   declare operator: number
   declare operand: Ausdruck
+
   /**
    * Creates a unary expression from its operator and operand.
    *
@@ -4207,6 +4215,7 @@ class BedingteAnweisung extends Anweisung {
   declare bedingungenSonstFalls: Ausdruck[]
   declare anweisungenSonstFalls: Anweisung[][]
   declare anweisungenSonst: Anweisung[]
+
   /**
    * Stores the condition and statement lists for all conditional branches.
    *
@@ -4317,6 +4326,7 @@ class MehrfachAuswahl extends Anweisung {
   declare label: number[][]
   declare anweisungen: Anweisung[][]
   declare anweisungenSonst: Anweisung[]
+
   /**
    * Stores the selector, case labels, and statement lists for a selection.
    *
@@ -4442,6 +4452,7 @@ class MehrfachAuswahl extends Anweisung {
 class ProzedurAufruf extends Anweisung {
   declare methodenName: string
   declare parameter: Ausdruck[]
+
   /**
    * Creates a procedure-call statement with its argument expressions.
    *
@@ -4597,6 +4608,7 @@ class ProzedurAufruf extends Anweisung {
 
 let RueckkehrAnweisung_aussprungMarke = -1
 let RueckkehrAnweisung_resTyp: TypenBeschreibung | null = null
+
 /**
  * Represents a return statement, optionally carrying a result value.
  *
@@ -4605,6 +4617,7 @@ let RueckkehrAnweisung_resTyp: TypenBeschreibung | null = null
  */
 class RueckkehrAnweisung extends Anweisung {
   declare wert: Ausdruck | null
+
   /**
    * Creates a return statement with an optional result expression.
    *
@@ -4814,6 +4827,7 @@ class WiederholungAlle extends Anweisung {
 class WiederholungEingang extends Anweisung {
   declare bedingung: Ausdruck
   declare anweisungen: Anweisung[]
+
   /**
    * Creates a condition-first loop with its body.
    *
@@ -4878,6 +4892,7 @@ class WiederholungEingang extends Anweisung {
 class WiederholungEnde extends Anweisung {
   declare bedingung: Ausdruck
   declare anweisungen: Anweisung[]
+
   /**
    * Creates a condition-last loop with its body.
    *
@@ -4947,6 +4962,7 @@ class WiederholungZaehler extends Anweisung {
   declare endWert: Ausdruck
   declare schrittweite: number
   declare anweisungen: Anweisung[]
+
   /**
    * Creates a counted loop with bounds, step, and body.
    *
@@ -5055,6 +5071,7 @@ class WiederholungZaehler extends Anweisung {
 class Zuweisung extends Anweisung {
   declare ziel: BezeichnerAusdruck
   declare rechts: Ausdruck
+
   /**
    * Creates an assignment node from its target and value expressions.
    *
@@ -5189,6 +5206,7 @@ export class ParserErweitert extends ParserPseudo {
   declare maxTiefe: number
   declare maxTiefeProgramm: number
   declare anweisungenRumpf: Anweisung[]
+
   /**
    * Creates a parser for the extended language and its compilation passes.
    *
