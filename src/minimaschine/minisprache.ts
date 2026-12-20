@@ -1,8 +1,18 @@
 import type { FehlerVerwaltung } from './fehler-verwaltung.js'
 
+/**
+ * Builds the generated assembler text line by line.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AssemblerText.java#L3|Original Java source code}
+ */
 class AssemblerText {
   private ausgabe = ''
 
+  /**
+   * Adds a label, instruction, and optional address to the assembler output.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AssemblerText.java|Original Java source code}
+   */
   BefehlEintragen(
     marke: string | null,
     befehl: string | null,
@@ -33,16 +43,31 @@ class AssemblerText {
     this.ausgabe += `${text}\n`
   }
 
+  /**
+   * Returns the complete generated assembler text.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AssemblerText.java|Original Java source code}
+   */
   AssemblerGeben(): string {
     return this.ausgabe
   }
 }
 
+/**
+ * Represents an expression attribute that can load or operate on a value.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Attribut.java#L3|Original Java source code}
+ */
 abstract class Attribut {
   abstract Laden(ausgabe: AssemblerText): void
   abstract Operation(ausgabe: AssemblerText, befehl: string): void
 }
 
+/**
+ * Represents a value that is already in the machine accumulator.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AttributGeladen.java#L3|Original Java source code}
+ */
 class AttributGeladen extends Attribut {
   Laden(_ausgabe: AssemblerText): void {}
 
@@ -51,6 +76,11 @@ class AttributGeladen extends Attribut {
   }
 }
 
+/**
+ * Represents an integer constant expression attribute.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AttributKonstant.java#L3|Original Java source code}
+ */
 class AttributKonstant extends Attribut {
   constructor(private wert: number) {
     super()
@@ -65,6 +95,11 @@ class AttributKonstant extends Attribut {
   }
 }
 
+/**
+ * Represents an expression attribute backed by a named variable.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AttributVariable.java#L3|Original Java source code}
+ */
 class AttributVariable extends Attribut {
   constructor(private name: string) {
     super()
@@ -79,6 +114,11 @@ class AttributVariable extends Attribut {
   }
 }
 
+/**
+ * Base representation of a named identifier.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Bezeichner.java#L3|Original Java source code}
+ */
 class Bezeichner {
   constructor(private name: string) {}
 
@@ -87,6 +127,11 @@ class Bezeichner {
   }
 }
 
+/**
+ * Describes a variable, optionally as an array with a fixed length.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Variable.java#L3|Original Java source code}
+ */
 class Variable extends Bezeichner {
   private länge: number
 
@@ -106,6 +151,11 @@ class Variable extends Bezeichner {
   }
 }
 
+/**
+ * Represents a variable with global storage.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/GlobaleVariable.java#L3|Original Java source code}
+ */
 class GlobaleVariable extends Variable {
   constructor(name: string)
   constructor(name: string, länge: number)
@@ -118,6 +168,11 @@ class GlobaleVariable extends Variable {
   }
 }
 
+/**
+ * Represents a variable stored relative to a procedure stack frame.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/LokaleVariable.java#L3|Original Java source code}
+ */
 class LokaleVariable extends Variable {
   protected offset: number
 
@@ -138,6 +193,11 @@ class LokaleVariable extends Variable {
   }
 }
 
+/**
+ * Represents a procedure or function parameter.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Parameter.java#L3|Original Java source code}
+ */
 class Parameter extends LokaleVariable {
   private istVarParamter: boolean
 
@@ -166,6 +226,11 @@ class Parameter extends LokaleVariable {
   }
 }
 
+/**
+ * Represents a procedure or function and its formal parameters.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Prozedur.java#L5|Original Java source code}
+ */
 class Prozedur extends Bezeichner {
   private parameter: Parameter[] = []
   private parameterLänge = 0
@@ -198,6 +263,11 @@ class Prozedur extends Bezeichner {
   }
 }
 
+/**
+ * Tracks the procedure stack offset during assembly.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/StackVerwaltung.java#L3|Original Java source code}
+ */
 class StackVerwaltung {
   private offset = 0
 
@@ -223,6 +293,12 @@ class StackVerwaltung {
   }
 }
 
+/**
+ * Base representation of a value storage location used during expression
+ * parsing.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Ablage.java#L3|Original Java source code}
+ */
 abstract class Ablage {
   protected constructor(
     protected stack: StackVerwaltung | null,
@@ -276,6 +352,11 @@ abstract class Ablage {
   }
 }
 
+/**
+ * Represents a value currently held in the machine accumulator.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageGeladen.java#L3|Original Java source code}
+ */
 class AblageGeladen extends Ablage {
   constructor() {
     super(null, -1)
@@ -292,6 +373,11 @@ class AblageGeladen extends Ablage {
   }
 }
 
+/**
+ * Represents a value stored in global memory.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageGlobal.java#L3|Original Java source code}
+ */
 class AblageGlobal extends Ablage {
   constructor(
     private name: string,
@@ -313,6 +399,11 @@ class AblageGlobal extends Ablage {
   }
 }
 
+/**
+ * Represents an integer constant storage location.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageKonstante.java#L3|Original Java source code}
+ */
 class AblageKonstante extends Ablage {
   constructor(private wert: number) {
     super(null, -1)
@@ -331,6 +422,11 @@ class AblageKonstante extends Ablage {
   }
 }
 
+/**
+ * Represents a value stored relative to the stack pointer.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageStack.java#L3|Original Java source code}
+ */
 class AblageStack extends Ablage {
   constructor(
     stack: StackVerwaltung,
@@ -370,6 +466,11 @@ class AblageStack extends Ablage {
   }
 }
 
+/**
+ * Represents temporary stack storage allocated for expression evaluation.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageStackHilf.java#L3|Original Java source code}
+ */
 class AblageStackHilf extends AblageStack {
   constructor(stack: StackVerwaltung, indirekt: boolean, feldlänge: number) {
     super(stack, stack.OffsetFürNeueVariableGeben(1), indirekt, feldlänge)
@@ -385,6 +486,11 @@ class AblageStackHilf extends AblageStack {
   }
 }
 
+/**
+ * Holds reserved keyword names and their scanner token values.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/TextToken.java#L5|Original Java source code}
+ */
 class TextToken {
   private static dasObjekt = new TextToken()
   private tokentabelle = new Map<string, number>([
@@ -427,6 +533,11 @@ class TextToken {
   }
 }
 
+/**
+ * Lexically scans Minimaschine source text into tokens.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java#L3|Original Java source code}
+ */
 class Scanner {
   static readonly eof = 0
   static readonly illegal = 1
@@ -536,6 +647,11 @@ class Scanner {
     }
   }
 
+  /**
+   * Scans and returns the next source token.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java|Original Java source code}
+   */
   NächstesToken(): number {
     while (
       this.ch === ' ' ||
@@ -648,23 +764,48 @@ class Scanner {
     return Scanner.illegal
   }
 
+  /**
+   * Returns the identifier or keyword text of the current token.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java|Original Java source code}
+   */
   BezeichnerGeben(): string {
     return this.name
   }
 
+  /**
+   * Returns the numeric value of the current number token.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java|Original Java source code}
+   */
   ZahlGeben(): number {
     return this.zahlenwert
   }
 
+  /**
+   * Returns the current source position.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java|Original Java source code}
+   */
   PositionGeben(): number {
     return this.pos
   }
 
+  /**
+   * Returns the current source line number.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java|Original Java source code}
+   */
   ZeileGeben(): number {
     return this.zeile
   }
 }
 
+/**
+ * Common infrastructure for parsing the simple and extended Mini language.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Parser.java#L5|Original Java source code}
+ */
 abstract class Parser {
   protected scanner: Scanner
   protected aktToken: number
@@ -708,6 +849,11 @@ abstract class Parser {
   }
 }
 
+/**
+ * Parses the basic Mini language and generates assembler code.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L6|Original Java source code}
+ */
 export class ParserEinfach extends Parser {
   private variable = new Set<string>()
   private akthilfsplatz = 0
@@ -718,6 +864,11 @@ export class ParserEinfach extends Parser {
     super(quelle, fehler, false)
   }
 
+  /**
+   * Parses the complete source and returns generated assembler text.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java|Original Java source code}
+   */
   Parse(): string {
     this.Program()
     this.VariableAusgeben()
@@ -1191,6 +1342,13 @@ export class ParserEinfach extends Parser {
     }
   }
 }
+
+/**
+ * Parses the extended Mini language, including arrays, procedures, functions,
+ * parameters, and local variables.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L7|Original Java source code}
+ */
 export class ParserErweitert extends Parser {
   private globaleBezeichner = new Map<string, Bezeichner>()
   private lokaleBezeichner = new Map<string, Bezeichner>()
@@ -1203,6 +1361,11 @@ export class ParserErweitert extends Parser {
     super(quelle, fehler, true)
   }
 
+  /**
+   * Parses the complete source and returns generated assembler text.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java|Original Java source code}
+   */
   Parse(): string {
     this.Program()
     this.VariableAusgeben()
