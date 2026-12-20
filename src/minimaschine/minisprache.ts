@@ -1881,30 +1881,35 @@ export class ParserErweitert extends Parser {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L8|Original Java source code}
    */
   private globaleBezeichner = new Map<string, Bezeichner>()
+
   /**
    * Identifiers declared in the current procedure scope.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L9|Original Java source code}
    */
   private lokaleBezeichner = new Map<string, Bezeichner>()
+
   /**
    * Stack manager for the current procedure scope.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L10|Original Java source code}
    */
   private stack = new StackVerwaltung()
+
   /**
    * Counter used to generate unique assembly labels.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L11|Original Java source code}
    */
   private markenNummer = 0
+
   /**
    * Name of the procedure currently being parsed.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L12|Original Java source code}
    */
   private prozedurname: string | null = null
+
   /**
    * Whether the current procedure declaration is a function.
    *

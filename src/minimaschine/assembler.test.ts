@@ -4,7 +4,10 @@ import { Parser, Scanner } from './assembler.js'
 import { FehlerVerwaltung } from './fehler-verwaltung.js'
 import { Memory } from './memory.js'
 
-function parse(source: string, erweitert = false) {
+function parse(
+  source: string,
+  erweitert = false
+): { speicher: Memory; fehler: FehlerVerwaltung } {
   const speicher = new Memory()
   const fehler = new FehlerVerwaltung()
   new Parser(new Scanner(source), speicher, fehler, erweitert).Parse()

@@ -17,6 +17,7 @@ class Codeablage {
   declare befehle: string[]
   declare adressteile: (string | null)[]
   declare markennummer: number
+
   /**
    * Initializes empty instruction, operand, and label lists.
    *
@@ -596,7 +597,7 @@ class AttributGeladen extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributGeladen.java#L18|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L256|Original Javascript source code}
    */
-  AdresseLaden(addieren: boolean): void {
+  AdresseLaden(_addieren: boolean): void {
     //geht nicht
     this.t.BefehlEintragen('ill', null)
   }
@@ -652,7 +653,7 @@ class AttributKonstante extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributKonstante.java#L22|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L276|Original Javascript source code}
    */
-  AdresseLaden(addieren: boolean): void {
+  AdresseLaden(_addieren: boolean): void {
     //geht nicht
     this.t.BefehlEintragen('ill', null)
   }
@@ -869,7 +870,7 @@ class AttributBedingung extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributBedingung.java#L36|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L370|Original Javascript source code}
    */
-  AdresseLaden(addieren: boolean): void {
+  AdresseLaden(_addieren: boolean): void {
     //geht nicht
     this.t.BefehlEintragen('ill', null)
   }
@@ -3395,7 +3396,7 @@ abstract class Ausdruck {
     lokal: Map<string, Bezeichner>,
     hilfsStack: Bezeichner[],
     f: FehlerVerwaltung,
-    ergebnisfeld: Attribut | null
+    _ergebnisfeld: Attribut | null
   ): Attribut {
     return this.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
   }
@@ -4065,11 +4066,11 @@ class KonstantenAusdruck extends Ausdruck {
    */
   Abarbeiten(
     ausgabe: Codeablage,
-    stack: StackVerwaltung,
-    global: Map<string, Bezeichner>,
-    lokal: Map<string, Bezeichner>,
-    hilfsStack: Bezeichner[],
-    f: FehlerVerwaltung
+    _stack: StackVerwaltung,
+    _global: Map<string, Bezeichner>,
+    _lokal: Map<string, Bezeichner>,
+    _hilfsStack: Bezeichner[],
+    _f: FehlerVerwaltung
   ): AttributKonstante {
     return new AttributKonstante(ausgabe, new TypGanzzahl(), this.zahl)
   }
@@ -4184,11 +4185,11 @@ class Anweisung {
    */
   Abarbeiten(
     ausgabe: Codeablage,
-    stack: StackVerwaltung,
-    global: Map<string, Bezeichner>,
-    lokal: Map<string, Bezeichner>,
-    hilfsStack: Bezeichner[],
-    f: FehlerVerwaltung
+    _stack: StackVerwaltung,
+    _global: Map<string, Bezeichner>,
+    _lokal: Map<string, Bezeichner>,
+    _hilfsStack: Bezeichner[],
+    _f: FehlerVerwaltung
   ): void {
     ausgabe.MarkeEintragen('#Zeile ' + this.zeilenNummer)
   }
@@ -5325,7 +5326,7 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3779|Original Javascript source code}
    */
   NamenslisteAuswerten(
-    lokaleBezeichner: ReadonlyMap<string, Bezeichner>
+    _lokaleBezeichner: ReadonlyMap<string, Bezeichner>
   ): string[] {
     let name
     let namen = []

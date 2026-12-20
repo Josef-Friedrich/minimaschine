@@ -36,6 +36,7 @@ abstract class CpuBild {
   declare stackmem: string[]
   declare myCanvas: HTMLCanvasElement
   declare ctx: CanvasRenderingContext2D
+
   /**
    * Initializes the canvas and its drawing context.
    *
@@ -824,9 +825,9 @@ export class CpuBildEinfach extends CpuBild {
     stackadr: string[],
     stackmem: string[],
     erweitert: boolean,
-    mikro: string,
-    steuerbusanzeige: string,
-    aluOp: string
+    _mikro: string,
+    _steuerbusanzeige: string,
+    _aluOp: string
   ): void {
     this.ac = ac
     this.srz = eqflag ? '*' : ' '

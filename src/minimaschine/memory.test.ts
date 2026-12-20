@@ -59,10 +59,10 @@ describe('Memory', (): void => {
   it('reports the last changed address to all observers', (): void => {
     const memory = new Memory()
     const first: MemoryObserver = {
-      onMemoryChanged: vi.fn()
+      onMemoryChanged: vi.fn<(address: number) => void>()
     }
     const second: MemoryObserver = {
-      onMemoryChanged: vi.fn()
+      onMemoryChanged: vi.fn<(address: number) => void>()
     }
 
     memory.registerObserver(first)
@@ -82,7 +82,7 @@ describe('Memory', (): void => {
   it('clears all words and restores the reserved words', (): void => {
     const memory = new Memory()
     const observer: MemoryObserver = {
-      onMemoryChanged: vi.fn()
+      onMemoryChanged: vi.fn<(address: number) => void>()
     }
     memory.setWord(100, 123)
     memory.registerObserver(observer)
