@@ -1,3 +1,10 @@
+/**
+ * @module
+ *
+ * Provides the VS Code extension host for Minimaschine, registering editor
+ * commands, coordinating machine workers, and managing CPU and memory webviews.
+ */
+
 import { randomBytes } from 'node:crypto'
 import * as path from 'node:path'
 import { Worker } from 'node:worker_threads'

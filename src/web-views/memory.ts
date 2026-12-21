@@ -1,10 +1,18 @@
+/**
+ * @module
+ *
+ * Renders a virtualized view of machine memory and sends display-format changes
+ * to the extension host.
+ */
+
 export {}
 
-const vscodeMemory = acquireVsCodeApi()
 /**
  * Declares the VS Code webview API exposed by the extension host.
  */
 declare function acquireVsCodeApi(): { postMessage(message: unknown): void }
+
+const vscodeMemory = acquireVsCodeApi()
 /**
  * Memory contents and formatting data received from the extension host.
  */

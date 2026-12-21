@@ -1,3 +1,10 @@
+/**
+ * @module
+ *
+ * Handles CPU webview controls and state updates, rendering machine state with
+ * the detailed or simplified CPU visualization.
+ */
+
 import { CpuBildDetail, CpuBildEinfach } from '../minimaschine/cpu-bilder.js'
 
 /**

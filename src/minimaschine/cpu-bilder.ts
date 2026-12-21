@@ -1,6 +1,8 @@
 /**
  * @module
  *
+ * Renders detailed and simplified Minimaschine CPU visualizations on canvas.
+ *
  * @see https://schule.awiedemann.de/Minimaschine/inc/CpuBilder.js
  */
 

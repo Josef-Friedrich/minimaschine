@@ -1,6 +1,9 @@
 /**
  * @module
  *
+ * Scans and parses Minimaschine assembly source into machine instructions,
+ * reporting errors with their source locations.
+ *
  * @see https://schule.awiedemann.de/Minimaschine/inc/Assembler.js
  */
 

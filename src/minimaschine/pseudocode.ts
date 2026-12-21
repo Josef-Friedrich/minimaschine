@@ -1,6 +1,9 @@
 /**
  * @module
  *
+ * Parses simple and extended Minimaschine pseudocode and generates assembler
+ * output.
+ *
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js|Original Javascript source code}
  */
 

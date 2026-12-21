@@ -1,3 +1,10 @@
+/**
+ * @module
+ *
+ * Runs machine operations in a worker thread, including assembly, pseudocode
+ * translation, CPU execution, and machine-state reporting.
+ */
+
 import { parentPort } from 'node:worker_threads'
 
 import { Parser, Scanner } from './minimaschine/assembler.js'

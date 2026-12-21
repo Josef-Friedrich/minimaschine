@@ -1,6 +1,9 @@
 /**
  * @module
  *
+ * Implements the Minimaschine CPU execution engines and reports machine and
+ * display state through observers.
+ *
  * @see https://schule.awiedemann.de/Minimaschine/inc/CPUs.js
  */
 

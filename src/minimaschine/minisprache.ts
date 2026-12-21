@@ -1,3 +1,10 @@
+/**
+ * @module
+ *
+ * Parses the high-level Minimaschine language, including variables and
+ * procedures, and generates assembler output.
+ */
+
 import type { FehlerVerwaltung } from './fehler-verwaltung.js'
 
 /**

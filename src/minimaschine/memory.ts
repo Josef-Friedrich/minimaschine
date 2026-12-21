@@ -1,6 +1,8 @@
 /**
  * @module
  *
+ * Implements machine memory and notifies observers when stored words change.
+ *
  * @see https://schule.awiedemann.de/Minimaschine/inc/Speicher.js
  */
 

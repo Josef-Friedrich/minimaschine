@@ -1,6 +1,9 @@
 /**
  * @module
  *
+ * Defines Minimaschine instruction opcodes, addressing modes, and assembler
+ * instruction metadata.
+ *
  * @see https://schule.awiedemann.de/Minimaschine/inc/CpuKonstanten.js
  */
 

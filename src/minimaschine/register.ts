@@ -1,4 +1,10 @@
 /**
+ * @module
+ *
+ * Implements a signed 16-bit CPU register with wraparound arithmetic.
+ */
+
+/**
  * Stores a signed 16-bit CPU register value.
  *
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Register.java#L3|Original Java source code}

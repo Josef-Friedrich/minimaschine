@@ -1,6 +1,9 @@
 /**
  * @module
  *
+ * Collects machine error messages together with their source lines and
+ * positions.
+ *
  * @see https://schule.awiedemann.de/Minimaschine/inc/FehlerVerwaltung.js
  */
 
