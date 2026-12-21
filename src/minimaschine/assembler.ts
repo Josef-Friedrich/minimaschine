@@ -41,6 +41,7 @@ export class Scanner {
   /**
    * Initializes a scanner for the provided source text.
    *
+   * @param quelle - Assembly source text to scan.
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Scanner.java#L22|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L6|Original Javascript source code}
    */
@@ -125,6 +126,7 @@ export class Scanner {
   /**
    * Reads a hexadecimal integer and reports whether a digit was present.
    *
+   * @returns `true` if at least one hexadecimal digit was read; otherwise `false`.
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Scanner.java#L67|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L66|Original Javascript source code}
    */
@@ -152,6 +154,7 @@ export class Scanner {
   /**
    * Skips whitespace and returns the next assembly token.
    *
+   * @returns The numeric token code recognized at the current source position.
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Scanner.java#L81|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L87|Original Javascript source code}
    */
@@ -240,6 +243,7 @@ export class Scanner {
   /**
    * Returns the most recently scanned identifier.
    *
+   * @returns The identifier text from the most recent identifier token.
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Scanner.java#L181|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L165|Original Javascript source code}
    */
@@ -250,6 +254,7 @@ export class Scanner {
   /**
    * Returns the numeric value of the most recently scanned number.
    *
+   * @returns The numeric value of the most recent decimal or hexadecimal number.
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Scanner.java#L185|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L169|Original Javascript source code}
    */
@@ -260,6 +265,7 @@ export class Scanner {
   /**
    * Returns the current absolute source position.
    *
+   * @returns The zero-based position of the next character in the source text.
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Scanner.java#L189|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L173|Original Javascript source code}
    */
@@ -270,6 +276,7 @@ export class Scanner {
   /**
    * Returns the current one-based source line.
    *
+   * @returns The one-based line number of the scanner's current source position.
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L177|Original Javascript source code}
    */
   ZeileGeben(): number {
@@ -279,6 +286,7 @@ export class Scanner {
   /**
    * Returns the current source position relative to the current line.
    *
+   * @returns The scanner position relative to the start of the current line.
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L181|Original Javascript source code}
    */
   PositionInZeileGeben(): number {
@@ -306,6 +314,10 @@ export class Parser {
   /**
    * Creates an assembler parser with its scanner, memory, and error sink.
    *
+   * @param sc - Scanner that provides assembly tokens and source positions.
+   * @param sp - Memory to which the assembled machine code is written.
+   * @param f - Error manager used to record parsing errors.
+   * @param erweitert - Whether extended instruction and addressing modes are enabled.
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Parser.java#L17|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L187|Original Javascript source code}
    */
