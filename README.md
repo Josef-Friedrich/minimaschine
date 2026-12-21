@@ -125,7 +125,7 @@ befassen.
     [Originalseite](https://schule.awiedemann.de/manualmini/bedienung.html) als
     Markdown übernommen.
 
-### 2.1 Ausführbare Dateien
+<!-- ### 2.1 Ausführbare Dateien
 
 Von der Minimaschine existieren drei ausführbare Varianten:
 
@@ -141,9 +141,9 @@ Zusätzlich zu den Desktopversionen ist eine
 verfügbar;\
 die Unterschiede in der Bedienung im Vergleich zu den Desktopversionen sind in
 Kapitel [2.9](https://schule.awiedemann.de/manualmini/bedienung.html#lab9))
-beschrieben.
+beschrieben. -->
 
-### 2.2 Start
+<!-- ### 2.2 Start
 
 Gestartet wird die Maschine durch Doppelklick auf das entsprechende
 Programmsymbol. Unter macOS und Windows lässt sich die Maschine auch durch
@@ -153,24 +153,27 @@ die die CPU in der detaillierten Ansicht (siehe
 [2.4](https://schule.awiedemann.de/manualmini/bedienung.html#lab4)) und den
 Speicher (siehe
 [2.6](https://schule.awiedemann.de/manualmini/bedienung.html#lab6))
-repräsentieren. Gegebenenfalls wird auch bereits ein Dateifenster geöffnet.
+repräsentieren. Gegebenenfalls wird auch bereits ein Dateifenster geöffnet. -->
 
 ### 2.3 Die Menüzeile
 
-Die Menüs variieren je nach ausgewähltem Fenster. Fester Bestandteil aller Menüzeilen sind:
+Die Menüs variieren je nach ausgewähltem Fenster. Fester Bestandteil aller
+Menüzeilen sind:
 
 - Die ersten Einträge des Menüs Ablage
   - Neu: öffnen eines neuen, leeren Editorfensters zur Programmeingabe
   - öffnen: öffnen einer bestehenden Datei in einem neuen Editorfenster
 - Das Bearbeiten-Menü mit seinen typischen Einträgen
-- Das Werkzeuge-Menü stellt abhängig vom aktiven Fenster spezifische Aktionen bereit, erster Eintrag
+- Das Werkzeuge-Menü stellt abhängig vom aktiven Fenster spezifische Aktionen
+  bereit, erster Eintrag
 
 - Große Darstellung: Stellt den Fensterinhalt für die Projektion mit dem Beamer groß dar
 
 - Das Fenster-Menü bringt die offenen Fenster in den Vordergrund; als erster
   Menüpunkt kann dieses Manual im Browser geöffent werden
 
-Der Menüpunkt Beenden ist abhängig vom Betriebssystem im Menü Minimaschine (macOS) oder im Menü Ablage (andere Betriebssysteme).
+Der Menüpunkt Beenden ist abhängig vom Betriebssystem im Menü Minimaschine
+(macOS) oder im Menü Ablage (andere Betriebssysteme).
 
 Die fensterspezifischen Menüeinträge werden dort besprochen.
 
@@ -180,7 +183,9 @@ Die fensterspezifischen Menüeinträge werden dort besprochen.
 | :---------------------------------------------------------: | :-------------------------------------------------------------: |
 |                       Voreingestellt                        |                            Erweitert                            |
 
-Dieses Fenster stellt die Grundbestandteile der CPU sowie einen relevanten Ausschnitt aus dem Speicher dar. Weiter enthält es die Bedienelemente zum Ausführen eines im Speicher befindlichen Programms.
+Dieses Fenster stellt die Grundbestandteile der CPU sowie einen relevanten
+Ausschnitt aus dem Speicher dar. Weiter enthält es die Bedienelemente zum
+Ausführen eines im Speicher befindlichen Programms.
 
 Die Teile im Einzelnen von links nach rechts:
 
