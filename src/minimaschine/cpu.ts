@@ -2525,7 +2525,6 @@ export class SimpleCpu extends Cpu {
    */
   step(): void {
     let operand1, operand2, res
-    let finished = false
     this.opcode = this.memory.getUnsignedWord(this.progamCounter.value)
     this.progamCounter.increment(1)
     this.addressingMode = Math.trunc(this.opcode / 256)
