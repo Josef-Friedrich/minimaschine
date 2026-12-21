@@ -350,6 +350,7 @@ class Prozedur extends Bezeichner {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Prozedur.java#L7|Original Java source code}
    */
   private parameter: Parameter[] = []
+
   /**
    * Combined storage length of the formal parameters.
    *
@@ -474,6 +475,7 @@ abstract class Ablage {
      * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Ablage.java#L4|Original Java source code}
      */
     protected stack: StackVerwaltung | null,
+
     /**
      * Array length, or `-1` for a scalar value.
      *
@@ -506,12 +508,14 @@ abstract class Ablage {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Ablage.java#L20|Original Java source code}
    */
   abstract Laden(ausgabe: AssemblerText): void
+
   /**
    * Applies an operation using this storage location.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Ablage.java#L22|Original Java source code}
    */
   abstract Operation(ausgabe: AssemblerText, befehl: string): void
+
   /**
    * Loads or adds this storage location's address.
    *
@@ -815,6 +819,7 @@ class TextToken {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/TextToken.java#L7|Original Java source code}
    */
   private static dasObjekt = new TextToken()
+
   /**
    * Maps reserved words to their numeric token values.
    *
@@ -933,24 +938,28 @@ class Scanner {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java#L45|Original Java source code}
    */
   private pos = 0
+
   /**
    * Current source line number.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java#L46|Original Java source code}
    */
   private zeile = 1
+
   /**
    * Character currently being examined.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java#L47|Original Java source code}
    */
   private ch = '\0'
+
   /**
    * Numeric value of the most recently scanned integer.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java#L48|Original Java source code}
    */
   private zahlenwert = 0
+
   /**
    * Text of the most recently scanned identifier or keyword.
    *
@@ -1303,18 +1312,21 @@ export class ParserEinfach extends Parser {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L7|Original Java source code}
    */
   private variable = new Set<string>()
+
   /**
    * Number of temporary variables currently in use.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L8|Original Java source code}
    */
   private akthilfsplatz = 0
+
   /**
    * Maximum number of temporary variables required.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L9|Original Java source code}
    */
   private maxhilfsplatz = 0
+
   /**
    * Counter used to generate unique assembly labels.
    *
