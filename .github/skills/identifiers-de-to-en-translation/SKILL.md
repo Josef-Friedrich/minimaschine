@@ -1,5 +1,5 @@
 ---
-name: translate-typescript-identifiers
+name: identifiers-de-to-en-translation
 description: Safely translate or standardize identifiers across TypeScript source and related tests while preserving behavior and updating call sites.
 ---
 
@@ -24,6 +24,7 @@ Use this skill when renaming identifiers in one or more TypeScript files, especi
    - Avoid blind global text replacement. It can change diagnostics, source examples, serialized data, or template-literal text, and can miss references inside template interpolations.
    - Update relevant documentation tags such as `@param` when parameter names change.
    - Preserve user-facing wording, language-specific syntax, serialized keys, and test fixture contents unless the request explicitly includes them. For example, renaming a property `quelle` to `source` does not mean changing an error string such as `'Zahl erwartet'`.
+   - Avoid modifying links (`{@link ...}`) within `@see` tags.
 
 4. **Update dependents**
    - Update direct call sites, tests, and tightly coupled documentation in the same change.
