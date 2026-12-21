@@ -29,19 +29,19 @@ export class Scanner {
   /**
    * Numeric code for an identifier token.
    */
-  declare bezeichner: number
+  declare identifier: number
   /**
    * Numeric code for a number token.
    */
-  declare zahl: number
+  declare number: number
   /**
    * Numeric code for a colon token.
    */
-  declare doppelpunkt: number
+  declare colon: number
   /**
-   * Numeric code for a line-separation token.
+   * Numeric code for a line-break token.
    */
-  declare trennung: number
+  declare lineBreak: number
   /**
    * Numeric code for a plus token.
    */
@@ -51,17 +51,17 @@ export class Scanner {
    */
   declare minus: number
   /**
-   * Numeric code for a hash token.
+   * Numeric code for a dollar-sign token.
    */
-  declare raute: number
+  declare dollarSign: number
   /**
    * Numeric code for an opening-parenthesis token.
    */
-  declare klammerauf: number
+  declare openParen: number
   /**
    * Numeric code for a closing-parenthesis token.
    */
-  declare klammerzu: number
+  declare closeParen: number
   /**
    * Numeric code for an at-sign token.
    */
@@ -69,27 +69,27 @@ export class Scanner {
   /**
    * Assembly source text being scanned.
    */
-  declare quelle: string
+  declare source: string
   /**
    * Absolute zero-based position of the next character.
    */
-  declare pos: number
+  declare position: number
   /**
    * Absolute source position at the start of the current line.
    */
-  declare posStart: number
+  declare lineStart: number
   /**
    * One-based line number of the current source position.
    */
-  declare zeile: number
+  declare line: number
   /**
    * Character at the scanner's current source position.
    */
-  declare ch: string
+  declare currentCharacter: string
   /**
    * Numeric value of the most recently scanned number.
    */
-  declare zahlenwert: number
+  declare numberValue: number
   /**
    * Text of the most recently scanned identifier.
    */
@@ -98,32 +98,32 @@ export class Scanner {
   /**
    * Initializes a scanner for the provided source text.
    *
-   * @param quelle - Assembly source text to scan.
+   * @param source - Assembly source text to scan.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Scanner.java#L22|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L6|Original Javascript source code}
    */
-  constructor(quelle: string) {
+  constructor(source: string) {
     this.eof = 0
     this.illegal = 1
-    this.bezeichner = 2
-    this.zahl = 3
-    this.doppelpunkt = 4
-    this.trennung = 5
+    this.identifier = 2
+    this.number = 3
+    this.colon = 4
+    this.lineBreak = 5
     this.plus = 6
     this.minus = 7
-    this.raute = 8
-    this.klammerauf = 9
-    this.klammerzu = 10
+    this.dollarSign = 8
+    this.openParen = 9
+    this.closeParen = 10
     this.at = 11
-    this.quelle = quelle
-    this.pos = 0
-    this.posStart = 0
-    this.zeile = 1
-    this.ch = '\u0000'
-    this.zahlenwert = 0
+    this.source = source
+    this.position = 0
+    this.lineStart = 0
+    this.line = 1
+    this.currentCharacter = '\u0000'
+    this.numberValue = 0
     this.name = ''
-    this.NächstesZeichen()
+    this.advanceCharacter()
   }
 
   /**
@@ -132,11 +132,11 @@ export class Scanner {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Scanner.java#L28|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L29|Original Javascript source code}
    */
-  NächstesZeichen(): void {
-    if (this.pos < this.quelle.length) {
-      this.ch = this.quelle.charAt(this.pos++)
+  advanceCharacter(): void {
+    if (this.position < this.source.length) {
+      this.currentCharacter = this.source.charAt(this.position++)
     } else {
-      this.ch = ''
+      this.currentCharacter = ''
     }
   }
 
@@ -146,25 +146,25 @@ export class Scanner {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Scanner.java#L36|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L37|Original Javascript source code}
    */
-  Bezeichner(): void {
-    let start = this.pos - 1
-    let länge = 0
-    let chUp = this.ch.toUpperCase()
+  readIdentifier(): void {
+    let start = this.position - 1
+    let length = 0
+    let chUp = this.currentCharacter.toUpperCase()
     while (
       ('A' <= chUp && chUp <= 'Z') ||
-      ('0' <= this.ch && this.ch <= '9') ||
+      ('0' <= this.currentCharacter && this.currentCharacter <= '9') ||
       chUp == 'Ä' ||
       chUp == 'Ö' ||
       chUp == 'Ü' ||
-      this.ch == 'ß' ||
-      this.ch == '_' ||
-      this.ch == '$'
+      this.currentCharacter == 'ß' ||
+      this.currentCharacter == '_' ||
+      this.currentCharacter == '$'
     ) {
-      this.NächstesZeichen()
-      chUp = this.ch.toUpperCase()
-      länge += 1
+      this.advanceCharacter()
+      chUp = this.currentCharacter.toUpperCase()
+      length += 1
     }
-    this.name = this.quelle.substring(start, start + länge)
+    this.name = this.source.substring(start, start + length)
   }
 
   /**
@@ -173,11 +173,12 @@ export class Scanner {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Scanner.java#L58|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L58|Original Javascript source code}
    */
-  Zahl(): void {
-    this.zahlenwert = 0
-    while ('0' <= this.ch && this.ch <= '9') {
-      this.zahlenwert = this.zahlenwert * 10 + Number.parseInt(this.ch)
-      this.NächstesZeichen()
+  readNumber(): void {
+    this.numberValue = 0
+    while ('0' <= this.currentCharacter && this.currentCharacter <= '9') {
+      this.numberValue =
+        this.numberValue * 10 + Number.parseInt(this.currentCharacter)
+      this.advanceCharacter()
     }
   }
 
@@ -190,20 +191,21 @@ export class Scanner {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Scanner.java#L67|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L66|Original Javascript source code}
    */
-  HexZahl(): boolean {
-    this.zahlenwert = 0
+  readHexNumber(): boolean {
+    this.numberValue = 0
     if (
-      ('0' <= this.ch && this.ch <= '9') ||
-      ('A' <= this.ch && this.ch <= 'F') ||
-      ('a' <= this.ch && this.ch <= 'f')
+      ('0' <= this.currentCharacter && this.currentCharacter <= '9') ||
+      ('A' <= this.currentCharacter && this.currentCharacter <= 'F') ||
+      ('a' <= this.currentCharacter && this.currentCharacter <= 'f')
     ) {
       while (
-        ('0' <= this.ch && this.ch <= '9') ||
-        ('A' <= this.ch && this.ch <= 'F') ||
-        ('a' <= this.ch && this.ch <= 'f')
+        ('0' <= this.currentCharacter && this.currentCharacter <= '9') ||
+        ('A' <= this.currentCharacter && this.currentCharacter <= 'F') ||
+        ('a' <= this.currentCharacter && this.currentCharacter <= 'f')
       ) {
-        this.zahlenwert = this.zahlenwert * 16 + Number.parseInt(this.ch, 16) //V4.0.1
-        this.NächstesZeichen()
+        this.numberValue =
+          this.numberValue * 16 + Number.parseInt(this.currentCharacter, 16) //V4.0.1
+        this.advanceCharacter()
       }
       return true
     } else {
@@ -219,85 +221,85 @@ export class Scanner {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Scanner.java#L81|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L87|Original Javascript source code}
    */
-  NächstesToken(): number {
-    while (this.ch == ' ' || this.ch == '\t') {
-      this.NächstesZeichen()
+  nextToken(): number {
+    while (this.currentCharacter == ' ' || this.currentCharacter == '\t') {
+      this.advanceCharacter()
     }
-    if (this.ch == '#') {
-      this.NächstesZeichen()
+    if (this.currentCharacter == '#') {
+      this.advanceCharacter()
       while (
-        (this.ch as string) != '\r' &&
-        (this.ch as string) != '\n' &&
-        (this.ch as string) != ''
+        (this.currentCharacter as string) != '\r' &&
+        (this.currentCharacter as string) != '\n' &&
+        (this.currentCharacter as string) != ''
       ) {
-        this.NächstesZeichen()
+        this.advanceCharacter()
       }
     }
-    if (this.ch == '') {
-      this.NächstesZeichen()
+    if (this.currentCharacter == '') {
+      this.advanceCharacter()
       return this.eof
-    } else if (this.ch == ':') {
-      this.NächstesZeichen()
-      return this.doppelpunkt
-    } else if (this.ch == '(') {
-      this.NächstesZeichen()
-      return this.klammerauf
-    } else if (this.ch == ')') {
-      this.NächstesZeichen()
-      return this.klammerzu
-    } else if (this.ch == '@') {
-      this.NächstesZeichen()
+    } else if (this.currentCharacter == ':') {
+      this.advanceCharacter()
+      return this.colon
+    } else if (this.currentCharacter == '(') {
+      this.advanceCharacter()
+      return this.openParen
+    } else if (this.currentCharacter == ')') {
+      this.advanceCharacter()
+      return this.closeParen
+    } else if (this.currentCharacter == '@') {
+      this.advanceCharacter()
       return this.at
-    } else if (this.ch == '\r') {
-      this.NächstesZeichen()
-      if ((this.ch as string) == '\n') {
-        this.NächstesZeichen()
+    } else if (this.currentCharacter == '\r') {
+      this.advanceCharacter()
+      if ((this.currentCharacter as string) == '\n') {
+        this.advanceCharacter()
       }
-      this.posStart = this.pos
-      this.zeile = this.zeile + 1
-      return this.trennung
-    } else if (this.ch == '\n') {
-      this.NächstesZeichen()
-      this.posStart = this.pos
-      this.zeile = this.zeile + 1
-      return this.trennung
-    } else if (this.ch == '+') {
-      this.NächstesZeichen()
+      this.lineStart = this.position
+      this.line = this.line + 1
+      return this.lineBreak
+    } else if (this.currentCharacter == '\n') {
+      this.advanceCharacter()
+      this.lineStart = this.position
+      this.line = this.line + 1
+      return this.lineBreak
+    } else if (this.currentCharacter == '+') {
+      this.advanceCharacter()
       return this.plus
-    } else if (this.ch == '-') {
-      this.NächstesZeichen()
+    } else if (this.currentCharacter == '-') {
+      this.advanceCharacter()
       return this.minus
-    } else if (this.ch == '$') {
-      this.NächstesZeichen()
-      return this.raute
-    } else if ('1' <= this.ch && this.ch <= '9') {
-      this.Zahl()
-      return this.zahl
-    } else if ('0' == this.ch) {
-      this.NächstesZeichen()
-      if (this.ch.toLowerCase() == 'x') {
-        this.NächstesZeichen()
-        if (!this.HexZahl()) {
+    } else if (this.currentCharacter == '$') {
+      this.advanceCharacter()
+      return this.dollarSign
+    } else if ('1' <= this.currentCharacter && this.currentCharacter <= '9') {
+      this.readNumber()
+      return this.number
+    } else if ('0' == this.currentCharacter) {
+      this.advanceCharacter()
+      if (this.currentCharacter.toLowerCase() == 'x') {
+        this.advanceCharacter()
+        if (!this.readHexNumber()) {
           return this.illegal
         }
       } else {
-        this.Zahl()
+        this.readNumber()
       }
-      return this.zahl
+      return this.number
     } else if (
-      ('a' <= this.ch && this.ch <= 'z') ||
-      ('A' <= this.ch && this.ch <= 'Z') ||
-      this.ch == '_' ||
-      this.ch == '$' ||
-      this.ch.toUpperCase() == 'Ä' ||
-      this.ch.toUpperCase() == 'Ö' ||
-      this.ch.toUpperCase() == 'Ü' ||
-      this.ch == 'ß'
+      ('a' <= this.currentCharacter && this.currentCharacter <= 'z') ||
+      ('A' <= this.currentCharacter && this.currentCharacter <= 'Z') ||
+      this.currentCharacter == '_' ||
+      this.currentCharacter == '$' ||
+      this.currentCharacter.toUpperCase() == 'Ä' ||
+      this.currentCharacter.toUpperCase() == 'Ö' ||
+      this.currentCharacter.toUpperCase() == 'Ü' ||
+      this.currentCharacter == 'ß'
     ) {
-      this.Bezeichner()
-      return this.bezeichner
+      this.readIdentifier()
+      return this.identifier
     }
-    this.NächstesZeichen()
+    this.advanceCharacter()
     return this.illegal
   }
 
@@ -309,7 +311,7 @@ export class Scanner {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Scanner.java#L181|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L165|Original Javascript source code}
    */
-  BezeichnerGeben(): string {
+  getIdentifier(): string {
     return this.name
   }
 
@@ -322,8 +324,8 @@ export class Scanner {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Scanner.java#L185|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L169|Original Javascript source code}
    */
-  ZahlGeben(): number {
-    return this.zahlenwert
+  getNumber(): number {
+    return this.numberValue
   }
 
   /**
@@ -334,8 +336,8 @@ export class Scanner {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Scanner.java#L189|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L173|Original Javascript source code}
    */
-  PositionGeben(): number {
-    return this.pos
+  getPosition(): number {
+    return this.position
   }
 
   /**
@@ -346,8 +348,8 @@ export class Scanner {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L177|Original Javascript source code}
    */
-  ZeileGeben(): number {
-    return this.zeile
+  getLine(): number {
+    return this.line
   }
 
   /**
@@ -357,8 +359,8 @@ export class Scanner {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L181|Original Javascript source code}
    */
-  PositionInZeileGeben(): number {
-    return this.pos - this.posStart
+  getPositionInLine(): number {
+    return this.position - this.lineStart
   }
 }
 
@@ -376,73 +378,74 @@ export class Parser {
   /**
    * Memory that receives assembled machine code.
    */
-  declare speicher: Memory
+  declare memory: Memory
   /**
    * Error manager that records parser diagnostics.
    */
-  declare fehler: FehlerVerwaltung
+  declare errors: FehlerVerwaltung
   /**
    * Whether extended instructions and addressing modes are enabled.
    */
-  declare erweitert: boolean
+  declare extended: boolean
   /**
    * Program counter for the next memory word to assemble.
    */
-  declare pc: number
+  declare programCounter: number
   /**
    * Mapping from label names to their memory addresses.
    */
-  declare marken: Map<string, number>
+  declare labels: Map<string, number>
   /**
    * Pending label references keyed by the address to patch.
    */
-  declare fixierungen: Map<number, string>
+  declare fixups: Map<number, string>
   /**
    * Token currently being parsed.
    */
-  declare aktToken: number
+  declare currentToken: number
   /**
    * Address operand for the instruction currently being assembled.
    */
-  declare adresse: number
+  declare address: number
 
   /**
    * Creates an assembler parser with its scanner, memory, and error sink.
    *
-   * @param sc - Scanner that provides assembly tokens and source positions.
-   * @param sp - Memory to which the assembled machine code is written.
-   * @param f - Error manager used to record parsing errors.
-   * @param erweitert - Whether extended instruction and addressing modes are
+   * @param scanner - Scanner that provides assembly tokens and source
+   *   positions.
+   * @param memory - Memory to which the assembled machine code is written.
+   * @param errors - Error manager used to record parsing errors.
+   * @param extended - Whether extended instruction and addressing modes are
    *   enabled.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Parser.java#L17|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L187|Original Javascript source code}
    */
   constructor(
-    sc: Scanner,
-    sp: Memory,
-    f: FehlerVerwaltung,
-    erweitert: boolean
+    scanner: Scanner,
+    memory: Memory,
+    errors: FehlerVerwaltung,
+    extended: boolean
   ) {
-    this.scanner = sc
-    this.speicher = sp
-    this.fehler = f
-    this.erweitert = erweitert
-    this.pc = 0
-    this.marken = new Map()
-    this.fixierungen = new Map()
-    this.aktToken = this.scanner.NächstesToken()
+    this.scanner = scanner
+    this.memory = memory
+    this.errors = errors
+    this.extended = extended
+    this.programCounter = 0
+    this.labels = new Map()
+    this.fixups = new Map()
+    this.currentToken = this.scanner.nextToken()
   }
 
   /**
    * Skips tokens through the end of the current source line.
    */
-  Überspringen(): void {
+  skipLine(): void {
     while (
-      this.aktToken != this.scanner.eof &&
-      this.aktToken != this.scanner.trennung
+      this.currentToken != this.scanner.eof &&
+      this.currentToken != this.scanner.lineBreak
     ) {
-      this.aktToken = this.scanner.NächstesToken()
+      this.currentToken = this.scanner.nextToken()
     }
   }
 
@@ -452,363 +455,378 @@ export class Parser {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Parser.java#L29|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L207|Original Javascript source code}
    */
-  Parse(): void {
+  parse(): void {
     let name = ''
     let opcode = 0
-    let adrmodus = 0
-    let adresse = 0
-    let vz = 0
-    let zeileBefehl = 0
-    let posBefehl = 0
-    while (this.aktToken != this.scanner.eof) {
-      while (this.aktToken == this.scanner.trennung) {
-        this.aktToken = this.scanner.NächstesToken()
+    let addressingMode = 0
+    let address = 0
+    let sign = 0
+    let instructionLine = 0
+    let instructionPosition = 0
+    while (this.currentToken != this.scanner.eof) {
+      while (this.currentToken == this.scanner.lineBreak) {
+        this.currentToken = this.scanner.nextToken()
       }
-      if (this.aktToken == this.scanner.bezeichner) {
-        name = this.scanner.BezeichnerGeben()
-        zeileBefehl = this.scanner.ZeileGeben()
-        posBefehl = this.scanner.PositionInZeileGeben()
-        this.aktToken = this.scanner.NächstesToken()
-        if (this.aktToken == this.scanner.doppelpunkt) {
-          if (this.marken.has(name)) {
-            this.fehler.FehlerEintragen(
+      if (this.currentToken == this.scanner.identifier) {
+        name = this.scanner.getIdentifier()
+        instructionLine = this.scanner.getLine()
+        instructionPosition = this.scanner.getPositionInLine()
+        this.currentToken = this.scanner.nextToken()
+        if (this.currentToken == this.scanner.colon) {
+          if (this.labels.has(name)) {
+            this.errors.FehlerEintragen(
               'Marke doppelt vereinbart',
-              this.scanner.ZeileGeben(),
-              this.scanner.PositionInZeileGeben()
+              this.scanner.getLine(),
+              this.scanner.getPositionInLine()
             )
-          } else if (this.erweitert && (name == 'SP' || name == 'sp')) {
-            this.fehler.FehlerEintragen(
+          } else if (this.extended && (name == 'SP' || name == 'sp')) {
+            this.errors.FehlerEintragen(
               'unzulässiger Name für Marke: ' + name,
-              this.scanner.ZeileGeben(),
-              this.scanner.PositionInZeileGeben()
+              this.scanner.getLine(),
+              this.scanner.getPositionInLine()
             )
           } else {
-            this.marken.set(name, this.pc)
+            this.labels.set(name, this.programCounter)
           }
-          this.aktToken = this.scanner.NächstesToken()
-          if (this.aktToken == this.scanner.bezeichner) {
-            name = this.scanner.BezeichnerGeben()
-            zeileBefehl = this.scanner.ZeileGeben()
-            posBefehl = this.scanner.PositionInZeileGeben()
-            this.aktToken = this.scanner.NächstesToken()
+          this.currentToken = this.scanner.nextToken()
+          if (this.currentToken == this.scanner.identifier) {
+            name = this.scanner.getIdentifier()
+            instructionLine = this.scanner.getLine()
+            instructionPosition = this.scanner.getPositionInLine()
+            this.currentToken = this.scanner.nextToken()
           } else if (
-            this.aktToken == this.scanner.eof ||
-            this.aktToken == this.scanner.trennung
+            this.currentToken == this.scanner.eof ||
+            this.currentToken == this.scanner.lineBreak
           ) {
             continue
           } else {
-            this.fehler.FehlerEintragen(
+            this.errors.FehlerEintragen(
               'Bezeichner erwartet',
-              this.scanner.ZeileGeben(),
-              this.scanner.PositionInZeileGeben()
+              this.scanner.getLine(),
+              this.scanner.getPositionInLine()
             )
           }
         }
         if (assemblerbefehle.BezeichnerTesten(name)) {
-          const gefundenerOpcode = assemblerbefehle.OpcodeGeben(name)
-          if (gefundenerOpcode === undefined) {
+          const foundOpcode = assemblerbefehle.OpcodeGeben(name)
+          if (foundOpcode === undefined) {
             throw new Error(
               `Opcode für ${name} fehlt trotz bekanntem Bezeichner`
             )
           }
-          opcode = gefundenerOpcode
-          adrmodus = CpuAdrArten.keineadr
+          opcode = foundOpcode
+          addressingMode = CpuAdrArten.keineadr
           if (opcode < 0) // Datenablagebefehl
           {
-            vz = 1
-            if (this.aktToken == this.scanner.minus) {
-              vz = -1
-              this.aktToken = this.scanner.NächstesToken()
-            } else if (this.aktToken == this.scanner.plus) {
-              this.aktToken = this.scanner.NächstesToken()
+            sign = 1
+            if (this.currentToken == this.scanner.minus) {
+              sign = -1
+              this.currentToken = this.scanner.nextToken()
+            } else if (this.currentToken == this.scanner.plus) {
+              this.currentToken = this.scanner.nextToken()
             }
-            if (this.aktToken == this.scanner.zahl) {
-              this.speicher.setWord(this.pc, vz * this.scanner.ZahlGeben())
-              this.pc += 1
-              this.aktToken = this.scanner.NächstesToken()
-            } else if (this.aktToken == this.scanner.bezeichner && vz == 1) {
-              name = this.scanner.BezeichnerGeben()
-              if (this.marken.has(name)) {
-                this.speicher.setWord(this.pc, this.marken.get(name)!)
+            if (this.currentToken == this.scanner.number) {
+              this.memory.setWord(
+                this.programCounter,
+                sign * this.scanner.getNumber()
+              )
+              this.programCounter += 1
+              this.currentToken = this.scanner.nextToken()
+            } else if (
+              this.currentToken == this.scanner.identifier &&
+              sign == 1
+            ) {
+              name = this.scanner.getIdentifier()
+              if (this.labels.has(name)) {
+                this.memory.setWord(this.programCounter, this.labels.get(name)!)
               } else {
-                this.fixierungen.set(this.pc, name)
+                this.fixups.set(this.programCounter, name)
               }
-              this.pc += 1
-              this.aktToken = this.scanner.NächstesToken()
+              this.programCounter += 1
+              this.currentToken = this.scanner.nextToken()
             } else {
-              this.speicher.setWord(this.pc, 0)
-              this.pc += 1
-              this.fehler.FehlerEintragen(
+              this.memory.setWord(this.programCounter, 0)
+              this.programCounter += 1
+              this.errors.FehlerEintragen(
                 'Zahl erwartet',
-                this.scanner.ZeileGeben(),
-                this.scanner.PositionInZeileGeben()
+                this.scanner.getLine(),
+                this.scanner.getPositionInLine()
               )
             }
           } else if (opcode >= 300) // Immediate-Alternativen
           {
-            adresse = 0
-            adrmodus = CpuAdrArten.immedadr
+            address = 0
+            addressingMode = CpuAdrArten.immedadr
             opcode -= 300
-            vz = 1
-            if (this.aktToken == this.scanner.bezeichner) {
-              name = this.scanner.BezeichnerGeben()
-              if (this.marken.has(name)) {
-                adresse = this.marken.get(name)!
+            sign = 1
+            if (this.currentToken == this.scanner.identifier) {
+              name = this.scanner.getIdentifier()
+              if (this.labels.has(name)) {
+                address = this.labels.get(name)!
               } else {
-                this.fixierungen.set(this.pc + 1, name)
+                this.fixups.set(this.programCounter + 1, name)
               }
-              this.aktToken = this.scanner.NächstesToken()
+              this.currentToken = this.scanner.nextToken()
             } else {
-              if (this.aktToken == this.scanner.minus) {
-                vz = -1
-                this.aktToken = this.scanner.NächstesToken()
-              } else if (this.aktToken == this.scanner.plus) {
-                this.aktToken = this.scanner.NächstesToken()
+              if (this.currentToken == this.scanner.minus) {
+                sign = -1
+                this.currentToken = this.scanner.nextToken()
+              } else if (this.currentToken == this.scanner.plus) {
+                this.currentToken = this.scanner.nextToken()
               }
-              if (this.aktToken == this.scanner.zahl) {
-                adresse = vz * this.scanner.ZahlGeben()
-                this.aktToken = this.scanner.NächstesToken()
+              if (this.currentToken == this.scanner.number) {
+                address = sign * this.scanner.getNumber()
+                this.currentToken = this.scanner.nextToken()
               } else {
-                this.fehler.FehlerEintragen(
+                this.errors.FehlerEintragen(
                   'Zahl erwartet',
-                  this.scanner.ZeileGeben(),
-                  this.scanner.PositionInZeileGeben()
+                  this.scanner.getLine(),
+                  this.scanner.getPositionInLine()
                 )
               }
             }
-            this.speicher.setWord(this.pc, adrmodus * 256 + opcode)
-            this.pc += 1
-            this.speicher.setWord(this.pc, adresse)
-            this.pc += 1
+            this.memory.setWord(
+              this.programCounter,
+              addressingMode * 256 + opcode
+            )
+            this.programCounter += 1
+            this.memory.setWord(this.programCounter, address)
+            this.programCounter += 1
           } else {
-            this.adresse = 0
-            adrmodus = CpuAdrArten.keineadr
-            if (this.aktToken == this.scanner.klammerauf) {
-              this.aktToken = this.scanner.NächstesToken()
-              adrmodus = CpuAdrArten.indadr
-              if (this.aktToken == this.scanner.bezeichner) {
-                name = this.scanner.BezeichnerGeben()
-                if (this.erweitert && (name == 'SP' || name == 'sp')) {
-                  adrmodus = CpuAdrArten.offsetadr
-                  this.adresse = 0
+            this.address = 0
+            addressingMode = CpuAdrArten.keineadr
+            if (this.currentToken == this.scanner.openParen) {
+              this.currentToken = this.scanner.nextToken()
+              addressingMode = CpuAdrArten.indadr
+              if (this.currentToken == this.scanner.identifier) {
+                name = this.scanner.getIdentifier()
+                if (this.extended && (name == 'SP' || name == 'sp')) {
+                  addressingMode = CpuAdrArten.offsetadr
+                  this.address = 0
                 } else {
-                  if (this.marken.has(name)) {
-                    this.adresse = this.marken.get(name)!
+                  if (this.labels.has(name)) {
+                    this.address = this.labels.get(name)!
                   } else {
-                    this.fixierungen.set(this.pc + 1, name)
+                    this.fixups.set(this.programCounter + 1, name)
                   }
                 }
-                this.aktToken = this.scanner.NächstesToken()
-              } else if (this.aktToken == this.scanner.zahl) {
-                this.adresse = this.scanner.ZahlGeben()
-                this.aktToken = this.scanner.NächstesToken()
+                this.currentToken = this.scanner.nextToken()
+              } else if (this.currentToken == this.scanner.number) {
+                this.address = this.scanner.getNumber()
+                this.currentToken = this.scanner.nextToken()
               } else {
-                this.fehler.FehlerEintragen(
+                this.errors.FehlerEintragen(
                   'Zahl oder Bezeichner erwartet',
-                  this.scanner.ZeileGeben(),
-                  this.scanner.PositionInZeileGeben()
+                  this.scanner.getLine(),
+                  this.scanner.getPositionInLine()
                 )
               }
-              if (this.aktToken == this.scanner.klammerzu) {
-                this.aktToken = this.scanner.NächstesToken()
+              if (this.currentToken == this.scanner.closeParen) {
+                this.currentToken = this.scanner.nextToken()
               } else {
-                this.fehler.FehlerEintragen(
+                this.errors.FehlerEintragen(
                   "')' erwartet",
-                  this.scanner.ZeileGeben(),
-                  this.scanner.PositionInZeileGeben()
+                  this.scanner.getLine(),
+                  this.scanner.getPositionInLine()
                 )
               }
-            } else if (this.aktToken == this.scanner.bezeichner) {
-              adrmodus = CpuAdrArten.absadr
-              name = this.scanner.BezeichnerGeben()
-              if (this.marken.has(name)) {
-                this.adresse = this.marken.get(name)!
+            } else if (this.currentToken == this.scanner.identifier) {
+              addressingMode = CpuAdrArten.absadr
+              name = this.scanner.getIdentifier()
+              if (this.labels.has(name)) {
+                this.address = this.labels.get(name)!
               } else {
-                this.fixierungen.set(this.pc + 1, name)
+                this.fixups.set(this.programCounter + 1, name)
               }
-              this.aktToken = this.scanner.NächstesToken()
-            } else if (this.aktToken == this.scanner.zahl) {
-              adrmodus = CpuAdrArten.absadr
-              this.adresse = this.scanner.ZahlGeben()
-              this.aktToken = this.scanner.NächstesToken()
-              if (this.erweitert && this.aktToken == this.scanner.klammerauf) {
-                adrmodus = CpuAdrArten.offsetadr
-                this.aktToken = this.scanner.NächstesToken()
-                if (this.aktToken == this.scanner.bezeichner) {
+              this.currentToken = this.scanner.nextToken()
+            } else if (this.currentToken == this.scanner.number) {
+              addressingMode = CpuAdrArten.absadr
+              this.address = this.scanner.getNumber()
+              this.currentToken = this.scanner.nextToken()
+              if (
+                this.extended &&
+                this.currentToken == this.scanner.openParen
+              ) {
+                addressingMode = CpuAdrArten.offsetadr
+                this.currentToken = this.scanner.nextToken()
+                if (this.currentToken == this.scanner.identifier) {
                   if (!(
-                    this.scanner.BezeichnerGeben() == 'SP' ||
-                    this.scanner.BezeichnerGeben() == 'sp'
+                    this.scanner.getIdentifier() == 'SP' ||
+                    this.scanner.getIdentifier() == 'sp'
                   )) {
-                    this.fehler.FehlerEintragen(
+                    this.errors.FehlerEintragen(
                       "'SP' erwartet",
-                      this.scanner.ZeileGeben(),
-                      this.scanner.PositionInZeileGeben()
+                      this.scanner.getLine(),
+                      this.scanner.getPositionInLine()
                     )
                   }
-                  this.aktToken = this.scanner.NächstesToken()
-                } else if (this.aktToken == this.scanner.zahl) {
-                  this.fehler.FehlerEintragen(
+                  this.currentToken = this.scanner.nextToken()
+                } else if (this.currentToken == this.scanner.number) {
+                  this.errors.FehlerEintragen(
                     "'SP' erwartet",
-                    this.scanner.ZeileGeben(),
-                    this.scanner.PositionInZeileGeben()
+                    this.scanner.getLine(),
+                    this.scanner.getPositionInLine()
                   )
-                  this.aktToken = this.scanner.NächstesToken()
+                  this.currentToken = this.scanner.nextToken()
                 } else {
-                  this.fehler.FehlerEintragen(
+                  this.errors.FehlerEintragen(
                     "'SP' erwartet",
-                    this.scanner.ZeileGeben(),
-                    this.scanner.PositionInZeileGeben()
+                    this.scanner.getLine(),
+                    this.scanner.getPositionInLine()
                   )
                 }
-                if (this.aktToken == this.scanner.klammerzu) {
-                  this.aktToken = this.scanner.NächstesToken()
+                if (this.currentToken == this.scanner.closeParen) {
+                  this.currentToken = this.scanner.nextToken()
                 } else {
-                  this.fehler.FehlerEintragen(
+                  this.errors.FehlerEintragen(
                     "')' erwartet",
-                    this.scanner.ZeileGeben(),
-                    this.scanner.PositionInZeileGeben()
+                    this.scanner.getLine(),
+                    this.scanner.getPositionInLine()
                   )
                 }
               }
-            } else if (this.aktToken == this.scanner.raute) {
-              adrmodus = CpuAdrArten.immedadr
-              this.aktToken = this.scanner.NächstesToken()
-              vz = 1
-              if (this.aktToken == this.scanner.bezeichner) {
-                name = this.scanner.BezeichnerGeben()
-                if (this.marken.has(name)) {
-                  this.adresse = this.marken.get(name)!
+            } else if (this.currentToken == this.scanner.dollarSign) {
+              addressingMode = CpuAdrArten.immedadr
+              this.currentToken = this.scanner.nextToken()
+              sign = 1
+              if (this.currentToken == this.scanner.identifier) {
+                name = this.scanner.getIdentifier()
+                if (this.labels.has(name)) {
+                  this.address = this.labels.get(name)!
                 } else {
-                  this.fixierungen.set(this.pc + 1, name)
+                  this.fixups.set(this.programCounter + 1, name)
                 }
-                this.aktToken = this.scanner.NächstesToken()
+                this.currentToken = this.scanner.nextToken()
               } else {
-                if (this.aktToken == this.scanner.minus) {
-                  vz = -1
-                  this.aktToken = this.scanner.NächstesToken()
-                } else if (this.aktToken == this.scanner.plus) {
-                  this.aktToken = this.scanner.NächstesToken()
+                if (this.currentToken == this.scanner.minus) {
+                  sign = -1
+                  this.currentToken = this.scanner.nextToken()
+                } else if (this.currentToken == this.scanner.plus) {
+                  this.currentToken = this.scanner.nextToken()
                 }
-                if (this.aktToken == this.scanner.zahl) {
-                  this.adresse = vz * this.scanner.ZahlGeben()
-                  this.aktToken = this.scanner.NächstesToken()
+                if (this.currentToken == this.scanner.number) {
+                  this.address = sign * this.scanner.getNumber()
+                  this.currentToken = this.scanner.nextToken()
                   if (
-                    this.erweitert &&
-                    this.aktToken == this.scanner.klammerauf
+                    this.extended &&
+                    this.currentToken == this.scanner.openParen
                   ) {
-                    adrmodus = CpuAdrArten.offsetimmedadr
-                    this.aktToken = this.scanner.NächstesToken()
-                    if (this.aktToken == this.scanner.bezeichner) {
+                    addressingMode = CpuAdrArten.offsetimmedadr
+                    this.currentToken = this.scanner.nextToken()
+                    if (this.currentToken == this.scanner.identifier) {
                       if (!(
-                        this.scanner.BezeichnerGeben() == 'SP' ||
-                        this.scanner.BezeichnerGeben() == 'sp'
+                        this.scanner.getIdentifier() == 'SP' ||
+                        this.scanner.getIdentifier() == 'sp'
                       )) {
-                        this.fehler.FehlerEintragen(
+                        this.errors.FehlerEintragen(
                           "'SP' erwartet",
-                          this.scanner.ZeileGeben(),
-                          this.scanner.PositionInZeileGeben()
+                          this.scanner.getLine(),
+                          this.scanner.getPositionInLine()
                         )
                       }
-                      this.aktToken = this.scanner.NächstesToken()
+                      this.currentToken = this.scanner.nextToken()
                     } else {
-                      this.fehler.FehlerEintragen(
+                      this.errors.FehlerEintragen(
                         "'SP' erwartet",
-                        this.scanner.ZeileGeben(),
-                        this.scanner.PositionInZeileGeben()
+                        this.scanner.getLine(),
+                        this.scanner.getPositionInLine()
                       )
                     }
-                    if (this.aktToken == this.scanner.klammerzu) {
-                      this.aktToken = this.scanner.NächstesToken()
+                    if (this.currentToken == this.scanner.closeParen) {
+                      this.currentToken = this.scanner.nextToken()
                     } else {
-                      this.fehler.FehlerEintragen(
+                      this.errors.FehlerEintragen(
                         "')' erwartet",
-                        this.scanner.ZeileGeben(),
-                        this.scanner.PositionInZeileGeben()
+                        this.scanner.getLine(),
+                        this.scanner.getPositionInLine()
                       )
                     }
                   }
                 } else {
-                  this.fehler.FehlerEintragen(
+                  this.errors.FehlerEintragen(
                     'Zahl erwartet',
-                    this.scanner.ZeileGeben(),
-                    this.scanner.PositionInZeileGeben()
+                    this.scanner.getLine(),
+                    this.scanner.getPositionInLine()
                   )
                 }
               }
-            } else if (this.erweitert && this.aktToken == this.scanner.at) {
-              adrmodus = CpuAdrArten.offsetindadr
-              this.aktToken = this.scanner.NächstesToken()
-              if (this.aktToken == this.scanner.zahl) {
-                this.adresse = this.scanner.ZahlGeben()
-                this.aktToken = this.scanner.NächstesToken()
-              } else if (this.aktToken == this.scanner.bezeichner) {
-                this.fehler.FehlerEintragen(
+            } else if (this.extended && this.currentToken == this.scanner.at) {
+              addressingMode = CpuAdrArten.offsetindadr
+              this.currentToken = this.scanner.nextToken()
+              if (this.currentToken == this.scanner.number) {
+                this.address = this.scanner.getNumber()
+                this.currentToken = this.scanner.nextToken()
+              } else if (this.currentToken == this.scanner.identifier) {
+                this.errors.FehlerEintragen(
                   'Zahl erwartet',
-                  this.scanner.ZeileGeben(),
-                  this.scanner.PositionInZeileGeben()
+                  this.scanner.getLine(),
+                  this.scanner.getPositionInLine()
                 )
-                this.aktToken = this.scanner.NächstesToken()
+                this.currentToken = this.scanner.nextToken()
               }
-              if (this.aktToken == this.scanner.klammerauf) {
-                this.aktToken = this.scanner.NächstesToken()
-                if (this.aktToken == this.scanner.bezeichner) {
+              if (this.currentToken == this.scanner.openParen) {
+                this.currentToken = this.scanner.nextToken()
+                if (this.currentToken == this.scanner.identifier) {
                   if (!(
-                    this.scanner.BezeichnerGeben() == 'SP' ||
-                    this.scanner.BezeichnerGeben() == 'sp'
+                    this.scanner.getIdentifier() == 'SP' ||
+                    this.scanner.getIdentifier() == 'sp'
                   )) {
-                    this.fehler.FehlerEintragen(
+                    this.errors.FehlerEintragen(
                       "'SP' erwartet",
-                      this.scanner.ZeileGeben(),
-                      this.scanner.PositionInZeileGeben()
+                      this.scanner.getLine(),
+                      this.scanner.getPositionInLine()
                     )
                   }
-                  this.aktToken = this.scanner.NächstesToken()
-                } else if (this.aktToken == this.scanner.zahl) {
-                  this.fehler.FehlerEintragen(
+                  this.currentToken = this.scanner.nextToken()
+                } else if (this.currentToken == this.scanner.number) {
+                  this.errors.FehlerEintragen(
                     "'SP' erwartet",
-                    this.scanner.ZeileGeben(),
-                    this.scanner.PositionInZeileGeben()
+                    this.scanner.getLine(),
+                    this.scanner.getPositionInLine()
                   )
-                  this.aktToken = this.scanner.NächstesToken()
+                  this.currentToken = this.scanner.nextToken()
                 } else {
-                  this.fehler.FehlerEintragen(
+                  this.errors.FehlerEintragen(
                     "'SP' erwartet",
-                    this.scanner.ZeileGeben(),
-                    this.scanner.PositionInZeileGeben()
+                    this.scanner.getLine(),
+                    this.scanner.getPositionInLine()
                   )
                 }
-                if (this.aktToken == this.scanner.klammerzu) {
-                  this.aktToken = this.scanner.NächstesToken()
+                if (this.currentToken == this.scanner.closeParen) {
+                  this.currentToken = this.scanner.nextToken()
                 } else {
-                  this.fehler.FehlerEintragen(
+                  this.errors.FehlerEintragen(
                     "')' erwartet",
-                    this.scanner.ZeileGeben(),
-                    this.scanner.PositionInZeileGeben()
+                    this.scanner.getLine(),
+                    this.scanner.getPositionInLine()
                   )
                 }
               } else {
-                this.fehler.FehlerEintragen(
+                this.errors.FehlerEintragen(
                   "'(' erwartet",
-                  this.scanner.ZeileGeben(),
-                  this.scanner.PositionInZeileGeben()
+                  this.scanner.getLine(),
+                  this.scanner.getPositionInLine()
                 )
               }
             }
-            this.speicher.setWord(this.pc, adrmodus * 256 + opcode)
-            this.pc += 1
-            this.speicher.setWord(this.pc, this.adresse)
-            this.pc += 1
+            this.memory.setWord(
+              this.programCounter,
+              addressingMode * 256 + opcode
+            )
+            this.programCounter += 1
+            this.memory.setWord(this.programCounter, this.address)
+            this.programCounter += 1
           }
           switch (opcode) {
             case CpuBefehle.halt:
             case CpuBefehle.reset:
             case CpuBefehle.not:
             case CpuBefehle.loadc:
-              if (adrmodus != CpuAdrArten.keineadr) {
-                this.fehler.FehlerEintragen(
+              if (addressingMode != CpuAdrArten.keineadr) {
+                this.errors.FehlerEintragen(
                   'Unzulässige Adressteile',
-                  this.scanner.ZeileGeben(),
-                  this.scanner.PositionInZeileGeben()
+                  this.scanner.getLine(),
+                  this.scanner.getPositionInLine()
                 )
               }
               break
@@ -823,26 +841,26 @@ export class Parser {
             case CpuBefehle.mulh:
             case CpuBefehle.mulhu:
             case CpuBefehle.load:
-              if (adrmodus == CpuAdrArten.keineadr) {
-                this.fehler.FehlerEintragen(
+              if (addressingMode == CpuAdrArten.keineadr) {
+                this.errors.FehlerEintragen(
                   'Fehlender Adressteil',
-                  this.scanner.ZeileGeben(),
-                  this.scanner.PositionInZeileGeben()
+                  this.scanner.getLine(),
+                  this.scanner.getPositionInLine()
                 )
               }
               break
             case CpuBefehle.store:
-              if (adrmodus == CpuAdrArten.keineadr) {
-                this.fehler.FehlerEintragen(
+              if (addressingMode == CpuAdrArten.keineadr) {
+                this.errors.FehlerEintragen(
                   'Fehlender Adressteil',
-                  this.scanner.ZeileGeben(),
-                  this.scanner.PositionInZeileGeben()
+                  this.scanner.getLine(),
+                  this.scanner.getPositionInLine()
                 )
-              } else if (adrmodus == CpuAdrArten.immedadr) {
-                this.fehler.FehlerEintragen(
+              } else if (addressingMode == CpuAdrArten.immedadr) {
+                this.errors.FehlerEintragen(
                   'Unzulässige Adressart',
-                  this.scanner.ZeileGeben(),
-                  this.scanner.PositionInZeileGeben()
+                  this.scanner.getLine(),
+                  this.scanner.getPositionInLine()
                 )
               }
               break
@@ -857,132 +875,132 @@ export class Parser {
             case CpuBefehle.jhs:
             case CpuBefehle.jlo:
             case CpuBefehle.jls:
-              if (adrmodus == CpuAdrArten.keineadr) {
-                this.fehler.FehlerEintragen(
+              if (addressingMode == CpuAdrArten.keineadr) {
+                this.errors.FehlerEintragen(
                   'Fehlender Adressteil',
-                  this.scanner.ZeileGeben(),
-                  this.scanner.PositionInZeileGeben()
+                  this.scanner.getLine(),
+                  this.scanner.getPositionInLine()
                 )
               } else if (
-                adrmodus != CpuAdrArten.absadr &&
-                adrmodus != CpuAdrArten.indadr &&
-                (!this.erweitert || adrmodus != CpuAdrArten.offsetindadr)
+                addressingMode != CpuAdrArten.absadr &&
+                addressingMode != CpuAdrArten.indadr &&
+                (!this.extended || addressingMode != CpuAdrArten.offsetindadr)
               ) {
-                this.fehler.FehlerEintragen(
+                this.errors.FehlerEintragen(
                   'Unzulässige Adressart',
-                  this.scanner.ZeileGeben(),
-                  this.scanner.PositionInZeileGeben()
+                  this.scanner.getLine(),
+                  this.scanner.getPositionInLine()
                 )
               }
               break
             case CpuBefehle.push:
             case CpuBefehle.pop:
             case CpuBefehle.rts:
-              if (adrmodus != CpuAdrArten.keineadr) {
-                this.fehler.FehlerEintragen(
+              if (addressingMode != CpuAdrArten.keineadr) {
+                this.errors.FehlerEintragen(
                   'Unzulässige Adressteile',
-                  this.scanner.ZeileGeben(),
-                  this.scanner.PositionInZeileGeben()
+                  this.scanner.getLine(),
+                  this.scanner.getPositionInLine()
                 )
               }
-              if (!this.erweitert) {
-                this.fehler.FehlerEintragen(
+              if (!this.extended) {
+                this.errors.FehlerEintragen(
                   'Erweiterte Befehle nicht zulässig',
-                  this.scanner.ZeileGeben(),
-                  this.scanner.PositionInZeileGeben()
+                  this.scanner.getLine(),
+                  this.scanner.getPositionInLine()
                 )
               }
               break
             case CpuBefehle.rsv:
             case CpuBefehle.rel:
-              if (adrmodus != CpuAdrArten.immedadr) {
-                this.fehler.FehlerEintragen(
+              if (addressingMode != CpuAdrArten.immedadr) {
+                this.errors.FehlerEintragen(
                   'Unzulässige Adressteile',
-                  this.scanner.ZeileGeben(),
-                  this.scanner.PositionInZeileGeben()
+                  this.scanner.getLine(),
+                  this.scanner.getPositionInLine()
                 )
               }
               break
             case CpuBefehle.jsr:
-              if (adrmodus == CpuAdrArten.keineadr) {
-                this.fehler.FehlerEintragen(
+              if (addressingMode == CpuAdrArten.keineadr) {
+                this.errors.FehlerEintragen(
                   'Fehlender Adressteil',
-                  this.scanner.ZeileGeben(),
-                  this.scanner.PositionInZeileGeben()
+                  this.scanner.getLine(),
+                  this.scanner.getPositionInLine()
                 )
-              } else if (adrmodus == CpuAdrArten.immedadr) {
-                this.fehler.FehlerEintragen(
+              } else if (addressingMode == CpuAdrArten.immedadr) {
+                this.errors.FehlerEintragen(
                   'Unzulässige Adressart',
-                  this.scanner.ZeileGeben(),
-                  this.scanner.PositionInZeileGeben()
+                  this.scanner.getLine(),
+                  this.scanner.getPositionInLine()
                 )
               }
-              if (!this.erweitert) {
-                this.fehler.FehlerEintragen(
+              if (!this.extended) {
+                this.errors.FehlerEintragen(
                   'Erweiterte Befehle nicht zulässig',
-                  this.scanner.ZeileGeben(),
-                  this.scanner.PositionInZeileGeben()
+                  this.scanner.getLine(),
+                  this.scanner.getPositionInLine()
                 )
               }
               break
           }
           if (
-            this.aktToken != this.scanner.eof &&
-            this.aktToken != this.scanner.trennung
+            this.currentToken != this.scanner.eof &&
+            this.currentToken != this.scanner.lineBreak
           ) {
-            this.fehler.FehlerEintragen(
+            this.errors.FehlerEintragen(
               'Überflüssige Adressteile',
-              this.scanner.ZeileGeben(),
-              this.scanner.PositionInZeileGeben()
+              this.scanner.getLine(),
+              this.scanner.getPositionInLine()
             )
           }
         } else {
-          this.fehler.FehlerEintragen(
+          this.errors.FehlerEintragen(
             'Kein gültiger Befehl: ' + name,
-            zeileBefehl,
-            posBefehl
+            instructionLine,
+            instructionPosition
           )
-          this.Überspringen()
+          this.skipLine()
         }
-      } else if (this.aktToken != this.scanner.eof) {
-        this.fehler.FehlerEintragen(
+      } else if (this.currentToken != this.scanner.eof) {
+        this.errors.FehlerEintragen(
           'Bezeichner erwartet',
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionInZeileGeben()
+          this.scanner.getLine(),
+          this.scanner.getPositionInLine()
         )
-        this.Überspringen()
+        this.skipLine()
       }
     }
-    if (this.pc > 65536) {
-      this.fehler.FehlerEintragen(
+    if (this.programCounter > 65536) {
+      this.errors.FehlerEintragen(
         'Programm zu lang',
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionInZeileGeben()
+        this.scanner.getLine(),
+        this.scanner.getPositionInLine()
       )
     }
 
-    for (const pc of this.fixierungen.keys()) {
-      const name = this.fixierungen.get(pc)!
-      if (this.marken.has(name)) {
-        this.speicher.setWord(pc, this.marken.get(name)!)
+    for (const programCounter of this.fixups.keys()) {
+      const name = this.fixups.get(programCounter)!
+      if (this.labels.has(name)) {
+        this.memory.setWord(programCounter, this.labels.get(name)!)
       } else {
-        this.fehler.FehlerEintragen(
+        this.errors.FehlerEintragen(
           'Marke nicht definiert: ' + name,
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionInZeileGeben()
+          this.scanner.getLine(),
+          this.scanner.getPositionInLine()
         )
       }
     }
-    if (this.fehler.FehlerAufgetreten()) {
-      if (this.pc > 65536) {
-        this.pc = 65534
-        this.speicher.setWord(65534, -1)
-        this.speicher.setWord(65535, -1)
+    if (this.errors.FehlerAufgetreten()) {
+      if (this.programCounter > 65536) {
+        this.programCounter = 65534
+        this.memory.setWord(65534, -1)
+        this.memory.setWord(65535, -1)
       }
-      for (let i = 0; i < this.pc; i++) {
-        this.speicher.setWord(i, 0)
+      for (let i = 0; i < this.programCounter; i++) {
+        this.memory.setWord(i, 0)
       }
     }
-    this.speicher.setWord(0, this.speicher.getUnsignedWord(0))
+    this.memory.setWord(0, this.memory.getUnsignedWord(0))
   }
 }

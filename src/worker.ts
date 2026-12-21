@@ -132,7 +132,7 @@ function assemble(
     memory.clearMemory()
   }
   const errors = new FehlerVerwaltung()
-  new Parser(new Scanner(sourceText), memory, errors, extended).Parse()
+  new Parser(new Scanner(sourceText), memory, errors, extended).parse()
   const error = failure(errors, generated)
   if (!error) {
     cpu.reset()
