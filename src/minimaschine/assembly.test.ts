@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { Parser, Scanner } from './assembler.js'
+import { Parser, Scanner } from './assembly.js'
 import { FehlerVerwaltung } from './fehler-verwaltung.js'
 import { Memory } from './memory.js'
 
