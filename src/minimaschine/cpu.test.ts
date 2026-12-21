@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { CpuAddressingModes, CpuInstructions } from './cpu-constants.js'
+import { addressingModes, instructions } from './cpu-constants.js'
 import { Cpu, DetailedCpu, SimpleCpu, microSteps } from './cpu.js'
 import { Memory } from './memory.js'
 
@@ -41,12 +41,12 @@ describe('Common CPU functions', (): void => {
     memory.setWord(105, 200)
     memory.setWord(200, 41)
 
-    expect(cpu.getOperandValue(10, CpuAddressingModes.absolute)).toBe(20)
-    expect(cpu.getOperandValue(10, CpuAddressingModes.immediate)).toBe(10)
-    expect(cpu.getOperandValue(10, CpuAddressingModes.indirect)).toBe(37)
-    expect(cpu.getOperandValue(5, CpuAddressingModes.offset)).toBe(200)
-    expect(cpu.getOperandValue(5, CpuAddressingModes.offsetIndirect)).toBe(41)
-    expect(cpu.getOperandValue(5, CpuAddressingModes.offsetImmediate)).toBe(105)
+    expect(cpu.getOperandValue(10, addressingModes.absolute)).toBe(20)
+    expect(cpu.getOperandValue(10, addressingModes.immediate)).toBe(10)
+    expect(cpu.getOperandValue(10, addressingModes.indirect)).toBe(37)
+    expect(cpu.getOperandValue(5, addressingModes.offset)).toBe(200)
+    expect(cpu.getOperandValue(5, addressingModes.offsetIndirect)).toBe(41)
+    expect(cpu.getOperandValue(5, addressingModes.offsetImmediate)).toBe(105)
   })
 
   it('updates the display when changing format and resets the CPU state', (): void => {
@@ -97,19 +97,19 @@ describe.each(cpuImplementations)('%s', (name, CpuType): void => {
     writeInstruction(
       memory,
       0,
-      CpuInstructions.load + CpuAddressingModes.immediate * 256,
+      instructions.load + addressingModes.immediate * 256,
       7
     )
     writeInstruction(
       memory,
       2,
-      CpuInstructions.add + CpuAddressingModes.immediate * 256,
+      instructions.add + addressingModes.immediate * 256,
       5
     )
     writeInstruction(
       memory,
       4,
-      CpuInstructions.store + CpuAddressingModes.absolute * 256,
+      instructions.store + addressingModes.absolute * 256,
       20
     )
 
@@ -132,13 +132,13 @@ describe.each(cpuImplementations)('%s', (name, CpuType): void => {
     writeInstruction(
       memory,
       0,
-      CpuInstructions.add + CpuAddressingModes.immediate * 256,
+      instructions.add + addressingModes.immediate * 256,
       1
     )
     writeInstruction(
       memory,
       2,
-      CpuInstructions.cmp + CpuAddressingModes.immediate * 256,
+      instructions.cmp + addressingModes.immediate * 256,
       -32768
     )
     cpu.accumulator.value = 32767
@@ -161,7 +161,7 @@ describe.each(cpuImplementations)('%s', (name, CpuType): void => {
     writeInstruction(
       memory,
       0,
-      CpuInstructions.jmp + CpuAddressingModes.absolute * 256,
+      instructions.jmp + addressingModes.absolute * 256,
       8
     )
 
@@ -178,7 +178,7 @@ describe('CPU detail microsteps', (): void => {
     writeInstruction(
       memory,
       0,
-      CpuInstructions.load + CpuAddressingModes.immediate * 256,
+      instructions.load + addressingModes.immediate * 256,
       9
     )
 

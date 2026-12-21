@@ -9,8 +9,8 @@
 
 import {
   assemblerInstructions,
-  CpuAddressingModes,
-  CpuInstructions,
+  addressingModes,
+  instructions,
   type AssemblerInstructions
 } from './cpu-constants.js'
 import type { Memory, MemoryObserver } from './memory.js'
@@ -305,8 +305,8 @@ export abstract class Cpu {
     this.ovFlag = false
     this.crFlag = false
     this.opcode = -1
-    this.addressingMode = CpuAddressingModes.none
-    this.initialAddressingMode = CpuAddressingModes.none
+    this.addressingMode = addressingModes.none
+    this.initialAddressingMode = addressingModes.none
     this.address = 0
     this.programWindowStartAddress = 0
     this.dataWindowStartAddress = 0
@@ -603,19 +603,19 @@ export abstract class Cpu {
     }
     let mnemonic = this.mnemonics.getMnemonic(this.opcode)
     switch (this.initialAddressingMode) {
-      case CpuAddressingModes.immediate:
+      case addressingModes.immediate:
         mnemonic += 'I'
         break
-      case CpuAddressingModes.indirect:
+      case addressingModes.indirect:
         mnemonic += '()'
         break
-      case CpuAddressingModes.offset:
+      case addressingModes.offset:
         mnemonic += 'x(SP)'
         break
-      case CpuAddressingModes.offsetIndirect:
+      case addressingModes.offsetIndirect:
         mnemonic += '@x(SP)'
         break
-      case CpuAddressingModes.offsetImmediate:
+      case addressingModes.offsetImmediate:
         mnemonic += '$x(SP)'
         break
     }
@@ -704,102 +704,99 @@ export abstract class Cpu {
    */
   validateOpcode(): void {
     switch (this.opcode) {
-      case CpuInstructions.noop:
-      case CpuInstructions.reset:
-      case CpuInstructions.halt:
-      case CpuInstructions.not:
-      case CpuInstructions.loadc:
+      case instructions.noop:
+      case instructions.reset:
+      case instructions.halt:
+      case instructions.not:
+      case instructions.loadc:
+        if (this.addressingMode != addressingModes.none || this.address != 0) {
+          this.opcode = instructions.ill
+        }
+        break
+      case instructions.add:
+      case instructions.sub:
+      case instructions.mul:
+      case instructions.div:
+      case instructions.mod:
+      case instructions.cmp:
+      case instructions.divu:
+      case instructions.modu:
+      case instructions.mulh:
+      case instructions.mulhu:
+      case instructions.load:
+      case instructions.and:
+      case instructions.or:
+      case instructions.xor:
+      case instructions.shl:
+      case instructions.shr:
+      case instructions.shra:
+        if (this.addressingMode == addressingModes.none) {
+          this.opcode = instructions.ill
+        }
+        break
+      case instructions.store:
         if (
-          this.addressingMode != CpuAddressingModes.none ||
-          this.address != 0
+          this.addressingMode == addressingModes.none ||
+          this.addressingMode == addressingModes.immediate ||
+          this.addressingMode == addressingModes.offsetImmediate
         ) {
-          this.opcode = CpuInstructions.ill
+          this.opcode = instructions.ill
         }
         break
-      case CpuInstructions.add:
-      case CpuInstructions.sub:
-      case CpuInstructions.mul:
-      case CpuInstructions.div:
-      case CpuInstructions.mod:
-      case CpuInstructions.cmp:
-      case CpuInstructions.divu:
-      case CpuInstructions.modu:
-      case CpuInstructions.mulh:
-      case CpuInstructions.mulhu:
-      case CpuInstructions.load:
-      case CpuInstructions.and:
-      case CpuInstructions.or:
-      case CpuInstructions.xor:
-      case CpuInstructions.shl:
-      case CpuInstructions.shr:
-      case CpuInstructions.shra:
-        if (this.addressingMode == CpuAddressingModes.none) {
-          this.opcode = CpuInstructions.ill
-        }
-        break
-      case CpuInstructions.store:
+      case instructions.jgt:
+      case instructions.jge:
+      case instructions.jlt:
+      case instructions.jle:
+      case instructions.jeq:
+      case instructions.jne:
+      case instructions.jmp:
+      case instructions.jov:
+      case instructions.joc:
+      case instructions.jhi:
+      case instructions.jhs:
+      case instructions.jlo:
+      case instructions.jls:
         if (
-          this.addressingMode == CpuAddressingModes.none ||
-          this.addressingMode == CpuAddressingModes.immediate ||
-          this.addressingMode == CpuAddressingModes.offsetImmediate
-        ) {
-          this.opcode = CpuInstructions.ill
-        }
-        break
-      case CpuInstructions.jgt:
-      case CpuInstructions.jge:
-      case CpuInstructions.jlt:
-      case CpuInstructions.jle:
-      case CpuInstructions.jeq:
-      case CpuInstructions.jne:
-      case CpuInstructions.jmp:
-      case CpuInstructions.jov:
-      case CpuInstructions.joc:
-      case CpuInstructions.jhi:
-      case CpuInstructions.jhs:
-      case CpuInstructions.jlo:
-      case CpuInstructions.jls:
-        if (
-          this.addressingMode == CpuAddressingModes.none ||
-          this.addressingMode == CpuAddressingModes.immediate
+          this.addressingMode == addressingModes.none ||
+          this.addressingMode == addressingModes.immediate
         ) //V3.2
         {
-          this.opcode = CpuInstructions.ill
+          this.opcode = instructions.ill
         }
         break
       default:
         if (this.extendedMode) {
           switch (this.opcode) {
-            case CpuInstructions.push:
-            case CpuInstructions.pop:
-            case CpuInstructions.rts:
+            case instructions.push:
+            case instructions.pop:
+            case instructions.rts:
               if (
-                this.addressingMode != CpuAddressingModes.none ||
+                this.addressingMode != addressingModes.none ||
                 this.address != 0
               ) {
-                this.opcode = CpuInstructions.ill
+                this.opcode = instructions.ill
               }
               break
-            case CpuInstructions.rsv:
-            case CpuInstructions.rel:
-              if (this.addressingMode != CpuAddressingModes.immediate) {
-                this.opcode = CpuInstructions.ill
+            case instructions.rsv:
+            case instructions.rel:
+              if (this.addressingMode != addressingModes.immediate) {
+                this.opcode = instructions.ill
               }
               break
-            case CpuInstructions.jsr:
+            case instructions.jsr:
               if (
-                this.addressingMode == CpuAddressingModes.none ||
-                this.addressingMode == CpuAddressingModes.immediate
+                this.addressingMode == addressingModes.none ||
+                this.addressingMode == addressingModes.immediate
               ) //V3.2
               {
-                this.opcode = CpuInstructions.ill
+                this.opcode = instructions.ill
               }
               break
             default:
-              this.opcode = CpuInstructions.ill
+              this.opcode = instructions.ill
           }
         } else {
-          this.opcode = CpuInstructions.ill
+          this.opcode = instructions.ill
         }
     }
   }
@@ -815,14 +812,11 @@ export abstract class Cpu {
     do {
       this.step()
     } while (
-      this.opcode != CpuInstructions.halt &&
-      this.opcode != CpuInstructions.ill &&
+      this.opcode != instructions.halt &&
+      this.opcode != instructions.ill &&
       endTime > Date.now()
     )
-    if (
-      this.opcode != CpuInstructions.halt &&
-      this.opcode != CpuInstructions.ill
-    ) {
+    if (this.opcode != instructions.halt && this.opcode != instructions.ill) {
       this.reportError('Programmabbruch wegen Zeitüberschreitung')
     }
     for (const observer of this.observers) {
@@ -852,20 +846,20 @@ export abstract class Cpu {
   getOperandValue(address: number, addressingMode: number): number {
     this.controlBusDisplay = 'lesen'
     switch (addressingMode) {
-      case CpuAddressingModes.absolute:
+      case addressingModes.absolute:
         return this.memory.getSignedWord(address)
-      case CpuAddressingModes.immediate:
+      case addressingModes.immediate:
         this.controlBusDisplay = ''
         return address
-      case CpuAddressingModes.indirect:
+      case addressingModes.indirect:
         return this.memory.getSignedWord(this.memory.getUnsignedWord(address))
-      case CpuAddressingModes.offset:
+      case addressingModes.offset:
         return this.memory.getSignedWord(address + this.stackPointer.value)
-      case CpuAddressingModes.offsetIndirect:
+      case addressingModes.offsetIndirect:
         return this.memory.getSignedWord(
           this.memory.getUnsignedWord(address + this.stackPointer.value)
         )
-      case CpuAddressingModes.offsetImmediate:
+      case addressingModes.offsetImmediate:
         return address + this.stackPointer.value
     }
     return 0
@@ -886,8 +880,8 @@ export abstract class Cpu {
     this.ovFlag = false
     this.crFlag = false
     this.opcode = -1
-    this.addressingMode = CpuAddressingModes.none
-    this.initialAddressingMode = CpuAddressingModes.none
+    this.addressingMode = addressingModes.none
+    this.initialAddressingMode = addressingModes.none
     this.address = 0
     for (let i = 0; i < this.programMemory.length; i++) {
       this.programAddresses[i] = ''
@@ -1142,8 +1136,8 @@ export class DetailedCpu extends Cpu {
           ''
         )
         if (
-          this.opcode == CpuInstructions.halt ||
-          this.opcode == CpuInstructions.ill
+          this.opcode == instructions.halt ||
+          this.opcode == instructions.ill
         ) {
           for (const observer of this.observers) {
             observer.setExecutionControlsEnabled(false)
@@ -1184,17 +1178,17 @@ export class DetailedCpu extends Cpu {
         this.address = this.memory.getSignedWord(this.previousProgramCounter)
         this.progamCounter.increment(1)
         if (
-          this.addressingMode == CpuAddressingModes.offset ||
-          this.addressingMode == CpuAddressingModes.offsetIndirect
+          this.addressingMode == addressingModes.offset ||
+          this.addressingMode == addressingModes.offsetIndirect
         ) {
           const aluInput1Value = '' + this.address
           this.address = this.address + this.stackPointer.value
-          if (this.addressingMode == CpuAddressingModes.offsetIndirect) {
+          if (this.addressingMode == addressingModes.offsetIndirect) {
             this.microStepState = microSteps.fetchIndirect
           } else {
             this.microStepState = microSteps.decode
           }
-          this.addressingMode = CpuAddressingModes.absolute
+          this.addressingMode = addressingModes.absolute
           this.publishDisplayUpdate(
             '' + this.address + '(SP)',
             '' +
@@ -1211,10 +1205,10 @@ export class DetailedCpu extends Cpu {
             'fetch_operand',
             ''
           )
-        } else if (this.addressingMode == CpuAddressingModes.offsetImmediate) {
+        } else if (this.addressingMode == addressingModes.offsetImmediate) {
           const aluInput1Value = '' + this.address
           this.address = this.address + this.stackPointer.value
-          this.addressingMode = CpuAddressingModes.immediate
+          this.addressingMode = addressingModes.immediate
           this.microStepState = microSteps.decode
           this.publishDisplayUpdate(
             '$' + this.address + '(SP)',
@@ -1233,9 +1227,9 @@ export class DetailedCpu extends Cpu {
             ''
           )
         } else {
-          if (this.addressingMode == CpuAddressingModes.indirect) {
+          if (this.addressingMode == addressingModes.indirect) {
             this.microStepState = microSteps.fetchIndirect
-            this.addressingMode = CpuAddressingModes.absolute
+            this.addressingMode = addressingModes.absolute
           } else {
             this.microStepState = microSteps.decode
           }
@@ -1313,7 +1307,7 @@ export class DetailedCpu extends Cpu {
     let previousValue = 0
     this.controlBusDisplay = ''
     switch (this.opcode) {
-      case CpuInstructions.noop:
+      case instructions.noop:
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
           '',
@@ -1329,7 +1323,7 @@ export class DetailedCpu extends Cpu {
           ''
         )
         break
-      case CpuInstructions.halt:
+      case instructions.halt:
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
           '',
@@ -1345,7 +1339,7 @@ export class DetailedCpu extends Cpu {
           ''
         )
         break
-      case CpuInstructions.reset:
+      case instructions.reset:
         this.reset()
         this.memory.clearMemory()
         this.microStepState = microSteps.complete
@@ -1363,7 +1357,7 @@ export class DetailedCpu extends Cpu {
           ''
         )
         break
-      case CpuInstructions.not:
+      case instructions.not:
         this.operand1 = this.accumulator.value
         this.microStepState = microSteps.executeSecond
         this.publishDisplayUpdate(
@@ -1380,62 +1374,62 @@ export class DetailedCpu extends Cpu {
           ''
         )
         break
-      case CpuInstructions.add:
-      case CpuInstructions.sub:
-      case CpuInstructions.mul:
-      case CpuInstructions.div:
-      case CpuInstructions.mod:
-      case CpuInstructions.cmp:
-      case CpuInstructions.mulh:
-      case CpuInstructions.mulhu:
-      case CpuInstructions.divu:
-      case CpuInstructions.modu:
-      case CpuInstructions.and:
-      case CpuInstructions.or:
-      case CpuInstructions.xor:
-      case CpuInstructions.shl:
-      case CpuInstructions.shr:
-      case CpuInstructions.shra:
+      case instructions.add:
+      case instructions.sub:
+      case instructions.mul:
+      case instructions.div:
+      case instructions.mod:
+      case instructions.cmp:
+      case instructions.mulh:
+      case instructions.mulhu:
+      case instructions.divu:
+      case instructions.modu:
+      case instructions.and:
+      case instructions.or:
+      case instructions.xor:
+      case instructions.shl:
+      case instructions.shr:
+      case instructions.shra:
         this.operand1 = this.accumulator.value
         this.operand2 = this.getOperandValue(this.address, this.addressingMode)
         this.microStepState = microSteps.executeSecond
         let aluOp = ''
-        if (this.opcode == CpuInstructions.add) {
+        if (this.opcode == instructions.add) {
           aluOp = '+'
-        } else if (this.opcode == CpuInstructions.sub) {
+        } else if (this.opcode == instructions.sub) {
           aluOp = '-'
         } else if (
-          this.opcode == CpuInstructions.mul ||
-          this.opcode == CpuInstructions.mulh ||
-          this.opcode == CpuInstructions.mulhu
+          this.opcode == instructions.mul ||
+          this.opcode == instructions.mulh ||
+          this.opcode == instructions.mulhu
         ) {
           aluOp = '*'
         } else if (
-          this.opcode == CpuInstructions.div ||
-          this.opcode == CpuInstructions.divu
+          this.opcode == instructions.div ||
+          this.opcode == instructions.divu
         ) {
           aluOp = '/'
         } else if (
-          this.opcode == CpuInstructions.mod ||
-          this.opcode == CpuInstructions.modu
+          this.opcode == instructions.mod ||
+          this.opcode == instructions.modu
         ) {
           aluOp = '%'
-        } else if (this.opcode == CpuInstructions.cmp) {
+        } else if (this.opcode == instructions.cmp) {
           aluOp = '-'
-        } else if (this.opcode == CpuInstructions.and) {
+        } else if (this.opcode == instructions.and) {
           aluOp = '&'
-        } else if (this.opcode == CpuInstructions.or) {
+        } else if (this.opcode == instructions.or) {
           aluOp = '|'
-        } else if (this.opcode == CpuInstructions.xor) {
+        } else if (this.opcode == instructions.xor) {
           aluOp = '^'
-        } else if (this.opcode == CpuInstructions.shl) {
+        } else if (this.opcode == instructions.shl) {
           aluOp = '<<'
-        } else if (this.opcode == CpuInstructions.shr) {
+        } else if (this.opcode == instructions.shr) {
           aluOp = '>>'
-        } else if (this.opcode == CpuInstructions.shra) {
+        } else if (this.opcode == instructions.shra) {
           aluOp = '>>'
         }
-        if (this.addressingMode == CpuAddressingModes.absolute) {
+        if (this.addressingMode == addressingModes.absolute) {
           this.publishDisplayUpdate(
             '' + this.operand2,
             '' + (this.address < 0 ? 65536 + this.address : this.address),
@@ -1465,7 +1459,7 @@ export class DetailedCpu extends Cpu {
           )
         }
         break
-      case CpuInstructions.load:
+      case instructions.load:
         this.accumulator.value = this.getOperandValue(
           this.address,
           this.addressingMode
@@ -1476,7 +1470,7 @@ export class DetailedCpu extends Cpu {
         this.ltFlag = this.result < 0
         this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
-        if (this.addressingMode == CpuAddressingModes.absolute) {
+        if (this.addressingMode == addressingModes.absolute) {
           this.publishDisplayUpdate(
             '' + this.result,
             '' + (this.address < 0 ? 65536 + this.address : this.address),
@@ -1506,7 +1500,7 @@ export class DetailedCpu extends Cpu {
           )
         }
         break
-      case CpuInstructions.loadc:
+      case instructions.loadc:
         this.accumulator.value = this.crFlag ? 1 : 0
         this.ovFlag = false
         this.crFlag = false
@@ -1528,7 +1522,7 @@ export class DetailedCpu extends Cpu {
           ''
         )
         break
-      case CpuInstructions.store:
+      case instructions.store:
         this.controlBusDisplay = 'schreiben'
         this.memory.setWord(this.address, this.accumulator.value)
         this.microStepState = microSteps.complete
@@ -1546,7 +1540,7 @@ export class DetailedCpu extends Cpu {
           ''
         )
         break
-      case CpuInstructions.jgt:
+      case instructions.jgt:
         if (!this.eqFlag && this.ltFlag == this.ovFlag) {
           this.progamCounter.value = this.address
         }
@@ -1565,7 +1559,7 @@ export class DetailedCpu extends Cpu {
           ''
         )
         break
-      case CpuInstructions.jge:
+      case instructions.jge:
         if (this.ltFlag == this.ovFlag) {
           this.progamCounter.value = this.address
         }
@@ -1584,7 +1578,7 @@ export class DetailedCpu extends Cpu {
           ''
         )
         break
-      case CpuInstructions.jlt:
+      case instructions.jlt:
         if (this.ltFlag != this.ovFlag) {
           this.progamCounter.value = this.address
         }
@@ -1603,7 +1597,7 @@ export class DetailedCpu extends Cpu {
           ''
         )
         break
-      case CpuInstructions.jle:
+      case instructions.jle:
         if (this.ltFlag != this.ovFlag || this.eqFlag) {
           this.progamCounter.value = this.address
         }
@@ -1622,7 +1616,7 @@ export class DetailedCpu extends Cpu {
           ''
         )
         break
-      case CpuInstructions.jeq:
+      case instructions.jeq:
         if (this.eqFlag) {
           this.progamCounter.value = this.address
         }
@@ -1641,7 +1635,7 @@ export class DetailedCpu extends Cpu {
           ''
         )
         break
-      case CpuInstructions.jne:
+      case instructions.jne:
         if (!this.eqFlag) {
           this.progamCounter.value = this.address
         }
@@ -1660,7 +1654,7 @@ export class DetailedCpu extends Cpu {
           ''
         )
         break
-      case CpuInstructions.jov:
+      case instructions.jov:
         if (this.ovFlag) {
           this.progamCounter.value = this.address
         }
@@ -1679,7 +1673,7 @@ export class DetailedCpu extends Cpu {
           ''
         )
         break
-      case CpuInstructions.joc:
+      case instructions.joc:
         if (this.crFlag) {
           this.progamCounter.value = this.address
         }
@@ -1698,7 +1692,7 @@ export class DetailedCpu extends Cpu {
           ''
         )
         break
-      case CpuInstructions.jmp:
+      case instructions.jmp:
         this.progamCounter.value = this.address
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
@@ -1715,7 +1709,7 @@ export class DetailedCpu extends Cpu {
           ''
         )
         break
-      case CpuInstructions.jhi:
+      case instructions.jhi:
         if (!this.eqFlag && !this.crFlag) {
           this.progamCounter.value = this.address
         }
@@ -1734,7 +1728,7 @@ export class DetailedCpu extends Cpu {
           ''
         )
         break
-      case CpuInstructions.jhs:
+      case instructions.jhs:
         if (!this.crFlag) {
           this.progamCounter.value = this.address
         }
@@ -1753,7 +1747,7 @@ export class DetailedCpu extends Cpu {
           ''
         )
         break
-      case CpuInstructions.jlo:
+      case instructions.jlo:
         if (this.crFlag) {
           this.progamCounter.value = this.address
         }
@@ -1772,7 +1766,7 @@ export class DetailedCpu extends Cpu {
           ''
         )
         break
-      case CpuInstructions.jls:
+      case instructions.jls:
         if (this.crFlag || this.eqFlag) {
           this.progamCounter.value = this.address
         }
@@ -1794,7 +1788,7 @@ export class DetailedCpu extends Cpu {
       default:
         if (this.extendedMode) {
           switch (this.opcode) {
-            case CpuInstructions.push:
+            case instructions.push:
               this.microStepState = microSteps.executeSecond
               this.result =
                 this.stackPointer.value < 0
@@ -1815,7 +1809,7 @@ export class DetailedCpu extends Cpu {
               )
               this.stackPointer.decrement(1)
               break
-            case CpuInstructions.pop:
+            case instructions.pop:
               this.microStepState = microSteps.executeSecond
               this.accumulator.value = this.memory.getSignedWord(
                 this.stackPointer.value
@@ -1843,7 +1837,7 @@ export class DetailedCpu extends Cpu {
                 ''
               )
               break
-            case CpuInstructions.rsv:
+            case instructions.rsv:
               this.microStepState = microSteps.complete
               previousValue =
                 this.stackPointer.value < 0
@@ -1868,7 +1862,7 @@ export class DetailedCpu extends Cpu {
                 ''
               )
               break
-            case CpuInstructions.rel:
+            case instructions.rel:
               this.microStepState = microSteps.complete
               previousValue =
                 this.stackPointer.value < 0
@@ -1893,7 +1887,7 @@ export class DetailedCpu extends Cpu {
                 ''
               )
               break
-            case CpuInstructions.rts:
+            case instructions.rts:
               this.controlBusDisplay = 'lesen'
               this.microStepState = microSteps.executeSecond
               this.result = this.memory.getSignedWord(this.stackPointer.value)
@@ -1915,7 +1909,7 @@ export class DetailedCpu extends Cpu {
                 ''
               )
               break
-            case CpuInstructions.jsr:
+            case instructions.jsr:
               this.microStepState = microSteps.executeSecond
               this.result =
                 this.stackPointer.value < 0
@@ -1952,7 +1946,7 @@ export class DetailedCpu extends Cpu {
                 ''
               )
               this.reportError('Illegaler Befehlscode')
-              this.opcode = CpuInstructions.ill
+              this.opcode = instructions.ill
           }
         } else {
           this.microStepState = microSteps.complete
@@ -1970,7 +1964,7 @@ export class DetailedCpu extends Cpu {
             ''
           )
           this.reportError('Illegaler Befehlscode')
-          this.opcode = CpuInstructions.ill
+          this.opcode = instructions.ill
         }
         break
     }
@@ -1985,7 +1979,7 @@ export class DetailedCpu extends Cpu {
   executeSecondStage(): void {
     this.controlBusDisplay = ''
     switch (this.opcode) {
-      case CpuInstructions.not:
+      case instructions.not:
         this.result = ~this.operand1
         this.ovFlag = false
         this.crFlag = false
@@ -2008,7 +2002,7 @@ export class DetailedCpu extends Cpu {
           '~'
         )
         break
-      case CpuInstructions.add:
+      case instructions.add:
         this.result = this.operand1 + this.operand2
         this.ovFlag = this.result > 32767 || this.result < -32768
         this.crFlag =
@@ -2033,7 +2027,7 @@ export class DetailedCpu extends Cpu {
           '+'
         )
         break
-      case CpuInstructions.sub:
+      case instructions.sub:
         this.result = this.operand1 - this.operand2
         this.ovFlag = this.result > 32767 || this.result < -32768
         this.crFlag =
@@ -2057,7 +2051,7 @@ export class DetailedCpu extends Cpu {
           '-'
         )
         break
-      case CpuInstructions.mul:
+      case instructions.mul:
         this.result = this.operand1 * this.operand2
         this.ovFlag = this.result > 32767 || this.result < -32768
         this.crFlag =
@@ -2082,7 +2076,7 @@ export class DetailedCpu extends Cpu {
           '*'
         )
         break
-      case CpuInstructions.div:
+      case instructions.div:
         if (this.operand2 == 0) {
           this.reportError('Division durch 0')
           this.result = this.operand1
@@ -2112,7 +2106,7 @@ export class DetailedCpu extends Cpu {
           '/'
         )
         break
-      case CpuInstructions.mod:
+      case instructions.mod:
         if (this.operand2 == 0) {
           this.reportError('Division durch 0')
           this.result = this.operand1
@@ -2142,7 +2136,7 @@ export class DetailedCpu extends Cpu {
           '%'
         )
         break
-      case CpuInstructions.cmp:
+      case instructions.cmp:
         this.result = this.operand1 - this.operand2
         this.ovFlag = this.result > 32767 || this.result < -32768
         this.crFlag =
@@ -2164,7 +2158,7 @@ export class DetailedCpu extends Cpu {
           '-'
         )
         break
-      case CpuInstructions.mulh:
+      case instructions.mulh:
         this.result = Math.trunc((this.operand1 * this.operand2) / 65536)
         this.ovFlag = false
         this.crFlag = false
@@ -2187,7 +2181,7 @@ export class DetailedCpu extends Cpu {
           '*'
         )
         break
-      case CpuInstructions.mulhu:
+      case instructions.mulhu:
         this.result = Math.trunc(
           (this.toUnsigned(this.operand1) * this.toUnsigned(this.operand2)) /
             65536
@@ -2213,7 +2207,7 @@ export class DetailedCpu extends Cpu {
         )
         this.result = this.accumulator.value
         break
-      case CpuInstructions.divu:
+      case instructions.divu:
         if (this.operand2 == 0) {
           this.reportError('Division durch 0')
           this.result = this.operand1
@@ -2245,7 +2239,7 @@ export class DetailedCpu extends Cpu {
         )
         this.result = this.accumulator.value
         break
-      case CpuInstructions.modu:
+      case instructions.modu:
         if (this.operand2 == 0) {
           this.reportError('Division durch 0')
           this.result = this.operand1
@@ -2276,7 +2270,7 @@ export class DetailedCpu extends Cpu {
         )
         this.result = this.accumulator.value
         break
-      case CpuInstructions.and:
+      case instructions.and:
         this.result = this.operand1 & this.operand2
         this.ovFlag = false
         this.crFlag = false
@@ -2299,7 +2293,7 @@ export class DetailedCpu extends Cpu {
           '&'
         )
         break
-      case CpuInstructions.or:
+      case instructions.or:
         this.result = this.operand1 | this.operand2
         this.ovFlag = false
         this.crFlag = false
@@ -2322,7 +2316,7 @@ export class DetailedCpu extends Cpu {
           '|'
         )
         break
-      case CpuInstructions.xor:
+      case instructions.xor:
         this.result = this.operand1 ^ this.operand2
         this.ovFlag = false
         this.crFlag = false
@@ -2345,7 +2339,7 @@ export class DetailedCpu extends Cpu {
           '^'
         )
         break
-      case CpuInstructions.shl:
+      case instructions.shl:
         this.result = this.operand1 << this.operand2
         this.ovFlag = false
         this.crFlag =
@@ -2369,7 +2363,7 @@ export class DetailedCpu extends Cpu {
           '<<'
         )
         break
-      case CpuInstructions.shr:
+      case instructions.shr:
         this.result = (this.operand1 & 0x000ffff) >> this.operand2
         this.ovFlag = false
         this.crFlag = false
@@ -2392,7 +2386,7 @@ export class DetailedCpu extends Cpu {
           '>>'
         )
         break
-      case CpuInstructions.shra:
+      case instructions.shra:
         this.result = this.operand1 >> this.operand2
         this.ovFlag = false
         this.crFlag = false
@@ -2415,7 +2409,7 @@ export class DetailedCpu extends Cpu {
           '>>'
         )
         break
-      case CpuInstructions.push:
+      case instructions.push:
         this.microStepState = microSteps.complete
         this.controlBusDisplay = 'schreiben'
         this.result = this.stackPointer.value
@@ -2434,8 +2428,8 @@ export class DetailedCpu extends Cpu {
         )
         this.memory.setWord(this.result, this.accumulator.value)
         break
-      case CpuInstructions.pop:
-      case CpuInstructions.rts:
+      case instructions.pop:
+      case instructions.rts:
         this.microStepState = microSteps.complete
         this.result =
           this.stackPointer.value < 0
@@ -2456,7 +2450,7 @@ export class DetailedCpu extends Cpu {
         )
         this.stackPointer.increment(1)
         break
-      case CpuInstructions.jsr:
+      case instructions.jsr:
         this.microStepState = microSteps.complete
         this.controlBusDisplay = 'schreiben'
         this.memory.setWord(this.stackPointer.value, this.progamCounter.value)
@@ -2541,15 +2535,15 @@ export class SimpleCpu extends Cpu {
     this.validateOpcode()
     this.progamCounter.increment(1)
     switch (this.opcode) {
-      case CpuInstructions.noop:
+      case instructions.noop:
         break
-      case CpuInstructions.halt:
+      case instructions.halt:
         break
-      case CpuInstructions.reset:
+      case instructions.reset:
         this.reset()
         this.memory.clearMemory()
         break
-      case CpuInstructions.not:
+      case instructions.not:
         operand1 = this.accumulator.value
         res = ~operand1
         this.ovFlag = false
@@ -2558,7 +2552,7 @@ export class SimpleCpu extends Cpu {
         res = this.accumulator.value
         this.ltFlag = res < 0
         this.eqFlag = res == 0
-      case CpuInstructions.add:
+      case instructions.add:
         operand1 = this.accumulator.value
         operand2 = this.getOperandValue(this.address, this.addressingMode)
         res = operand1 + operand2
@@ -2570,7 +2564,7 @@ export class SimpleCpu extends Cpu {
         this.ltFlag = res < 0
         this.eqFlag = res == 0
         break
-      case CpuInstructions.sub:
+      case instructions.sub:
         operand1 = this.accumulator.value
         operand2 = this.getOperandValue(this.address, this.addressingMode)
         res = operand1 - operand2
@@ -2581,7 +2575,7 @@ export class SimpleCpu extends Cpu {
         this.ltFlag = res < 0
         this.eqFlag = res == 0
         break
-      case CpuInstructions.mul:
+      case instructions.mul:
         operand1 = this.accumulator.value
         operand2 = this.getOperandValue(this.address, this.addressingMode)
         res = operand1 * operand2
@@ -2593,7 +2587,7 @@ export class SimpleCpu extends Cpu {
         this.ltFlag = res < 0
         this.eqFlag = res == 0
         break
-      case CpuInstructions.div:
+      case instructions.div:
         operand1 = this.accumulator.value
         operand2 = this.getOperandValue(this.address, this.addressingMode)
         if (operand2 == 0) {
@@ -2611,7 +2605,7 @@ export class SimpleCpu extends Cpu {
         this.ltFlag = res < 0
         this.eqFlag = res == 0
         break
-      case CpuInstructions.mod:
+      case instructions.mod:
         operand1 = this.accumulator.value
         operand2 = this.getOperandValue(this.address, this.addressingMode)
         if (operand2 == 0) {
@@ -2629,7 +2623,7 @@ export class SimpleCpu extends Cpu {
         this.ltFlag = res < 0
         this.eqFlag = res == 0
         break
-      case CpuInstructions.cmp:
+      case instructions.cmp:
         operand1 = this.accumulator.value
         operand2 = this.getOperandValue(this.address, this.addressingMode)
         res = operand1 - operand2
@@ -2638,7 +2632,7 @@ export class SimpleCpu extends Cpu {
         this.ltFlag = (res & 0x8000) != 0
         this.eqFlag = operand1 == operand2
         break
-      case CpuInstructions.divu:
+      case instructions.divu:
         operand1 = this.toUnsigned(this.accumulator.value)
         operand2 = this.toUnsigned(
           this.getOperandValue(this.address, this.addressingMode)
@@ -2658,7 +2652,7 @@ export class SimpleCpu extends Cpu {
         this.ltFlag = false
         this.eqFlag = res == 0
         break
-      case CpuInstructions.modu:
+      case instructions.modu:
         operand1 = this.toUnsigned(this.accumulator.value)
         operand2 = this.toUnsigned(
           this.getOperandValue(this.address, this.addressingMode)
@@ -2678,7 +2672,7 @@ export class SimpleCpu extends Cpu {
         this.ltFlag = false
         this.eqFlag = res == 0
         break
-      case CpuInstructions.mulh:
+      case instructions.mulh:
         operand1 = this.accumulator.value
         operand2 = this.getOperandValue(this.address, this.addressingMode)
         res = Math.trunc((operand1 * operand2) / 65536)
@@ -2689,7 +2683,7 @@ export class SimpleCpu extends Cpu {
         this.ltFlag = res < 0
         this.eqFlag = res == 0
         break
-      case CpuInstructions.mulhu:
+      case instructions.mulhu:
         operand1 = this.toUnsigned(this.accumulator.value)
         operand2 = this.toUnsigned(
           this.getOperandValue(this.address, this.addressingMode)
@@ -2702,7 +2696,7 @@ export class SimpleCpu extends Cpu {
         this.ltFlag = false
         this.eqFlag = res == 0
         break
-      case CpuInstructions.and:
+      case instructions.and:
         operand1 = this.accumulator.value
         operand2 = this.getOperandValue(this.address, this.addressingMode)
         res = operand1 & operand2
@@ -2713,7 +2707,7 @@ export class SimpleCpu extends Cpu {
         this.ltFlag = res < 0
         this.eqFlag = res == 0
         break
-      case CpuInstructions.or:
+      case instructions.or:
         operand1 = this.accumulator.value
         operand2 = this.getOperandValue(this.address, this.addressingMode)
         res = operand1 | operand2
@@ -2724,7 +2718,7 @@ export class SimpleCpu extends Cpu {
         this.ltFlag = res < 0
         this.eqFlag = res == 0
         break
-      case CpuInstructions.xor:
+      case instructions.xor:
         operand1 = this.accumulator.value
         operand2 = this.getOperandValue(this.address, this.addressingMode)
         res = operand1 ^ operand2
@@ -2735,7 +2729,7 @@ export class SimpleCpu extends Cpu {
         this.ltFlag = res < 0
         this.eqFlag = res == 0
         break
-      case CpuInstructions.shl:
+      case instructions.shl:
         operand1 = this.accumulator.value
         operand2 = this.getOperandValue(this.address, this.addressingMode)
         res = operand1 << operand2
@@ -2746,7 +2740,7 @@ export class SimpleCpu extends Cpu {
         this.ltFlag = res < 0
         this.eqFlag = res == 0
         break
-      case CpuInstructions.shr:
+      case instructions.shr:
         operand1 = this.accumulator.value
         operand2 = this.getOperandValue(this.address, this.addressingMode)
         res = (operand1 & 0x000ffff) >> operand2
@@ -2757,7 +2751,7 @@ export class SimpleCpu extends Cpu {
         this.ltFlag = res < 0
         this.eqFlag = res == 0
         break
-      case CpuInstructions.shra:
+      case instructions.shra:
         operand1 = this.accumulator.value
         operand2 = this.getOperandValue(this.address, this.addressingMode)
         res = operand1 >> operand2
@@ -2768,7 +2762,7 @@ export class SimpleCpu extends Cpu {
         this.ltFlag = res < 0
         this.eqFlag = res == 0
         break
-      case CpuInstructions.load:
+      case instructions.load:
         this.accumulator.value = this.getOperandValue(
           this.address,
           this.addressingMode
@@ -2779,7 +2773,7 @@ export class SimpleCpu extends Cpu {
         this.ltFlag = res < 0
         this.eqFlag = res == 0
         break
-      case CpuInstructions.loadc:
+      case instructions.loadc:
         this.accumulator.value = this.crFlag ? 1 : 0
         this.ovFlag = false
         this.crFlag = false
@@ -2787,127 +2781,127 @@ export class SimpleCpu extends Cpu {
         this.ltFlag = false
         this.eqFlag = res == 0
         break
-      case CpuInstructions.store:
-        if (this.addressingMode == CpuAddressingModes.indirect) {
+      case instructions.store:
+        if (this.addressingMode == addressingModes.indirect) {
           this.address = this.memory.getUnsignedWord(this.address)
-        } else if (this.addressingMode == CpuAddressingModes.offset) {
+        } else if (this.addressingMode == addressingModes.offset) {
           this.address = this.address + this.stackPointer.value
-        } else if (this.addressingMode == CpuAddressingModes.offsetIndirect) {
+        } else if (this.addressingMode == addressingModes.offsetIndirect) {
           this.address = this.memory.getUnsignedWord(
             this.address + this.stackPointer.value
           )
         }
         this.memory.setWord(this.address, this.accumulator.value)
         break
-      case CpuInstructions.jgt:
+      case instructions.jgt:
         if (!this.eqFlag && this.ltFlag == this.ovFlag) {
-          if (this.addressingMode == CpuAddressingModes.indirect) //V3.2
+          if (this.addressingMode == addressingModes.indirect) //V3.2
           {
             this.address = this.memory.getUnsignedWord(this.address)
           }
           this.progamCounter.value = this.address
         }
         break
-      case CpuInstructions.jge:
+      case instructions.jge:
         if (this.ltFlag == this.ovFlag) {
-          if (this.addressingMode == CpuAddressingModes.indirect) //V3.2
+          if (this.addressingMode == addressingModes.indirect) //V3.2
           {
             this.address = this.memory.getUnsignedWord(this.address)
           }
           this.progamCounter.value = this.address
         }
         break
-      case CpuInstructions.jlt:
+      case instructions.jlt:
         if (this.ltFlag != this.ovFlag) {
-          if (this.addressingMode == CpuAddressingModes.indirect) //V3.2
+          if (this.addressingMode == addressingModes.indirect) //V3.2
           {
             this.address = this.memory.getUnsignedWord(this.address)
           }
           this.progamCounter.value = this.address
         }
         break
-      case CpuInstructions.jle:
+      case instructions.jle:
         if (this.ltFlag != this.ovFlag || this.eqFlag) {
-          if (this.addressingMode == CpuAddressingModes.indirect) //V3.2
+          if (this.addressingMode == addressingModes.indirect) //V3.2
           {
             this.address = this.memory.getUnsignedWord(this.address)
           }
           this.progamCounter.value = this.address
         }
         break
-      case CpuInstructions.jeq:
+      case instructions.jeq:
         if (this.eqFlag) {
-          if (this.addressingMode == CpuAddressingModes.indirect) //V3.2
+          if (this.addressingMode == addressingModes.indirect) //V3.2
           {
             this.address = this.memory.getUnsignedWord(this.address)
           }
           this.progamCounter.value = this.address
         }
         break
-      case CpuInstructions.jne:
+      case instructions.jne:
         if (!this.eqFlag) {
-          if (this.addressingMode == CpuAddressingModes.indirect) //V3.2
+          if (this.addressingMode == addressingModes.indirect) //V3.2
           {
             this.address = this.memory.getUnsignedWord(this.address)
           }
           this.progamCounter.value = this.address
         }
         break
-      case CpuInstructions.jov:
+      case instructions.jov:
         if (this.ovFlag) {
-          if (this.addressingMode == CpuAddressingModes.indirect) //V3.2
+          if (this.addressingMode == addressingModes.indirect) //V3.2
           {
             this.address = this.memory.getUnsignedWord(this.address)
           }
           this.progamCounter.value = this.address
         }
         break
-      case CpuInstructions.joc:
+      case instructions.joc:
         if (this.crFlag) {
-          if (this.addressingMode == CpuAddressingModes.indirect) //V3.2
+          if (this.addressingMode == addressingModes.indirect) //V3.2
           {
             this.address = this.memory.getUnsignedWord(this.address)
           }
           this.progamCounter.value = this.address
         }
         break
-      case CpuInstructions.jmp:
-        if (this.addressingMode == CpuAddressingModes.indirect) //V3.2
+      case instructions.jmp:
+        if (this.addressingMode == addressingModes.indirect) //V3.2
         {
           this.address = this.memory.getUnsignedWord(this.address)
         }
         this.progamCounter.value = this.address
         break
-      case CpuInstructions.jhi:
+      case instructions.jhi:
         if (!this.eqFlag && !this.crFlag) {
-          if (this.addressingMode == CpuAddressingModes.indirect) //V3.2
+          if (this.addressingMode == addressingModes.indirect) //V3.2
           {
             this.address = this.memory.getUnsignedWord(this.address)
           }
           this.progamCounter.value = this.address
         }
         break
-      case CpuInstructions.jhs:
+      case instructions.jhs:
         if (!this.crFlag) {
-          if (this.addressingMode == CpuAddressingModes.indirect) //V3.2
+          if (this.addressingMode == addressingModes.indirect) //V3.2
           {
             this.address = this.memory.getUnsignedWord(this.address)
           }
           this.progamCounter.value = this.address
         }
         break
-      case CpuInstructions.jlo:
+      case instructions.jlo:
         if (this.crFlag) {
-          if (this.addressingMode == CpuAddressingModes.indirect) //V3.2
+          if (this.addressingMode == addressingModes.indirect) //V3.2
           {
             this.address = this.memory.getUnsignedWord(this.address)
           }
           this.progamCounter.value = this.address
         }
         break
-      case CpuInstructions.jls:
+      case instructions.jls:
         if (this.crFlag || this.eqFlag) {
-          if (this.addressingMode == CpuAddressingModes.indirect) //V3.2
+          if (this.addressingMode == addressingModes.indirect) //V3.2
           {
             this.address = this.memory.getUnsignedWord(this.address)
           }
@@ -2917,14 +2911,14 @@ export class SimpleCpu extends Cpu {
       default:
         if (this.extendedMode) {
           switch (this.opcode) {
-            case CpuInstructions.push:
+            case instructions.push:
               this.stackPointer.decrement(1)
               this.memory.setWord(
                 this.stackPointer.value,
                 this.accumulator.value
               )
               break
-            case CpuInstructions.pop:
+            case instructions.pop:
               this.accumulator.value = this.memory.getSignedWord(
                 this.stackPointer.value
               )
@@ -2935,20 +2929,20 @@ export class SimpleCpu extends Cpu {
               this.ltFlag = res < 0
               this.eqFlag = res == 0
               break
-            case CpuInstructions.rsv:
+            case instructions.rsv:
               this.stackPointer.decrement(this.address)
               break
-            case CpuInstructions.rel:
+            case instructions.rel:
               this.stackPointer.increment(this.address)
               break
-            case CpuInstructions.rts:
+            case instructions.rts:
               this.progamCounter.value = this.memory.getSignedWord(
                 this.stackPointer.value
               )
               this.stackPointer.increment(1)
               break
-            case CpuInstructions.jsr:
-              if (this.addressingMode == CpuAddressingModes.indirect) //V3.2
+            case instructions.jsr:
+              if (this.addressingMode == addressingModes.indirect) //V3.2
               {
                 this.address = this.memory.getUnsignedWord(this.address)
               }
@@ -2961,12 +2955,12 @@ export class SimpleCpu extends Cpu {
               break
             default:
               this.reportError('Illegaler Befehlscode')
-              this.opcode = CpuInstructions.ill
+              this.opcode = instructions.ill
               break
           }
         } else {
           this.reportError('Illegaler Befehlscode')
-          this.opcode = CpuInstructions.ill
+          this.opcode = instructions.ill
         }
         break
     }
@@ -2978,15 +2972,12 @@ export class SimpleCpu extends Cpu {
       '',
       true,
       this.progamCounter.value - 2,
-      this.addressingMode == CpuAddressingModes.absolute ? this.address : -1,
+      this.addressingMode == addressingModes.absolute ? this.address : -1,
       this.stackPointer.value,
       '',
       ''
     )
-    if (
-      this.opcode == CpuInstructions.halt ||
-      this.opcode == CpuInstructions.ill
-    ) {
+    if (this.opcode == instructions.halt || this.opcode == instructions.ill) {
       for (const observer of this.observers) {
         observer.setExecutionControlsEnabled(false)
       }
