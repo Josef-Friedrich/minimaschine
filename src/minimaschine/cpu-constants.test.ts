@@ -5,7 +5,7 @@ import {
   AssemblerInstructions,
   CpuAddressingModes,
   CpuInstructions
-} from './cpu-konstanten.js'
+} from './cpu-constants.js'
 
 describe('CpuInstructions', (): void => {
   it('exposes representative instruction opcode values', (): void => {

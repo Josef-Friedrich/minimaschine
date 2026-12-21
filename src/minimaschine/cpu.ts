@@ -12,7 +12,7 @@ import {
   CpuAddressingModes,
   CpuInstructions,
   type AssemblerInstructions
-} from './cpu-konstanten.js'
+} from './cpu-constants.js'
 import type { Memory, MemoryObserver } from './memory.js'
 import { Register } from './register.js'
 

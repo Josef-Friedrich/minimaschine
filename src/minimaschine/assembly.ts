@@ -11,7 +11,7 @@ import {
   assemblerInstructions,
   CpuAddressingModes,
   CpuInstructions
-} from './cpu-konstanten.js'
+} from './cpu-constants.js'
 import type { FehlerVerwaltung } from './fehler-verwaltung.js'
 import type { Memory } from './memory.js'
 
