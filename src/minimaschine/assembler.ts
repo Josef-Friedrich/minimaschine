@@ -7,7 +7,11 @@
  * @see https://schule.awiedemann.de/Minimaschine/inc/Assembler.js
  */
 
-import { assemblerbefehle, CpuAdrArten, CpuBefehle } from './cpu-konstanten.js'
+import {
+  assemblerInstructions,
+  CpuAddressingModes,
+  CpuInstructions
+} from './cpu-konstanten.js'
 import type { FehlerVerwaltung } from './fehler-verwaltung.js'
 import type { Memory } from './memory.js'
 
@@ -507,15 +511,15 @@ export class Parser {
             )
           }
         }
-        if (assemblerbefehle.BezeichnerTesten(name)) {
-          const foundOpcode = assemblerbefehle.OpcodeGeben(name)
+        if (assemblerInstructions.hasMnemonic(name)) {
+          const foundOpcode = assemblerInstructions.getOpcode(name)
           if (foundOpcode === undefined) {
             throw new Error(
               `Opcode für ${name} fehlt trotz bekanntem Bezeichner`
             )
           }
           opcode = foundOpcode
-          addressingMode = CpuAdrArten.keineadr
+          addressingMode = CpuAddressingModes.none
           if (opcode < 0) // Datenablagebefehl
           {
             sign = 1
@@ -556,7 +560,7 @@ export class Parser {
           } else if (opcode >= 300) // Immediate-Alternativen
           {
             address = 0
-            addressingMode = CpuAdrArten.immedadr
+            addressingMode = CpuAddressingModes.immediate
             opcode -= 300
             sign = 1
             if (this.currentToken == this.scanner.identifier) {
@@ -594,14 +598,14 @@ export class Parser {
             this.programCounter += 1
           } else {
             this.address = 0
-            addressingMode = CpuAdrArten.keineadr
+            addressingMode = CpuAddressingModes.none
             if (this.currentToken == this.scanner.openParen) {
               this.currentToken = this.scanner.nextToken()
-              addressingMode = CpuAdrArten.indadr
+              addressingMode = CpuAddressingModes.indirect
               if (this.currentToken == this.scanner.identifier) {
                 name = this.scanner.getIdentifier()
                 if (this.extended && (name == 'SP' || name == 'sp')) {
-                  addressingMode = CpuAdrArten.offsetadr
+                  addressingMode = CpuAddressingModes.offset
                   this.address = 0
                 } else {
                   if (this.labels.has(name)) {
@@ -631,7 +635,7 @@ export class Parser {
                 )
               }
             } else if (this.currentToken == this.scanner.identifier) {
-              addressingMode = CpuAdrArten.absadr
+              addressingMode = CpuAddressingModes.absolute
               name = this.scanner.getIdentifier()
               if (this.labels.has(name)) {
                 this.address = this.labels.get(name)!
@@ -640,14 +644,14 @@ export class Parser {
               }
               this.currentToken = this.scanner.nextToken()
             } else if (this.currentToken == this.scanner.number) {
-              addressingMode = CpuAdrArten.absadr
+              addressingMode = CpuAddressingModes.absolute
               this.address = this.scanner.getNumber()
               this.currentToken = this.scanner.nextToken()
               if (
                 this.extended &&
                 this.currentToken == this.scanner.openParen
               ) {
-                addressingMode = CpuAdrArten.offsetadr
+                addressingMode = CpuAddressingModes.offset
                 this.currentToken = this.scanner.nextToken()
                 if (this.currentToken == this.scanner.identifier) {
                   if (!(
@@ -686,7 +690,7 @@ export class Parser {
                 }
               }
             } else if (this.currentToken == this.scanner.dollarSign) {
-              addressingMode = CpuAdrArten.immedadr
+              addressingMode = CpuAddressingModes.immediate
               this.currentToken = this.scanner.nextToken()
               sign = 1
               if (this.currentToken == this.scanner.identifier) {
@@ -711,7 +715,7 @@ export class Parser {
                     this.extended &&
                     this.currentToken == this.scanner.openParen
                   ) {
-                    addressingMode = CpuAdrArten.offsetimmedadr
+                    addressingMode = CpuAddressingModes.offsetImmediate
                     this.currentToken = this.scanner.nextToken()
                     if (this.currentToken == this.scanner.identifier) {
                       if (!(
@@ -751,7 +755,7 @@ export class Parser {
                 }
               }
             } else if (this.extended && this.currentToken == this.scanner.at) {
-              addressingMode = CpuAdrArten.offsetindadr
+              addressingMode = CpuAddressingModes.offsetIndirect
               this.currentToken = this.scanner.nextToken()
               if (this.currentToken == this.scanner.number) {
                 this.address = this.scanner.getNumber()
@@ -818,11 +822,11 @@ export class Parser {
             this.programCounter += 1
           }
           switch (opcode) {
-            case CpuBefehle.halt:
-            case CpuBefehle.reset:
-            case CpuBefehle.not:
-            case CpuBefehle.loadc:
-              if (addressingMode != CpuAdrArten.keineadr) {
+            case CpuInstructions.halt:
+            case CpuInstructions.reset:
+            case CpuInstructions.not:
+            case CpuInstructions.loadc:
+              if (addressingMode != CpuAddressingModes.none) {
                 this.errors.FehlerEintragen(
                   'Unzulässige Adressteile',
                   this.scanner.getLine(),
@@ -830,18 +834,18 @@ export class Parser {
                 )
               }
               break
-            case CpuBefehle.add:
-            case CpuBefehle.sub:
-            case CpuBefehle.mul:
-            case CpuBefehle.div:
-            case CpuBefehle.mod:
-            case CpuBefehle.cmp:
-            case CpuBefehle.divu:
-            case CpuBefehle.modu:
-            case CpuBefehle.mulh:
-            case CpuBefehle.mulhu:
-            case CpuBefehle.load:
-              if (addressingMode == CpuAdrArten.keineadr) {
+            case CpuInstructions.add:
+            case CpuInstructions.sub:
+            case CpuInstructions.mul:
+            case CpuInstructions.div:
+            case CpuInstructions.mod:
+            case CpuInstructions.cmp:
+            case CpuInstructions.divu:
+            case CpuInstructions.modu:
+            case CpuInstructions.mulh:
+            case CpuInstructions.mulhu:
+            case CpuInstructions.load:
+              if (addressingMode == CpuAddressingModes.none) {
                 this.errors.FehlerEintragen(
                   'Fehlender Adressteil',
                   this.scanner.getLine(),
@@ -849,14 +853,14 @@ export class Parser {
                 )
               }
               break
-            case CpuBefehle.store:
-              if (addressingMode == CpuAdrArten.keineadr) {
+            case CpuInstructions.store:
+              if (addressingMode == CpuAddressingModes.none) {
                 this.errors.FehlerEintragen(
                   'Fehlender Adressteil',
                   this.scanner.getLine(),
                   this.scanner.getPositionInLine()
                 )
-              } else if (addressingMode == CpuAdrArten.immedadr) {
+              } else if (addressingMode == CpuAddressingModes.immediate) {
                 this.errors.FehlerEintragen(
                   'Unzulässige Adressart',
                   this.scanner.getLine(),
@@ -864,27 +868,28 @@ export class Parser {
                 )
               }
               break
-            case CpuBefehle.jgt:
-            case CpuBefehle.jge:
-            case CpuBefehle.jlt:
-            case CpuBefehle.jle:
-            case CpuBefehle.jeq:
-            case CpuBefehle.jne:
-            case CpuBefehle.jmp:
-            case CpuBefehle.jhi:
-            case CpuBefehle.jhs:
-            case CpuBefehle.jlo:
-            case CpuBefehle.jls:
-              if (addressingMode == CpuAdrArten.keineadr) {
+            case CpuInstructions.jgt:
+            case CpuInstructions.jge:
+            case CpuInstructions.jlt:
+            case CpuInstructions.jle:
+            case CpuInstructions.jeq:
+            case CpuInstructions.jne:
+            case CpuInstructions.jmp:
+            case CpuInstructions.jhi:
+            case CpuInstructions.jhs:
+            case CpuInstructions.jlo:
+            case CpuInstructions.jls:
+              if (addressingMode == CpuAddressingModes.none) {
                 this.errors.FehlerEintragen(
                   'Fehlender Adressteil',
                   this.scanner.getLine(),
                   this.scanner.getPositionInLine()
                 )
               } else if (
-                addressingMode != CpuAdrArten.absadr &&
-                addressingMode != CpuAdrArten.indadr &&
-                (!this.extended || addressingMode != CpuAdrArten.offsetindadr)
+                addressingMode != CpuAddressingModes.absolute &&
+                addressingMode != CpuAddressingModes.indirect &&
+                (!this.extended ||
+                  addressingMode != CpuAddressingModes.offsetIndirect)
               ) {
                 this.errors.FehlerEintragen(
                   'Unzulässige Adressart',
@@ -893,10 +898,10 @@ export class Parser {
                 )
               }
               break
-            case CpuBefehle.push:
-            case CpuBefehle.pop:
-            case CpuBefehle.rts:
-              if (addressingMode != CpuAdrArten.keineadr) {
+            case CpuInstructions.push:
+            case CpuInstructions.pop:
+            case CpuInstructions.rts:
+              if (addressingMode != CpuAddressingModes.none) {
                 this.errors.FehlerEintragen(
                   'Unzulässige Adressteile',
                   this.scanner.getLine(),
@@ -911,9 +916,9 @@ export class Parser {
                 )
               }
               break
-            case CpuBefehle.rsv:
-            case CpuBefehle.rel:
-              if (addressingMode != CpuAdrArten.immedadr) {
+            case CpuInstructions.rsv:
+            case CpuInstructions.rel:
+              if (addressingMode != CpuAddressingModes.immediate) {
                 this.errors.FehlerEintragen(
                   'Unzulässige Adressteile',
                   this.scanner.getLine(),
@@ -921,14 +926,14 @@ export class Parser {
                 )
               }
               break
-            case CpuBefehle.jsr:
-              if (addressingMode == CpuAdrArten.keineadr) {
+            case CpuInstructions.jsr:
+              if (addressingMode == CpuAddressingModes.none) {
                 this.errors.FehlerEintragen(
                   'Fehlender Adressteil',
                   this.scanner.getLine(),
                   this.scanner.getPositionInLine()
                 )
-              } else if (addressingMode == CpuAdrArten.immedadr) {
+              } else if (addressingMode == CpuAddressingModes.immediate) {
                 this.errors.FehlerEintragen(
                   'Unzulässige Adressart',
                   this.scanner.getLine(),

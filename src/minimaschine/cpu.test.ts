@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { CpuAdrArten, CpuBefehle } from './cpu-konstanten.js'
+import { CpuAddressingModes, CpuInstructions } from './cpu-konstanten.js'
 import { Cpu, DetailedCpu, SimpleCpu, microSteps } from './cpu.js'
 import { Memory } from './memory.js'
 
@@ -41,12 +41,12 @@ describe('Common CPU functions', (): void => {
     memory.setWord(105, 200)
     memory.setWord(200, 41)
 
-    expect(cpu.getOperandValue(10, CpuAdrArten.absadr)).toBe(20)
-    expect(cpu.getOperandValue(10, CpuAdrArten.immedadr)).toBe(10)
-    expect(cpu.getOperandValue(10, CpuAdrArten.indadr)).toBe(37)
-    expect(cpu.getOperandValue(5, CpuAdrArten.offsetadr)).toBe(200)
-    expect(cpu.getOperandValue(5, CpuAdrArten.offsetindadr)).toBe(41)
-    expect(cpu.getOperandValue(5, CpuAdrArten.offsetimmedadr)).toBe(105)
+    expect(cpu.getOperandValue(10, CpuAddressingModes.absolute)).toBe(20)
+    expect(cpu.getOperandValue(10, CpuAddressingModes.immediate)).toBe(10)
+    expect(cpu.getOperandValue(10, CpuAddressingModes.indirect)).toBe(37)
+    expect(cpu.getOperandValue(5, CpuAddressingModes.offset)).toBe(200)
+    expect(cpu.getOperandValue(5, CpuAddressingModes.offsetIndirect)).toBe(41)
+    expect(cpu.getOperandValue(5, CpuAddressingModes.offsetImmediate)).toBe(105)
   })
 
   it('updates the display when changing format and resets the CPU state', (): void => {
@@ -94,9 +94,24 @@ describe.each(cpuImplementations)('%s', (name, CpuType): void => {
   it('executes immediate loading, addition, and direct storing', (): void => {
     const memory = new Memory()
     const cpu = new CpuType(memory)
-    writeInstruction(memory, 0, CpuBefehle.load + CpuAdrArten.immedadr * 256, 7)
-    writeInstruction(memory, 2, CpuBefehle.add + CpuAdrArten.immedadr * 256, 5)
-    writeInstruction(memory, 4, CpuBefehle.store + CpuAdrArten.absadr * 256, 20)
+    writeInstruction(
+      memory,
+      0,
+      CpuInstructions.load + CpuAddressingModes.immediate * 256,
+      7
+    )
+    writeInstruction(
+      memory,
+      2,
+      CpuInstructions.add + CpuAddressingModes.immediate * 256,
+      5
+    )
+    writeInstruction(
+      memory,
+      4,
+      CpuInstructions.store + CpuAddressingModes.absolute * 256,
+      20
+    )
 
     cpu.step()
     expect(cpu.accumulator.value).toBe(7)
@@ -114,11 +129,16 @@ describe.each(cpuImplementations)('%s', (name, CpuType): void => {
   it('sets overflow and comparison flags for addition and comparison', (): void => {
     const memory = new Memory()
     const cpu = new CpuType(memory)
-    writeInstruction(memory, 0, CpuBefehle.add + CpuAdrArten.immedadr * 256, 1)
+    writeInstruction(
+      memory,
+      0,
+      CpuInstructions.add + CpuAddressingModes.immediate * 256,
+      1
+    )
     writeInstruction(
       memory,
       2,
-      CpuBefehle.cmp + CpuAdrArten.immedadr * 256,
+      CpuInstructions.cmp + CpuAddressingModes.immediate * 256,
       -32768
     )
     cpu.accumulator.value = 32767
@@ -138,7 +158,12 @@ describe.each(cpuImplementations)('%s', (name, CpuType): void => {
   it('executes an unconditional jump to the specified address', (): void => {
     const memory = new Memory()
     const cpu = new CpuType(memory)
-    writeInstruction(memory, 0, CpuBefehle.jmp + CpuAdrArten.absadr * 256, 8)
+    writeInstruction(
+      memory,
+      0,
+      CpuInstructions.jmp + CpuAddressingModes.absolute * 256,
+      8
+    )
 
     cpu.step()
 
@@ -150,7 +175,12 @@ describe('CPU detail microsteps', (): void => {
   it('executes fetching, decoding, and execution separately', (): void => {
     const memory = new Memory()
     const cpu = new DetailedCpu(memory)
-    writeInstruction(memory, 0, CpuBefehle.load + CpuAdrArten.immedadr * 256, 9)
+    writeInstruction(
+      memory,
+      0,
+      CpuInstructions.load + CpuAddressingModes.immediate * 256,
+      9
+    )
 
     cpu.executeMicroStep()
     expect(cpu.microStepState).toBe(microSteps.fetchOperand)

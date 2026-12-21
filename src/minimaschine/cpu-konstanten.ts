@@ -13,7 +13,7 @@
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L8|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L4|Original Javascript source code}
  */
-export const CpuBefehle: Record<string, number> = {
+export const CpuInstructions: Record<string, number> = {
   noop: 0,
   reset: 1,
   jsr: 5,
@@ -65,14 +65,14 @@ export const CpuBefehle: Record<string, number> = {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L51|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L49|Original Javascript source code}
  */
-export const CpuAdrArten: Record<string, number> = {
-  keineadr: 0,
-  absadr: 1,
-  immedadr: 2,
-  indadr: 3,
-  offsetadr: 4,
-  offsetindadr: 5,
-  offsetimmedadr: 6
+export const CpuAddressingModes: Record<string, number> = {
+  none: 0,
+  absolute: 1,
+  immediate: 2,
+  indirect: 3,
+  offset: 4,
+  offsetIndirect: 5,
+  offsetImmediate: 6
 }
 
 /**
@@ -81,9 +81,9 @@ export const CpuAdrArten: Record<string, number> = {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/AssemblerBefehle.java#L5|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L58|Original Javascript source code}
  */
-export class AssemblerBefehle {
-  declare befehlstabelle: Map<string, number>
-  declare reversetabelle: Map<number, string>
+export class AssemblerInstructions {
+  declare instructionTable: Map<string, number>
+  declare reverseTable: Map<number, string>
   /**
    * Builds the instruction lookup tables, including supported aliases.
    *
@@ -91,199 +91,199 @@ export class AssemblerBefehle {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L59|Original Javascript source code}
    */
   constructor() {
-    this.befehlstabelle = new Map()
-    this.reversetabelle = new Map()
-    this.befehlstabelle.set('NOOP', CpuBefehle.noop)
-    this.befehlstabelle.set('HOLD', CpuBefehle.halt)
-    this.befehlstabelle.set('HALT', CpuBefehle.halt)
-    this.befehlstabelle.set('RESET', CpuBefehle.reset)
-    this.befehlstabelle.set('PUSH', CpuBefehle.push)
-    this.befehlstabelle.set('POP', CpuBefehle.pop)
-    this.befehlstabelle.set('RSV', CpuBefehle.rsv)
-    this.befehlstabelle.set('REL', CpuBefehle.rel)
-    this.befehlstabelle.set('JSR', CpuBefehle.jsr)
-    this.befehlstabelle.set('RTS', CpuBefehle.rts)
-    this.befehlstabelle.set('NOT', CpuBefehle.not)
-    this.befehlstabelle.set('ADD', CpuBefehle.add)
-    this.befehlstabelle.set('SUB', CpuBefehle.sub)
-    this.befehlstabelle.set('MUL', CpuBefehle.mul)
-    this.befehlstabelle.set('DIV', CpuBefehle.div)
-    this.befehlstabelle.set('MOD', CpuBefehle.mod)
-    this.befehlstabelle.set('CMP', CpuBefehle.cmp)
-    this.befehlstabelle.set('DIVU', CpuBefehle.divu)
-    this.befehlstabelle.set('MODU', CpuBefehle.modu)
-    this.befehlstabelle.set('MULH', CpuBefehle.mulh)
-    this.befehlstabelle.set('MULHU', CpuBefehle.mulhu)
-    this.befehlstabelle.set('AND', CpuBefehle.and)
-    this.befehlstabelle.set('OR', CpuBefehle.or)
-    this.befehlstabelle.set('XOR', CpuBefehle.xor)
-    this.befehlstabelle.set('SHL', CpuBefehle.shl)
-    this.befehlstabelle.set('SHR', CpuBefehle.shr)
-    this.befehlstabelle.set('SHRA', CpuBefehle.shra)
-    this.befehlstabelle.set('LOAD', CpuBefehle.load)
-    this.befehlstabelle.set('LOADC', CpuBefehle.loadc)
-    this.befehlstabelle.set('STORE', CpuBefehle.store)
-    this.befehlstabelle.set('JGT', CpuBefehle.jgt)
-    this.befehlstabelle.set('JGE', CpuBefehle.jge)
-    this.befehlstabelle.set('JLT', CpuBefehle.jlt)
-    this.befehlstabelle.set('JLE', CpuBefehle.jle)
-    this.befehlstabelle.set('JEQ', CpuBefehle.jeq)
-    this.befehlstabelle.set('JNE', CpuBefehle.jne)
-    this.befehlstabelle.set('JOV', CpuBefehle.jov)
-    this.befehlstabelle.set('JOC', CpuBefehle.joc)
-    this.befehlstabelle.set('JHI', CpuBefehle.jhi)
-    this.befehlstabelle.set('JHS', CpuBefehle.jhs)
-    this.befehlstabelle.set('JLO', CpuBefehle.jlo)
-    this.befehlstabelle.set('JLS', CpuBefehle.jls)
+    this.instructionTable = new Map()
+    this.reverseTable = new Map()
+    this.instructionTable.set('NOOP', CpuInstructions.noop)
+    this.instructionTable.set('HOLD', CpuInstructions.halt)
+    this.instructionTable.set('HALT', CpuInstructions.halt)
+    this.instructionTable.set('RESET', CpuInstructions.reset)
+    this.instructionTable.set('PUSH', CpuInstructions.push)
+    this.instructionTable.set('POP', CpuInstructions.pop)
+    this.instructionTable.set('RSV', CpuInstructions.rsv)
+    this.instructionTable.set('REL', CpuInstructions.rel)
+    this.instructionTable.set('JSR', CpuInstructions.jsr)
+    this.instructionTable.set('RTS', CpuInstructions.rts)
+    this.instructionTable.set('NOT', CpuInstructions.not)
+    this.instructionTable.set('ADD', CpuInstructions.add)
+    this.instructionTable.set('SUB', CpuInstructions.sub)
+    this.instructionTable.set('MUL', CpuInstructions.mul)
+    this.instructionTable.set('DIV', CpuInstructions.div)
+    this.instructionTable.set('MOD', CpuInstructions.mod)
+    this.instructionTable.set('CMP', CpuInstructions.cmp)
+    this.instructionTable.set('DIVU', CpuInstructions.divu)
+    this.instructionTable.set('MODU', CpuInstructions.modu)
+    this.instructionTable.set('MULH', CpuInstructions.mulh)
+    this.instructionTable.set('MULHU', CpuInstructions.mulhu)
+    this.instructionTable.set('AND', CpuInstructions.and)
+    this.instructionTable.set('OR', CpuInstructions.or)
+    this.instructionTable.set('XOR', CpuInstructions.xor)
+    this.instructionTable.set('SHL', CpuInstructions.shl)
+    this.instructionTable.set('SHR', CpuInstructions.shr)
+    this.instructionTable.set('SHRA', CpuInstructions.shra)
+    this.instructionTable.set('LOAD', CpuInstructions.load)
+    this.instructionTable.set('LOADC', CpuInstructions.loadc)
+    this.instructionTable.set('STORE', CpuInstructions.store)
+    this.instructionTable.set('JGT', CpuInstructions.jgt)
+    this.instructionTable.set('JGE', CpuInstructions.jge)
+    this.instructionTable.set('JLT', CpuInstructions.jlt)
+    this.instructionTable.set('JLE', CpuInstructions.jle)
+    this.instructionTable.set('JEQ', CpuInstructions.jeq)
+    this.instructionTable.set('JNE', CpuInstructions.jne)
+    this.instructionTable.set('JOV', CpuInstructions.jov)
+    this.instructionTable.set('JOC', CpuInstructions.joc)
+    this.instructionTable.set('JHI', CpuInstructions.jhi)
+    this.instructionTable.set('JHS', CpuInstructions.jhs)
+    this.instructionTable.set('JLO', CpuInstructions.jlo)
+    this.instructionTable.set('JLS', CpuInstructions.jls)
     //Alternativenamen für bedingte Sprünge
-    this.befehlstabelle.set('JMPP', CpuBefehle.jgt)
-    this.befehlstabelle.set('JMPNN', CpuBefehle.jge)
-    this.befehlstabelle.set('JMPN', CpuBefehle.jlt)
-    this.befehlstabelle.set('JMPNP', CpuBefehle.jle)
-    this.befehlstabelle.set('JMPZ', CpuBefehle.jeq)
-    this.befehlstabelle.set('JMPNZ', CpuBefehle.jne)
-    this.befehlstabelle.set('JMP', CpuBefehle.jmp)
-    this.befehlstabelle.set('JMPV', CpuBefehle.jov)
-    this.befehlstabelle.set('JMPC', CpuBefehle.joc)
+    this.instructionTable.set('JMPP', CpuInstructions.jgt)
+    this.instructionTable.set('JMPNN', CpuInstructions.jge)
+    this.instructionTable.set('JMPN', CpuInstructions.jlt)
+    this.instructionTable.set('JMPNP', CpuInstructions.jle)
+    this.instructionTable.set('JMPZ', CpuInstructions.jeq)
+    this.instructionTable.set('JMPNZ', CpuInstructions.jne)
+    this.instructionTable.set('JMP', CpuInstructions.jmp)
+    this.instructionTable.set('JMPV', CpuInstructions.jov)
+    this.instructionTable.set('JMPC', CpuInstructions.joc)
     //Alternativformate
-    this.befehlstabelle.set('ADDI', CpuBefehle.add + 300)
-    this.befehlstabelle.set('SUBI', CpuBefehle.sub + 300)
-    this.befehlstabelle.set('MULI', CpuBefehle.mul + 300)
-    this.befehlstabelle.set('DIVI', CpuBefehle.div + 300)
-    this.befehlstabelle.set('MODI', CpuBefehle.mod + 300)
-    this.befehlstabelle.set('CMPI', CpuBefehle.cmp + 300)
-    this.befehlstabelle.set('DIVUI', CpuBefehle.divu + 300)
-    this.befehlstabelle.set('MODUI', CpuBefehle.modu + 300)
-    this.befehlstabelle.set('MULHI', CpuBefehle.mulh + 300)
-    this.befehlstabelle.set('MULHUI', CpuBefehle.mulhu + 300)
-    this.befehlstabelle.set('ANDI', CpuBefehle.and + 300)
-    this.befehlstabelle.set('ORI', CpuBefehle.or + 300)
-    this.befehlstabelle.set('XORI', CpuBefehle.xor + 300)
-    this.befehlstabelle.set('SHLI', CpuBefehle.shl + 300)
-    this.befehlstabelle.set('SHRI', CpuBefehle.shr + 300)
-    this.befehlstabelle.set('SHRAI', CpuBefehle.shra + 300)
-    this.befehlstabelle.set('LOADI', CpuBefehle.load + 300)
-    this.befehlstabelle.set('CALL', CpuBefehle.jsr)
-    this.befehlstabelle.set('RETURN', CpuBefehle.rts)
+    this.instructionTable.set('ADDI', CpuInstructions.add + 300)
+    this.instructionTable.set('SUBI', CpuInstructions.sub + 300)
+    this.instructionTable.set('MULI', CpuInstructions.mul + 300)
+    this.instructionTable.set('DIVI', CpuInstructions.div + 300)
+    this.instructionTable.set('MODI', CpuInstructions.mod + 300)
+    this.instructionTable.set('CMPI', CpuInstructions.cmp + 300)
+    this.instructionTable.set('DIVUI', CpuInstructions.divu + 300)
+    this.instructionTable.set('MODUI', CpuInstructions.modu + 300)
+    this.instructionTable.set('MULHI', CpuInstructions.mulh + 300)
+    this.instructionTable.set('MULHUI', CpuInstructions.mulhu + 300)
+    this.instructionTable.set('ANDI', CpuInstructions.and + 300)
+    this.instructionTable.set('ORI', CpuInstructions.or + 300)
+    this.instructionTable.set('XORI', CpuInstructions.xor + 300)
+    this.instructionTable.set('SHLI', CpuInstructions.shl + 300)
+    this.instructionTable.set('SHRI', CpuInstructions.shr + 300)
+    this.instructionTable.set('SHRAI', CpuInstructions.shra + 300)
+    this.instructionTable.set('LOADI', CpuInstructions.load + 300)
+    this.instructionTable.set('CALL', CpuInstructions.jsr)
+    this.instructionTable.set('RETURN', CpuInstructions.rts)
 
-    this.befehlstabelle.set('WORD', -256)
+    this.instructionTable.set('WORD', -256)
 
-    this.befehlstabelle.set('noop', CpuBefehle.noop)
-    this.befehlstabelle.set('hold', CpuBefehle.halt)
-    this.befehlstabelle.set('halt', CpuBefehle.halt)
-    this.befehlstabelle.set('reset', CpuBefehle.reset)
-    this.befehlstabelle.set('push', CpuBefehle.push)
-    this.befehlstabelle.set('pop', CpuBefehle.pop)
-    this.befehlstabelle.set('rsv', CpuBefehle.rsv)
-    this.befehlstabelle.set('rel', CpuBefehle.rel)
-    this.befehlstabelle.set('jsr', CpuBefehle.jsr)
-    this.befehlstabelle.set('rts', CpuBefehle.rts)
-    this.befehlstabelle.set('not', CpuBefehle.not)
-    this.befehlstabelle.set('add', CpuBefehle.add)
-    this.befehlstabelle.set('sub', CpuBefehle.sub)
-    this.befehlstabelle.set('mul', CpuBefehle.mul)
-    this.befehlstabelle.set('div', CpuBefehle.div)
-    this.befehlstabelle.set('mod', CpuBefehle.mod)
-    this.befehlstabelle.set('cmp', CpuBefehle.cmp)
-    this.befehlstabelle.set('divu', CpuBefehle.divu)
-    this.befehlstabelle.set('modu', CpuBefehle.modu)
-    this.befehlstabelle.set('mulh', CpuBefehle.mulh)
-    this.befehlstabelle.set('mulhu', CpuBefehle.mulhu)
-    this.befehlstabelle.set('and', CpuBefehle.and)
-    this.befehlstabelle.set('or', CpuBefehle.or)
-    this.befehlstabelle.set('xor', CpuBefehle.xor)
-    this.befehlstabelle.set('shl', CpuBefehle.shl)
-    this.befehlstabelle.set('shr', CpuBefehle.shr)
-    this.befehlstabelle.set('shra', CpuBefehle.shra)
-    this.befehlstabelle.set('load', CpuBefehle.load)
-    this.befehlstabelle.set('loadc', CpuBefehle.loadc)
-    this.befehlstabelle.set('store', CpuBefehle.store)
-    this.befehlstabelle.set('jgt', CpuBefehle.jgt)
-    this.befehlstabelle.set('jge', CpuBefehle.jge)
-    this.befehlstabelle.set('jlt', CpuBefehle.jlt)
-    this.befehlstabelle.set('jle', CpuBefehle.jle)
-    this.befehlstabelle.set('jeq', CpuBefehle.jeq)
-    this.befehlstabelle.set('jne', CpuBefehle.jne)
-    this.befehlstabelle.set('jov', CpuBefehle.jov)
-    this.befehlstabelle.set('joc', CpuBefehle.joc)
-    this.befehlstabelle.set('jhi', CpuBefehle.jhi)
-    this.befehlstabelle.set('jhs', CpuBefehle.jhs)
-    this.befehlstabelle.set('jlo', CpuBefehle.jlo)
-    this.befehlstabelle.set('jls', CpuBefehle.jls)
+    this.instructionTable.set('noop', CpuInstructions.noop)
+    this.instructionTable.set('hold', CpuInstructions.halt)
+    this.instructionTable.set('halt', CpuInstructions.halt)
+    this.instructionTable.set('reset', CpuInstructions.reset)
+    this.instructionTable.set('push', CpuInstructions.push)
+    this.instructionTable.set('pop', CpuInstructions.pop)
+    this.instructionTable.set('rsv', CpuInstructions.rsv)
+    this.instructionTable.set('rel', CpuInstructions.rel)
+    this.instructionTable.set('jsr', CpuInstructions.jsr)
+    this.instructionTable.set('rts', CpuInstructions.rts)
+    this.instructionTable.set('not', CpuInstructions.not)
+    this.instructionTable.set('add', CpuInstructions.add)
+    this.instructionTable.set('sub', CpuInstructions.sub)
+    this.instructionTable.set('mul', CpuInstructions.mul)
+    this.instructionTable.set('div', CpuInstructions.div)
+    this.instructionTable.set('mod', CpuInstructions.mod)
+    this.instructionTable.set('cmp', CpuInstructions.cmp)
+    this.instructionTable.set('divu', CpuInstructions.divu)
+    this.instructionTable.set('modu', CpuInstructions.modu)
+    this.instructionTable.set('mulh', CpuInstructions.mulh)
+    this.instructionTable.set('mulhu', CpuInstructions.mulhu)
+    this.instructionTable.set('and', CpuInstructions.and)
+    this.instructionTable.set('or', CpuInstructions.or)
+    this.instructionTable.set('xor', CpuInstructions.xor)
+    this.instructionTable.set('shl', CpuInstructions.shl)
+    this.instructionTable.set('shr', CpuInstructions.shr)
+    this.instructionTable.set('shra', CpuInstructions.shra)
+    this.instructionTable.set('load', CpuInstructions.load)
+    this.instructionTable.set('loadc', CpuInstructions.loadc)
+    this.instructionTable.set('store', CpuInstructions.store)
+    this.instructionTable.set('jgt', CpuInstructions.jgt)
+    this.instructionTable.set('jge', CpuInstructions.jge)
+    this.instructionTable.set('jlt', CpuInstructions.jlt)
+    this.instructionTable.set('jle', CpuInstructions.jle)
+    this.instructionTable.set('jeq', CpuInstructions.jeq)
+    this.instructionTable.set('jne', CpuInstructions.jne)
+    this.instructionTable.set('jov', CpuInstructions.jov)
+    this.instructionTable.set('joc', CpuInstructions.joc)
+    this.instructionTable.set('jhi', CpuInstructions.jhi)
+    this.instructionTable.set('jhs', CpuInstructions.jhs)
+    this.instructionTable.set('jlo', CpuInstructions.jlo)
+    this.instructionTable.set('jls', CpuInstructions.jls)
 
-    this.befehlstabelle.set('jmpp', CpuBefehle.jgt)
-    this.befehlstabelle.set('jmpnn', CpuBefehle.jge)
-    this.befehlstabelle.set('jmpn', CpuBefehle.jlt)
-    this.befehlstabelle.set('jmpnp', CpuBefehle.jle)
-    this.befehlstabelle.set('jmpz', CpuBefehle.jeq)
-    this.befehlstabelle.set('jmpnz', CpuBefehle.jne)
-    this.befehlstabelle.set('jmp', CpuBefehle.jmp)
-    this.befehlstabelle.set('jmpv', CpuBefehle.jov)
-    this.befehlstabelle.set('jmpc', CpuBefehle.joc)
+    this.instructionTable.set('jmpp', CpuInstructions.jgt)
+    this.instructionTable.set('jmpnn', CpuInstructions.jge)
+    this.instructionTable.set('jmpn', CpuInstructions.jlt)
+    this.instructionTable.set('jmpnp', CpuInstructions.jle)
+    this.instructionTable.set('jmpz', CpuInstructions.jeq)
+    this.instructionTable.set('jmpnz', CpuInstructions.jne)
+    this.instructionTable.set('jmp', CpuInstructions.jmp)
+    this.instructionTable.set('jmpv', CpuInstructions.jov)
+    this.instructionTable.set('jmpc', CpuInstructions.joc)
     //Alternativformate
-    this.befehlstabelle.set('addi', CpuBefehle.add + 300)
-    this.befehlstabelle.set('subi', CpuBefehle.sub + 300)
-    this.befehlstabelle.set('muli', CpuBefehle.mul + 300)
-    this.befehlstabelle.set('divi', CpuBefehle.div + 300)
-    this.befehlstabelle.set('modi', CpuBefehle.mod + 300)
-    this.befehlstabelle.set('cmpi', CpuBefehle.cmp + 300)
-    this.befehlstabelle.set('divui', CpuBefehle.divu + 300)
-    this.befehlstabelle.set('modui', CpuBefehle.modu + 300)
-    this.befehlstabelle.set('mulhi', CpuBefehle.mulh + 300)
-    this.befehlstabelle.set('mulhui', CpuBefehle.mulhu + 300)
-    this.befehlstabelle.set('andi', CpuBefehle.and + 300)
-    this.befehlstabelle.set('ori', CpuBefehle.or + 300)
-    this.befehlstabelle.set('xori', CpuBefehle.xor + 300)
-    this.befehlstabelle.set('shli', CpuBefehle.shl + 300)
-    this.befehlstabelle.set('shri', CpuBefehle.shr + 300)
-    this.befehlstabelle.set('shrai', CpuBefehle.shra + 300)
-    this.befehlstabelle.set('loadi', CpuBefehle.load + 300)
-    this.befehlstabelle.set('word', -256)
-    this.befehlstabelle.set('call', CpuBefehle.jsr)
-    this.befehlstabelle.set('return', CpuBefehle.rts)
+    this.instructionTable.set('addi', CpuInstructions.add + 300)
+    this.instructionTable.set('subi', CpuInstructions.sub + 300)
+    this.instructionTable.set('muli', CpuInstructions.mul + 300)
+    this.instructionTable.set('divi', CpuInstructions.div + 300)
+    this.instructionTable.set('modi', CpuInstructions.mod + 300)
+    this.instructionTable.set('cmpi', CpuInstructions.cmp + 300)
+    this.instructionTable.set('divui', CpuInstructions.divu + 300)
+    this.instructionTable.set('modui', CpuInstructions.modu + 300)
+    this.instructionTable.set('mulhi', CpuInstructions.mulh + 300)
+    this.instructionTable.set('mulhui', CpuInstructions.mulhu + 300)
+    this.instructionTable.set('andi', CpuInstructions.and + 300)
+    this.instructionTable.set('ori', CpuInstructions.or + 300)
+    this.instructionTable.set('xori', CpuInstructions.xor + 300)
+    this.instructionTable.set('shli', CpuInstructions.shl + 300)
+    this.instructionTable.set('shri', CpuInstructions.shr + 300)
+    this.instructionTable.set('shrai', CpuInstructions.shra + 300)
+    this.instructionTable.set('loadi', CpuInstructions.load + 300)
+    this.instructionTable.set('word', -256)
+    this.instructionTable.set('call', CpuInstructions.jsr)
+    this.instructionTable.set('return', CpuInstructions.rts)
 
-    this.reversetabelle.set(CpuBefehle.noop, 'NOOP')
-    this.reversetabelle.set(CpuBefehle.halt, 'HALT')
-    this.reversetabelle.set(CpuBefehle.reset, 'RESET')
-    this.reversetabelle.set(CpuBefehle.push, 'PUSH')
-    this.reversetabelle.set(CpuBefehle.pop, 'POP')
-    this.reversetabelle.set(CpuBefehle.rsv, 'RSV')
-    this.reversetabelle.set(CpuBefehle.rel, 'REL')
-    this.reversetabelle.set(CpuBefehle.jsr, 'JSR')
-    this.reversetabelle.set(CpuBefehle.rts, 'RTS')
-    this.reversetabelle.set(CpuBefehle.not, 'NOT')
-    this.reversetabelle.set(CpuBefehle.add, 'ADD')
-    this.reversetabelle.set(CpuBefehle.sub, 'SUB')
-    this.reversetabelle.set(CpuBefehle.mul, 'MUL')
-    this.reversetabelle.set(CpuBefehle.div, 'DIV')
-    this.reversetabelle.set(CpuBefehle.mod, 'MOD')
-    this.reversetabelle.set(CpuBefehle.cmp, 'CMP')
-    this.reversetabelle.set(CpuBefehle.divu, 'DIVU')
-    this.reversetabelle.set(CpuBefehle.modu, 'MODU')
-    this.reversetabelle.set(CpuBefehle.mulh, 'MULH')
-    this.reversetabelle.set(CpuBefehle.mulhu, 'MULHU')
-    this.reversetabelle.set(CpuBefehle.and, 'AND')
-    this.reversetabelle.set(CpuBefehle.or, 'OR')
-    this.reversetabelle.set(CpuBefehle.xor, 'XOR')
-    this.reversetabelle.set(CpuBefehle.shl, 'SHL')
-    this.reversetabelle.set(CpuBefehle.shr, 'SHR')
-    this.reversetabelle.set(CpuBefehle.shra, 'SHRA')
-    this.reversetabelle.set(CpuBefehle.load, 'LOAD')
-    this.reversetabelle.set(CpuBefehle.loadc, 'LOADC')
-    this.reversetabelle.set(CpuBefehle.store, 'STORE')
-    this.reversetabelle.set(CpuBefehle.jgt, 'JMPP')
-    this.reversetabelle.set(CpuBefehle.jge, 'JMPNN')
-    this.reversetabelle.set(CpuBefehle.jlt, 'JMPN')
-    this.reversetabelle.set(CpuBefehle.jle, 'JMPNP')
-    this.reversetabelle.set(CpuBefehle.jeq, 'JMPZ')
-    this.reversetabelle.set(CpuBefehle.jne, 'JMPNZ')
-    this.reversetabelle.set(CpuBefehle.jmp, 'JMP')
-    this.reversetabelle.set(CpuBefehle.jov, 'JMPV')
-    this.reversetabelle.set(CpuBefehle.joc, 'JMPC')
-    this.reversetabelle.set(CpuBefehle.jhi, 'JHI')
-    this.reversetabelle.set(CpuBefehle.jhs, 'JHS')
-    this.reversetabelle.set(CpuBefehle.jlo, 'JLO')
-    this.reversetabelle.set(CpuBefehle.jls, 'JLS')
+    this.reverseTable.set(CpuInstructions.noop, 'NOOP')
+    this.reverseTable.set(CpuInstructions.halt, 'HALT')
+    this.reverseTable.set(CpuInstructions.reset, 'RESET')
+    this.reverseTable.set(CpuInstructions.push, 'PUSH')
+    this.reverseTable.set(CpuInstructions.pop, 'POP')
+    this.reverseTable.set(CpuInstructions.rsv, 'RSV')
+    this.reverseTable.set(CpuInstructions.rel, 'REL')
+    this.reverseTable.set(CpuInstructions.jsr, 'JSR')
+    this.reverseTable.set(CpuInstructions.rts, 'RTS')
+    this.reverseTable.set(CpuInstructions.not, 'NOT')
+    this.reverseTable.set(CpuInstructions.add, 'ADD')
+    this.reverseTable.set(CpuInstructions.sub, 'SUB')
+    this.reverseTable.set(CpuInstructions.mul, 'MUL')
+    this.reverseTable.set(CpuInstructions.div, 'DIV')
+    this.reverseTable.set(CpuInstructions.mod, 'MOD')
+    this.reverseTable.set(CpuInstructions.cmp, 'CMP')
+    this.reverseTable.set(CpuInstructions.divu, 'DIVU')
+    this.reverseTable.set(CpuInstructions.modu, 'MODU')
+    this.reverseTable.set(CpuInstructions.mulh, 'MULH')
+    this.reverseTable.set(CpuInstructions.mulhu, 'MULHU')
+    this.reverseTable.set(CpuInstructions.and, 'AND')
+    this.reverseTable.set(CpuInstructions.or, 'OR')
+    this.reverseTable.set(CpuInstructions.xor, 'XOR')
+    this.reverseTable.set(CpuInstructions.shl, 'SHL')
+    this.reverseTable.set(CpuInstructions.shr, 'SHR')
+    this.reverseTable.set(CpuInstructions.shra, 'SHRA')
+    this.reverseTable.set(CpuInstructions.load, 'LOAD')
+    this.reverseTable.set(CpuInstructions.loadc, 'LOADC')
+    this.reverseTable.set(CpuInstructions.store, 'STORE')
+    this.reverseTable.set(CpuInstructions.jgt, 'JMPP')
+    this.reverseTable.set(CpuInstructions.jge, 'JMPNN')
+    this.reverseTable.set(CpuInstructions.jlt, 'JMPN')
+    this.reverseTable.set(CpuInstructions.jle, 'JMPNP')
+    this.reverseTable.set(CpuInstructions.jeq, 'JMPZ')
+    this.reverseTable.set(CpuInstructions.jne, 'JMPNZ')
+    this.reverseTable.set(CpuInstructions.jmp, 'JMP')
+    this.reverseTable.set(CpuInstructions.jov, 'JMPV')
+    this.reverseTable.set(CpuInstructions.joc, 'JMPC')
+    this.reverseTable.set(CpuInstructions.jhi, 'JHI')
+    this.reverseTable.set(CpuInstructions.jhs, 'JHS')
+    this.reverseTable.set(CpuInstructions.jlo, 'JLO')
+    this.reverseTable.set(CpuInstructions.jls, 'JLS')
   }
 
   /**
@@ -292,8 +292,8 @@ export class AssemblerBefehle {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/AssemblerBefehle.java#L201|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L255|Original Javascript source code}
    */
-  BezeichnerTesten(name: string): boolean {
-    return this.befehlstabelle.has(name)
+  hasMnemonic(name: string): boolean {
+    return this.instructionTable.has(name)
   }
 
   /**
@@ -302,8 +302,8 @@ export class AssemblerBefehle {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/AssemblerBefehle.java#L205|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L259|Original Javascript source code}
    */
-  OpcodeGeben(name: string): number | undefined {
-    return this.befehlstabelle.get(name)
+  getOpcode(name: string): number | undefined {
+    return this.instructionTable.get(name)
   }
 
   /**
@@ -312,11 +312,11 @@ export class AssemblerBefehle {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/AssemblerBefehle.java#L209|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L263|Original Javascript source code}
    */
-  MnemonicGeben(op: number): string {
+  getMnemonic(op: number): string {
     if (op == -1) {
       return ''
     } else {
-      return this.reversetabelle.get(op) ?? '---'
+      return this.reverseTable.get(op) ?? '---'
     }
   }
 }
@@ -326,4 +326,4 @@ export class AssemblerBefehle {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/AssemblerBefehle.java#L10|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L273|Original Javascript source code}
  */
-export const assemblerbefehle = new AssemblerBefehle()
+export const assemblerInstructions = new AssemblerInstructions()
