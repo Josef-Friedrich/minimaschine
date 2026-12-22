@@ -1,5 +1,5 @@
 ---
-name: rename-typescript-file-with-test
+name: rename-file-with-test
 description: Rename a TypeScript source file and its colocated test file, update all references, and verify the rename without changing behavior.
 ---
 

@@ -1,5 +1,5 @@
 ---
-name: test-public-typescript-api
+name: test-public-class-api
 description: Write complete Vitest unit tests for every public attribute and method of a TypeScript class.
 ---
 

@@ -1,5 +1,5 @@
 ---
-name: test-typescript-module
+name: test-module
 description: Create or extend focused Vitest unit tests alongside a TypeScript source file, following this repository's testing conventions.
 ---
 
