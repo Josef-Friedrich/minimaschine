@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { ErrorManager } from './fehler-verwaltung.js'
+import { ErrorManager } from './error-manager.js'
 import { ParserEinfach, ParserErweitert } from './pseudocode.js'
 
 function parseEinfach(source: string): {

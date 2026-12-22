@@ -7,7 +7,7 @@
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js|Original Javascript source code}
  */
 
-import type { ErrorManager } from './fehler-verwaltung.js'
+import type { ErrorManager } from './error-manager.js'
 
 /**
  * Accumulates labels, instructions, and operands before assembly output.

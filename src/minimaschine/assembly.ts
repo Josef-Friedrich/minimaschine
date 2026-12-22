@@ -12,7 +12,7 @@ import {
   addressingModes,
   instructions
 } from './cpu-constants.js'
-import type { ErrorManager } from './fehler-verwaltung.js'
+import type { ErrorManager } from './error-manager.js'
 import type { Memory } from './memory.js'
 
 /**

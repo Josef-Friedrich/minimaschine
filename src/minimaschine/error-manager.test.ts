@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from 'vitest'
 
-import { ErrorManager } from './fehler-verwaltung.js'
+import { ErrorManager } from './error-manager.js'
 
 describe('ErrorManager', (): void => {
   let fehler: ErrorManager

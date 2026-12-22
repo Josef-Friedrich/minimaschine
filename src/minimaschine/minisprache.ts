@@ -5,7 +5,7 @@
  * procedures, and generates assembler output.
  */
 
-import type { ErrorManager } from './fehler-verwaltung.js'
+import type { ErrorManager } from './error-manager.js'
 
 /**
  * Builds the generated assembler text line by line.
