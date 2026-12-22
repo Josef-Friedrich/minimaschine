@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
 import { Parser, Scanner } from './assembly.js'
-import { FehlerVerwaltung } from './fehler-verwaltung.js'
+import { ErrorManager } from './fehler-verwaltung.js'
 import { Memory } from './memory.js'
 
 function parse(
   source: string,
   extended = false
-): { memory: Memory; errors: FehlerVerwaltung } {
+): { memory: Memory; errors: ErrorManager } {
   const memory = new Memory()
-  const errors = new FehlerVerwaltung()
+  const errors = new ErrorManager()
   new Parser(new Scanner(source), memory, errors, extended).parse()
   return { memory, errors }
 }
@@ -56,7 +56,7 @@ describe('Parser', (): void => {
       'LOAD 10\nLOAD (0x10)\nLOAD $-2\nWORD -7\n'
     )
 
-    expect(errors.FehlerAufgetreten()).toBe(false)
+    expect(errors.hasErrors()).toBe(false)
     expect(words(memory, 7)).toEqual([276, 10, 788, 16, 532, -2, -7])
   })
 
@@ -65,7 +65,7 @@ describe('Parser', (): void => {
       'JMP Ende\nStart:\nJMP Start\nEnde: HALT\n'
     )
 
-    expect(errors.FehlerAufgetreten()).toBe(false)
+    expect(errors.hasErrors()).toBe(false)
     expect(words(memory, 6)).toEqual([292, 4, 292, 2, 99, 0])
   })
 
@@ -75,7 +75,7 @@ describe('Parser', (): void => {
       true
     )
 
-    expect(errors.FehlerAufgetreten()).toBe(false)
+    expect(errors.hasErrors()).toBe(false)
     expect(words(memory, 14)).toEqual([
       1044, 3, 1300, 2, 1556, 4, 261, 12, 25, 0, 519, 2, 6, 0
     ])
@@ -84,8 +84,8 @@ describe('Parser', (): void => {
   it('reports unknown instructions with the source line', (): void => {
     const { errors } = parse('HALT\nQUATSCH\n')
 
-    expect(errors.FehlertextMelden()).toBe('Kein gültiger Befehl: QUATSCH')
-    expect(errors.FehlerzeileMelden()).toBe(2)
+    expect(errors.getErrorMessage()).toBe('Kein gültiger Befehl: QUATSCH')
+    expect(errors.getErrorLine()).toBe(2)
   })
 
   it.each([
@@ -97,14 +97,14 @@ describe('Parser', (): void => {
   ])('reports invalid input for "%s"', (source, message): void => {
     const { errors } = parse(source)
 
-    expect(errors.FehlertextMelden()).toBe(message)
+    expect(errors.getErrorMessage()).toBe(message)
   })
 
   it('reports duplicate and undefined labels', (): void => {
     const { errors } = parse('Start: NOOP\nStart: HALT\nJMP Fehlt\n')
 
-    expect(errors.FehlerAufgetreten()).toBe(true)
-    expect(errors.FehlertextMelden()).toBe('Marke doppelt vereinbart')
-    expect(errors.meldungen).toContain('Marke nicht definiert: Fehlt')
+    expect(errors.hasErrors()).toBe(true)
+    expect(errors.getErrorMessage()).toBe('Marke doppelt vereinbart')
+    expect(errors.messages).toContain('Marke nicht definiert: Fehlt')
   })
 })

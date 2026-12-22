@@ -10,7 +10,7 @@ import { parentPort } from 'node:worker_threads'
 import { Parser, Scanner } from './minimaschine/assembly.js'
 import { assemblerInstructions } from './minimaschine/cpu-constants.js'
 import { Cpu, DetailedCpu, SimpleCpu, microSteps } from './minimaschine/cpu.js'
-import { FehlerVerwaltung } from './minimaschine/fehler-verwaltung.js'
+import { ErrorManager } from './minimaschine/fehler-verwaltung.js'
 import { sharedMemory } from './minimaschine/memory.js'
 import { ParserEinfach, ParserErweitert } from './minimaschine/pseudocode.js'
 
@@ -98,17 +98,17 @@ cpu.reset()
  * Converts the first parser error into the worker's transport shape.
  */
 function failure(
-  errors: FehlerVerwaltung,
+  errors: ErrorManager,
   generated: boolean = false,
   absolutePosition: boolean = false
 ): MachineError | undefined {
-  if (!errors.FehlerAufgetreten()) {
+  if (!errors.hasErrors()) {
     return undefined
   }
-  const message = errors.FehlertextMelden()
-  const line = errors.FehlerzeileMelden()
+  const message = errors.getErrorMessage()
+  const line = errors.getErrorLine()
   const column =
-    errors.FehlerpositionMelden() ?? (absolutePosition ? line : undefined)
+    errors.getErrorPosition() ?? (absolutePosition ? line : undefined)
   if (message === undefined || line === undefined || column === undefined) {
     throw new Error('Unvollständige Fehlermeldung der Minimaschine')
   }
@@ -131,7 +131,7 @@ function assemble(
   if (clear) {
     memory.clearMemory()
   }
-  const errors = new FehlerVerwaltung()
+  const errors = new ErrorManager()
   new Parser(new Scanner(sourceText), memory, errors, extended).parse()
   const error = failure(errors, generated)
   if (!error) {
@@ -147,7 +147,7 @@ function translate(sourceText: string): {
   text: string
   error: MachineError | undefined
 } {
-  const errors = new FehlerVerwaltung()
+  const errors = new ErrorManager()
   const parser = extended
     ? new ParserErweitert(sourceText, errors)
     : new ParserEinfach(sourceText, errors)

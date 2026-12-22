@@ -5,7 +5,7 @@
  * procedures, and generates assembler output.
  */
 
-import type { FehlerVerwaltung } from './fehler-verwaltung.js'
+import type { ErrorManager } from './fehler-verwaltung.js'
 
 /**
  * Builds the generated assembler text line by line.
@@ -1245,7 +1245,7 @@ abstract class Parser {
    */
   constructor(
     quelle: string,
-    protected fehler: FehlerVerwaltung,
+    protected fehler: ErrorManager,
     erweitert: boolean
   ) {
     this.scanner = new Scanner(quelle, erweitert, this.ausgabe)
@@ -1265,7 +1265,7 @@ abstract class Parser {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/FehlerVerwaltung.java#L9|Original Java source code}
    */
   protected FehlerEintragen(meldung: string): void {
-    this.fehler.FehlerEintragen(
+    this.fehler.addError(
       meldung,
       this.scanner.ZeileGeben(),
       this.scanner.PositionGeben()
@@ -1339,7 +1339,7 @@ export class ParserEinfach extends Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L12|Original Java source code}
    */
-  constructor(quelle: string, fehler: FehlerVerwaltung) {
+  constructor(quelle: string, fehler: ErrorManager) {
     super(quelle, fehler, false)
   }
 
@@ -1941,7 +1941,7 @@ export class ParserErweitert extends Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L15|Original Java source code}
    */
-  constructor(quelle: string, fehler: FehlerVerwaltung) {
+  constructor(quelle: string, fehler: ErrorManager) {
     super(quelle, fehler, true)
   }
 

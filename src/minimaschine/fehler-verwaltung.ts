@@ -13,10 +13,10 @@
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/FehlerVerwaltung.java#L5|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/FehlerVerwaltung.js#L4|Original Javascript source code}
  */
-export class FehlerVerwaltung {
-  declare meldungen: string[]
-  declare zeilen: number[]
-  declare positionen: (number | undefined)[]
+export class ErrorManager {
+  declare messages: string[]
+  declare lines: number[]
+  declare positions: (number | undefined)[]
 
   /**
    * Creates an empty error collection.
@@ -24,9 +24,9 @@ export class FehlerVerwaltung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/FehlerVerwaltung.js#L5|Original Javascript source code}
    */
   constructor() {
-    this.meldungen = []
-    this.zeilen = []
-    this.positionen = []
+    this.messages = []
+    this.lines = []
+    this.positions = []
   }
 
   /**
@@ -35,10 +35,10 @@ export class FehlerVerwaltung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/FehlerVerwaltung.java#L9|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/FehlerVerwaltung.js#L11|Original Javascript source code}
    */
-  FehlerEintragen(meldung: string, zeile: number, position?: number): void {
-    this.meldungen.push(meldung)
-    this.zeilen.push(zeile)
-    this.positionen.push(position)
+  addError(message: string, line: number, position?: number): void {
+    this.messages.push(message)
+    this.lines.push(line)
+    this.positions.push(position)
   }
 
   /**
@@ -47,8 +47,8 @@ export class FehlerVerwaltung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/FehlerVerwaltung.java#L14|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/FehlerVerwaltung.js#L17|Original Javascript source code}
    */
-  FehlerAufgetreten(): boolean {
-    return this.meldungen.length != 0
+  hasErrors(): boolean {
+    return this.messages.length != 0
   }
 
   /**
@@ -57,8 +57,8 @@ export class FehlerVerwaltung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/FehlerVerwaltung.java#L18|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/FehlerVerwaltung.js#L21|Original Javascript source code}
    */
-  FehlertextMelden(): string | undefined {
-    return this.meldungen[0]
+  getErrorMessage(): string | undefined {
+    return this.messages[0]
   }
 
   /**
@@ -66,8 +66,8 @@ export class FehlerVerwaltung {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/FehlerVerwaltung.js#L25|Original Javascript source code}
    */
-  FehlerzeileMelden(): number | undefined {
-    return this.zeilen[0]
+  getErrorLine(): number | undefined {
+    return this.lines[0]
   }
 
   /**
@@ -76,7 +76,7 @@ export class FehlerVerwaltung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/FehlerVerwaltung.java#L22|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/FehlerVerwaltung.js#L29|Original Javascript source code}
    */
-  FehlerpositionMelden(): number | undefined {
-    return this.positionen[0]
+  getErrorPosition(): number | undefined {
+    return this.positions[0]
   }
 }

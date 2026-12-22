@@ -938,13 +938,13 @@ export abstract class Cpu {
   }
 
   /*
-	public void Assemblieren(String text, FehlerVerwaltung fehler)
+	public void Assemblieren(String text, ErrorManager fehler)
 	{
 		//speicher.SpeicherLoeschen();                               //V1.1
 		new Parser(new Scanner(text), speicher, fehler, erweitert). Parse();      //V2.0
 	}
 
-	public void Übersetzen(String text, FehlerVerwaltung fehler)
+	public void Übersetzen(String text, ErrorManager fehler)
 	{
 		String asm;
 		if (erweitert)
@@ -962,7 +962,7 @@ export abstract class Cpu {
 				asm = new MODEL.PSEUDOCODE.ParserEinfach(text, fehler).Parse();         //V3.2
 			}
 		}
-		if (!fehler.FehlerAufgetreten())
+		if (!fehler.hasErrors())
 		{
 			speicher.SpeicherLöschen();
 			new Parser(new Scanner(asm), speicher, fehler, erweitert).Parse();      //V2.0

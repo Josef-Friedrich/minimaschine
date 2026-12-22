@@ -7,7 +7,7 @@
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js|Original Javascript source code}
  */
 
-import type { FehlerVerwaltung } from './fehler-verwaltung.js'
+import type { ErrorManager } from './fehler-verwaltung.js'
 
 /**
  * Accumulates labels, instructions, and operands before assembly output.
@@ -1603,7 +1603,7 @@ const tokenListe = new TextToken()
 class ParserPseudo {
   declare ausgabe: Codeablage
   declare scanner: ScannerPeudo
-  declare fehler: FehlerVerwaltung
+  declare fehler: ErrorManager
   declare aktToken: number
   declare programmname: string
   declare bezeichner: Map<string, Bezeichner>
@@ -1614,7 +1614,7 @@ class ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Parser.java#L14|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L817|Original Javascript source code}
    */
-  constructor(text: string, f: FehlerVerwaltung, erweitert: boolean) {
+  constructor(text: string, f: ErrorManager, erweitert: boolean) {
     this.ausgabe = new Codeablage()
     this.scanner = new ScannerPeudo(text, erweitert)
     this.fehler = f
@@ -1697,7 +1697,7 @@ export class ParserEinfach extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L14|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L871|Original Javascript source code}
    */
-  constructor(text: string, f: FehlerVerwaltung) {
+  constructor(text: string, f: ErrorManager) {
     super(text, f, false)
     this.akthilfsplatz = 0
     this.maxhilfsplatz = 0
@@ -1750,7 +1750,7 @@ export class ParserEinfach extends ParserPseudo {
         this.programmname = this.scanner.BezeichnerGeben()
         this.aktToken = this.scanner.NächstesToken()
       } else {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Bezeichner erwartet',
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -1759,7 +1759,7 @@ export class ParserEinfach extends ParserPseudo {
       if (this.aktToken == ScannerToken.zeile) {
         this.aktToken = this.scanner.NächstesToken()
       } else {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Neue Zeile erwartet',
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -1778,7 +1778,7 @@ export class ParserEinfach extends ParserPseudo {
       if (this.aktToken != ScannerToken.endeprogramm_token) {
         this.Block()
         if (this.aktToken != ScannerToken.endeprogramm_token) {
-          this.fehler.FehlerEintragen(
+          this.fehler.addError(
             "'endeprogramm' erwartet",
             this.scanner.ZeileGeben(),
             this.scanner.PositionGeben()
@@ -1792,14 +1792,14 @@ export class ParserEinfach extends ParserPseudo {
         this.aktToken = this.scanner.NächstesToken()
       }
       if (this.aktToken != ScannerToken.eof) {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'unzulässige Zeichen am Programmende',
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
         )
       }
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         "'programm' erwartet",
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -1821,7 +1821,7 @@ export class ParserEinfach extends ParserPseudo {
 
     this.aktToken = this.scanner.NächstesToken() //Skip var // attribut
     if (this.aktToken != ScannerToken.bezeichner) {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'Bezeichner erwartet',
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -1832,7 +1832,7 @@ export class ParserEinfach extends ParserPseudo {
       do {
         name = this.scanner.BezeichnerGeben()
         if (this.bezeichner.has(name) || namen.indexOf(name) != -1) {
-          this.fehler.FehlerEintragen(
+          this.fehler.addError(
             'Bezeichner schon vereinbart',
             this.scanner.ZeileGeben(),
             this.scanner.PositionGeben()
@@ -1853,7 +1853,7 @@ export class ParserEinfach extends ParserPseudo {
             !this.bezeichner.has(name) ||
             this.bezeichner.get(name)?.ArtGeben() != Bezeichnerart.typ
           ) {
-            this.fehler.FehlerEintragen(
+            this.fehler.addError(
               'Typenbezeichner erwartet',
               this.scanner.ZeileGeben(),
               this.scanner.PositionGeben()
@@ -1874,7 +1874,7 @@ export class ParserEinfach extends ParserPseudo {
                 !this.bezeichner.has(name) ||
                 this.bezeichner.get(name)?.ArtGeben() != Bezeichnerart.typ
               ) {
-                this.fehler.FehlerEintragen(
+                this.fehler.addError(
                   'Typenbezeichner erwartet',
                   this.scanner.ZeileGeben(),
                   this.scanner.PositionGeben()
@@ -1892,7 +1892,7 @@ export class ParserEinfach extends ParserPseudo {
                     if (zahl > 0 && zahl <= 32767) {
                       elementAnzahl = zahl
                     } else {
-                      this.fehler.FehlerEintragen(
+                      this.fehler.addError(
                         'Die Elementanzahl muss größer 0 und kleiner als 32768 sein.',
                         this.scanner.ZeileGeben(),
                         this.scanner.PositionGeben()
@@ -1902,7 +1902,7 @@ export class ParserEinfach extends ParserPseudo {
                     if (this.aktToken == ScannerToken.eckigezu) {
                       this.aktToken = this.scanner.NächstesToken()
                     } else {
-                      this.fehler.FehlerEintragen(
+                      this.fehler.addError(
                         "']' erwartet",
                         this.scanner.ZeileGeben(),
                         this.scanner.PositionGeben()
@@ -1910,7 +1910,7 @@ export class ParserEinfach extends ParserPseudo {
                       this.SkipBisZeile()
                     }
                   } else {
-                    this.fehler.FehlerEintragen(
+                    this.fehler.addError(
                       'Zahl erwartet',
                       this.scanner.ZeileGeben(),
                       this.scanner.PositionGeben()
@@ -1918,7 +1918,7 @@ export class ParserEinfach extends ParserPseudo {
                     this.SkipBisZeile()
                   }
                 } else {
-                  this.fehler.FehlerEintragen(
+                  this.fehler.addError(
                     "'[' erwartet",
                     this.scanner.ZeileGeben(),
                     this.scanner.PositionGeben()
@@ -1926,7 +1926,7 @@ export class ParserEinfach extends ParserPseudo {
                   this.SkipBisZeile()
                 }
               } else {
-                this.fehler.FehlerEintragen(
+                this.fehler.addError(
                   "'>' erwartet",
                   this.scanner.ZeileGeben(),
                   this.scanner.PositionGeben()
@@ -1935,7 +1935,7 @@ export class ParserEinfach extends ParserPseudo {
               }
             }
           } else {
-            this.fehler.FehlerEintragen(
+            this.fehler.addError(
               "'<' erwartet",
               this.scanner.ZeileGeben(),
               this.scanner.PositionGeben()
@@ -1944,7 +1944,7 @@ export class ParserEinfach extends ParserPseudo {
           }
           typ = new TypFeld(elementAnzahl, elementtyp)
         } else {
-          this.fehler.FehlerEintragen(
+          this.fehler.addError(
             'Typenbezeichner erwartet',
             this.scanner.ZeileGeben(),
             this.scanner.PositionGeben()
@@ -1953,7 +1953,7 @@ export class ParserEinfach extends ParserPseudo {
         }
         this.aktToken = this.scanner.NächstesToken() //Skip '\n'
       } else {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           "':' erwartet",
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -2000,7 +2000,7 @@ export class ParserEinfach extends ParserPseudo {
       if (this.aktToken == ScannerToken.zeile) {
         this.aktToken = this.scanner.NächstesToken()
       } else if (!this.BlockendeTesten()) {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           "'\n' erwartet",
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -2028,7 +2028,7 @@ export class ParserEinfach extends ParserPseudo {
     this.aktToken = this.scanner.NächstesToken()
     let ergebnis = this.BezeichnerSuchen(ergebnisName)
     if (ergebnis == null) {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'Unbekannte Variable ' + ergebnisName,
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -2042,7 +2042,7 @@ export class ParserEinfach extends ParserPseudo {
       )
     } else {
       if (ergebnis.ArtGeben() != Bezeichnerart.variable) {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Variable erwartet',
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -2060,7 +2060,7 @@ export class ParserEinfach extends ParserPseudo {
     if (indiziert) {
       const ergebnisTyp = ergebnis.TypGeben()
       if (!(ergebnisTyp instanceof TypFeld)) {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Feld erwartet',
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -2071,7 +2071,7 @@ export class ParserEinfach extends ParserPseudo {
       this.aktToken = this.scanner.NächstesToken()
       let indexwert = this.Ausdruck()
       if (indexwert.TypGeben().TypGeben() != Typ.ganzzahl) {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Ganze Zahl erwartet',
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -2092,7 +2092,7 @@ export class ParserEinfach extends ParserPseudo {
       if (this.aktToken == ScannerToken.eckigezu) {
         this.aktToken = this.scanner.NächstesToken()
       } else {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           "']' erwartet",
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -2102,7 +2102,7 @@ export class ParserEinfach extends ParserPseudo {
     if (this.aktToken == ScannerToken.zuweisung) {
       this.aktToken = this.scanner.NächstesToken()
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         "'=' erwartet",
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -2117,7 +2117,7 @@ export class ParserEinfach extends ParserPseudo {
     if (indiziert) {
       wert.Laden()
       if (!elementtyp.TypIstGleich(berechnungstyp)) {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Elementtyp erwartet',
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -2129,7 +2129,7 @@ export class ParserEinfach extends ParserPseudo {
       if (res.TypGeben() instanceof TypFeld) {
         let resTyp = res.TypGeben()
         if (wert.TypGeben().TypGeben() != Typ.feld) {
-          this.fehler.FehlerEintragen(
+          this.fehler.addError(
             'Feld erwartet',
             this.scanner.ZeileGeben(),
             this.scanner.PositionGeben()
@@ -2137,13 +2137,13 @@ export class ParserEinfach extends ParserPseudo {
         } else {
           let wertTyp = wert.TypGeben()
           if (wertTyp.SpeicherbedarfGeben() != resTyp.SpeicherbedarfGeben()) {
-            this.fehler.FehlerEintragen(
+            this.fehler.addError(
               'Die Felder müssen gleiche Länge haben',
               this.scanner.ZeileGeben(),
               this.scanner.PositionGeben()
             )
           } else if (wertTyp.TypGeben() != resTyp.TypGeben()) {
-            this.fehler.FehlerEintragen(
+            this.fehler.addError(
               'Die Felder müssen gleichen Elementtyp haben',
               this.scanner.ZeileGeben(),
               this.scanner.PositionGeben()
@@ -2177,7 +2177,7 @@ export class ParserEinfach extends ParserPseudo {
       } else {
         wert.Laden()
         if (!ergebnis.TypGeben().TypIstGleich(berechnungstyp)) {
-          this.fehler.FehlerEintragen(
+          this.fehler.addError(
             'gleiche Typen erwartet',
             this.scanner.ZeileGeben(),
             this.scanner.PositionGeben()
@@ -2198,7 +2198,7 @@ export class ParserEinfach extends ParserPseudo {
     let vergleich = this.AusdruckUnd()
     if (this.aktToken == ScannerToken.oder) {
       if (vergleich.TypGeben().TypGeben() != Typ.wahrheitswert) {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Wahrheitswert erwartet',
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -2213,7 +2213,7 @@ export class ParserEinfach extends ParserPseudo {
         const andereListe = bedingung.SprunglisteFixierenundGeben(false) //linker Operand falsch
         vergleich = this.AusdruckUnd()
         if (vergleich.TypGeben().TypGeben() != Typ.wahrheitswert) {
-          this.fehler.FehlerEintragen(
+          this.fehler.addError(
             'Wahrheitswert erwartet',
             this.scanner.ZeileGeben(),
             this.scanner.PositionGeben()
@@ -2237,7 +2237,7 @@ export class ParserEinfach extends ParserPseudo {
     let vergleich = this.AusdruckVergleich()
     if (this.aktToken == ScannerToken.und) {
       if (vergleich.TypGeben().TypGeben() != Typ.wahrheitswert) {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Wahrheitswert erwartet',
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -2252,7 +2252,7 @@ export class ParserEinfach extends ParserPseudo {
         const andereListe = bedingung.SprunglisteFixierenundGeben(true) //linker Operand wahr
         vergleich = this.AusdruckVergleich()
         if (vergleich.TypGeben().TypGeben() != Typ.wahrheitswert) {
-          this.fehler.FehlerEintragen(
+          this.fehler.addError(
             'Wahrheitswert erwartet',
             this.scanner.ZeileGeben(),
             this.scanner.PositionGeben()
@@ -2310,13 +2310,13 @@ export class ParserEinfach extends ParserPseudo {
       ausdruck1.TypGeben().TypGeben() != Typ.ganzzahl &&
       ausdruck1.TypGeben().TypGeben() != Typ.wahrheitswert
     ) {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'Vergleiche nur für ganze Zahlen oder Wahrheitswerte erlaubt',
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
       )
     } else if (!ausdruck1.TypGeben().TypIstGleich(ausdruck2.TypGeben())) {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'gleiche Typen erwartet',
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -2388,7 +2388,7 @@ export class ParserEinfach extends ParserPseudo {
         summand2.TypGeben().TypGeben() != Typ.ganzzahl ||
         summand1.TypGeben().TypGeben() != Typ.ganzzahl
       ) {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           "'+' und '-' nur für ganze Zahlen möglich",
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -2464,7 +2464,7 @@ export class ParserEinfach extends ParserPseudo {
         faktor1.TypGeben().TypGeben() != Typ.ganzzahl ||
         faktor1.TypGeben().TypGeben() != Typ.ganzzahl
       ) {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           "'*', '/' und '%' nur für ganze Zahlen möglich",
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -2512,7 +2512,7 @@ export class ParserEinfach extends ParserPseudo {
       let typ = new TypGanzzahl()
       let bez = this.BezeichnerSuchen(name)
       if (bez == null) {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Unbekannter Bezeichner ' + name,
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -2524,7 +2524,7 @@ export class ParserEinfach extends ParserPseudo {
         ) {
           typ = bez.TypGeben()
         } else {
-          this.fehler.FehlerEintragen(
+          this.fehler.addError(
             'Variablenbezeichner oder Konstantenbezeichner erwartet: ' + name,
             this.scanner.ZeileGeben(),
             this.scanner.PositionGeben()
@@ -2546,7 +2546,7 @@ export class ParserEinfach extends ParserPseudo {
           typ = typ.ElementTypGeben()
         } else {
           typ = new TypGanzzahl()
-          this.fehler.FehlerEintragen(
+          this.fehler.addError(
             'Feldbezeichner erwartet',
             this.scanner.ZeileGeben(),
             this.scanner.PositionGeben()
@@ -2557,7 +2557,7 @@ export class ParserEinfach extends ParserPseudo {
         if (this.aktToken == ScannerToken.eckigezu) {
           this.aktToken = this.scanner.NächstesToken()
         } else {
-          this.fehler.FehlerEintragen(
+          this.fehler.addError(
             "']' erwartet",
             this.scanner.ZeileGeben(),
             this.scanner.PositionGeben()
@@ -2590,7 +2590,7 @@ export class ParserEinfach extends ParserPseudo {
       if (this.aktToken == ScannerToken.klammerzu) {
         this.aktToken = this.scanner.NächstesToken()
       } else {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           "')' erwartet",
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -2603,7 +2603,7 @@ export class ParserEinfach extends ParserPseudo {
       this.aktToken = this.scanner.NächstesToken()
       ergebnis = this.Faktor()
       if (ergebnis.TypGeben().TypGeben() != Typ.wahrheitswert) {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Wahrheitswert erwartet',
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -2621,7 +2621,7 @@ export class ParserEinfach extends ParserPseudo {
       this.aktToken = this.scanner.NächstesToken()
       ergebnis = this.Faktor()
       if (ergebnis.TypGeben().TypGeben() != Typ.ganzzahl) {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Ganze Zahl erwartet',
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -2631,7 +2631,7 @@ export class ParserEinfach extends ParserPseudo {
       this.aktToken = this.scanner.NächstesToken()
       ergebnis = this.Faktor()
       if (ergebnis.TypGeben().TypGeben() != Typ.ganzzahl) {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Ganze Zahl erwartet',
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -2656,7 +2656,7 @@ export class ParserEinfach extends ParserPseudo {
       ergebnis = new AttributGeladen(this.ausgabe, ergebnis.TypGeben())
       this.akthilfsplatz -= benutzt
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         "Bezeichner, Zahl 'nicht' oder '(' erwartet",
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -2680,7 +2680,7 @@ export class ParserEinfach extends ParserPseudo {
     this.aktToken = this.scanner.NächstesToken() // Skip falls
     let bedingung = this.Ausdruck()
     if (bedingung.TypGeben().TypGeben() != Typ.wahrheitswert) {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'Wahrheitswert erwartet',
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -2691,7 +2691,7 @@ export class ParserEinfach extends ParserPseudo {
     if (this.aktToken == ScannerToken.dann_token) {
       this.aktToken = this.scanner.NächstesToken()
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         "'dann' erwartet",
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -2700,7 +2700,7 @@ export class ParserEinfach extends ParserPseudo {
     if (this.aktToken == ScannerToken.zeile) {
       this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'Zeilenwechsel erwartet',
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -2718,7 +2718,7 @@ export class ParserEinfach extends ParserPseudo {
       this.aktToken = this.scanner.NächstesToken() // Skip sonstfalls
       bedingung = this.Ausdruck()
       if (bedingung.TypGeben().TypGeben() != Typ.wahrheitswert) {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Wahrheitswert erwartet',
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -2729,7 +2729,7 @@ export class ParserEinfach extends ParserPseudo {
       if (this.aktToken == ScannerToken.dann_token) {
         this.aktToken = this.scanner.NächstesToken()
       } else {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           "'dann' erwartet",
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -2738,7 +2738,7 @@ export class ParserEinfach extends ParserPseudo {
       if (this.aktToken == ScannerToken.zeile) {
         this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
       } else {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Zeilenwechsel erwartet',
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -2758,7 +2758,7 @@ export class ParserEinfach extends ParserPseudo {
       if (this.aktToken == ScannerToken.zeile) {
         this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
       } else {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Zeilenwechsel erwartet',
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -2768,7 +2768,7 @@ export class ParserEinfach extends ParserPseudo {
     }
     this.ausgabe.MarkeEintragen('M$' + markeEnde)
     if (this.aktToken != ScannerToken.endefalls_token) {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         "'endefalls' erwartet",
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -2796,7 +2796,7 @@ export class ParserEinfach extends ParserPseudo {
     this.aktToken = this.scanner.NächstesToken() //Skip unterscheide
     let selektor = this.Ausdruck()
     if (selektor.TypGeben().TypGeben() != Typ.ganzzahl) {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'ganze Zahl erwartet',
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -2805,7 +2805,7 @@ export class ParserEinfach extends ParserPseudo {
     if (this.aktToken == ScannerToken.zeile) {
       this.aktToken = this.scanner.NächstesToken() //Skip unterscheide
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'Zeilenwechsel erwartet',
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -2836,14 +2836,14 @@ export class ParserEinfach extends ParserPseudo {
         zahl = this.scanner.ZahlGeben()
         this.aktToken = this.scanner.NächstesToken()
       } else {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Zahl erwartet',
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
         )
       }
       if (tabelle.has(zahl)) {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Auswahlwert darf nicht doppelt vorkommen',
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -2864,14 +2864,14 @@ export class ParserEinfach extends ParserPseudo {
           zahl = this.scanner.ZahlGeben()
           this.aktToken = this.scanner.NächstesToken()
         } else {
-          this.fehler.FehlerEintragen(
+          this.fehler.addError(
             'Zahl erwartet',
             this.scanner.ZeileGeben(),
             this.scanner.PositionGeben()
           )
         }
         if (tabelle.has(zahl)) {
-          this.fehler.FehlerEintragen(
+          this.fehler.addError(
             'Auswahlwert darf nicht doppelt vorkommen',
             this.scanner.ZeileGeben(),
             this.scanner.PositionGeben()
@@ -2889,7 +2889,7 @@ export class ParserEinfach extends ParserPseudo {
       if (this.aktToken == ScannerToken.doppelpunkt) {
         this.aktToken = this.scanner.NächstesToken()
       } else {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           "':' erwartet",
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -2898,7 +2898,7 @@ export class ParserEinfach extends ParserPseudo {
       if (this.aktToken == ScannerToken.zeile) {
         this.aktToken = this.scanner.NächstesToken() //Skip unterscheide
       } else {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Zeilenwechsel erwartet',
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -2914,7 +2914,7 @@ export class ParserEinfach extends ParserPseudo {
       if (this.aktToken == ScannerToken.doppelpunkt) {
         this.aktToken = this.scanner.NächstesToken()
       } else {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           "':' erwartet",
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -2923,7 +2923,7 @@ export class ParserEinfach extends ParserPseudo {
       if (this.aktToken == ScannerToken.zeile) {
         this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
       } else {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Zeilenwechsel erwartet',
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -2933,7 +2933,7 @@ export class ParserEinfach extends ParserPseudo {
     }
     this.ausgabe.BefehlEintragen('JMP', 'M$' + endeMarke)
     if (this.aktToken != ScannerToken.endeunterscheide_token) {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         "'endeunterscheide' erwartet",
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -2972,7 +2972,7 @@ export class ParserEinfach extends ParserPseudo {
     this.ausgabe.MarkeEintragen('M$' + markeStart)
     let bedingung = this.Ausdruck()
     if (bedingung.TypGeben().TypGeben() != Typ.wahrheitswert) {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'Wahrheitswert erwartet',
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -2983,7 +2983,7 @@ export class ParserEinfach extends ParserPseudo {
     if (this.aktToken == ScannerToken.zeile) {
       this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'Zeilenwechsel erwartet',
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -2993,7 +2993,7 @@ export class ParserEinfach extends ParserPseudo {
     this.ausgabe.BefehlEintragen('JMP', 'M$' + markeStart)
     bed.SprüngeFixieren(raus)
     if (this.aktToken != ScannerToken.endewiederhole_token) {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         "'endewiederhole' erwartet",
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -3017,7 +3017,7 @@ export class ParserEinfach extends ParserPseudo {
     if (this.aktToken == ScannerToken.zeile) {
       this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'Zeilenwechsel erwartet',
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -3027,7 +3027,7 @@ export class ParserEinfach extends ParserPseudo {
     if (this.aktToken == ScannerToken.bis_token) {
       this.aktToken = this.scanner.NächstesToken()
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         "'bis' erwartet",
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -3035,7 +3035,7 @@ export class ParserEinfach extends ParserPseudo {
     }
     let bedingung = this.Ausdruck()
     if (bedingung.TypGeben().TypGeben() != Typ.wahrheitswert) {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'Wahrheitswert erwartet',
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -3047,7 +3047,7 @@ export class ParserEinfach extends ParserPseudo {
     if (this.aktToken == ScannerToken.zeile) {
       this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'Zeilenwechsel erwartet',
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -3077,7 +3077,7 @@ export class ParserEinfach extends ParserPseudo {
         this.scanner.BezeichnerGeben() + '$' + (this.hilfsStack.length + 1)
       this.aktToken = this.scanner.NächstesToken()
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'Bezeichner erwartet',
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -3087,7 +3087,7 @@ export class ParserEinfach extends ParserPseudo {
     if (this.aktToken == ScannerToken.von_token) {
       this.aktToken = this.scanner.NächstesToken()
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         "'von' erwartet",
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -3095,7 +3095,7 @@ export class ParserEinfach extends ParserPseudo {
     }
     let wert = this.Ausdruck()
     if (wert.TypGeben().TypGeben() != Typ.ganzzahl) {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'ganze Zahl erwartet',
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -3106,7 +3106,7 @@ export class ParserEinfach extends ParserPseudo {
     if (this.aktToken == ScannerToken.bis_token) {
       this.aktToken = this.scanner.NächstesToken()
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         "'bis' erwartet",
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -3114,7 +3114,7 @@ export class ParserEinfach extends ParserPseudo {
     }
     wert = this.Ausdruck()
     if (wert.TypGeben().TypGeben() != Typ.ganzzahl) {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'ganze Zahl erwartet',
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -3135,7 +3135,7 @@ export class ParserEinfach extends ParserPseudo {
         schritt = this.scanner.ZahlGeben()
         this.aktToken = this.scanner.NächstesToken()
       } else {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Zahl erwartet',
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -3146,7 +3146,7 @@ export class ParserEinfach extends ParserPseudo {
         schritt = -schritt
       }
       if (schritt == 0) {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Die Schrittweite darf nicht 0 sein',
           this.scanner.ZeileGeben(),
           this.scanner.PositionGeben()
@@ -3171,7 +3171,7 @@ export class ParserEinfach extends ParserPseudo {
     if (this.aktToken == ScannerToken.zeile) {
       this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'Zeilenwechsel erwartet',
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -3185,7 +3185,7 @@ export class ParserEinfach extends ParserPseudo {
     this.ausgabe.BefehlEintragen('JMP', 'M$' + markeStart)
     this.ausgabe.MarkeEintragen('M$' + markeEnde)
     if (this.aktToken != ScannerToken.endezähle_token) {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         "'endezähle' erwartet",
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -3197,7 +3197,7 @@ export class ParserEinfach extends ParserPseudo {
     if (this.aktToken == ScannerToken.zeile) {
       this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'Zeilenwechsel erwartet',
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -3226,7 +3226,7 @@ export class ParserEinfach extends ParserPseudo {
     if (this.aktToken == ScannerToken.alle_token) {
       this.aktToken = this.scanner.NächstesToken()
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         "'alle' erwartet",
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -3237,7 +3237,7 @@ export class ParserEinfach extends ParserPseudo {
         this.scanner.BezeichnerGeben() + '$' + (this.hilfsStack.length + 1)
       this.aktToken = this.scanner.NächstesToken()
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'Bezeichner erwartet',
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -3247,7 +3247,7 @@ export class ParserEinfach extends ParserPseudo {
     if (this.aktToken == ScannerToken.in_token) {
       this.aktToken = this.scanner.NächstesToken()
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         "'in' erwartet",
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -3258,7 +3258,7 @@ export class ParserEinfach extends ParserPseudo {
     if (wertTyp instanceof TypFeld) {
       typ = wertTyp
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'Feld erwartet',
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -3268,7 +3268,7 @@ export class ParserEinfach extends ParserPseudo {
     if (this.aktToken == ScannerToken.zeile) {
       this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'Zeilenwechsel erwartet',
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -3306,7 +3306,7 @@ export class ParserEinfach extends ParserPseudo {
     this.ausgabe.BefehlEintragen('JMP', 'M$' + markeStart)
     this.ausgabe.MarkeEintragen('M$' + markeEnde)
     if (this.aktToken != ScannerToken.endefür_token) {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         "'endefür' erwartet",
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -3318,7 +3318,7 @@ export class ParserEinfach extends ParserPseudo {
     if (this.aktToken == ScannerToken.zeile) {
       this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'Zeilenwechsel erwartet',
         this.scanner.ZeileGeben(),
         this.scanner.PositionGeben()
@@ -3393,7 +3393,7 @@ abstract class Ausdruck {
     global: Map<string, Bezeichner>,
     lokal: Map<string, Bezeichner>,
     hilfsStack: Bezeichner[],
-    f: FehlerVerwaltung
+    f: ErrorManager
   ): Attribut
 
   Abarbeiten2(
@@ -3402,7 +3402,7 @@ abstract class Ausdruck {
     global: Map<string, Bezeichner>,
     lokal: Map<string, Bezeichner>,
     hilfsStack: Bezeichner[],
-    f: FehlerVerwaltung,
+    f: ErrorManager,
     _ergebnisfeld: Attribut | null
   ): Attribut {
     return this.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
@@ -3446,7 +3446,7 @@ class AufrufAusdruck extends Ausdruck {
     global: Map<string, Bezeichner>,
     lokal: Map<string, Bezeichner>,
     hilfsStack: Bezeichner[],
-    f: FehlerVerwaltung
+    f: ErrorManager
   ): AttributGeladen {
     return this.Abarbeiten2(ausgabe, stack, global, lokal, hilfsStack, f, null)
   }
@@ -3463,7 +3463,7 @@ class AufrufAusdruck extends Ausdruck {
     global: Map<string, Bezeichner>,
     lokal: Map<string, Bezeichner>,
     hilfsStack: Bezeichner[],
-    f: FehlerVerwaltung,
+    f: ErrorManager,
     ergebnisfeld:
       | AttributGeladen
       | AttributKonstante
@@ -3473,7 +3473,7 @@ class AufrufAusdruck extends Ausdruck {
   ): AttributGeladen {
     let methode = null
     if (!global.has(this.methodenName)) {
-      f.FehlerEintragen(
+      f.addError(
         'Unbekannter Bezeichner ' + this.methodenName,
         this.dateiPosition
       )
@@ -3482,20 +3482,20 @@ class AufrufAusdruck extends Ausdruck {
       if (kandidat instanceof BezeichnerMethode) {
         methode = kandidat
       } else {
-        f.FehlerEintragen('Methodenbezeichner erwartet', this.dateiPosition)
+        f.addError('Methodenbezeichner erwartet', this.dateiPosition)
       }
     }
     if (methode != null) {
       let resTyp = methode.TypGeben()
       let formaleParameter = methode.ParameterlisteGeben()
       if (formaleParameter.length != this.parameter.length) {
-        f.FehlerEintragen(
+        f.addError(
           'Anzahl formaler und aktueller Parameter unterschiedlich',
           this.dateiPosition
         )
       }
       if (resTyp.TypGeben() == Typ.leer) {
-        f.FehlerEintragen('Methode muss Ergebnis haben', this.dateiPosition)
+        f.addError('Methode muss Ergebnis haben', this.dateiPosition)
         resTyp = new TypGanzzahl()
       }
       const offsetStart = stack.OffsetGeben()
@@ -3548,7 +3548,7 @@ class AufrufAusdruck extends Ausdruck {
             if (
               !wert.TypGeben().TypIstGleich(formaleParameter[nummer].TypGeben())
             ) {
-              f.FehlerEintragen(
+              f.addError(
                 'Typ des formalen und aktuellen Parameters ' +
                   (nummer + 1) +
                   ' unterschiedlich',
@@ -3586,14 +3586,14 @@ class AufrufAusdruck extends Ausdruck {
       }
       if (resTyp.TypGeben() == Typ.feld) {
         if (ergebnisfeld == null) {
-          f.FehlerEintragen(
+          f.addError(
             'Interner Fehler: Ergebnisadresse fehlt',
             this.dateiPosition
           )
           ausgabe.BefehlEintragen('LOADI', '0')
         } else {
           if (!ergebnisfeld.TypGeben().TypIstGleich(methode.TypGeben())) {
-            f.FehlerEintragen(
+            f.addError(
               'Typ von Methodenergebnis und Ziel stimmen nicht überein.',
               this.dateiPosition
             )
@@ -3702,7 +3702,7 @@ class BezeichnerAusdruck extends Ausdruck {
     global: Map<string, Bezeichner>,
     lokal: Map<string, Bezeichner>,
     hilfsStack: Bezeichner[],
-    f: FehlerVerwaltung
+    f: ErrorManager
   ): AttributGeladen | AttributKonstante | AttributVariable | AttributStack {
     let ergebnis
     let typ =
@@ -3711,7 +3711,7 @@ class BezeichnerAusdruck extends Ausdruck {
         : new TypGanzzahl()
     let bez = this.BezeichnerSuchen(this.bezeichner, global, lokal, hilfsStack)
     if (bez == null) {
-      f.FehlerEintragen(
+      f.addError(
         'Unbekannter Bezeichner ' + this.bezeichner,
         this.dateiPosition
       )
@@ -3722,13 +3722,13 @@ class BezeichnerAusdruck extends Ausdruck {
       ) {
         typ = bez.TypGeben()
         if (bez.ArtGeben() == Bezeichnerart.konstante && this.istZiel) {
-          f.FehlerEintragen(
+          f.addError(
             'Variable erwartet: ' + this.bezeichner,
             this.dateiPosition
           )
         }
       } else {
-        f.FehlerEintragen(
+        f.addError(
           'Variablenbezeichner oder Konstantenbezeichner erwartet: ' +
             this.bezeichner,
           this.dateiPosition
@@ -3757,7 +3757,7 @@ class BezeichnerAusdruck extends Ausdruck {
         typ = typ.ElementTypGeben()
       } else {
         typ = new TypGanzzahl()
-        f.FehlerEintragen('Feldbezeichner erwartet', this.dateiPosition)
+        f.addError('Feldbezeichner erwartet', this.dateiPosition)
       }
       const indexAusdruck = this.index.Abarbeiten(
         ausgabe,
@@ -3830,7 +3830,7 @@ class BinaerAusdruck extends Ausdruck {
     global: Map<string, Bezeichner>,
     lokal: Map<string, Bezeichner>,
     hilfsStack: Bezeichner[],
-    f: FehlerVerwaltung
+    f: ErrorManager
   ): AttributGeladen | AttributBedingung {
     let operatorBefehl
     switch (this.operator) {
@@ -3932,7 +3932,7 @@ class BinaerAusdruck extends Ausdruck {
         links.TypGeben().TypGeben() != Typ.ganzzahl ||
         rechts.TypGeben().TypGeben() != Typ.ganzzahl
       ) {
-        f.FehlerEintragen(
+        f.addError(
           "'+', '-', '*', '/' und '%' nur für ganze Zahlen möglich",
           this.dateiPosition
         )
@@ -3994,12 +3994,12 @@ class BinaerAusdruck extends Ausdruck {
         links.TypGeben().TypGeben() != Typ.ganzzahl &&
         links.TypGeben().TypGeben() != Typ.wahrheitswert
       ) {
-        f.FehlerEintragen(
+        f.addError(
           'Vergleiche nur für ganze Zahlen oder Wahrheitswerte erlaubt',
           this.dateiPosition
         )
       } else if (!links.TypGeben().TypIstGleich(rechts.TypGeben())) {
-        f.FehlerEintragen('gleiche Typen erwartet', this.dateiPosition)
+        f.addError('gleiche Typen erwartet', this.dateiPosition)
       }
       ausgabe.BefehlEintragen(operatorBefehl, 'M$')
       ergebnis = new AttributBedingung(ausgabe, ausgabe.CodepositionGeben())
@@ -4014,7 +4014,7 @@ class BinaerAusdruck extends Ausdruck {
         f
       )
       if (links.TypGeben().TypGeben() != Typ.wahrheitswert) {
-        f.FehlerEintragen('Wahrheitswert erwartet', this.dateiPosition)
+        f.addError('Wahrheitswert erwartet', this.dateiPosition)
       }
       links = AttributBedingung.BedingungErzeugen(links, ausgabe)
       const andereListe = links.SprunglisteFixierenundGeben(
@@ -4029,7 +4029,7 @@ class BinaerAusdruck extends Ausdruck {
         f
       )
       if (rechts.TypGeben().TypGeben() != Typ.wahrheitswert) {
-        f.FehlerEintragen('Wahrheitswert erwartet', this.dateiPosition)
+        f.addError('Wahrheitswert erwartet', this.dateiPosition)
       }
       ergebnis = AttributBedingung.BedingungErzeugen(rechts, ausgabe)
       ergebnis.SprüngeAnfügen(this.operator != ScannerToken.und, andereListe) //Liste für falsch / wahr an rechten Operanden anfügen
@@ -4080,7 +4080,7 @@ class KonstantenAusdruck extends Ausdruck {
     _global: Map<string, Bezeichner>,
     _lokal: Map<string, Bezeichner>,
     _hilfsStack: Bezeichner[],
-    _f: FehlerVerwaltung
+    _f: ErrorManager
   ): AttributKonstante {
     return new AttributKonstante(ausgabe, new TypGanzzahl(), this.zahl)
   }
@@ -4120,7 +4120,7 @@ class UnaerAusdruck extends Ausdruck {
     global: Map<string, Bezeichner>,
     lokal: Map<string, Bezeichner>,
     hilfsStack: Bezeichner[],
-    f: FehlerVerwaltung
+    f: ErrorManager
   ): Attribut {
     let ergebnis = this.operand.Abarbeiten(
       ausgabe,
@@ -4132,7 +4132,7 @@ class UnaerAusdruck extends Ausdruck {
     )
     if (this.operator == ScannerToken.nicht) {
       if (ergebnis.TypGeben().TypGeben() != Typ.wahrheitswert) {
-        f.FehlerEintragen('Wahrheitswert erwartet', this.dateiPosition)
+        f.addError('Wahrheitswert erwartet', this.dateiPosition)
       }
       if (ergebnis instanceof AttributBedingung) {
         ergebnis.SprüngeVertauschen()
@@ -4144,12 +4144,12 @@ class UnaerAusdruck extends Ausdruck {
       }
     } else if (this.operator == ScannerToken.plus) {
       if (ergebnis.TypGeben().TypGeben() != Typ.ganzzahl) {
-        f.FehlerEintragen('Ganze Zahl erwartet', this.dateiPosition)
+        f.addError('Ganze Zahl erwartet', this.dateiPosition)
       }
     } else // monadisches minus
     {
       if (ergebnis.TypGeben().TypGeben() != Typ.ganzzahl) {
-        f.FehlerEintragen('Ganze Zahl erwartet', this.dateiPosition)
+        f.addError('Ganze Zahl erwartet', this.dateiPosition)
       }
       if (ergebnis instanceof AttributGeladen) {
         ausgabe.BefehlEintragen('PUSH', '')
@@ -4200,7 +4200,7 @@ class Anweisung {
     _global: Map<string, Bezeichner>,
     _lokal: Map<string, Bezeichner>,
     _hilfsStack: Bezeichner[],
-    _f: FehlerVerwaltung
+    _f: ErrorManager
   ): void {
     ausgabe.MarkeEintragen('#Zeile ' + this.zeilenNummer)
   }
@@ -4254,7 +4254,7 @@ class BedingteAnweisung extends Anweisung {
     global: Map<string, Bezeichner>,
     lokal: Map<string, Bezeichner>,
     hilfsStack: Bezeichner[],
-    f: FehlerVerwaltung
+    f: ErrorManager
   ): void {
     super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
     const markeEnde = ausgabe.MarkennummerGeben()
@@ -4267,7 +4267,7 @@ class BedingteAnweisung extends Anweisung {
       f
     )
     if (bedingung.TypGeben().TypGeben() != Typ.wahrheitswert) {
-      f.FehlerEintragen('Wahrheitswert erwartet', this.dateiPosition)
+      f.addError('Wahrheitswert erwartet', this.dateiPosition)
     }
     let bed = AttributBedingung.BedingungErzeugen(bedingung, ausgabe)
     let weiter = bed.SprunglisteFixierenundGeben(true)
@@ -4291,7 +4291,7 @@ class BedingteAnweisung extends Anweisung {
         f
       )
       if (bedingung.TypGeben().TypGeben() != Typ.wahrheitswert) {
-        f.FehlerEintragen(
+        f.addError(
           'Wahrheitswert erwartet',
           this.bedingungenSonstFalls[i].dateiPosition
         )
@@ -4363,7 +4363,7 @@ class MehrfachAuswahl extends Anweisung {
     global: Map<string, Bezeichner>,
     lokal: Map<string, Bezeichner>,
     hilfsStack: Bezeichner[],
-    f: FehlerVerwaltung
+    f: ErrorManager
   ): void {
     super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
     let minLabel = Number.MAX_SAFE_INTEGER
@@ -4384,7 +4384,7 @@ class MehrfachAuswahl extends Anweisung {
       f
     )
     if (selektor.TypGeben().TypGeben() != Typ.ganzzahl) {
-      f.FehlerEintragen('ganze Zahl erwartet', this.dateiPosition)
+      f.addError('ganze Zahl erwartet', this.dateiPosition)
     }
     selektor.Laden()
     ausgabe.BefehlEintragen('PUSH', '') //Platz für Sprungadresse reservieren
@@ -4485,12 +4485,12 @@ class ProzedurAufruf extends Anweisung {
     global: Map<string, Bezeichner>,
     lokal: Map<string, Bezeichner>,
     hilfsStack: Bezeichner[],
-    f: FehlerVerwaltung
+    f: ErrorManager
   ): void {
     super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
     let methode = null
     if (!global.has(this.methodenName)) {
-      f.FehlerEintragen(
+      f.addError(
         'Unbekannter Bezeichner ' + this.methodenName,
         this.dateiPosition
       )
@@ -4499,19 +4499,19 @@ class ProzedurAufruf extends Anweisung {
       if (kandidat instanceof BezeichnerMethode) {
         methode = kandidat
       } else {
-        f.FehlerEintragen('Methodenbezeichner erwartet', this.dateiPosition)
+        f.addError('Methodenbezeichner erwartet', this.dateiPosition)
       }
     }
     if (methode != null) {
       const formaleParameter = methode.ParameterlisteGeben()
       if (formaleParameter.length != this.parameter.length) {
-        f.FehlerEintragen(
+        f.addError(
           'Anzahl formaler und aktueller Parameter unterschiedlich',
           this.dateiPosition
         )
       }
       if (methode.TypGeben().TypGeben() != Typ.leer) {
-        f.FehlerEintragen('Methode ohne Ergebnis erwartet', this.dateiPosition)
+        f.addError('Methode ohne Ergebnis erwartet', this.dateiPosition)
       }
       const offsetStart = stack.OffsetGeben()
       for (let nummer = 0; nummer < this.parameter.length; nummer += 1) {
@@ -4563,7 +4563,7 @@ class ProzedurAufruf extends Anweisung {
             if (
               !wert.TypGeben().TypIstGleich(formaleParameter[nummer].TypGeben())
             ) {
-              f.FehlerEintragen(
+              f.addError(
                 'Typ des formalen und aktuellen Parameters ' +
                   (nummer + 1) +
                   ' unterschiedlich',
@@ -4648,12 +4648,12 @@ class RueckkehrAnweisung extends Anweisung {
     global: Map<string, Bezeichner>,
     lokal: Map<string, Bezeichner>,
     hilfsStack: Bezeichner[],
-    f: FehlerVerwaltung
+    f: ErrorManager
   ): void {
     super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
     if (this.wert == null) {
       if (RueckkehrAnweisung_resTyp?.TypGeben() != Typ.leer) {
-        f.FehlerEintragen('Ergebniswert erwartet', this.dateiPosition)
+        f.addError('Ergebniswert erwartet', this.dateiPosition)
       }
       return
     }
@@ -4670,7 +4670,7 @@ class RueckkehrAnweisung extends Anweisung {
       RueckkehrAnweisung_resTyp &&
       !berechnungstyp.TypIstGleich(RueckkehrAnweisung_resTyp)
     ) {
-      f.FehlerEintragen(
+      f.addError(
         'Ausdruck hat nicht den erwarteten Rückgabetyp',
         this.dateiPosition
       )
@@ -4757,7 +4757,7 @@ class WiederholungAlle extends Anweisung {
     global: Map<string, Bezeichner>,
     lokal: Map<string, Bezeichner>,
     hilfsStack: Bezeichner[],
-    f: FehlerVerwaltung
+    f: ErrorManager
   ): void {
     super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
     const markeStart = ausgabe.MarkennummerGeben()
@@ -4781,7 +4781,7 @@ class WiederholungAlle extends Anweisung {
     if (alleWerte.TypGeben().TypGeben() == Typ.feld) {
       typ = alleWerte.TypGeben()
     } else {
-      f.FehlerEintragen('Feld erwartet', this.dateiPosition)
+      f.addError('Feld erwartet', this.dateiPosition)
       typ = new TypFeld(10, new TypGanzzahl())
     }
     ausgabe.BefehlEintragen('LOADI', '0')
@@ -4860,7 +4860,7 @@ class WiederholungEingang extends Anweisung {
     global: Map<string, Bezeichner>,
     lokal: Map<string, Bezeichner>,
     hilfsStack: Bezeichner[],
-    f: FehlerVerwaltung
+    f: ErrorManager
   ): void {
     super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
     const markeStart = ausgabe.MarkennummerGeben()
@@ -4874,7 +4874,7 @@ class WiederholungEingang extends Anweisung {
       f
     )
     if (bedingung.TypGeben().TypGeben() != Typ.wahrheitswert) {
-      f.FehlerEintragen('Wahrheitswert erwartet', this.dateiPosition)
+      f.addError('Wahrheitswert erwartet', this.dateiPosition)
     }
     const bed = AttributBedingung.BedingungErzeugen(bedingung, ausgabe)
     const raus = bed.SprunglisteFixierenundGeben(true)
@@ -4925,7 +4925,7 @@ class WiederholungEnde extends Anweisung {
     global: Map<string, Bezeichner>,
     lokal: Map<string, Bezeichner>,
     hilfsStack: Bezeichner[],
-    f: FehlerVerwaltung
+    f: ErrorManager
   ): void {
     super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
     const markeStart = ausgabe.MarkennummerGeben()
@@ -4942,10 +4942,7 @@ class WiederholungEnde extends Anweisung {
       f
     )
     if (bedingung.TypGeben().TypGeben() != Typ.wahrheitswert) {
-      f.FehlerEintragen(
-        'Wahrheitswert erwartet',
-        this.bedingung.DateiPositionGeben()
-      )
+      f.addError('Wahrheitswert erwartet', this.bedingung.DateiPositionGeben())
     }
     const bed = AttributBedingung.BedingungErzeugen(bedingung, ausgabe)
     const weiter = bed.SprunglisteFixierenundGeben(true)
@@ -5001,7 +4998,7 @@ class WiederholungZaehler extends Anweisung {
     global: Map<string, Bezeichner>,
     lokal: Map<string, Bezeichner>,
     hilfsStack: Bezeichner[],
-    f: FehlerVerwaltung
+    f: ErrorManager
   ): void {
     super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
     const markeStart = ausgabe.MarkennummerGeben()
@@ -5022,14 +5019,14 @@ class WiederholungZaehler extends Anweisung {
       f
     )
     if (wert.TypGeben().TypGeben() != Typ.ganzzahl) {
-      f.FehlerEintragen('ganze Zahl erwartet', this.dateiPosition)
+      f.addError('ganze Zahl erwartet', this.dateiPosition)
     }
     wert.Laden()
     zähler.Operation('STORE')
     wert = this.endWert.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
     wert.Laden()
     if (wert.TypGeben().TypGeben() != Typ.ganzzahl) {
-      f.FehlerEintragen('ganze Zahl erwartet', this.dateiPosition)
+      f.addError('ganze Zahl erwartet', this.dateiPosition)
     }
     ausgabe.BefehlEintragen('PUSH', '')
     stack.Dekrementieren()
@@ -5104,7 +5101,7 @@ class Zuweisung extends Anweisung {
     global: Map<string, Bezeichner>,
     lokal: Map<string, Bezeichner>,
     hilfsStack: Bezeichner[],
-    f: FehlerVerwaltung
+    f: ErrorManager
   ): void {
     super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
     const res = this.ziel.Abarbeiten(
@@ -5135,7 +5132,7 @@ class Zuweisung extends Anweisung {
     if (this.ziel.HatIndex()) {
       wert.Laden()
       if (!berechnungstyp.TypIstGleich(res.TypGeben())) {
-        f.FehlerEintragen('Elementtyp erwartet', this.dateiPosition)
+        f.addError('Elementtyp erwartet', this.dateiPosition)
       }
       res.Operation('STORE')
       if (res instanceof AttributStack) //freigeben
@@ -5147,16 +5144,16 @@ class Zuweisung extends Anweisung {
       if (res.TypGeben().TypGeben() == Typ.feld) {
         const resTyp = res.TypGeben()
         if (berechnungstyp.TypGeben() != Typ.feld) {
-          f.FehlerEintragen('Feld erwartet', this.dateiPosition)
+          f.addError('Feld erwartet', this.dateiPosition)
         } else {
           const wertTyp = berechnungstyp
           if (wertTyp.SpeicherbedarfGeben() != resTyp.SpeicherbedarfGeben()) {
-            f.FehlerEintragen(
+            f.addError(
               'Die Felder müssen gleiche Länge haben',
               this.dateiPosition
             )
           } else if (wertTyp.TypGeben() != resTyp.TypGeben()) {
-            f.FehlerEintragen(
+            f.addError(
               'Die Felder müssen gleichen Elementtyp haben',
               this.dateiPosition
             )
@@ -5190,7 +5187,7 @@ class Zuweisung extends Anweisung {
       } else {
         wert.Laden()
         if (!res.TypGeben().TypIstGleich(berechnungstyp)) {
-          f.FehlerEintragen('gleiche Typen erwartet', this.dateiPosition)
+          f.addError('gleiche Typen erwartet', this.dateiPosition)
         }
         res.Operation('STORE')
       }
@@ -5216,7 +5213,7 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L13|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3673|Original Javascript source code}
    */
-  constructor(text: string, f: FehlerVerwaltung) {
+  constructor(text: string, f: ErrorManager) {
     super(text, f, true)
     this.aktTiefe = 0
     this.maxTiefe = 0
@@ -5232,7 +5229,7 @@ export class ParserErweitert extends ParserPseudo {
    */
   Parse(): string {
     this.Pass1()
-    if (!this.fehler.FehlerAufgetreten()) {
+    if (!this.fehler.hasErrors()) {
       this.Pass2()
     }
     this.VariableAusgeben()
@@ -5262,7 +5259,7 @@ export class ParserErweitert extends ParserPseudo {
         this.programmname = this.scanner.BezeichnerGeben()
         this.aktToken = this.scanner.NächstesToken()
       } else {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Bezeichner erwartet',
           this.scanner.PositionGeben()
         )
@@ -5270,7 +5267,7 @@ export class ParserErweitert extends ParserPseudo {
       if (this.aktToken == ScannerToken.zeile) {
         this.aktToken = this.scanner.NächstesToken()
       } else {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Neue Zeile erwartet',
           this.scanner.PositionGeben()
         )
@@ -5292,7 +5289,7 @@ export class ParserErweitert extends ParserPseudo {
               )
             }
           } else {
-            this.fehler.FehlerEintragen(
+            this.fehler.addError(
               'Typenbezeichner erwartet',
               this.scanner.PositionGeben()
             )
@@ -5313,7 +5310,7 @@ export class ParserErweitert extends ParserPseudo {
         this.anweisungenRumpf = this.Block()
         this.maxTiefeProgramm = this.maxTiefe
         if (this.aktToken != ScannerToken.endeprogramm_token) {
-          this.fehler.FehlerEintragen(
+          this.fehler.addError(
             "'endeprogramm' erwartet",
             this.scanner.PositionGeben()
           )
@@ -5327,16 +5324,13 @@ export class ParserErweitert extends ParserPseudo {
         this.aktToken = this.scanner.NächstesToken()
       }
       if (this.aktToken != ScannerToken.eof) {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'unzulässige Zeichen am Programmende',
           this.scanner.PositionGeben()
         )
       }
     } else {
-      this.fehler.FehlerEintragen(
-        "'programm' erwartet",
-        this.scanner.PositionGeben()
-      )
+      this.fehler.addError("'programm' erwartet", this.scanner.PositionGeben())
     }
   }
 
@@ -5354,17 +5348,14 @@ export class ParserErweitert extends ParserPseudo {
 
     this.aktToken = this.scanner.NächstesToken() //Skip var // attribut
     if (this.aktToken != ScannerToken.bezeichner) {
-      this.fehler.FehlerEintragen(
-        'Bezeichner erwartet',
-        this.scanner.PositionGeben()
-      )
+      this.fehler.addError('Bezeichner erwartet', this.scanner.PositionGeben())
       this.SkipBisZeile()
       this.aktToken = this.scanner.NächstesToken() //Skip '\n'
     } else {
       do {
         name = this.scanner.BezeichnerGeben()
         if (this.bezeichner.has(name) || namen.indexOf(name) != -1) {
-          this.fehler.FehlerEintragen(
+          this.fehler.addError(
             'Bezeichner schon vereinbart',
             this.scanner.PositionGeben()
           )
@@ -5395,7 +5386,7 @@ export class ParserErweitert extends ParserPseudo {
         !this.bezeichner.has(name) ||
         this.bezeichner.get(name)?.ArtGeben() != Bezeichnerart.typ
       ) {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Typenbezeichner erwartet',
           this.scanner.PositionGeben()
         )
@@ -5415,7 +5406,7 @@ export class ParserErweitert extends ParserPseudo {
             !this.bezeichner.has(name) ||
             this.bezeichner.get(name)?.ArtGeben() != Bezeichnerart.typ
           ) {
-            this.fehler.FehlerEintragen(
+            this.fehler.addError(
               'Typenbezeichner erwartet',
               this.scanner.PositionGeben()
             )
@@ -5432,7 +5423,7 @@ export class ParserErweitert extends ParserPseudo {
                 if (zahl > 0 && zahl <= 32767) {
                   elementAnzahl = zahl
                 } else {
-                  this.fehler.FehlerEintragen(
+                  this.fehler.addError(
                     'Die Elementanzahl muss größer 0 und kleiner als 32768 sein.',
                     this.scanner.PositionGeben()
                   )
@@ -5441,39 +5432,30 @@ export class ParserErweitert extends ParserPseudo {
                 if (this.aktToken == ScannerToken.eckigezu) {
                   this.aktToken = this.scanner.NächstesToken()
                 } else {
-                  this.fehler.FehlerEintragen(
+                  this.fehler.addError(
                     "']' erwartet",
                     this.scanner.PositionGeben()
                   )
                   this.SkipBisZeile()
                 }
               } else {
-                this.fehler.FehlerEintragen(
+                this.fehler.addError(
                   'Zahl erwartet',
                   this.scanner.PositionGeben()
                 )
                 this.SkipBisZeile()
               }
             } else {
-              this.fehler.FehlerEintragen(
-                "'[' erwartet",
-                this.scanner.PositionGeben()
-              )
+              this.fehler.addError("'[' erwartet", this.scanner.PositionGeben())
               this.SkipBisZeile()
             }
           } else {
-            this.fehler.FehlerEintragen(
-              "'>' erwartet",
-              this.scanner.PositionGeben()
-            )
+            this.fehler.addError("'>' erwartet", this.scanner.PositionGeben())
             this.SkipBisZeile()
           }
         }
       } else {
-        this.fehler.FehlerEintragen(
-          "'<' erwartet",
-          this.scanner.PositionGeben()
-        )
+        this.fehler.addError("'<' erwartet", this.scanner.PositionGeben())
         this.SkipBisZeile()
       }
       typ = new TypFeld(elementAnzahl, elementtyp)
@@ -5499,7 +5481,7 @@ export class ParserErweitert extends ParserPseudo {
       methodenname = this.scanner.BezeichnerGeben()
       this.aktToken = this.scanner.NächstesToken() //skip Methodenname
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'Methodenname erwartet',
         this.scanner.PositionGeben()
       )
@@ -5510,7 +5492,7 @@ export class ParserErweitert extends ParserPseudo {
     if (this.aktToken == ScannerToken.klammerauf) {
       this.aktToken = this.scanner.NächstesToken() //skip '('
     } else {
-      this.fehler.FehlerEintragen("'(' erwartet", this.scanner.PositionGeben())
+      this.fehler.addError("'(' erwartet", this.scanner.PositionGeben())
       if (
         this.aktToken != ScannerToken.klammerzu &&
         this.aktToken != ScannerToken.bezeichner &&
@@ -5533,18 +5515,12 @@ export class ParserErweitert extends ParserPseudo {
         parameterliste.push(bez)
         lokaleBezeichner.set(name, bez)
       } else {
-        this.fehler.FehlerEintragen(
-          "':' erwartet",
-          this.scanner.PositionGeben()
-        )
+        this.fehler.addError("':' erwartet", this.scanner.PositionGeben())
       }
       if (this.aktToken == ScannerToken.komma) {
         this.aktToken = this.scanner.NächstesToken() //skip ','
       } else if (this.aktToken != ScannerToken.klammerzu) {
-        this.fehler.FehlerEintragen(
-          "')' erwartet",
-          this.scanner.PositionGeben()
-        )
+        this.fehler.addError("')' erwartet", this.scanner.PositionGeben())
         if (this.aktToken != ScannerToken.zeile) {
           this.aktToken = this.scanner.NächstesToken() //skip was auch immer
         }
@@ -5553,7 +5529,7 @@ export class ParserErweitert extends ParserPseudo {
     if (this.aktToken == ScannerToken.klammerzu) {
       this.aktToken = this.scanner.NächstesToken() //skip ')'
     } else {
-      this.fehler.FehlerEintragen("')' erwartet", this.scanner.PositionGeben())
+      this.fehler.addError("')' erwartet", this.scanner.PositionGeben())
       if (
         this.aktToken != ScannerToken.zeile &&
         this.aktToken != ScannerToken.pfeil
@@ -5572,7 +5548,7 @@ export class ParserErweitert extends ParserPseudo {
       }
     }
     if (this.aktToken != ScannerToken.zeile) {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'Zeilenwechsel erwartet',
         this.scanner.PositionGeben()
       )
@@ -5599,7 +5575,7 @@ export class ParserErweitert extends ParserPseudo {
             aktOffset -= typ.SpeicherbedarfGeben()
           }
         } else {
-          this.fehler.FehlerEintragen(
+          this.fehler.addError(
             'Typenbezeichner erwartet',
             this.scanner.PositionGeben()
           )
@@ -5616,7 +5592,7 @@ export class ParserErweitert extends ParserPseudo {
       this.maxTiefe = 0
       anweisungen = this.Block()
       if (this.aktToken != ScannerToken.endemethoden_token) {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           "'endemethode' erwartet",
           this.scanner.PositionGeben()
         )
@@ -5673,7 +5649,7 @@ export class ParserErweitert extends ParserPseudo {
       if (this.aktToken == ScannerToken.zeile) {
         this.aktToken = this.scanner.NächstesToken()
       } else {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Zeilenwechsel erwartet',
           this.scanner.PositionGeben()
         )
@@ -5698,16 +5674,13 @@ export class ParserErweitert extends ParserPseudo {
       if (this.aktToken == ScannerToken.eckigezu) {
         this.aktToken = this.scanner.NächstesToken()
       } else {
-        this.fehler.FehlerEintragen(
-          "']' erwartet",
-          this.scanner.PositionGeben()
-        )
+        this.fehler.addError("']' erwartet", this.scanner.PositionGeben())
       }
     }
     if (this.aktToken == ScannerToken.zuweisung) {
       this.aktToken = this.scanner.NächstesToken()
     } else {
-      this.fehler.FehlerEintragen("'=' erwartet", this.scanner.PositionGeben())
+      this.fehler.addError("'=' erwartet", this.scanner.PositionGeben())
       if (this.aktToken == ScannerToken.gleich) //'=='
       {
         this.aktToken = this.scanner.NächstesToken()
@@ -5744,7 +5717,7 @@ export class ParserErweitert extends ParserPseudo {
       }
     }
     if (this.aktToken != ScannerToken.klammerzu) {
-      this.fehler.FehlerEintragen("')' erwartet", this.scanner.PositionGeben())
+      this.fehler.addError("')' erwartet", this.scanner.PositionGeben())
       this.SkipBisZeile()
     } else {
       this.aktToken = this.scanner.NächstesToken() //Skip ')'
@@ -5879,10 +5852,7 @@ export class ParserErweitert extends ParserPseudo {
           }
         }
         if (this.aktToken != ScannerToken.klammerzu) {
-          this.fehler.FehlerEintragen(
-            "')' erwartet",
-            this.scanner.PositionGeben()
-          )
+          this.fehler.addError("')' erwartet", this.scanner.PositionGeben())
           this.SkipBisZeile()
         } else {
           this.aktToken = this.scanner.NächstesToken() //Skip ')'
@@ -5900,10 +5870,7 @@ export class ParserErweitert extends ParserPseudo {
           if (this.aktToken == ScannerToken.eckigezu) {
             this.aktToken = this.scanner.NächstesToken()
           } else {
-            this.fehler.FehlerEintragen(
-              "']' erwartet",
-              this.scanner.PositionGeben()
-            )
+            this.fehler.addError("']' erwartet", this.scanner.PositionGeben())
             if (
               !this.BlockendeTesten() &&
               this.aktToken != ScannerToken.zeile
@@ -5930,10 +5897,7 @@ export class ParserErweitert extends ParserPseudo {
       if (this.aktToken == ScannerToken.klammerzu) {
         this.aktToken = this.scanner.NächstesToken()
       } else {
-        this.fehler.FehlerEintragen(
-          "')' erwartet",
-          this.scanner.PositionGeben()
-        )
+        this.fehler.addError("')' erwartet", this.scanner.PositionGeben())
         if (!this.BlockendeTesten() && this.aktToken != ScannerToken.zeile) {
           this.aktToken = this.scanner.NächstesToken() // Skip, um die Quelle abzuarbeiten.
         }
@@ -5960,7 +5924,7 @@ export class ParserErweitert extends ParserPseudo {
         this.Faktor()
       )
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         "Bezeichner, Zahl 'nicht' oder '(' erwartet",
         this.scanner.PositionGeben()
       )
@@ -5986,15 +5950,12 @@ export class ParserErweitert extends ParserPseudo {
     if (this.aktToken == ScannerToken.dann_token) {
       this.aktToken = this.scanner.NächstesToken()
     } else {
-      this.fehler.FehlerEintragen(
-        "'dann' erwartet",
-        this.scanner.PositionGeben()
-      )
+      this.fehler.addError("'dann' erwartet", this.scanner.PositionGeben())
     }
     if (this.aktToken == ScannerToken.zeile) {
       this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'Zeilenwechsel erwartet',
         this.scanner.PositionGeben()
       )
@@ -6008,15 +5969,12 @@ export class ParserErweitert extends ParserPseudo {
       if (this.aktToken == ScannerToken.dann_token) {
         this.aktToken = this.scanner.NächstesToken()
       } else {
-        this.fehler.FehlerEintragen(
-          "'dann' erwartet",
-          this.scanner.PositionGeben()
-        )
+        this.fehler.addError("'dann' erwartet", this.scanner.PositionGeben())
       }
       if (this.aktToken == ScannerToken.zeile) {
         this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
       } else {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Zeilenwechsel erwartet',
           this.scanner.PositionGeben()
         )
@@ -6029,7 +5987,7 @@ export class ParserErweitert extends ParserPseudo {
       if (this.aktToken == ScannerToken.zeile) {
         this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
       } else {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Zeilenwechsel erwartet',
           this.scanner.PositionGeben()
         )
@@ -6037,10 +5995,7 @@ export class ParserErweitert extends ParserPseudo {
       anweisungenSonst = this.Block()
     }
     if (this.aktToken != ScannerToken.endefalls_token) {
-      this.fehler.FehlerEintragen(
-        "'endefalls' erwartet",
-        this.scanner.PositionGeben()
-      )
+      this.fehler.addError("'endefalls' erwartet", this.scanner.PositionGeben())
     }
     this.aktToken = this.scanner.NächstesToken()
     return new BedingteAnweisung(
@@ -6071,7 +6026,7 @@ export class ParserErweitert extends ParserPseudo {
     if (this.aktToken == ScannerToken.zeile) {
       this.aktToken = this.scanner.NächstesToken() //Skip unterscheide
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'Zeilenwechsel erwartet',
         this.scanner.PositionGeben()
       )
@@ -6083,15 +6038,12 @@ export class ParserErweitert extends ParserPseudo {
         zahl = this.scanner.ZahlGeben()
         this.aktToken = this.scanner.NächstesToken()
       } else {
-        this.fehler.FehlerEintragen(
-          'Zahl erwartet',
-          this.scanner.PositionGeben()
-        )
+        this.fehler.addError('Zahl erwartet', this.scanner.PositionGeben())
       }
       let ok = true
       for (const l of label) {
         if (l.indexOf(zahl) != -1) {
-          this.fehler.FehlerEintragen(
+          this.fehler.addError(
             'Auswahlwert darf nicht doppelt vorkommen',
             this.scanner.PositionGeben()
           )
@@ -6110,15 +6062,12 @@ export class ParserErweitert extends ParserPseudo {
           zahl = this.scanner.ZahlGeben()
           this.aktToken = this.scanner.NächstesToken()
         } else {
-          this.fehler.FehlerEintragen(
-            'Zahl erwartet',
-            this.scanner.PositionGeben()
-          )
+          this.fehler.addError('Zahl erwartet', this.scanner.PositionGeben())
         }
         ok = true
         for (const l of label) {
           if (l.indexOf(zahl) != -1) {
-            this.fehler.FehlerEintragen(
+            this.fehler.addError(
               'Auswahlwert darf nicht doppelt vorkommen',
               this.scanner.PositionGeben()
             )
@@ -6132,15 +6081,12 @@ export class ParserErweitert extends ParserPseudo {
       if (this.aktToken == ScannerToken.doppelpunkt) {
         this.aktToken = this.scanner.NächstesToken()
       } else {
-        this.fehler.FehlerEintragen(
-          "':' erwartet",
-          this.scanner.PositionGeben()
-        )
+        this.fehler.addError("':' erwartet", this.scanner.PositionGeben())
       }
       if (this.aktToken == ScannerToken.zeile) {
         this.aktToken = this.scanner.NächstesToken() //Skip unterscheide
       } else {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Zeilenwechsel erwartet',
           this.scanner.PositionGeben()
         )
@@ -6152,15 +6098,12 @@ export class ParserErweitert extends ParserPseudo {
       if (this.aktToken == ScannerToken.doppelpunkt) {
         this.aktToken = this.scanner.NächstesToken()
       } else {
-        this.fehler.FehlerEintragen(
-          "':' erwartet",
-          this.scanner.PositionGeben()
-        )
+        this.fehler.addError("':' erwartet", this.scanner.PositionGeben())
       }
       if (this.aktToken == ScannerToken.zeile) {
         this.aktToken = this.scanner.NächstesToken() //Skip unterscheide
       } else {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Zeilenwechsel erwartet',
           this.scanner.PositionGeben()
         )
@@ -6170,7 +6113,7 @@ export class ParserErweitert extends ParserPseudo {
     if (this.aktToken == ScannerToken.endeunterscheide_token) {
       this.aktToken = this.scanner.NächstesToken() //Skip endeunterscheide
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         "'endeunterscheide' erwartet",
         this.scanner.PositionGeben()
       )
@@ -6198,14 +6141,14 @@ export class ParserErweitert extends ParserPseudo {
     if (this.aktToken == ScannerToken.zeile) {
       this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'Zeilenwechsel erwartet',
         this.scanner.PositionGeben()
       )
     }
     const anweisungen = this.Block()
     if (this.aktToken != ScannerToken.endewiederhole_token) {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         "'endewiederhole' erwartet",
         this.scanner.PositionGeben()
       )
@@ -6226,10 +6169,7 @@ export class ParserErweitert extends ParserPseudo {
     if (this.aktToken == ScannerToken.bis_token) {
       this.aktToken = this.scanner.NächstesToken()
     } else {
-      this.fehler.FehlerEintragen(
-        "'bis' erwartet",
-        this.scanner.PositionGeben()
-      )
+      this.fehler.addError("'bis' erwartet", this.scanner.PositionGeben())
     }
     const pos = this.scanner.PositionGeben()
     const zeile = this.scanner.ZeileGeben()
@@ -6255,10 +6195,7 @@ export class ParserErweitert extends ParserPseudo {
       zählerName = this.scanner.BezeichnerGeben()
       this.aktToken = this.scanner.NächstesToken()
     } else {
-      this.fehler.FehlerEintragen(
-        'Bezeichner erwartet',
-        this.scanner.PositionGeben()
-      )
+      this.fehler.addError('Bezeichner erwartet', this.scanner.PositionGeben())
       zählerName = 'dummy'
     }
     const pos = this.scanner.PositionGeben()
@@ -6266,19 +6203,13 @@ export class ParserErweitert extends ParserPseudo {
     if (this.aktToken == ScannerToken.von_token) {
       this.aktToken = this.scanner.NächstesToken()
     } else {
-      this.fehler.FehlerEintragen(
-        "'von' erwartet",
-        this.scanner.PositionGeben()
-      )
+      this.fehler.addError("'von' erwartet", this.scanner.PositionGeben())
     }
     const start = this.AusdruckOder()
     if (this.aktToken == ScannerToken.bis_token) {
       this.aktToken = this.scanner.NächstesToken()
     } else {
-      this.fehler.FehlerEintragen(
-        "'bis' erwartet",
-        this.scanner.PositionGeben()
-      )
+      this.fehler.addError("'bis' erwartet", this.scanner.PositionGeben())
     }
     const ende = this.AusdruckOder()
     if (this.aktToken == ScannerToken.schritt_token) {
@@ -6294,17 +6225,14 @@ export class ParserErweitert extends ParserPseudo {
         schritt = this.scanner.ZahlGeben()
         this.aktToken = this.scanner.NächstesToken()
       } else {
-        this.fehler.FehlerEintragen(
-          'Zahl erwartet',
-          this.scanner.PositionGeben()
-        )
+        this.fehler.addError('Zahl erwartet', this.scanner.PositionGeben())
         schritt = 1
       }
       if (negativ) {
         schritt = -schritt
       }
       if (schritt == 0) {
-        this.fehler.FehlerEintragen(
+        this.fehler.addError(
           'Die Schrittweite darf nicht 0 sein',
           this.scanner.PositionGeben()
         )
@@ -6316,7 +6244,7 @@ export class ParserErweitert extends ParserPseudo {
     if (this.aktToken == ScannerToken.zeile) {
       this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'Zeilenwechsel erwartet',
         this.scanner.PositionGeben()
       )
@@ -6325,10 +6253,7 @@ export class ParserErweitert extends ParserPseudo {
     if (this.aktToken == ScannerToken.endezähle_token) {
       this.aktToken = this.scanner.NächstesToken()
     } else {
-      this.fehler.FehlerEintragen(
-        "'endezähle' erwartet",
-        this.scanner.PositionGeben()
-      )
+      this.fehler.addError("'endezähle' erwartet", this.scanner.PositionGeben())
     }
     this.aktTiefe -= 1
     return new WiederholungZaehler(
@@ -6358,19 +6283,13 @@ export class ParserErweitert extends ParserPseudo {
     if (this.aktToken == ScannerToken.alle_token) {
       this.aktToken = this.scanner.NächstesToken()
     } else {
-      this.fehler.FehlerEintragen(
-        "'alle' erwartet",
-        this.scanner.PositionGeben()
-      )
+      this.fehler.addError("'alle' erwartet", this.scanner.PositionGeben())
     }
     if (this.aktToken == ScannerToken.bezeichner) {
       werteName = this.scanner.BezeichnerGeben()
       this.aktToken = this.scanner.NächstesToken()
     } else {
-      this.fehler.FehlerEintragen(
-        'Bezeichner erwartet',
-        this.scanner.PositionGeben()
-      )
+      this.fehler.addError('Bezeichner erwartet', this.scanner.PositionGeben())
       werteName = 'dummy'
     }
     const pos = this.scanner.PositionGeben()
@@ -6378,23 +6297,20 @@ export class ParserErweitert extends ParserPseudo {
     if (this.aktToken == ScannerToken.in_token) {
       this.aktToken = this.scanner.NächstesToken()
     } else {
-      this.fehler.FehlerEintragen("'in' erwartet", this.scanner.PositionGeben())
+      this.fehler.addError("'in' erwartet", this.scanner.PositionGeben())
     }
     const werte = this.AusdruckOder()
     if (this.aktToken == ScannerToken.zeile) {
       this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
     } else {
-      this.fehler.FehlerEintragen(
+      this.fehler.addError(
         'Zeilenwechsel erwartet',
         this.scanner.PositionGeben()
       )
     }
     const anweisungen = this.Block()
     if (this.aktToken != ScannerToken.endefür_token) {
-      this.fehler.FehlerEintragen(
-        "'endefür' erwartet",
-        this.scanner.PositionGeben()
-      )
+      this.fehler.addError("'endefür' erwartet", this.scanner.PositionGeben())
     }
     this.aktToken = this.scanner.NächstesToken()
     this.aktTiefe -= 1

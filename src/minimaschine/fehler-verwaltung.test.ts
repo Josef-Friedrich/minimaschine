@@ -1,87 +1,87 @@
 import { beforeEach, describe, expect, test } from 'vitest'
 
-import { FehlerVerwaltung } from './fehler-verwaltung.js'
+import { ErrorManager } from './fehler-verwaltung.js'
 
-describe('FehlerVerwaltung', (): void => {
-  let fehler: FehlerVerwaltung
+describe('ErrorManager', (): void => {
+  let fehler: ErrorManager
 
   beforeEach((): void => {
-    fehler = new FehlerVerwaltung()
+    fehler = new ErrorManager()
   })
 
-  test('meldungen enthält die eingetragenen Fehlermeldungen', (): void => {
-    expect(fehler.meldungen).toEqual([])
+  test('messages enthält die eingetragenen Fehlermeldungen', (): void => {
+    expect(fehler.messages).toEqual([])
 
-    fehler.meldungen.push('Erste Meldung')
-    fehler.meldungen.push('Zweite Meldung')
+    fehler.messages.push('Erste Meldung')
+    fehler.messages.push('Zweite Meldung')
 
-    expect(fehler.meldungen).toEqual(['Erste Meldung', 'Zweite Meldung'])
+    expect(fehler.messages).toEqual(['Erste Meldung', 'Zweite Meldung'])
   })
 
-  test('zeilen enthält die eingetragenen Quellzeilen', (): void => {
-    expect(fehler.zeilen).toEqual([])
+  test('lines enthält die eingetragenen Quellzeilen', (): void => {
+    expect(fehler.lines).toEqual([])
 
-    fehler.zeilen.push(3)
-    fehler.zeilen.push(7)
+    fehler.lines.push(3)
+    fehler.lines.push(7)
 
-    expect(fehler.zeilen).toEqual([3, 7])
+    expect(fehler.lines).toEqual([3, 7])
   })
 
-  test('positionen enthält die eingetragenen Quellpositionen', (): void => {
-    expect(fehler.positionen).toEqual([])
+  test('positions enthält die eingetragenen Quellpositionen', (): void => {
+    expect(fehler.positions).toEqual([])
 
-    fehler.positionen.push(5)
-    fehler.positionen.push(undefined)
+    fehler.positions.push(5)
+    fehler.positions.push(undefined)
 
-    expect(fehler.positionen).toEqual([5, undefined])
+    expect(fehler.positions).toEqual([5, undefined])
   })
 
-  test('FehlerEintragen synchronisiert Meldung, Zeile und Position', (): void => {
-    fehler.FehlerEintragen('Erste Meldung', 3, 5)
-    fehler.FehlerEintragen('Zweite Meldung', 7)
+  test('addError synchronisiert Meldung, Zeile und Position', (): void => {
+    fehler.addError('Erste Meldung', 3, 5)
+    fehler.addError('Zweite Meldung', 7)
 
-    expect(fehler.meldungen).toEqual(['Erste Meldung', 'Zweite Meldung'])
-    expect(fehler.zeilen).toEqual([3, 7])
-    expect(fehler.positionen).toEqual([5, undefined])
+    expect(fehler.messages).toEqual(['Erste Meldung', 'Zweite Meldung'])
+    expect(fehler.lines).toEqual([3, 7])
+    expect(fehler.positions).toEqual([5, undefined])
   })
 
-  test('FehlerAufgetreten meldet, ob ein Fehler eingetragen wurde', (): void => {
-    expect(fehler.FehlerAufgetreten()).toBe(false)
+  test('hasErrors meldet, ob ein Fehler eingetragen wurde', (): void => {
+    expect(fehler.hasErrors()).toBe(false)
 
-    fehler.FehlerEintragen('Fehler', 1)
+    fehler.addError('Fehler', 1)
 
-    expect(fehler.FehlerAufgetreten()).toBe(true)
+    expect(fehler.hasErrors()).toBe(true)
   })
 
-  test('FehlertextMelden liefert den ersten Fehlertext', (): void => {
-    expect(fehler.FehlertextMelden()).toBeUndefined()
+  test('getErrorMessage liefert den ersten Fehlertext', (): void => {
+    expect(fehler.getErrorMessage()).toBeUndefined()
 
-    fehler.FehlerEintragen('Erster Fehler', 3)
-    fehler.FehlerEintragen('Zweiter Fehler', 7)
+    fehler.addError('Erster Fehler', 3)
+    fehler.addError('Zweiter Fehler', 7)
 
-    expect(fehler.FehlertextMelden()).toBe('Erster Fehler')
+    expect(fehler.getErrorMessage()).toBe('Erster Fehler')
   })
 
-  test('FehlerzeileMelden liefert die erste Fehlerzeile', (): void => {
-    expect(fehler.FehlerzeileMelden()).toBeUndefined()
+  test('getErrorLine liefert die erste Fehlerzeile', (): void => {
+    expect(fehler.getErrorLine()).toBeUndefined()
 
-    fehler.FehlerEintragen('Erster Fehler', 3)
-    fehler.FehlerEintragen('Zweiter Fehler', 7)
+    fehler.addError('Erster Fehler', 3)
+    fehler.addError('Zweiter Fehler', 7)
 
-    expect(fehler.FehlerzeileMelden()).toBe(3)
+    expect(fehler.getErrorLine()).toBe(3)
   })
 
-  test('FehlerpositionMelden liefert die erste Fehlerposition', (): void => {
-    expect(fehler.FehlerpositionMelden()).toBeUndefined()
+  test('getErrorPosition liefert die erste Fehlerposition', (): void => {
+    expect(fehler.getErrorPosition()).toBeUndefined()
 
-    fehler.FehlerEintragen('Mit Position', 7, 11)
-    fehler.FehlerEintragen('Weitere Meldung', 12, 15)
+    fehler.addError('Mit Position', 7, 11)
+    fehler.addError('Weitere Meldung', 12, 15)
 
-    expect(fehler.FehlerpositionMelden()).toBe(11)
+    expect(fehler.getErrorPosition()).toBe(11)
 
-    const ohnePosition = new FehlerVerwaltung()
-    ohnePosition.FehlerEintragen('Ohne Position', 3)
+    const ohnePosition = new ErrorManager()
+    ohnePosition.addError('Ohne Position', 3)
 
-    expect(ohnePosition.FehlerpositionMelden()).toBeUndefined()
+    expect(ohnePosition.getErrorPosition()).toBeUndefined()
   })
 })

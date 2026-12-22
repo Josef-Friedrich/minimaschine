@@ -12,7 +12,7 @@ import {
   addressingModes,
   instructions
 } from './cpu-constants.js'
-import type { FehlerVerwaltung } from './fehler-verwaltung.js'
+import type { ErrorManager } from './fehler-verwaltung.js'
 import type { Memory } from './memory.js'
 
 /**
@@ -386,7 +386,7 @@ export class Parser {
   /**
    * Error manager that records parser diagnostics.
    */
-  declare errors: FehlerVerwaltung
+  declare errors: ErrorManager
   /**
    * Whether extended instructions and addressing modes are enabled.
    */
@@ -428,7 +428,7 @@ export class Parser {
   constructor(
     scanner: Scanner,
     memory: Memory,
-    errors: FehlerVerwaltung,
+    errors: ErrorManager,
     extended: boolean
   ) {
     this.scanner = scanner
@@ -478,13 +478,13 @@ export class Parser {
         this.currentToken = this.scanner.nextToken()
         if (this.currentToken == this.scanner.colon) {
           if (this.labels.has(name)) {
-            this.errors.FehlerEintragen(
+            this.errors.addError(
               'Marke doppelt vereinbart',
               this.scanner.getLine(),
               this.scanner.getPositionInLine()
             )
           } else if (this.extended && (name == 'SP' || name == 'sp')) {
-            this.errors.FehlerEintragen(
+            this.errors.addError(
               'unzulässiger Name für Marke: ' + name,
               this.scanner.getLine(),
               this.scanner.getPositionInLine()
@@ -504,7 +504,7 @@ export class Parser {
           ) {
             continue
           } else {
-            this.errors.FehlerEintragen(
+            this.errors.addError(
               'Bezeichner erwartet',
               this.scanner.getLine(),
               this.scanner.getPositionInLine()
@@ -551,7 +551,7 @@ export class Parser {
             } else {
               this.memory.setWord(this.programCounter, 0)
               this.programCounter += 1
-              this.errors.FehlerEintragen(
+              this.errors.addError(
                 'Zahl erwartet',
                 this.scanner.getLine(),
                 this.scanner.getPositionInLine()
@@ -582,7 +582,7 @@ export class Parser {
                 address = sign * this.scanner.getNumber()
                 this.currentToken = this.scanner.nextToken()
               } else {
-                this.errors.FehlerEintragen(
+                this.errors.addError(
                   'Zahl erwartet',
                   this.scanner.getLine(),
                   this.scanner.getPositionInLine()
@@ -619,7 +619,7 @@ export class Parser {
                 this.address = this.scanner.getNumber()
                 this.currentToken = this.scanner.nextToken()
               } else {
-                this.errors.FehlerEintragen(
+                this.errors.addError(
                   'Zahl oder Bezeichner erwartet',
                   this.scanner.getLine(),
                   this.scanner.getPositionInLine()
@@ -628,7 +628,7 @@ export class Parser {
               if (this.currentToken == this.scanner.closeParen) {
                 this.currentToken = this.scanner.nextToken()
               } else {
-                this.errors.FehlerEintragen(
+                this.errors.addError(
                   "')' erwartet",
                   this.scanner.getLine(),
                   this.scanner.getPositionInLine()
@@ -658,7 +658,7 @@ export class Parser {
                     this.scanner.getIdentifier() == 'SP' ||
                     this.scanner.getIdentifier() == 'sp'
                   )) {
-                    this.errors.FehlerEintragen(
+                    this.errors.addError(
                       "'SP' erwartet",
                       this.scanner.getLine(),
                       this.scanner.getPositionInLine()
@@ -666,14 +666,14 @@ export class Parser {
                   }
                   this.currentToken = this.scanner.nextToken()
                 } else if (this.currentToken == this.scanner.number) {
-                  this.errors.FehlerEintragen(
+                  this.errors.addError(
                     "'SP' erwartet",
                     this.scanner.getLine(),
                     this.scanner.getPositionInLine()
                   )
                   this.currentToken = this.scanner.nextToken()
                 } else {
-                  this.errors.FehlerEintragen(
+                  this.errors.addError(
                     "'SP' erwartet",
                     this.scanner.getLine(),
                     this.scanner.getPositionInLine()
@@ -682,7 +682,7 @@ export class Parser {
                 if (this.currentToken == this.scanner.closeParen) {
                   this.currentToken = this.scanner.nextToken()
                 } else {
-                  this.errors.FehlerEintragen(
+                  this.errors.addError(
                     "')' erwartet",
                     this.scanner.getLine(),
                     this.scanner.getPositionInLine()
@@ -722,7 +722,7 @@ export class Parser {
                         this.scanner.getIdentifier() == 'SP' ||
                         this.scanner.getIdentifier() == 'sp'
                       )) {
-                        this.errors.FehlerEintragen(
+                        this.errors.addError(
                           "'SP' erwartet",
                           this.scanner.getLine(),
                           this.scanner.getPositionInLine()
@@ -730,7 +730,7 @@ export class Parser {
                       }
                       this.currentToken = this.scanner.nextToken()
                     } else {
-                      this.errors.FehlerEintragen(
+                      this.errors.addError(
                         "'SP' erwartet",
                         this.scanner.getLine(),
                         this.scanner.getPositionInLine()
@@ -739,7 +739,7 @@ export class Parser {
                     if (this.currentToken == this.scanner.closeParen) {
                       this.currentToken = this.scanner.nextToken()
                     } else {
-                      this.errors.FehlerEintragen(
+                      this.errors.addError(
                         "')' erwartet",
                         this.scanner.getLine(),
                         this.scanner.getPositionInLine()
@@ -747,7 +747,7 @@ export class Parser {
                     }
                   }
                 } else {
-                  this.errors.FehlerEintragen(
+                  this.errors.addError(
                     'Zahl erwartet',
                     this.scanner.getLine(),
                     this.scanner.getPositionInLine()
@@ -761,7 +761,7 @@ export class Parser {
                 this.address = this.scanner.getNumber()
                 this.currentToken = this.scanner.nextToken()
               } else if (this.currentToken == this.scanner.identifier) {
-                this.errors.FehlerEintragen(
+                this.errors.addError(
                   'Zahl erwartet',
                   this.scanner.getLine(),
                   this.scanner.getPositionInLine()
@@ -775,7 +775,7 @@ export class Parser {
                     this.scanner.getIdentifier() == 'SP' ||
                     this.scanner.getIdentifier() == 'sp'
                   )) {
-                    this.errors.FehlerEintragen(
+                    this.errors.addError(
                       "'SP' erwartet",
                       this.scanner.getLine(),
                       this.scanner.getPositionInLine()
@@ -783,14 +783,14 @@ export class Parser {
                   }
                   this.currentToken = this.scanner.nextToken()
                 } else if (this.currentToken == this.scanner.number) {
-                  this.errors.FehlerEintragen(
+                  this.errors.addError(
                     "'SP' erwartet",
                     this.scanner.getLine(),
                     this.scanner.getPositionInLine()
                   )
                   this.currentToken = this.scanner.nextToken()
                 } else {
-                  this.errors.FehlerEintragen(
+                  this.errors.addError(
                     "'SP' erwartet",
                     this.scanner.getLine(),
                     this.scanner.getPositionInLine()
@@ -799,14 +799,14 @@ export class Parser {
                 if (this.currentToken == this.scanner.closeParen) {
                   this.currentToken = this.scanner.nextToken()
                 } else {
-                  this.errors.FehlerEintragen(
+                  this.errors.addError(
                     "')' erwartet",
                     this.scanner.getLine(),
                     this.scanner.getPositionInLine()
                   )
                 }
               } else {
-                this.errors.FehlerEintragen(
+                this.errors.addError(
                   "'(' erwartet",
                   this.scanner.getLine(),
                   this.scanner.getPositionInLine()
@@ -827,7 +827,7 @@ export class Parser {
             case instructions.not:
             case instructions.loadc:
               if (addressingMode != addressingModes.none) {
-                this.errors.FehlerEintragen(
+                this.errors.addError(
                   'Unzulässige Adressteile',
                   this.scanner.getLine(),
                   this.scanner.getPositionInLine()
@@ -846,7 +846,7 @@ export class Parser {
             case instructions.mulhu:
             case instructions.load:
               if (addressingMode == addressingModes.none) {
-                this.errors.FehlerEintragen(
+                this.errors.addError(
                   'Fehlender Adressteil',
                   this.scanner.getLine(),
                   this.scanner.getPositionInLine()
@@ -855,13 +855,13 @@ export class Parser {
               break
             case instructions.store:
               if (addressingMode == addressingModes.none) {
-                this.errors.FehlerEintragen(
+                this.errors.addError(
                   'Fehlender Adressteil',
                   this.scanner.getLine(),
                   this.scanner.getPositionInLine()
                 )
               } else if (addressingMode == addressingModes.immediate) {
-                this.errors.FehlerEintragen(
+                this.errors.addError(
                   'Unzulässige Adressart',
                   this.scanner.getLine(),
                   this.scanner.getPositionInLine()
@@ -880,7 +880,7 @@ export class Parser {
             case instructions.jlo:
             case instructions.jls:
               if (addressingMode == addressingModes.none) {
-                this.errors.FehlerEintragen(
+                this.errors.addError(
                   'Fehlender Adressteil',
                   this.scanner.getLine(),
                   this.scanner.getPositionInLine()
@@ -891,7 +891,7 @@ export class Parser {
                 (!this.extended ||
                   addressingMode != addressingModes.offsetIndirect)
               ) {
-                this.errors.FehlerEintragen(
+                this.errors.addError(
                   'Unzulässige Adressart',
                   this.scanner.getLine(),
                   this.scanner.getPositionInLine()
@@ -902,14 +902,14 @@ export class Parser {
             case instructions.pop:
             case instructions.rts:
               if (addressingMode != addressingModes.none) {
-                this.errors.FehlerEintragen(
+                this.errors.addError(
                   'Unzulässige Adressteile',
                   this.scanner.getLine(),
                   this.scanner.getPositionInLine()
                 )
               }
               if (!this.extended) {
-                this.errors.FehlerEintragen(
+                this.errors.addError(
                   'Erweiterte Befehle nicht zulässig',
                   this.scanner.getLine(),
                   this.scanner.getPositionInLine()
@@ -919,7 +919,7 @@ export class Parser {
             case instructions.rsv:
             case instructions.rel:
               if (addressingMode != addressingModes.immediate) {
-                this.errors.FehlerEintragen(
+                this.errors.addError(
                   'Unzulässige Adressteile',
                   this.scanner.getLine(),
                   this.scanner.getPositionInLine()
@@ -928,20 +928,20 @@ export class Parser {
               break
             case instructions.jsr:
               if (addressingMode == addressingModes.none) {
-                this.errors.FehlerEintragen(
+                this.errors.addError(
                   'Fehlender Adressteil',
                   this.scanner.getLine(),
                   this.scanner.getPositionInLine()
                 )
               } else if (addressingMode == addressingModes.immediate) {
-                this.errors.FehlerEintragen(
+                this.errors.addError(
                   'Unzulässige Adressart',
                   this.scanner.getLine(),
                   this.scanner.getPositionInLine()
                 )
               }
               if (!this.extended) {
-                this.errors.FehlerEintragen(
+                this.errors.addError(
                   'Erweiterte Befehle nicht zulässig',
                   this.scanner.getLine(),
                   this.scanner.getPositionInLine()
@@ -953,14 +953,14 @@ export class Parser {
             this.currentToken != this.scanner.eof &&
             this.currentToken != this.scanner.lineBreak
           ) {
-            this.errors.FehlerEintragen(
+            this.errors.addError(
               'Überflüssige Adressteile',
               this.scanner.getLine(),
               this.scanner.getPositionInLine()
             )
           }
         } else {
-          this.errors.FehlerEintragen(
+          this.errors.addError(
             'Kein gültiger Befehl: ' + name,
             instructionLine,
             instructionPosition
@@ -968,7 +968,7 @@ export class Parser {
           this.skipLine()
         }
       } else if (this.currentToken != this.scanner.eof) {
-        this.errors.FehlerEintragen(
+        this.errors.addError(
           'Bezeichner erwartet',
           this.scanner.getLine(),
           this.scanner.getPositionInLine()
@@ -977,7 +977,7 @@ export class Parser {
       }
     }
     if (this.programCounter > 65536) {
-      this.errors.FehlerEintragen(
+      this.errors.addError(
         'Programm zu lang',
         this.scanner.getLine(),
         this.scanner.getPositionInLine()
@@ -989,14 +989,14 @@ export class Parser {
       if (this.labels.has(name)) {
         this.memory.setWord(programCounter, this.labels.get(name)!)
       } else {
-        this.errors.FehlerEintragen(
+        this.errors.addError(
           'Marke nicht definiert: ' + name,
           this.scanner.getLine(),
           this.scanner.getPositionInLine()
         )
       }
     }
-    if (this.errors.FehlerAufgetreten()) {
+    if (this.errors.hasErrors()) {
       if (this.programCounter > 65536) {
         this.programCounter = 65534
         this.memory.setWord(65534, -1)

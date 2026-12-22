@@ -1,22 +1,22 @@
 import { describe, expect, it } from 'vitest'
 
-import { FehlerVerwaltung } from './fehler-verwaltung.js'
+import { ErrorManager } from './fehler-verwaltung.js'
 import { ParserEinfach, ParserErweitert } from './pseudocode.js'
 
 function parseEinfach(source: string): {
   assembler: string
-  fehler: FehlerVerwaltung
+  fehler: ErrorManager
 } {
-  const fehler = new FehlerVerwaltung()
+  const fehler = new ErrorManager()
   const assembler = new ParserEinfach(source, fehler).Parse()
   return { assembler, fehler }
 }
 
 function parseErweitert(source: string): {
   assembler: string
-  fehler: FehlerVerwaltung
+  fehler: ErrorManager
 } {
-  const fehler = new FehlerVerwaltung()
+  const fehler = new ErrorManager()
   const assembler = new ParserErweitert(source, fehler).Parse()
   return { assembler, fehler }
 }
@@ -27,7 +27,7 @@ describe('SimpleParser', (): void => {
       'programm Zuweisung\nvar a, b: GANZZAHL\na = 7\nb = a + 5\nendeprogramm\n'
     )
 
-    expect(fehler.FehlerAufgetreten()).toBe(false)
+    expect(fehler.hasErrors()).toBe(false)
     expect(assembler).toContain('LOADI\t7')
     expect(assembler).toContain('STORE\ta')
     expect(assembler).toContain('LOAD\ta')
@@ -43,7 +43,7 @@ describe('SimpleParser', (): void => {
       'programm Bedingung\nvar x: GANZZAHL\nfalls x == 0 dann\nx = 1\nsonst\nx = 2\nendefalls\nendeprogramm\n'
     )
 
-    expect(fehler.FehlerAufgetreten()).toBe(false)
+    expect(fehler.hasErrors()).toBe(false)
     expect(assembler).toContain('CMPI\t0')
     expect(assembler).toMatch(/JMPNZ|JMPZ/)
     expect(assembler).toContain('LOADI\t1')
@@ -54,7 +54,7 @@ describe('SimpleParser', (): void => {
     const eingang = parseEinfach(
       'programm Schleife\nvar i: GANZZAHL\ni = 1\nwiederhole solange i < 3\ni = i + 1\nendewiederhole\nendeprogramm\n'
     )
-    expect(eingang.fehler.FehlerAufgetreten()).toBe(false)
+    expect(eingang.fehler.hasErrors()).toBe(false)
     expect(eingang.assembler).toContain('JMP')
     expect(eingang.assembler).toContain('LOAD\ti')
     expect(eingang.assembler).toContain('STORE\ti')
@@ -62,14 +62,14 @@ describe('SimpleParser', (): void => {
     const abgang = parseEinfach(
       'programm Abgang\nvar i: GANZZAHL\ni = 1\nwiederhole\ni = i + 1\nbis i >= 5\nendeprogramm\n'
     )
-    expect(abgang.fehler.FehlerAufgetreten()).toBe(false)
+    expect(abgang.fehler.hasErrors()).toBe(false)
     expect(abgang.assembler).toContain('JMP')
     expect(abgang.assembler).toContain('CMPI\t5')
 
     const zaehler = parseEinfach(
       'programm Zaehler\nvar i, summe: GANZZAHL\nzähle i von 1 bis 3\nsumme = summe + i\nendezähle\nendeprogramm\n'
     )
-    expect(zaehler.fehler.FehlerAufgetreten()).toBe(false)
+    expect(zaehler.fehler.hasErrors()).toBe(false)
     expect(zaehler.assembler).toContain('LOADI\t1')
     expect(zaehler.assembler).toContain('STORE\tsumme')
   })
@@ -79,7 +79,7 @@ describe('SimpleParser', (): void => {
       'programm Feld\nvar feld: FELD<GANZZAHL>[3]\nfeld[0] = 15\nfeld[1] = feld[0]\nendeprogramm\n'
     )
 
-    expect(fehler.FehlerAufgetreten()).toBe(false)
+    expect(fehler.hasErrors()).toBe(false)
     expect(assembler).toContain('feld:')
     expect(assembler).toContain('LOADI\t15')
     expect(assembler).toMatch(/STORE\t\(hi\$1\)|STORE/)
@@ -90,7 +90,7 @@ describe('SimpleParser', (): void => {
       'programm Auswahl\nvar i, wert: GANZZAHL\ni = 2\nunterscheide i\nfall 1:\nwert = 10\nfall 2, 3:\nwert = 20\nsonst:\nwert = -1\nendeunterscheide\nendeprogramm\n'
     )
 
-    expect(fehler.FehlerAufgetreten()).toBe(false)
+    expect(fehler.hasErrors()).toBe(false)
     expect(assembler).toContain('CMPI')
     expect(assembler).toContain('JMPP')
     expect(assembler).toContain('WORD')
@@ -98,14 +98,14 @@ describe('SimpleParser', (): void => {
 
   it('reports missing programs and unknown variables', (): void => {
     const fehlendesProgramm = parseEinfach('x = 1\n')
-    expect(fehlendesProgramm.fehler.FehlertextMelden()).toBe(
+    expect(fehlendesProgramm.fehler.getErrorMessage()).toBe(
       "'programm' erwartet"
     )
 
     const unbekannt = parseEinfach(
       'programm Fehler\nunbekannt = 1\nendeprogramm\n'
     )
-    expect(unbekannt.fehler.FehlertextMelden()).toBe(
+    expect(unbekannt.fehler.getErrorMessage()).toBe(
       'Unbekannte Variable unbekannt'
     )
   })
@@ -114,14 +114,12 @@ describe('SimpleParser', (): void => {
     const typkonflikt = parseEinfach(
       'programm Fehler\nvar wahr: WAHRHEITSWERT\nvar zahl: GANZZAHL\nzahl = WAHR\nendeprogramm\n'
     )
-    expect(typkonflikt.fehler.FehlertextMelden()).toBe('gleiche Typen erwartet')
+    expect(typkonflikt.fehler.getErrorMessage()).toBe('gleiche Typen erwartet')
 
     const doppelt = parseEinfach(
       'programm Fehler\nvar a, a: GANZZAHL\nendeprogramm\n'
     )
-    expect(doppelt.fehler.FehlertextMelden()).toBe(
-      'Bezeichner schon vereinbart'
-    )
+    expect(doppelt.fehler.getErrorMessage()).toBe('Bezeichner schon vereinbart')
   })
 
   it('reports missing block ends', (): void => {
@@ -129,8 +127,8 @@ describe('SimpleParser', (): void => {
       'programm Fehler\nvar x: GANZZAHL\nfalls WAHR dann\nx = 1\n'
     )
 
-    expect(fehler.FehlerAufgetreten()).toBe(true)
-    expect(fehler.meldungen).toContain("'endefalls' erwartet")
+    expect(fehler.hasErrors()).toBe(true)
+    expect(fehler.messages).toContain("'endefalls' erwartet")
   })
 })
 
@@ -140,7 +138,7 @@ describe('ExtendedParser', (): void => {
       'programm Fakultaet\nvar res: GANZZAHL\nmethode Fak(nr: GANZZAHL) -> GANZZAHL\nfalls nr == 1 dann\nreturn 1\nsonst\nreturn nr * Fak(nr - 1)\nendefalls\nendemethode\nres = Fak(6)\nendeprogramm\n'
     )
 
-    expect(fehler.FehlerAufgetreten()).toBe(false)
+    expect(fehler.hasErrors()).toBe(false)
     expect(assembler).toContain('Fak:')
     expect(assembler).toContain('JSR')
     expect(assembler).toContain('RTS')
@@ -151,7 +149,7 @@ describe('ExtendedParser', (): void => {
       'programm FlipFlop\nvar res: WAHRHEITSWERT\nmethode Odd(n: GANZZAHL)\nfalls n == 0 dann\nres = FALSCH\nreturn\nsonst\nEven(n - 1)\nendefalls\nendemethode\nmethode Even(n: GANZZAHL)\nfalls n == 0 dann\nres = WAHR\nreturn\nsonst\nOdd(n - 1)\nendefalls\nendemethode\nres = FALSCH\nEven(4)\nendeprogramm\n'
     )
 
-    expect(fehler.FehlerAufgetreten()).toBe(false)
+    expect(fehler.hasErrors()).toBe(false)
     expect(assembler).toContain('Odd:')
     expect(assembler).toContain('Even:')
     expect(assembler).toContain('JSR')
@@ -163,7 +161,7 @@ describe('ExtendedParser', (): void => {
       'programm FuerAlle\nvar feld: FELD<GANZZAHL>[3]\nvar summe: GANZZAHL\nfeld[0] = 1\nfeld[1] = 2\nfeld[2] = 3\nfür alle elt in feld\nsumme = summe + elt\nendefür\nendeprogramm\n'
     )
 
-    expect(fehler.FehlerAufgetreten()).toBe(false)
+    expect(fehler.hasErrors()).toBe(false)
     expect(assembler).toContain('feld:')
     expect(assembler).toContain('M$')
     expect(assembler).toContain('JMP')
@@ -174,7 +172,7 @@ describe('ExtendedParser', (): void => {
       'programm Auswahl\nvar i, wert: GANZZAHL\nzähle i von 0 bis 3\nunterscheide i\nfall 0:\nwert = 5\nfall 2, 3:\nwert = 7\nsonst:\nwert = -1\nendeunterscheide\nendezähle\nendeprogramm\n'
     )
 
-    expect(fehler.FehlerAufgetreten()).toBe(false)
+    expect(fehler.hasErrors()).toBe(false)
     expect(assembler).toContain('WORD')
     expect(assembler).toContain('M$')
   })
@@ -183,14 +181,14 @@ describe('ExtendedParser', (): void => {
     const fehlenderParameter = parseErweitert(
       'programm Fehler\nmethode Test(n GANZZAHL)\nreturn\nendemethode\nendeprogramm\n'
     )
-    expect(fehlenderParameter.fehler.FehlerAufgetreten()).toBe(true)
-    expect(fehlenderParameter.fehler.meldungen).toContain("':' erwartet")
+    expect(fehlenderParameter.fehler.hasErrors()).toBe(true)
+    expect(fehlenderParameter.fehler.messages).toContain("':' erwartet")
 
     const fehlendesEnde = parseErweitert(
       'programm Fehler\nmethode Test()\nreturn\nendeprogramm\n'
     )
-    expect(fehlendesEnde.fehler.FehlerAufgetreten()).toBe(true)
-    expect(fehlendesEnde.fehler.meldungen).toContain("'endemethode' erwartet")
+    expect(fehlendesEnde.fehler.hasErrors()).toBe(true)
+    expect(fehlendesEnde.fehler.messages).toContain("'endemethode' erwartet")
   })
 
   it('reports unknown method calls', (): void => {
@@ -198,8 +196,8 @@ describe('ExtendedParser', (): void => {
       'programm Fehler\nUnbekannt(1)\nendeprogramm\n'
     )
 
-    expect(fehler.FehlerAufgetreten()).toBe(true)
-    expect(fehler.meldungen).toContain('Unbekannter Bezeichner Unbekannt')
+    expect(fehler.hasErrors()).toBe(true)
+    expect(fehler.messages).toContain('Unbekannter Bezeichner Unbekannt')
   })
 
   it('Fakultät', () => {
