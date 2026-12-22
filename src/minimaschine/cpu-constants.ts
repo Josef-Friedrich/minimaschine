@@ -436,7 +436,7 @@ export const documentedAssemblyInstructions: Record<
     operand: 'address',
     operandDe: 'adresse',
     description:
-      'Jumps to the specified address if the last result was positive (> 0), i.e. neither the N nor the Z flag is set.',
+      'Jumps to the specified address if the last result was positive (`> 0`), i.e. neither the `N` nor the `Z` flag is set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation positiv (`> 0`) war, d.h. weder `N` noch `Z`-Flag sind gesetzt.',
     group: 'jumps'
@@ -446,7 +446,7 @@ export const documentedAssemblyInstructions: Record<
     operand: 'address',
     operandDe: 'adresse',
     description:
-      'Jumps to the specified address if the last result was nonnegative (≥ 0), i.e. the N flag is not set.',
+      'Jumps to the specified address if the last result was nonnegative (`≥ 0`), i.e. the `N` flag is not set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht negativ (`≥ 0`) war, d.h. das `N`-Flag ist nicht gesetzt.',
     group: 'jumps'
@@ -456,7 +456,7 @@ export const documentedAssemblyInstructions: Record<
     operand: 'address',
     operandDe: 'adresse',
     description:
-      'Jumps to the specified address if the last result was negative (< 0), i.e. the N flag is set.',
+      'Jumps to the specified address if the last result was negative (`< 0`), i.e. the `N` flag is set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation negativ (`< 0`) war, d.h. das `N`-Flag ist gesetzt.',
     group: 'jumps'
@@ -466,7 +466,7 @@ export const documentedAssemblyInstructions: Record<
     operand: 'address',
     operandDe: 'adresse',
     description:
-      'Jumps to the specified address if the last result was nonpositive (≤ 0), i.e. the N or Z flag is set.',
+      'Jumps to the specified address if the last result was nonpositive (`≤ 0`), i.e. the `N` or `Z` flag is set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht positiv (`≤ 0`) war, d.h. das `N`-Flag oder das `Z`-Flag ist gesetzt.',
     group: 'jumps'
@@ -476,7 +476,7 @@ export const documentedAssemblyInstructions: Record<
     operand: 'address',
     operandDe: 'adresse',
     description:
-      'Jumps to the specified address if the last result was zero (= 0), i.e. the Z flag is set.',
+      'Jumps to the specified address if the last result was zero (`= 0`), i.e. the `Z` flag is set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation null (`= 0`) war, d.h. das `Z`-Flag ist gesetzt.',
     group: 'jumps'
@@ -486,7 +486,7 @@ export const documentedAssemblyInstructions: Record<
     operand: 'address',
     operandDe: 'adresse',
     description:
-      'Jumps to the specified address if the last result was nonzero (≠ 0), i.e. the Z flag is not set.',
+      'Jumps to the specified address if the last result was nonzero (`≠ 0`), i.e. the `Z` flag is not set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht null (`≠ 0`) war, d.h. das `Z`-Flag ist nicht gesetzt.',
     group: 'jumps'
@@ -496,7 +496,7 @@ export const documentedAssemblyInstructions: Record<
     operand: 'address',
     operandDe: 'adresse',
     description:
-      'Jumps to the specified address if the last operation caused a signed overflow, i.e. the V flag is set.',
+      'Jumps to the specified address if the last operation caused a signed overflow, i.e. the `V` flag is set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn die letzte Operation einen vorzeichenbehafteten Überlauf verursacht hat, d.h. das `V`-Flag ist gesetzt.',
     group: 'jumps'
@@ -506,7 +506,7 @@ export const documentedAssemblyInstructions: Record<
     operand: 'address',
     operandDe: 'adresse',
     description:
-      'Jumps to the specified address if the last operation caused an unsigned overflow, i.e. the C flag is set.',
+      'Jumps to the specified address if the last operation caused an unsigned overflow, i.e. the `C` flag is set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn die letzte Operation einen vorzeichenlosen Überlauf verursacht hat, d.h. das `C`-Flag ist gesetzt.',
     group: 'jumps'
@@ -524,7 +524,7 @@ export const documentedAssemblyInstructions: Record<
     operand: 'address',
     operandDe: 'adresse',
     description:
-      'Jumps to the specified address if the last result was positive (> 0), i.e. neither the N nor the Z flag is set.',
+      'Jumps to the specified address if the last result was positive (`> 0`), i.e. neither the `N` nor the `Z` flag is set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation positiv (`> 0`) war, d.h. weder `N` noch `Z`-Flag sind gesetzt.',
     group: 'alternativeJumps'
@@ -534,7 +534,7 @@ export const documentedAssemblyInstructions: Record<
     operand: 'address',
     operandDe: 'adresse',
     description:
-      'Jumps to the specified address if the last result was nonnegative (≥ 0), i.e. the N flag is not set.',
+      'Jumps to the specified address if the last result was nonnegative (`≥ 0`), i.e. the `N` flag is not set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht negativ (`≥ 0`) war, d.h. das `N`-Flag ist nicht gesetzt.',
     group: 'alternativeJumps'
@@ -544,7 +544,7 @@ export const documentedAssemblyInstructions: Record<
     operand: 'address',
     operandDe: 'adresse',
     description:
-      'Jumps to the specified address if the last result was negative (< 0), i.e. the N flag is set.',
+      'Jumps to the specified address if the last result was negative (`< 0`), i.e. the `N` flag is set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation negativ (`< 0`) war, d.h. das `N`-Flag ist gesetzt.',
     group: 'alternativeJumps'
@@ -554,7 +554,7 @@ export const documentedAssemblyInstructions: Record<
     operand: 'address',
     operandDe: 'adresse',
     description:
-      'Jumps to the specified address if the last result was nonpositive (≤ 0), i.e. the N or Z flag is set.',
+      'Jumps to the specified address if the last result was nonpositive (`≤ 0`), i.e. the `N` or `Z` flag is set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht positiv (`≤ 0`) war, d.h. das `N`-Flag oder das `Z`-Flag ist gesetzt.',
     group: 'alternativeJumps'
@@ -564,7 +564,7 @@ export const documentedAssemblyInstructions: Record<
     operand: 'address',
     operandDe: 'adresse',
     description:
-      'Jumps to the specified address if the last result was zero (= 0), i.e. the Z flag is set.',
+      'Jumps to the specified address if the last result was zero (`= 0`), i.e. the `Z` flag is set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation null (`= 0`) war, d.h. das `Z`-Flag ist gesetzt.',
     group: 'alternativeJumps'
@@ -574,7 +574,7 @@ export const documentedAssemblyInstructions: Record<
     operand: 'address',
     operandDe: 'adresse',
     description:
-      'Jumps to the specified address if the last result was nonzero (≠ 0), i.e. the Z flag is not set.',
+      'Jumps to the specified address if the last result was nonzero (`≠ 0`), i.e. the `Z` flag is not set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht null (`≠ 0`) war, d.h. das `Z`-Flag ist nicht gesetzt.',
     group: 'alternativeJumps'
@@ -584,7 +584,7 @@ export const documentedAssemblyInstructions: Record<
     operand: 'address',
     operandDe: 'adresse',
     description:
-      'Jumps to the specified address if the last operation caused a signed overflow, i.e. the V flag is set.',
+      'Jumps to the specified address if the last operation caused a signed overflow, i.e. the `V` flag is set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn die letzte Operation einen vorzeichenbehafteten Überlauf verursacht hat, d.h. das `V`-Flag ist gesetzt.',
     group: 'alternativeJumps'
@@ -594,7 +594,7 @@ export const documentedAssemblyInstructions: Record<
     operand: 'address',
     operandDe: 'adresse',
     description:
-      'Jumps to the specified address if the last operation caused an unsigned overflow, i.e. the C flag is set.',
+      'Jumps to the specified address if the last operation caused an unsigned overflow, i.e. the `C` flag is set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn die letzte Operation einen vorzeichenlosen Überlauf verursacht hat, d.h. das `C`-Flag ist gesetzt.',
     group: 'alternativeJumps'
@@ -604,9 +604,9 @@ export const documentedAssemblyInstructions: Record<
     operand: 'address',
     operandDe: 'adresse',
     description:
-      'Jumps to the specified address if neither the C nor the Z flag is set (unsigned higher).',
+      'Jumps to the specified address if neither the `C` nor the `Z` flag is set (unsigned higher).',
     descriptionDe:
-      'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation positiv (`> 0`) war, d.h. weder C noch `Z`-Flag sind gesetzt.',
+      'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation positiv (`> 0`) war, d.h. weder `C` noch `Z`-Flag sind gesetzt.',
     group: 'unsignedJumps'
   },
   jhs: {
@@ -614,7 +614,7 @@ export const documentedAssemblyInstructions: Record<
     operand: 'address',
     operandDe: 'adresse',
     description:
-      'Jumps to the specified address if the C flag is not set (unsigned higher or same).',
+      'Jumps to the specified address if the `C` flag is not set (unsigned higher or same).',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht negativ (`≥ 0`) war, d.h. das `C`-Flag ist nicht gesetzt.',
     group: 'unsignedJumps'
@@ -624,7 +624,7 @@ export const documentedAssemblyInstructions: Record<
     operand: 'address',
     operandDe: 'adresse',
     description:
-      'Jumps to the specified address if the C flag is set (unsigned lower).',
+      'Jumps to the specified address if the `C` flag is set (unsigned lower).',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation negativ (`< 0`) war, d.h. das `C`-Flag ist gesetzt.',
     group: 'unsignedJumps'
@@ -634,7 +634,7 @@ export const documentedAssemblyInstructions: Record<
     operand: 'address',
     operandDe: 'adresse',
     description:
-      'Jumps to the specified address if the C or Z flag is set (unsigned lower or same).',
+      'Jumps to the specified address if the `C` or `Z` flag is set (unsigned lower or same).',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht positiv (`≤ 0`) war, d.h. das `C`-Flag oder das `Z`-Flag ist gesetzt.',
     group: 'unsignedJumps'
