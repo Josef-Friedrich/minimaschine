@@ -57,7 +57,7 @@ export const instructions: Record<string, number> = {
   not: 56,
   halt: 99,
   ill: -1
-}
+} as const
 
 /**
  * Encoded addressing mode values stored alongside instruction opcodes.
@@ -67,13 +67,96 @@ export const instructions: Record<string, number> = {
  */
 export const addressingModes: Record<string, number> = {
   none: 0,
+
+  /**
+   * Direct addressing, in the form `<address>`: the address component specifies
+   * the address of the memory cell to be accessed.
+   *
+   * @example
+   *   For example
+   *
+   *   ```
+   *   LOAD 67
+   *   ```
+   */
   absolute: 1,
+
+  /**
+   * Immediate addressing, in the form `$<address>`: the address component is
+   * the operand; "immediate" pseudo-instructions ending in `I` have the same
+   * effect.
+   *
+   * @example
+   *   For example
+   *
+   *   ```
+   *   LOAD $67
+   *   ```
+   *
+   *   or
+   *
+   *   ```
+   *   LOADI 67
+   *   ```
+   */
   immediate: 2,
+
+  /**
+   * Indirect addressing, in the form `(<address>)`: the address component
+   * specifies a memory cell that contains the address of the memory cell to be
+   * accessed.
+   *
+   * @example
+   *   For example
+   *
+   *   ```
+   *   LOAD (67)
+   *   ```
+   */
   indirect: 3,
+
+  /**
+   * Offset addressing in the form `<address>(SP)`: the sum of the address and
+   * the stack pointer value specifies the address of the memory cell to be
+   * accessed.
+   *
+   * @example
+   *   For example
+   *
+   *   ```
+   *   LOAD 67(SP)
+   *   ```
+   */
   offset: 4,
+
+  /**
+   * Offset-indirect addressing in the form `@<address>(SP)`: the sum of the
+   * address and the stack pointer value specifies a memory cell that contains
+   * the address of the memory cell to be accessed.
+   *
+   * @example
+   *   For example
+   *
+   *   ```
+   *   LOAD @67(SP)
+   *   ```
+   */
   offsetIndirect: 5,
+
+  /**
+   * Immediate-offset addressing in the form `$<address>(SP)`: the address
+   * component — i.e., the sum of the stack pointer value and the address —
+   * serves as the operand.
+   *
+   * @example
+   *   For example
+   *
+   *   ```
+   *   LOAD $67(SP)
+   *   ```
+   */
   offsetImmediate: 6
-}
+} as const
 
 /**
  * Maps assembler mnemonics to opcodes and opcodes back to display mnemonics.
@@ -82,8 +165,9 @@ export const addressingModes: Record<string, number> = {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L58|Original Javascript source code}
  */
 export class AssemblerInstructions {
-  declare instructions: Map<string, number>
-  declare reversed: Map<number, string>
+  declare private instructions: Map<string, number>
+
+  declare private reversed: Map<number, string>
   /**
    * Builds the instruction lookup tables, including supported aliases.
    *
@@ -136,7 +220,8 @@ export class AssemblerInstructions {
     this.instructions.set('JHS', i.jhs)
     this.instructions.set('JLO', i.jlo)
     this.instructions.set('JLS', i.jls)
-    //Alternativenamen für bedingte Sprünge
+
+    // Alternative names for conditional jumps
     this.instructions.set('JMPP', i.jgt)
     this.instructions.set('JMPNN', i.jge)
     this.instructions.set('JMPN', i.jlt)
@@ -146,7 +231,8 @@ export class AssemblerInstructions {
     this.instructions.set('JMP', i.jmp)
     this.instructions.set('JMPV', i.jov)
     this.instructions.set('JMPC', i.joc)
-    //Alternativformate
+
+    // Alternative formats
     this.instructions.set('ADDI', i.add + 300)
     this.instructions.set('SUBI', i.sub + 300)
     this.instructions.set('MULI', i.mul + 300)
@@ -221,7 +307,8 @@ export class AssemblerInstructions {
     this.instructions.set('jmp', i.jmp)
     this.instructions.set('jmpv', i.jov)
     this.instructions.set('jmpc', i.joc)
-    //Alternativformate
+
+    // Alternative formats
     this.instructions.set('addi', i.add + 300)
     this.instructions.set('subi', i.sub + 300)
     this.instructions.set('muli', i.mul + 300)
@@ -321,6 +408,7 @@ export class AssemblerInstructions {
     }
   }
 }
+
 /**
  * Shared assembler mnemonic lookup.
  *

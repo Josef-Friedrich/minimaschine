@@ -394,9 +394,9 @@ die Adresse automatisch.
 
 Die Adressierungsarten im Detail:
 
-- Direkte Adressierung der Form `<Adresse>`: der Adressteil bezeichent die
+- Direkte Adressierung der Form `<Adresse>`: der Adressteil bezeichnet die
   Adresse der anzusprechenden Speicherzelle.
-- Indirekte Adressierung der Form `(<Adresse>)`: der Adressteil bezeichent eine
+- Indirekte Adressierung der Form `(<Adresse>)`: der Adressteil bezeichnet eine
   Speicherzelle, in der die Adresse der anzusprechenden Speicherzelle steht.
 - Immediate-Adressierung der Form `$<Adresse>`: der Adressteil ist der Operand;
   die Immediate-Pseudobefehle mit der Endung `I` haben die gleiche Wirkung.
@@ -405,12 +405,12 @@ Durch das Einschalten der Erweiterungen werden neben dem Stackpointerregister
 und zusätzlichen Befehlen auch weitere Adressierungsarten um Zugriff auf auf dem
 Stack gespeicherte Werte ermöglicht.
 
-- Offset-Adressierung der Form `<Adresse>`(SP): die Summe aus Adresse und
+- Offset-Adressierung der Form `<Adresse>(SP)`: die Summe aus Adresse und
   Stackpointerwert bezeichnet die Adresse der anzusprechenden Speicherzelle.
 - Offset-Indirekt-Adressierung der Form `@<Adresse>(SP)`: die Summe aus Adresse
   und Stackpointerwert bezeichnet eine Speicherzelle, in der die Adresse der
   anzusprechenden Speicherzelle steht.
-- Immediate-Offset-Adressierung der Form `$<Adresse>`(SP): der Adressteil, d. h.
+- Immediate-Offset-Adressierung der Form `$<Adresse>(SP)`: der Adressteil, d. h.
   die Summe aus Stackpointerwert und Adresse, ist der Operand.
 
 ### 3.2 Programmaufbau
