@@ -824,12 +824,6 @@ export abstract class Cpu {
     }
   }
 
-  /*
-	abstract step();
-
-	abstract executeMicroStep();
-	 */
-
   /**
    * Reads or computes an operand according to its addressing mode.
    *
@@ -1001,6 +995,8 @@ export abstract class Cpu {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L457|Original Javascript source code}
    */
   abstract step(): void
+
+  abstract executeMicroStep(): void
 }
 
 /**

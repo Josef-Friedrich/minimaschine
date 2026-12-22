@@ -382,11 +382,11 @@ Als typischer Vertreter einer einfachen Registermaschine hat die Minimaschine
 einen Akkumulator, der bei Rechenoperationen vor der jeweiligen Operation den
 ersten Operanden und nach Ausführung der Operation das Ergebnis beinhaltet. Bei
 Speicheroperationen ist er Ziel oder Quelle. Entsprechend ist die Maschine als
-Ein-Adress-Maschine konzipiert, d. h. die Befehle haben einen Adressteil (in der
+Ein-Adress-Maschine konzipiert, d.h. die Befehle haben einen Adressteil (in der
 Regel Speicheradresse oder direkt verwendete Zahl); bei speziellen Befehlen wird
 der Adressteil nicht benutzt.
 
-Der Assembler erlaubt sowohl absolute Adressierung, d. h. Angabe betroffener
+Der Assembler erlaubt sowohl absolute Adressierung, d.h. Angabe betroffener
 Speicherzellen als konkrete Zahlenwerte, als auch symbolische Adressierung.
 Dabei wird als Adressteil eine Marke (Bezeichner) angegeben; diese Marke ist an
 anderer Stelle (Programm oder Daten) vereinbart. Der Assembler berechnet dann
@@ -410,7 +410,7 @@ Stack gespeicherte Werte ermöglicht.
 - Offset-Indirekt-Adressierung der Form `@<Adresse>(SP)`: die Summe aus Adresse
   und Stackpointerwert bezeichnet eine Speicherzelle, in der die Adresse der
   anzusprechenden Speicherzelle steht.
-- Immediate-Offset-Adressierung der Form `$<Adresse>(SP)`: der Adressteil, d. h.
+- Immediate-Offset-Adressierung der Form `$<Adresse>(SP)`: der Adressteil, d.h.
   die Summe aus Stackpointerwert und Adresse, ist der Operand.
 
 ### 3.2 Programmaufbau
@@ -497,34 +497,34 @@ Befehlsmnemonics.
 
 | Befehl          | Bedeutung                                                                                               |
 | --------------- | ------------------------------------------------------------------------------------------------------- |
-| `LOAD adresse`  | Lädt den Wert von der angegebenen Adresse in den Akkumulator.                                           |
-| `LOADI zahl`    | Lädt die angegebene Zahl in den Akkumulator, negative Werte sind möglich, Adressen sind nicht zulässig. |
+| `LOAD adresse`  | Lädt den Wert der angegebenen Adresse in den Akkumulator.                                               |
+| `LOADI zahl`    | Lädt die angegebene Zahl in den Akkumulator. Negative Werte sind möglich. Adressen sind nicht zulässig. |
 | `STORE adresse` | Speichert den Wert im Akkumulator an der angegebenen Adresse.                                           |
 
 #### Arithmetikbefehle
 
-| Befehl          | Bedeutung                                                                                                                       |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `ADD adresse`   | Addiert den Wert von der angegebenen Adresse zum Akkumulator.                                                                   |
-| `SUB adresse`   | Subtrahiert den Wert der angegebenen Adresse vom Akkumulator.                                                                   |
-| `MUL adresse`   | Multipliziert den Wert von der angegebenen Adresse zum Akkumulator.                                                             |
-| `DIV adresse`   | Dividiert den Wert im Akkumulator durch den Wert der angegebenen Adresse.                                                       |
-| `MOD adresse`   | Dividiert den Wert im Akkumulator durch den Wert der angegebenen Adresse und speichert den Rest im Akkumulator.                 |
-| `DIVU adresse`  | Dividiert den Wert im Akkumulator durch den Wert der angegebenen Adresse vorzeichenlos.                                         |
-| `MODU adresse`  | Dividiert den Wert im Akkumulator durch den Wert der angegebenen Adresse vorzeichenlos und speichert den Rest im Akkumulator.   |
-| `MULH adresse`  | Multipliziert den Wert von der angegebenen Adresse zum Akkumulator und speicher die oberen 16 Bit im Akkumulator.               |
-| `MULHU adresse` | Multipliziert den Wert von der angegebenen Adresse zum Akkumulator vorzeichenlos und speicher die oberen 16 Bit im Akkumulator. |
-| `CMP adresse`   | Vergleicht den Wert der angegebenen Adresse mit dem Akkumulator und setzt Null- und Negativflag entsprechend.                   |
-| `ADDI zahl`     | Addiert den angegebenen Wert zum Akkumulator.                                                                                   |
-| `SUBI zahl`     | Subtrahiert den angegebenen Wert vom Akkumulator.                                                                               |
-| `MULI zahl`     | Multipliziert den angegebenen Wert zum Akkumulator.                                                                             |
-| `DIVI zahl`     | Dividiert den Wert im Akkumulator durch den angegebenen Wert.                                                                   |
-| `MODI zahl`     | Dividiert den Wert im Akkumulator durch den angegebenen Wert und speichert den Rest im Akkumulator.                             |
-| `DIVUI zahl`    | Dividiert den Wert im Akkumulator durch den angegebenen Wert vorzeichenlos.                                                     |
-| `MODUI zahl`    | Dividiert den Wert im Akkumulator durch den angegebenen Wert vorzeichenlos und speichert den Rest im Akkumulator.               |
-| `MULHI zahl`    | Multipliziert den angegebenen Wert zum Akkumulator und speicher die oberen 16 Bit im Akkumulator.                               |
-| `MULHUI zahl`   | Multipliziert den angegebenen Wert zum Akkumulator vorzeichenlos und speicher die oberen 16 Bit im Akkumulator.                 |
-| `CMPI zahl`     | Vergleicht den angegebenen Wert mit dem Akkumulator und setzt Null- und Negativflag entsprechend.                               |
+| Befehl          | Bedeutung                                                                                                                        |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `ADD adresse`   | Addiert den Wert von der angegebenen Adresse zum Akkumulator.                                                                    |
+| `SUB adresse`   | Subtrahiert den Wert der angegebenen Adresse vom Akkumulator.                                                                    |
+| `MUL adresse`   | Multipliziert den Wert von der angegebenen Adresse zum Akkumulator.                                                              |
+| `DIV adresse`   | Dividiert den Wert im Akkumulator durch den Wert der angegebenen Adresse.                                                        |
+| `MOD adresse`   | Dividiert den Wert im Akkumulator durch den Wert der angegebenen Adresse und speichert den Rest im Akkumulator.                  |
+| `DIVU adresse`  | Dividiert den Wert im Akkumulator durch den Wert der angegebenen Adresse vorzeichenlos.                                          |
+| `MODU adresse`  | Dividiert den Wert im Akkumulator durch den Wert der angegebenen Adresse vorzeichenlos und speichert den Rest im Akkumulator.    |
+| `MULH adresse`  | Multipliziert den Wert von der angegebenen Adresse zum Akkumulator und speichert die oberen 16 Bit im Akkumulator.               |
+| `MULHU adresse` | Multipliziert den Wert von der angegebenen Adresse zum Akkumulator vorzeichenlos und speichert die oberen 16 Bit im Akkumulator. |
+| `CMP adresse`   | Vergleicht den Wert der angegebenen Adresse mit dem Akkumulator und setzt Null- und Negativflag entsprechend.                    |
+| `ADDI zahl`     | Addiert den angegebenen Wert zum Akkumulator.                                                                                    |
+| `SUBI zahl`     | Subtrahiert den angegebenen Wert vom Akkumulator.                                                                                |
+| `MULI zahl`     | Multipliziert den angegebenen Wert zum Akkumulator.                                                                              |
+| `DIVI zahl`     | Dividiert den Wert im Akkumulator durch den angegebenen Wert.                                                                    |
+| `MODI zahl`     | Dividiert den Wert im Akkumulator durch den angegebenen Wert und speichert den Rest im Akkumulator.                              |
+| `DIVUI zahl`    | Dividiert den Wert im Akkumulator durch den angegebenen Wert vorzeichenlos.                                                      |
+| `MODUI zahl`    | Dividiert den Wert im Akkumulator durch den angegebenen Wert vorzeichenlos und speichert den Rest im Akkumulator.                |
+| `MULHI zahl`    | Multipliziert den angegebenen Wert zum Akkumulator und speicher die oberen 16 Bit im Akkumulator.                                |
+| `MULHUI zahl`   | Multipliziert den angegebenen Wert zum Akkumulator vorzeichenlos und speicher die oberen 16 Bit im Akkumulator.                  |
+| `CMPI zahl`     | Vergleicht den angegebenen Wert mit dem Akkumulator und setzt Null- und Negativflag entsprechend.                                |
 
 #### Bitmanipulationsbefehle
 
@@ -534,74 +534,74 @@ Befehlsmnemonics.
 | `OR adresse`   | Bitweise logische Oder-Verknüpfung des Werts der angegebenen Adresse mit dem Akkumulator.                                                                                                                      |
 | `XOR adresse`  | Bitweise logische Exklusiv-Oder-Verknüpfung des Werts der angegebenen Adresse mit dem Akkumulator.                                                                                                             |
 | `NOT`          | Bitweise logische Invertierung des Werts im Akkumulator.                                                                                                                                                       |
-| `SHL adresse`  | Die Bitfolge im Akkumulator wird um die unter der angegebenen Adresse gespeicherte Anzahl Bits nach links geschoben. Frei werdende Bits werden mit 0-Werten belegt.                                            |
-| `SHR adresse`  | Die Bitfolge im Akkumulator wird um die unter der angegebenen Adresse gespeicherte Anzahl Bits nach rechts geschoben. Frei werdende Bits werden mit 0-Werten belegt.                                           |
+| `SHL adresse`  | Die Bitfolge im Akkumulator wird um die unter der angegebenen Adresse gespeicherte Anzahl Bits nach links geschoben. Frei werdende Bits werden mit `0`-Werten belegt.                                          |
+| `SHR adresse`  | Die Bitfolge im Akkumulator wird um die unter der angegebenen Adresse gespeicherte Anzahl Bits nach rechts geschoben. Frei werdende Bits werden mit `0`-Werten belegt.                                         |
 | `SHRA adresse` | Die Bitfolge im Akkumulator wird um die unter der angegebenen Adresse gespeicherte Anzahl Bits nach rechts geschoben. Frei werdende Bits werden mit dem ursprünglich vordersten Bit belegt (Vorzeichenerhalt). |
 | `ANDI zahl`    | Bitweise logische Und-Verknüpfung der angegebenen Zahl mit dem Akkumulator.                                                                                                                                    |
 | `ORI zahl`     | Bitweise logische Oder-Verknüpfung der angegebenen Zahl mit dem Akkumulator.                                                                                                                                   |
 | `XORI zahl`    | Bitweise logische Exklusiv-Oder-Verknüpfung der angegebenen Zahl mit dem Akkumulator.                                                                                                                          |
-| `SHLI zahl`    | Die Bitfolge im Akkumulator wird um die angegebene Anzahl Bits nach links geschoben. Frei werdende Bits werden mit 0-Werten belegt.                                                                            |
-| `SHRI zahl`    | Die Bitfolge im Akkumulator wird um die angegebene Anzahl Bits nach rechts geschoben. Frei werdende Bits werden mit 0-Werten belegt.                                                                           |
+| `SHLI zahl`    | Die Bitfolge im Akkumulator wird um die angegebene Anzahl Bits nach links geschoben. Frei werdende Bits werden mit `0`-Werten belegt.                                                                          |
+| `SHRI zahl`    | Die Bitfolge im Akkumulator wird um die angegebene Anzahl Bits nach rechts geschoben. Frei werdende Bits werden mit `0`-Werten belegt.                                                                         |
 | `SHRAI zahl`   | Die Bitfolge im Akkumulator wird um die angegebene Anzahl Bits nach rechts geschoben. Frei werdende Bits werden mit dem ursprünglich vordersten Bit belegt (Vorzeichenerhalt).                                 |
 
 #### Sprungbefehle
 
-| Befehl          | Bedeutung                                                                                                                                      |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `JMPP adresse`  | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation positiv (> 0) war, d. h. weder N noch Z-Flag sind gesetzt.             |
-| `JMPNN adresse` | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht negativ (≥ 0) war, d. h. das N-Flag ist nicht gesetzt.           |
-| `JMPN adresse`  | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation negativ (< 0) war, d. h. das N-Flag ist gesetzt.                       |
-| `JMPNP adresse` | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht positiv (≤ 0) war, d. h. das N-Flag oder das Z-Flag ist gesetzt. |
-| `JMPZ adresse`  | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation null (= 0) war, d. h. das Z-Flag ist gesetzt.                          |
-| `JMPNZ adresse` | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht null (≠ 0) war, d. h. das Z-Flag ist nicht gesetzt.              |
-| `JMPV adresse`  | Springt zur angegebenen Adresse, wenn die letzte Operation einen vorzeichenbehafteten Überlauf verursacht hat, d. h. das V-Flag ist gesetzt.   |
-| `JMPC adresse`  | Springt zur angegebenen Adresse, wenn die letzte Operation einen vorzeichenlosen Überlauf verursacht hat, d. h. das C-Flag ist gesetzt.        |
-| `JMP adresse`   | Springt zur angegebenen Adresse.                                                                                                               |
+| Befehl          | Bedeutung                                                                                                                                           |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `JMPP adresse`  | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation positiv (`> 0`) war, d.h. weder `N` noch `Z`-Flag sind gesetzt.             |
+| `JMPNN adresse` | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht negativ (`≥ 0`) war, d.h. das `N`-Flag ist nicht gesetzt.             |
+| `JMPN adresse`  | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation negativ (`< 0`) war, d.h. das `N`-Flag ist gesetzt.                         |
+| `JMPNP adresse` | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht positiv (`≤ 0`) war, d.h. das `N`-Flag oder das `Z`-Flag ist gesetzt. |
+| `JMPZ adresse`  | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation null (`= 0`) war, d.h. das `Z`-Flag ist gesetzt.                            |
+| `JMPNZ adresse` | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht null (`≠ 0`) war, d.h. das `Z`-Flag ist nicht gesetzt.                |
+| `JMPV adresse`  | Springt zur angegebenen Adresse, wenn die letzte Operation einen vorzeichenbehafteten Überlauf verursacht hat, d.h. das `V`-Flag ist gesetzt.       |
+| `JMPC adresse`  | Springt zur angegebenen Adresse, wenn die letzte Operation einen vorzeichenlosen Überlauf verursacht hat, d.h. das `C`-Flag ist gesetzt.            |
+| `JMP adresse`   | Springt zur angegebenen Adresse.                                                                                                                    |
 
 #### Alternative Notation der Sprungbefehle
 
-| Befehl        | Bedeutung                                                                                                                                      |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `JGT adresse` | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation positiv (> 0) war, d. h. weder N noch Z-Flag sind gesetzt.             |
-| `JGE adresse` | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht negativ (≥ 0) war, d. h. das N-Flag ist nicht gesetzt.           |
-| `JLT adresse` | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation negativ (< 0) war, d. h. das N-Flag ist gesetzt.                       |
-| `JLE adresse` | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht positiv (≤ 0) war, d. h. das N-Flag oder das Z-Flag ist gesetzt. |
-| `JEQ adresse` | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation null (= 0) war, d. h. das Z-Flag ist gesetzt.                          |
-| `JNE adresse` | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht null (≠ 0) war, d. h. das Z-Flag ist nicht gesetzt.              |
-| `JOV adresse` | Springt zur angegebenen Adresse, wenn die letzte Operation einen vorzeichenbehafteten Überlauf verursacht hat, d. h. das V-Flag ist gesetzt.   |
-| `JOC adresse` | Springt zur angegebenen Adresse, wenn die letzte Operation einen vorzeichenlosen Überlauf verursacht hat, d. h. das C-Flag ist gesetzt.        |
+| Befehl        | Bedeutung                                                                                                                                           |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `JGT adresse` | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation positiv (`> 0`) war, d.h. weder `N` noch `Z`-Flag sind gesetzt.             |
+| `JGE adresse` | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht negativ (`≥ 0`) war, d.h. das `N`-Flag ist nicht gesetzt.             |
+| `JLT adresse` | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation negativ (`< 0`) war, d.h. das `N`-Flag ist gesetzt.                         |
+| `JLE adresse` | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht positiv (`≤ 0`) war, d.h. das `N`-Flag oder das `Z`-Flag ist gesetzt. |
+| `JEQ adresse` | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation null (`= 0`) war, d.h. das `Z`-Flag ist gesetzt.                            |
+| `JNE adresse` | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht null (`≠ 0`) war, d.h. das `Z`-Flag ist nicht gesetzt.                |
+| `JOV adresse` | Springt zur angegebenen Adresse, wenn die letzte Operation einen vorzeichenbehafteten Überlauf verursacht hat, d.h. das `V`-Flag ist gesetzt.       |
+| `JOC adresse` | Springt zur angegebenen Adresse, wenn die letzte Operation einen vorzeichenlosen Überlauf verursacht hat, d.h. das `C`-Flag ist gesetzt.            |
 
 #### Bedingte Sprungbefehle für vorzeichenlose Arithmetik
 
-| Befehl        | Bedeutung                                                                                                                                      |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `JHI adresse` | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation positiv (> 0) war, d. h. weder C noch Z-Flag sind gesetzt.             |
-| `JHS adresse` | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht negativ (≥ 0) war, d. h. das C-Flag ist nicht gesetzt.           |
-| `JLO adresse` | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation negativ (< 0) war, d. h. das C-Flag ist gesetzt.                       |
-| `JLS adresse` | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht positiv (≤ 0) war, d. h. das C-Flag oder das Z-Flag ist gesetzt. |
+| Befehl        | Bedeutung                                                                                                                                           |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `JHI adresse` | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation positiv (`> 0`) war, d.h. weder C noch `Z`-Flag sind gesetzt.               |
+| `JHS adresse` | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht negativ (`≥ 0`) war, d.h. das `C`-Flag ist nicht gesetzt.             |
+| `JLO adresse` | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation negativ (`< 0`) war, d.h. das `C`-Flag ist gesetzt.                         |
+| `JLS adresse` | Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht positiv (`≤ 0`) war, d.h. das `C`-Flag oder das `Z`-Flag ist gesetzt. |
 
 #### Sonstige Befehle
 
-| Befehl  | Bedeutung                                                                                                    |
-| ------- | ------------------------------------------------------------------------------------------------------------ |
-| `HALT`  | Hält den Prozessor an. Dieser Befehl hat keine Adresse.                                                      |
-| `HOLD`  | Synonym für HALT.                                                                                            |
-| `RESET` | Setzt den Prozessor auf den Startzustand zurück. Dieser Befehl hat keine Adresse.                            |
-| `NOOP`  | Tut einfach nichts (NO OPeration). Dieser Befehl hat keine Adresse.                                          |
-| `LOADC` | Lädt den Wert des Carry-Flags in den Akkumulator (1 für WAHR, 0 für FALSE). Dieser Befehl hat keine Adresse. |
+| Befehl  | Bedeutung                                                                                                        |
+| ------- | ---------------------------------------------------------------------------------------------------------------- |
+| `HALT`  | Hält den Prozessor an. Dieser Befehl hat keine Adresse.                                                          |
+| `HOLD`  | Synonym für `HALT`.                                                                                              |
+| `RESET` | Setzt den Prozessor auf den Startzustand zurück. Dieser Befehl hat keine Adresse.                                |
+| `NOOP`  | Tut einfach nichts (NO OPeration). Dieser Befehl hat keine Adresse.                                              |
+| `LOADC` | Lädt den Wert des Carry-Flags in den Akkumulator (`1` für WAHR, `0` für FALSE). Dieser Befehl hat keine Adresse. |
 
 #### Erweiterungsbefehle für den Stackpointer
 
-| Befehl   | Bedeutung                                                                                                                                               |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `JSR`    | Springt zu der angegebenen Adresse und speichert den Folge-PC auf dem Stack (Unterprogrammaufruf). Der Stackpointer wird dazu um 1 erniedrigt.          |
-| `RTS`    | Springt zu der Adresse in der Speicherzelle, auf die der Stackpointer zeigt (Unterprogramm-Rücksprung). Der Stackpointer wird anschließend um 1 erhöht. |
-| `PUSH`   | Erniedrigt den Stackpointer um 1 und speichert den Akkumulatorwert an der nun durch den Stackpointer gegebenen Adresse.                                 |
-| `POP`    | Lädt den Inhalt der durch den Stackpointer gegebenen Adresse in den Akkumulator und erhöht den Stackpointer um 1.                                       |
-| `RSV`    | Erniedrigt den Stackpointer um den im Adressteil gegebenen Wert (Platz reservieren).                                                                    |
-| `REL`    | Erhöht den Stackpointer um den im Adressteil gegebenen Wert (Platz freigeben).                                                                          |
-| `CALL`   | Alternative Notation zu JSR.                                                                                                                            |
-| `RETURN` | Alternative Notation zu RTS.                                                                                                                            |
+| Befehl   | Bedeutung                                                                                                                                                 |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `JSR`    | Springt zu der angegebenen Adresse und speichert den Folge-`PC` auf dem Stack (Unterprogrammaufruf). Der Stackpointer wird dazu um `1` erniedrigt.        |
+| `RTS`    | Springt zu der Adresse in der Speicherzelle, auf die der Stackpointer zeigt (Unterprogramm-Rücksprung). Der Stackpointer wird anschließend um `1` erhöht. |
+| `PUSH`   | Erniedrigt den Stackpointer um `1` und speichert den Akkumulatorwert an der nun durch den Stackpointer gegebenen Adresse.                                 |
+| `POP`    | Lädt den Inhalt der durch den Stackpointer gegebenen Adresse in den Akkumulator und erhöht den Stackpointer um `1`.                                       |
+| `RSV`    | Erniedrigt den Stackpointer um den im Adressteil gegebenen Wert (Platz reservieren).                                                                      |
+| `REL`    | Erhöht den Stackpointer um den im Adressteil gegebenen Wert (Platz freigeben).                                                                            |
+| `CALL`   | Alternative Notation zu `JSR`.                                                                                                                            |
+| `RETURN` | Alternative Notation zu `RTS`.                                                                                                                            |
 
 #### Speicherorganisation
 

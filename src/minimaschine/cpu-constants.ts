@@ -7,13 +7,70 @@
  * @see https://schule.awiedemann.de/Minimaschine/inc/CpuKonstanten.js
  */
 
+interface InstructionGroup {
+  name: string
+  nameDe: string
+}
+
+export const instructionGroups = {
+  memory: {
+    name: 'Memory instructions',
+    nameDe: 'Speicherbefehle'
+  } as InstructionGroup
+} as const
+
+export type InstructionGroupID = keyof typeof instructionGroups
+
+interface DocumentedAssemblyInstruction {
+  /**
+   * The name of the operator in upper case letters, for example `LOAD`.
+   */
+  name: string
+
+  /**
+   * The name of the operand in English.
+   */
+  operand?: 'address' | 'number'
+
+  /**
+   * The name of the operand in German.
+   */
+  operandDe?: 'adresse' | 'zahl'
+
+  /**
+   * The description of the operator in English.
+   */
+  description: string
+
+  /**
+   * The description of the operator in German.
+   */
+  descriptionDe: string
+  group: InstructionGroupID
+}
+
+export const documentedAssemblyInstructions: Record<
+  string,
+  DocumentedAssemblyInstruction
+> = {
+  load: {
+    name: 'LOAD',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Loads the value at the specified address into the accumulator.',
+    descriptionDe: 'Lädt den Wert der angegebenen Adresse in den Akkumulator.',
+    group: 'memory'
+  }
+} as const
+
 /**
  * Numeric opcode values used by the Minimaschine instruction set.
  *
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L8|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L4|Original Javascript source code}
  */
-export const instructions: Record<string, number> = {
+export const instructions = {
   noop: 0,
   reset: 1,
   jsr: 5,
@@ -65,7 +122,7 @@ export const instructions: Record<string, number> = {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L51|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L49|Original Javascript source code}
  */
-export const addressingModes: Record<string, number> = {
+export const addressingModes = {
   none: 0,
 
   /**
