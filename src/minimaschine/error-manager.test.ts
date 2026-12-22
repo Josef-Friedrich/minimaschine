@@ -9,7 +9,7 @@ describe('ErrorManager', (): void => {
     error = new ErrorManager()
   })
 
-  test('errors enthält Meldung, Zeile und optionale Position', (): void => {
+  test('errors contains a message, line, and optional position', (): void => {
     expect(error.errors).toEqual([])
 
     error.addError('Erste Meldung', 3, 5)
@@ -21,7 +21,7 @@ describe('ErrorManager', (): void => {
     ])
   })
 
-  test('addError speichert weitere Fehler in Einfügereihenfolge', (): void => {
+  test('addError stores further errors in insertion order', (): void => {
     error.addError('Erste Meldung', 3, 5)
     error.addError('Zweite Meldung', 7)
 
@@ -31,7 +31,7 @@ describe('ErrorManager', (): void => {
     ])
   })
 
-  test('hasErrors meldet, ob ein Fehler eingetragen wurde', (): void => {
+  test('hasErrors reports whether an error was recorded', (): void => {
     expect(error.hasErrors()).toBe(false)
 
     error.addError('Fehler', 1)
@@ -39,7 +39,7 @@ describe('ErrorManager', (): void => {
     expect(error.hasErrors()).toBe(true)
   })
 
-  test('getErrorMessage liefert den ersten Fehlertext', (): void => {
+  test('getErrorMessage returns the first error text', (): void => {
     expect(error.getErrorMessage()).toBeUndefined()
 
     error.addError('Erster Fehler', 3)
@@ -48,7 +48,7 @@ describe('ErrorManager', (): void => {
     expect(error.getErrorMessage()).toBe('Erster Fehler')
   })
 
-  test('getErrorLine liefert die erste Fehlerzeile', (): void => {
+  test('getErrorLine returns the first error line', (): void => {
     expect(error.getErrorLine()).toBeUndefined()
 
     error.addError('Erster Fehler', 3)
@@ -57,7 +57,7 @@ describe('ErrorManager', (): void => {
     expect(error.getErrorLine()).toBe(3)
   })
 
-  test('getErrorPosition liefert die erste Fehlerposition', (): void => {
+  test('getErrorPosition returns the first error position', (): void => {
     expect(error.getErrorPosition()).toBeUndefined()
 
     error.addError('Mit Position', 7, 11)

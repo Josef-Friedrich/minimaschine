@@ -208,7 +208,7 @@ describe('ExtendedParser', (): void => {
     )
   })
 
-  it('Fakultät', () => {
+  it('Factorial', () => {
     const { assembler } = parseErweitert(`programm Fakultaet2
 var res: GANZZAHL
 
