@@ -4,8 +4,139 @@ import {
   assemblerInstructions,
   AssemblerInstructions,
   addressingModes,
-  instructions
+  instructions,
+  documentedAssemblyInstructions,
+  instructionGroups
 } from './cpu-constants.js'
+
+describe('documented assembly instructions', (): void => {
+  const expectedGroups = {
+    memory: ['load', 'loadi', 'store'],
+    arithmetic: [
+      'add',
+      'sub',
+      'mul',
+      'div',
+      'mod',
+      'divu',
+      'modu',
+      'mulh',
+      'mulhu',
+      'cmp',
+      'addi',
+      'subi',
+      'muli',
+      'divi',
+      'modi',
+      'divui',
+      'modui',
+      'mulhi',
+      'mulhui',
+      'cmpi'
+    ],
+    bitManipulation: [
+      'and',
+      'or',
+      'xor',
+      'not',
+      'shl',
+      'shr',
+      'shra',
+      'andi',
+      'ori',
+      'xori',
+      'shli',
+      'shri',
+      'shrai'
+    ],
+    jumps: [
+      'jmpp',
+      'jmpnn',
+      'jmpn',
+      'jmpnp',
+      'jmpz',
+      'jmpnz',
+      'jmpv',
+      'jmpc',
+      'jmp'
+    ],
+    alternativeJumps: ['jgt', 'jge', 'jlt', 'jle', 'jeq', 'jne', 'jov', 'joc'],
+    unsignedJumps: ['jhi', 'jhs', 'jlo', 'jls'],
+    miscellaneous: ['halt', 'hold', 'reset', 'noop', 'loadc'],
+    stackPointer: ['jsr', 'rts', 'push', 'pop', 'rsv', 'rel', 'call', 'return'],
+    storage: ['word']
+  }
+
+  it('covers exactly the documented mnemonics in their table groups', (): void => {
+    expect(Object.keys(instructionGroups).sort()).toEqual(
+      Object.keys(expectedGroups).sort()
+    )
+    const expectedNames = Object.values(expectedGroups).flat()
+    expect(Object.keys(documentedAssemblyInstructions).sort()).toEqual(
+      expectedNames.sort()
+    )
+
+    for (const [group, names] of Object.entries(expectedGroups)) {
+      for (const name of names) {
+        expect(documentedAssemblyInstructions[name].group).toBe(group)
+      }
+    }
+  })
+
+  it('provides bilingual descriptions and consistent names for supported mnemonics', (): void => {
+    for (const group of Object.values(instructionGroups)) {
+      expect(group.name.trim()).not.toBe('')
+      expect(group.nameDe.trim()).not.toBe('')
+    }
+    for (const [key, instruction] of Object.entries(
+      documentedAssemblyInstructions
+    )) {
+      expect(instruction.name).toBe(key.toUpperCase())
+      expect(assemblerInstructions.hasMnemonic(instruction.name)).toBe(true)
+      expect(instruction.description.trim()).not.toBe('')
+      expect(instruction.descriptionDe.trim()).not.toBe('')
+      expect(instruction.operandDe).toBe(
+        instruction.operand === 'address'
+          ? 'adresse'
+          : instruction.operand === 'number'
+            ? 'zahl'
+            : undefined
+      )
+    }
+  })
+
+  it.each([
+    ['load', 'address'],
+    ['loadi', 'number'],
+    ['add', 'address'],
+    ['addi', 'number'],
+    ['not', undefined],
+    ['shra', 'address'],
+    ['shrai', 'number'],
+    ['jmpp', 'address'],
+    ['jgt', 'address'],
+    ['jhi', 'address'],
+    ['halt', undefined],
+    ['hold', undefined],
+    ['loadc', undefined],
+    ['jsr', 'address'],
+    ['call', 'address'],
+    ['rsv', 'number'],
+    ['rel', 'number'],
+    ['rts', undefined],
+    ['return', undefined],
+    ['push', undefined],
+    ['pop', undefined],
+    ['word', 'number']
+  ])('documents the operand for %s', (name, operand): void => {
+    expect(documentedAssemblyInstructions[name].operand).toBe(operand)
+  })
+
+  it('documents immediate stack allocation syntax', (): void => {
+    expect(documentedAssemblyInstructions.rsv.description).toContain('RSV $1')
+    expect(documentedAssemblyInstructions.rel.descriptionDe).toContain('REL $1')
+  })
+})
 
 describe('CpuInstructions', (): void => {
   it('exposes representative instruction opcode values', (): void => {

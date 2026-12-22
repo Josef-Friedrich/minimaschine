@@ -16,6 +16,38 @@ export const instructionGroups = {
   memory: {
     name: 'Memory instructions',
     nameDe: 'Speicherbefehle'
+  } as InstructionGroup,
+  arithmetic: {
+    name: 'Arithmetic instructions',
+    nameDe: 'Arithmetikbefehle'
+  } as InstructionGroup,
+  bitManipulation: {
+    name: 'Bit manipulation instructions',
+    nameDe: 'Bitmanipulationsbefehle'
+  } as InstructionGroup,
+  jumps: {
+    name: 'Jump instructions',
+    nameDe: 'Sprungbefehle'
+  } as InstructionGroup,
+  alternativeJumps: {
+    name: 'Alternative jump instruction notation',
+    nameDe: 'Alternative Notation der Sprungbefehle'
+  } as InstructionGroup,
+  unsignedJumps: {
+    name: 'Conditional jumps for unsigned arithmetic',
+    nameDe: 'Bedingte Sprungbefehle für vorzeichenlose Arithmetik'
+  } as InstructionGroup,
+  miscellaneous: {
+    name: 'Other instructions',
+    nameDe: 'Sonstige Befehle'
+  } as InstructionGroup,
+  stackPointer: {
+    name: 'Stack pointer extension instructions',
+    nameDe: 'Erweiterungsbefehle für den Stackpointer'
+  } as InstructionGroup,
+  storage: {
+    name: 'Memory organization',
+    nameDe: 'Speicherorganisation'
   } as InstructionGroup
 } as const
 
@@ -61,6 +93,665 @@ export const documentedAssemblyInstructions: Record<
       'Loads the value at the specified address into the accumulator.',
     descriptionDe: 'Lädt den Wert der angegebenen Adresse in den Akkumulator.',
     group: 'memory'
+  },
+  loadi: {
+    name: 'LOADI',
+    operand: 'number',
+    operandDe: 'zahl',
+    description:
+      'Loads the specified number into the accumulator. Negative values are allowed; addresses are not.',
+    descriptionDe:
+      'Lädt die angegebene Zahl in den Akkumulator. Negative Werte sind möglich. Adressen sind nicht zulässig.',
+    group: 'memory'
+  },
+  store: {
+    name: 'STORE',
+    operand: 'address',
+    operandDe: 'adresse',
+    description: 'Stores the accumulator value at the specified address.',
+    descriptionDe:
+      'Speichert den Wert im Akkumulator an der angegebenen Adresse.',
+    group: 'memory'
+  },
+  add: {
+    name: 'ADD',
+    operand: 'address',
+    operandDe: 'adresse',
+    description: 'Adds the value at the specified address to the accumulator.',
+    descriptionDe:
+      'Addiert den Wert von der angegebenen Adresse zum Akkumulator.',
+    group: 'arithmetic'
+  },
+  sub: {
+    name: 'SUB',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Subtracts the value at the specified address from the accumulator.',
+    descriptionDe:
+      'Subtrahiert den Wert der angegebenen Adresse vom Akkumulator.',
+    group: 'arithmetic'
+  },
+  mul: {
+    name: 'MUL',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Multiplies the accumulator by the value at the specified address.',
+    descriptionDe:
+      'Multipliziert den Wert von der angegebenen Adresse zum Akkumulator.',
+    group: 'arithmetic'
+  },
+  div: {
+    name: 'DIV',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Divides the accumulator by the value at the specified address.',
+    descriptionDe:
+      'Dividiert den Wert im Akkumulator durch den Wert der angegebenen Adresse.',
+    group: 'arithmetic'
+  },
+  mod: {
+    name: 'MOD',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Divides the accumulator by the value at the specified address and stores the remainder in the accumulator.',
+    descriptionDe:
+      'Dividiert den Wert im Akkumulator durch den Wert der angegebenen Adresse und speichert den Rest im Akkumulator.',
+    group: 'arithmetic'
+  },
+  divu: {
+    name: 'DIVU',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Divides the accumulator by the value at the specified address using unsigned arithmetic.',
+    descriptionDe:
+      'Dividiert den Wert im Akkumulator durch den Wert der angegebenen Adresse vorzeichenlos.',
+    group: 'arithmetic'
+  },
+  modu: {
+    name: 'MODU',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Divides the accumulator by the value at the specified address using unsigned arithmetic and stores the remainder in the accumulator.',
+    descriptionDe:
+      'Dividiert den Wert im Akkumulator durch den Wert der angegebenen Adresse vorzeichenlos und speichert den Rest im Akkumulator.',
+    group: 'arithmetic'
+  },
+  mulh: {
+    name: 'MULH',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Multiplies the accumulator by the value at the specified address and stores the upper 16 bits in the accumulator.',
+    descriptionDe:
+      'Multipliziert den Wert von der angegebenen Adresse zum Akkumulator und speichert die oberen 16 Bit im Akkumulator.',
+    group: 'arithmetic'
+  },
+  mulhu: {
+    name: 'MULHU',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Multiplies the accumulator by the value at the specified address using unsigned arithmetic and stores the upper 16 bits in the accumulator.',
+    descriptionDe:
+      'Multipliziert den Wert von der angegebenen Adresse zum Akkumulator vorzeichenlos und speichert die oberen 16 Bit im Akkumulator.',
+    group: 'arithmetic'
+  },
+  cmp: {
+    name: 'CMP',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Compares the accumulator with the value at the specified address and sets the zero and negative flags accordingly.',
+    descriptionDe:
+      'Vergleicht den Wert der angegebenen Adresse mit dem Akkumulator und setzt Null- und Negativflag entsprechend.',
+    group: 'arithmetic'
+  },
+  addi: {
+    name: 'ADDI',
+    operand: 'number',
+    operandDe: 'zahl',
+    description: 'Adds the specified value to the accumulator.',
+    descriptionDe: 'Addiert den angegebenen Wert zum Akkumulator.',
+    group: 'arithmetic'
+  },
+  subi: {
+    name: 'SUBI',
+    operand: 'number',
+    operandDe: 'zahl',
+    description: 'Subtracts the specified value from the accumulator.',
+    descriptionDe: 'Subtrahiert den angegebenen Wert vom Akkumulator.',
+    group: 'arithmetic'
+  },
+  muli: {
+    name: 'MULI',
+    operand: 'number',
+    operandDe: 'zahl',
+    description: 'Multiplies the accumulator by the specified value.',
+    descriptionDe: 'Multipliziert den angegebenen Wert zum Akkumulator.',
+    group: 'arithmetic'
+  },
+  divi: {
+    name: 'DIVI',
+    operand: 'number',
+    operandDe: 'zahl',
+    description: 'Divides the accumulator by the specified value.',
+    descriptionDe:
+      'Dividiert den Wert im Akkumulator durch den angegebenen Wert.',
+    group: 'arithmetic'
+  },
+  modi: {
+    name: 'MODI',
+    operand: 'number',
+    operandDe: 'zahl',
+    description:
+      'Divides the accumulator by the specified value and stores the remainder in the accumulator.',
+    descriptionDe:
+      'Dividiert den Wert im Akkumulator durch den angegebenen Wert und speichert den Rest im Akkumulator.',
+    group: 'arithmetic'
+  },
+  divui: {
+    name: 'DIVUI',
+    operand: 'number',
+    operandDe: 'zahl',
+    description:
+      'Divides the accumulator by the specified value using unsigned arithmetic.',
+    descriptionDe:
+      'Dividiert den Wert im Akkumulator durch den angegebenen Wert vorzeichenlos.',
+    group: 'arithmetic'
+  },
+  modui: {
+    name: 'MODUI',
+    operand: 'number',
+    operandDe: 'zahl',
+    description:
+      'Divides the accumulator by the specified value using unsigned arithmetic and stores the remainder in the accumulator.',
+    descriptionDe:
+      'Dividiert den Wert im Akkumulator durch den angegebenen Wert vorzeichenlos und speichert den Rest im Akkumulator.',
+    group: 'arithmetic'
+  },
+  mulhi: {
+    name: 'MULHI',
+    operand: 'number',
+    operandDe: 'zahl',
+    description:
+      'Multiplies the accumulator by the specified value and stores the upper 16 bits in the accumulator.',
+    descriptionDe:
+      'Multipliziert den angegebenen Wert zum Akkumulator und speicher die oberen 16 Bit im Akkumulator.',
+    group: 'arithmetic'
+  },
+  mulhui: {
+    name: 'MULHUI',
+    operand: 'number',
+    operandDe: 'zahl',
+    description:
+      'Multiplies the accumulator by the specified value using unsigned arithmetic and stores the upper 16 bits in the accumulator.',
+    descriptionDe:
+      'Multipliziert den angegebenen Wert zum Akkumulator vorzeichenlos und speicher die oberen 16 Bit im Akkumulator.',
+    group: 'arithmetic'
+  },
+  cmpi: {
+    name: 'CMPI',
+    operand: 'number',
+    operandDe: 'zahl',
+    description:
+      'Compares the accumulator with the specified value and sets the zero and negative flags accordingly.',
+    descriptionDe:
+      'Vergleicht den angegebenen Wert mit dem Akkumulator und setzt Null- und Negativflag entsprechend.',
+    group: 'arithmetic'
+  },
+  and: {
+    name: 'AND',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Performs a bitwise AND of the accumulator and the value at the specified address.',
+    descriptionDe:
+      'Bitweise logische Und-Verknüpfung des Werts der angegebenen Adresse mit dem Akkumulator.',
+    group: 'bitManipulation'
+  },
+  or: {
+    name: 'OR',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Performs a bitwise OR of the accumulator and the value at the specified address.',
+    descriptionDe:
+      'Bitweise logische Oder-Verknüpfung des Werts der angegebenen Adresse mit dem Akkumulator.',
+    group: 'bitManipulation'
+  },
+  xor: {
+    name: 'XOR',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Performs a bitwise exclusive OR of the accumulator and the value at the specified address.',
+    descriptionDe:
+      'Bitweise logische Exklusiv-Oder-Verknüpfung des Werts der angegebenen Adresse mit dem Akkumulator.',
+    group: 'bitManipulation'
+  },
+  not: {
+    name: 'NOT',
+    description: 'Inverts the bits of the accumulator.',
+    descriptionDe: 'Bitweise logische Invertierung des Werts im Akkumulator.',
+    group: 'bitManipulation'
+  },
+  shl: {
+    name: 'SHL',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Shifts the accumulator left by the number of bits stored at the specified address, filling vacated bits with zeros.',
+    descriptionDe:
+      'Die Bitfolge im Akkumulator wird um die unter der angegebenen Adresse gespeicherte Anzahl Bits nach links geschoben. Frei werdende Bits werden mit `0`-Werten belegt.',
+    group: 'bitManipulation'
+  },
+  shr: {
+    name: 'SHR',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Shifts the accumulator right by the number of bits stored at the specified address, filling vacated bits with zeros.',
+    descriptionDe:
+      'Die Bitfolge im Akkumulator wird um die unter der angegebenen Adresse gespeicherte Anzahl Bits nach rechts geschoben. Frei werdende Bits werden mit `0`-Werten belegt.',
+    group: 'bitManipulation'
+  },
+  shra: {
+    name: 'SHRA',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Shifts the accumulator right by the number of bits stored at the specified address, filling vacated bits with the original leading bit to preserve the sign.',
+    descriptionDe:
+      'Die Bitfolge im Akkumulator wird um die unter der angegebenen Adresse gespeicherte Anzahl Bits nach rechts geschoben. Frei werdende Bits werden mit dem ursprünglich vordersten Bit belegt (Vorzeichenerhalt).',
+    group: 'bitManipulation'
+  },
+  andi: {
+    name: 'ANDI',
+    operand: 'number',
+    operandDe: 'zahl',
+    description:
+      'Performs a bitwise AND of the accumulator and the specified number.',
+    descriptionDe:
+      'Bitweise logische Und-Verknüpfung der angegebenen Zahl mit dem Akkumulator.',
+    group: 'bitManipulation'
+  },
+  ori: {
+    name: 'ORI',
+    operand: 'number',
+    operandDe: 'zahl',
+    description:
+      'Performs a bitwise OR of the accumulator and the specified number.',
+    descriptionDe:
+      'Bitweise logische Oder-Verknüpfung der angegebenen Zahl mit dem Akkumulator.',
+    group: 'bitManipulation'
+  },
+  xori: {
+    name: 'XORI',
+    operand: 'number',
+    operandDe: 'zahl',
+    description:
+      'Performs a bitwise exclusive OR of the accumulator and the specified number.',
+    descriptionDe:
+      'Bitweise logische Exklusiv-Oder-Verknüpfung der angegebenen Zahl mit dem Akkumulator.',
+    group: 'bitManipulation'
+  },
+  shli: {
+    name: 'SHLI',
+    operand: 'number',
+    operandDe: 'zahl',
+    description:
+      'Shifts the accumulator left by the specified number of bits, filling vacated bits with zeros.',
+    descriptionDe:
+      'Die Bitfolge im Akkumulator wird um die angegebene Anzahl Bits nach links geschoben. Frei werdende Bits werden mit `0`-Werten belegt.',
+    group: 'bitManipulation'
+  },
+  shri: {
+    name: 'SHRI',
+    operand: 'number',
+    operandDe: 'zahl',
+    description:
+      'Shifts the accumulator right by the specified number of bits, filling vacated bits with zeros.',
+    descriptionDe:
+      'Die Bitfolge im Akkumulator wird um die angegebene Anzahl Bits nach rechts geschoben. Frei werdende Bits werden mit `0`-Werten belegt.',
+    group: 'bitManipulation'
+  },
+  shrai: {
+    name: 'SHRAI',
+    operand: 'number',
+    operandDe: 'zahl',
+    description:
+      'Shifts the accumulator right by the specified number of bits, filling vacated bits with the original leading bit to preserve the sign.',
+    descriptionDe:
+      'Die Bitfolge im Akkumulator wird um die angegebene Anzahl Bits nach rechts geschoben. Frei werdende Bits werden mit dem ursprünglich vordersten Bit belegt (Vorzeichenerhalt).',
+    group: 'bitManipulation'
+  },
+  jmpp: {
+    name: 'JMPP',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Jumps to the specified address if the last result was positive (> 0), i.e. neither the N nor the Z flag is set.',
+    descriptionDe:
+      'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation positiv (`> 0`) war, d.h. weder `N` noch `Z`-Flag sind gesetzt.',
+    group: 'jumps'
+  },
+  jmpnn: {
+    name: 'JMPNN',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Jumps to the specified address if the last result was nonnegative (≥ 0), i.e. the N flag is not set.',
+    descriptionDe:
+      'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht negativ (`≥ 0`) war, d.h. das `N`-Flag ist nicht gesetzt.',
+    group: 'jumps'
+  },
+  jmpn: {
+    name: 'JMPN',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Jumps to the specified address if the last result was negative (< 0), i.e. the N flag is set.',
+    descriptionDe:
+      'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation negativ (`< 0`) war, d.h. das `N`-Flag ist gesetzt.',
+    group: 'jumps'
+  },
+  jmpnp: {
+    name: 'JMPNP',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Jumps to the specified address if the last result was nonpositive (≤ 0), i.e. the N or Z flag is set.',
+    descriptionDe:
+      'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht positiv (`≤ 0`) war, d.h. das `N`-Flag oder das `Z`-Flag ist gesetzt.',
+    group: 'jumps'
+  },
+  jmpz: {
+    name: 'JMPZ',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Jumps to the specified address if the last result was zero (= 0), i.e. the Z flag is set.',
+    descriptionDe:
+      'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation null (`= 0`) war, d.h. das `Z`-Flag ist gesetzt.',
+    group: 'jumps'
+  },
+  jmpnz: {
+    name: 'JMPNZ',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Jumps to the specified address if the last result was nonzero (≠ 0), i.e. the Z flag is not set.',
+    descriptionDe:
+      'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht null (`≠ 0`) war, d.h. das `Z`-Flag ist nicht gesetzt.',
+    group: 'jumps'
+  },
+  jmpv: {
+    name: 'JMPV',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Jumps to the specified address if the last operation caused a signed overflow, i.e. the V flag is set.',
+    descriptionDe:
+      'Springt zur angegebenen Adresse, wenn die letzte Operation einen vorzeichenbehafteten Überlauf verursacht hat, d.h. das `V`-Flag ist gesetzt.',
+    group: 'jumps'
+  },
+  jmpc: {
+    name: 'JMPC',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Jumps to the specified address if the last operation caused an unsigned overflow, i.e. the C flag is set.',
+    descriptionDe:
+      'Springt zur angegebenen Adresse, wenn die letzte Operation einen vorzeichenlosen Überlauf verursacht hat, d.h. das `C`-Flag ist gesetzt.',
+    group: 'jumps'
+  },
+  jmp: {
+    name: 'JMP',
+    operand: 'address',
+    operandDe: 'adresse',
+    description: 'Jumps to the specified address.',
+    descriptionDe: 'Springt zur angegebenen Adresse.',
+    group: 'jumps'
+  },
+  jgt: {
+    name: 'JGT',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Jumps to the specified address if the last result was positive (> 0), i.e. neither the N nor the Z flag is set.',
+    descriptionDe:
+      'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation positiv (`> 0`) war, d.h. weder `N` noch `Z`-Flag sind gesetzt.',
+    group: 'alternativeJumps'
+  },
+  jge: {
+    name: 'JGE',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Jumps to the specified address if the last result was nonnegative (≥ 0), i.e. the N flag is not set.',
+    descriptionDe:
+      'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht negativ (`≥ 0`) war, d.h. das `N`-Flag ist nicht gesetzt.',
+    group: 'alternativeJumps'
+  },
+  jlt: {
+    name: 'JLT',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Jumps to the specified address if the last result was negative (< 0), i.e. the N flag is set.',
+    descriptionDe:
+      'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation negativ (`< 0`) war, d.h. das `N`-Flag ist gesetzt.',
+    group: 'alternativeJumps'
+  },
+  jle: {
+    name: 'JLE',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Jumps to the specified address if the last result was nonpositive (≤ 0), i.e. the N or Z flag is set.',
+    descriptionDe:
+      'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht positiv (`≤ 0`) war, d.h. das `N`-Flag oder das `Z`-Flag ist gesetzt.',
+    group: 'alternativeJumps'
+  },
+  jeq: {
+    name: 'JEQ',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Jumps to the specified address if the last result was zero (= 0), i.e. the Z flag is set.',
+    descriptionDe:
+      'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation null (`= 0`) war, d.h. das `Z`-Flag ist gesetzt.',
+    group: 'alternativeJumps'
+  },
+  jne: {
+    name: 'JNE',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Jumps to the specified address if the last result was nonzero (≠ 0), i.e. the Z flag is not set.',
+    descriptionDe:
+      'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht null (`≠ 0`) war, d.h. das `Z`-Flag ist nicht gesetzt.',
+    group: 'alternativeJumps'
+  },
+  jov: {
+    name: 'JOV',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Jumps to the specified address if the last operation caused a signed overflow, i.e. the V flag is set.',
+    descriptionDe:
+      'Springt zur angegebenen Adresse, wenn die letzte Operation einen vorzeichenbehafteten Überlauf verursacht hat, d.h. das `V`-Flag ist gesetzt.',
+    group: 'alternativeJumps'
+  },
+  joc: {
+    name: 'JOC',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Jumps to the specified address if the last operation caused an unsigned overflow, i.e. the C flag is set.',
+    descriptionDe:
+      'Springt zur angegebenen Adresse, wenn die letzte Operation einen vorzeichenlosen Überlauf verursacht hat, d.h. das `C`-Flag ist gesetzt.',
+    group: 'alternativeJumps'
+  },
+  jhi: {
+    name: 'JHI',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Jumps to the specified address if neither the C nor the Z flag is set (unsigned higher).',
+    descriptionDe:
+      'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation positiv (`> 0`) war, d.h. weder C noch `Z`-Flag sind gesetzt.',
+    group: 'unsignedJumps'
+  },
+  jhs: {
+    name: 'JHS',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Jumps to the specified address if the C flag is not set (unsigned higher or same).',
+    descriptionDe:
+      'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht negativ (`≥ 0`) war, d.h. das `C`-Flag ist nicht gesetzt.',
+    group: 'unsignedJumps'
+  },
+  jlo: {
+    name: 'JLO',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Jumps to the specified address if the C flag is set (unsigned lower).',
+    descriptionDe:
+      'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation negativ (`< 0`) war, d.h. das `C`-Flag ist gesetzt.',
+    group: 'unsignedJumps'
+  },
+  jls: {
+    name: 'JLS',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Jumps to the specified address if the C or Z flag is set (unsigned lower or same).',
+    descriptionDe:
+      'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht positiv (`≤ 0`) war, d.h. das `C`-Flag oder das `Z`-Flag ist gesetzt.',
+    group: 'unsignedJumps'
+  },
+  halt: {
+    name: 'HALT',
+    description: 'Stops the processor. This instruction has no address.',
+    descriptionDe: 'Hält den Prozessor an. Dieser Befehl hat keine Adresse.',
+    group: 'miscellaneous'
+  },
+  hold: {
+    name: 'HOLD',
+    description: 'Synonym for `HALT`.',
+    descriptionDe: 'Synonym für `HALT`.',
+    group: 'miscellaneous'
+  },
+  reset: {
+    name: 'RESET',
+    description:
+      'Resets the processor to its initial state. This instruction has no address.',
+    descriptionDe:
+      'Setzt den Prozessor auf den Startzustand zurück. Dieser Befehl hat keine Adresse.',
+    group: 'miscellaneous'
+  },
+  noop: {
+    name: 'NOOP',
+    description:
+      'Does nothing (NO OPeration). This instruction has no address.',
+    descriptionDe:
+      'Tut einfach nichts (NO OPeration). Dieser Befehl hat keine Adresse.',
+    group: 'miscellaneous'
+  },
+  loadc: {
+    name: 'LOADC',
+    description:
+      'Loads the carry flag into the accumulator (`1` for true, `0` for false). This instruction has no address.',
+    descriptionDe:
+      'Lädt den Wert des Carry-Flags in den Akkumulator (`1` für WAHR, `0` für FALSE). Dieser Befehl hat keine Adresse.',
+    group: 'miscellaneous'
+  },
+  jsr: {
+    name: 'JSR',
+    operand: 'address',
+    operandDe: 'adresse',
+    description:
+      'Jumps to the specified address and saves the next PC on the stack (subroutine call). The stack pointer is decremented by `1`.',
+    descriptionDe:
+      'Springt zu der angegebenen Adresse und speichert den Folge-`PC` auf dem Stack (Unterprogrammaufruf). Der Stackpointer wird dazu um `1` erniedrigt.',
+    group: 'stackPointer'
+  },
+  rts: {
+    name: 'RTS',
+    description:
+      'Jumps to the address in the memory cell addressed by the stack pointer (subroutine return). The stack pointer is then incremented by `1`.',
+    descriptionDe:
+      'Springt zu der Adresse in der Speicherzelle, auf die der Stackpointer zeigt (Unterprogramm-Rücksprung). Der Stackpointer wird anschließend um `1` erhöht.',
+    group: 'stackPointer'
+  },
+  push: {
+    name: 'PUSH',
+    description:
+      'Decrements the stack pointer by `1` and stores the accumulator value at the resulting address.',
+    descriptionDe:
+      'Erniedrigt den Stackpointer um `1` und speichert den Akkumulatorwert an der nun durch den Stackpointer gegebenen Adresse.',
+    group: 'stackPointer'
+  },
+  pop: {
+    name: 'POP',
+    description:
+      'Loads the contents of the memory cell addressed by the stack pointer into the accumulator and increments the stack pointer by `1`.',
+    descriptionDe:
+      'Lädt den Inhalt der durch den Stackpointer gegebenen Adresse in den Akkumulator und erhöht den Stackpointer um `1`.',
+    group: 'stackPointer'
+  },
+  rsv: {
+    name: 'RSV',
+    operand: 'number',
+    operandDe: 'zahl',
+    description:
+      'Decrements the stack pointer by the immediate value in the address field to reserve space (for example, `RSV $1`).',
+    descriptionDe:
+      'Erniedrigt den Stackpointer um den im Adressteil gegebenen unmittelbaren Wert (Platz reservieren), zum Beispiel `RSV $1`.',
+    group: 'stackPointer'
+  },
+  rel: {
+    name: 'REL',
+    operand: 'number',
+    operandDe: 'zahl',
+    description:
+      'Increments the stack pointer by the immediate value in the address field to release space (for example, `REL $1`).',
+    descriptionDe:
+      'Erhöht den Stackpointer um den im Adressteil gegebenen unmittelbaren Wert (Platz freigeben), zum Beispiel `REL $1`.',
+    group: 'stackPointer'
+  },
+  call: {
+    name: 'CALL',
+    operand: 'address',
+    operandDe: 'adresse',
+    description: 'Alternative notation for `JSR`.',
+    descriptionDe: 'Alternative Notation zu `JSR`.',
+    group: 'stackPointer'
+  },
+  return: {
+    name: 'RETURN',
+    description: 'Alternative notation for `RTS`.',
+    descriptionDe: 'Alternative Notation zu `RTS`.',
+    group: 'stackPointer'
+  },
+  word: {
+    name: 'WORD',
+    operand: 'number',
+    operandDe: 'zahl',
+    description:
+      'Initializes a memory cell with the specified number; negative values are allowed.',
+    descriptionDe:
+      'Besetzt eine Speicherzelle mit der angegebenen Zahl, negative Werte sind möglich.',
+    group: 'storage'
   }
 } as const
 
