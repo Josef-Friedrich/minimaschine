@@ -49,6 +49,8 @@ describe('ParserErweitert', (): void => {
       'PROGRAM Demo; BEGIN missing := 1; END Demo.',
       fehlerhaft
     ).Parse()
-    expect(fehlerhaft.messages).toContain('Bezeichner nicht gefunden: missing')
+    expect(fehlerhaft.errors.map(({ message }) => message)).toContain(
+      'Bezeichner nicht gefunden: missing'
+    )
   })
 })

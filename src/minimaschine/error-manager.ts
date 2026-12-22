@@ -8,15 +8,22 @@
  */
 
 /**
+ * A machine error and its source location.
+ */
+export interface MachineError {
+  message: string
+  line: number
+  position?: number
+}
+
+/**
  * Collects machine errors together with their source locations.
  *
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/FehlerVerwaltung.java#L5|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/FehlerVerwaltung.js#L4|Original Javascript source code}
  */
 export class ErrorManager {
-  declare messages: string[]
-  declare lines: number[]
-  declare positions: (number | undefined)[]
+  declare errors: MachineError[]
 
   /**
    * Creates an empty error collection.
@@ -24,9 +31,7 @@ export class ErrorManager {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/FehlerVerwaltung.js#L5|Original Javascript source code}
    */
   constructor() {
-    this.messages = []
-    this.lines = []
-    this.positions = []
+    this.errors = []
   }
 
   /**
@@ -36,9 +41,11 @@ export class ErrorManager {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/FehlerVerwaltung.js#L11|Original Javascript source code}
    */
   addError(message: string, line: number, position?: number): void {
-    this.messages.push(message)
-    this.lines.push(line)
-    this.positions.push(position)
+    this.errors.push({
+      message,
+      line,
+      ...(position === undefined ? {} : { position })
+    })
   }
 
   /**
@@ -48,7 +55,7 @@ export class ErrorManager {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/FehlerVerwaltung.js#L17|Original Javascript source code}
    */
   hasErrors(): boolean {
-    return this.messages.length != 0
+    return this.errors.length != 0
   }
 
   /**
@@ -58,7 +65,7 @@ export class ErrorManager {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/FehlerVerwaltung.js#L21|Original Javascript source code}
    */
   getErrorMessage(): string | undefined {
-    return this.messages[0]
+    return this.errors[0]?.message
   }
 
   /**
@@ -67,7 +74,7 @@ export class ErrorManager {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/FehlerVerwaltung.js#L25|Original Javascript source code}
    */
   getErrorLine(): number | undefined {
-    return this.lines[0]
+    return this.errors[0]?.line
   }
 
   /**
@@ -77,6 +84,6 @@ export class ErrorManager {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/FehlerVerwaltung.js#L29|Original Javascript source code}
    */
   getErrorPosition(): number | undefined {
-    return this.positions[0]
+    return this.errors[0]?.position
   }
 }

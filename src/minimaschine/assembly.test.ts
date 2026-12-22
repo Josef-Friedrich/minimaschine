@@ -105,6 +105,8 @@ describe('Parser', (): void => {
 
     expect(errors.hasErrors()).toBe(true)
     expect(errors.getErrorMessage()).toBe('Marke doppelt vereinbart')
-    expect(errors.messages).toContain('Marke nicht definiert: Fehlt')
+    expect(errors.errors.map(({ message }) => message)).toContain(
+      'Marke nicht definiert: Fehlt'
+    )
   })
 })

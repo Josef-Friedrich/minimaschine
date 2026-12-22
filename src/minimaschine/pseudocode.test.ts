@@ -128,7 +128,9 @@ describe('SimpleParser', (): void => {
     )
 
     expect(fehler.hasErrors()).toBe(true)
-    expect(fehler.messages).toContain("'endefalls' erwartet")
+    expect(fehler.errors.map(({ message }) => message)).toContain(
+      "'endefalls' erwartet"
+    )
   })
 })
 
@@ -182,13 +184,17 @@ describe('ExtendedParser', (): void => {
       'programm Fehler\nmethode Test(n GANZZAHL)\nreturn\nendemethode\nendeprogramm\n'
     )
     expect(fehlenderParameter.fehler.hasErrors()).toBe(true)
-    expect(fehlenderParameter.fehler.messages).toContain("':' erwartet")
+    expect(
+      fehlenderParameter.fehler.errors.map(({ message }) => message)
+    ).toContain("':' erwartet")
 
     const fehlendesEnde = parseErweitert(
       'programm Fehler\nmethode Test()\nreturn\nendeprogramm\n'
     )
     expect(fehlendesEnde.fehler.hasErrors()).toBe(true)
-    expect(fehlendesEnde.fehler.messages).toContain("'endemethode' erwartet")
+    expect(fehlendesEnde.fehler.errors.map(({ message }) => message)).toContain(
+      "'endemethode' erwartet"
+    )
   })
 
   it('reports unknown method calls', (): void => {
@@ -197,7 +203,9 @@ describe('ExtendedParser', (): void => {
     )
 
     expect(fehler.hasErrors()).toBe(true)
-    expect(fehler.messages).toContain('Unbekannter Bezeichner Unbekannt')
+    expect(fehler.errors.map(({ message }) => message)).toContain(
+      'Unbekannter Bezeichner Unbekannt'
+    )
   })
 
   it('Fakultät', () => {
