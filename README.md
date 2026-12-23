@@ -1040,6 +1040,17 @@ getesteten Code in `src/`; der Einstiegspunkt für den Erweiterungshost wird nac
 `.test-dist/` kompiliert. `npm run check` prüft auch die Tests auf Typfehler.
 Das VSIX wird über `vscode:prepublish` vor dem Paketieren gebaut.
 
+Die Kommandozeile lässt sich aus einem npm-Paket installieren:
+
+```sh
+npm pack
+npm install -g ./minimaschine-0.2.0.tgz
+minimaschine help machine-instructions
+```
+
+`npm pack` baut das Paket automatisch. Der Befehl gibt das Objekt der
+Maschinenbefehle aus; `minimaschine --help` zeigt die verfügbare Hilfe.
+
 `npm run doc` erzeugt mit TypeDoc eine HTML-Dokumentation der
 TypeScript-Produktionsquellen in `docs/`. `just doc` öffnet sie anschließend
 über `xdg-open` im Browser und benötigt dafür `just` sowie eine grafische

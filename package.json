@@ -17,11 +17,15 @@
     "url": "https://github.com/Josef-Friedrich/minimaschine.git"
   },
   "publisher": "JosefFriedrich",
+  "bin": {
+    "minimaschine": "./dist/src/cli.js"
+  },
   "type": "module",
   "main": "./dist/src/extension.js",
   "scripts": {
     "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.host.json && tsc -p tsconfig.browser.json",
     "build:test": "npm run build && tsc -p tsconfig.test.json",
+    "prepack": "npm run build",
     "vscode:prepublish": "npm run build",
     "doc": "typedoc",
     "test": "npm run build:test && vitest run",
@@ -31,9 +35,13 @@
     "format": "oxfmt --write .",
     "lint": "oxlint --fix ./src && npm run format"
   },
+  "dependencies": {
+    "yargs": "^17.7.2"
+  },
   "devDependencies": {
     "@types/node": "^22.20.8",
     "@types/vscode": "~1.101.0",
+    "@types/yargs": "^17.0.33",
     "@vscode/test-electron": "^3.1.0",
     "@vscode/vsce": "4.1.1",
     "oxfmt": "^0.82.0",
