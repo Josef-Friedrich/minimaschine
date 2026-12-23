@@ -19,7 +19,7 @@ import { Memory } from './minimaschine/memory.js'
 import {
   SimpleParser as MiniParser,
   ExtendedParser as ExtendedMiniParser
-} from './minimaschine/minisprache.js'
+} from './minimaschine/minilanguage.js'
 import {
   PseudocodeParser,
   ExtendedPseudocodeParser

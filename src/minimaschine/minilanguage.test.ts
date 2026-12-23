@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { ErrorManager } from './error-manager.js'
-import { SimpleParser, ExtendedParser } from './minisprache.js'
+import { SimpleParser, ExtendedParser } from './minilanguage.js'
 
 describe('SimpleParser', (): void => {
   it('translates declarations, arithmetic, and assignments', (): void => {
