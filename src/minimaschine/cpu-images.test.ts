@@ -1,7 +1,7 @@
 // oxlint-disable vitest/require-mock-type-parameters
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { DetailedCpuPicture, SimpleCpuPicture } from './cpu-bilder.js'
+import { DetailedCpuPicture, SimpleCpuPicture } from './cpu-images.js'
 
 class FakeCanvas {
   width = 600
