@@ -486,6 +486,7 @@ export class Parser {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Assembler.js#L207|Original Javascript source code}
    */
   parse(): void {
+    // Parser state and source positions for the instruction currently being read.
     let name = ''
     let opcode = 0
     let addressingMode = 0
@@ -493,15 +494,19 @@ export class Parser {
     let sign = 0
     let instructionLine = 0
     let instructionPosition = 0
+    // Process one source line or statement at a time until end-of-file.
     while (this.currentToken != this.scanner.eof) {
+      // Blank lines do not occupy memory or produce instructions.
       while (this.currentToken == this.scanner.lineBreak) {
         this.currentToken = this.scanner.nextToken()
       }
       if (this.currentToken == this.scanner.identifier) {
+        // Save the identifier and its position before consuming it.
         name = this.scanner.getIdentifier()
         instructionLine = this.scanner.getLine()
         instructionPosition = this.scanner.getPositionInLine()
         this.currentToken = this.scanner.nextToken()
+        // A colon turns the identifier into a label at the current code address.
         if (this.currentToken == this.scanner.colon) {
           if (this.labels.has(name)) {
             this.errors.addError(
@@ -519,6 +524,7 @@ export class Parser {
             this.labels.set(name, this.programCounter)
           }
           this.currentToken = this.scanner.nextToken()
+          // Labels may precede an instruction on the same line.
           if (this.currentToken == this.scanner.identifier) {
             name = this.scanner.getIdentifier()
             instructionLine = this.scanner.getLine()
@@ -537,6 +543,7 @@ export class Parser {
             )
           }
         }
+        // Only known mnemonics are emitted; unknown identifiers are reported and skipped.
         if (assemblerInstructions.hasMnemonic(name)) {
           const foundOpcode = assemblerInstructions.getOpcode(name)
           if (foundOpcode === undefined) {
@@ -546,7 +553,7 @@ export class Parser {
           }
           opcode = foundOpcode
           addressingMode = addressingModes.none
-          // Data storage command `WORD`
+          // Negative opcode values identify the `WORD` data-storage pseudo-instruction.
           if (opcode < 0) {
             sign = 1
             if (this.currentToken == this.scanner.minus) {
@@ -583,7 +590,7 @@ export class Parser {
                 this.scanner.getPositionInLine()
               )
             }
-            // Immediate alternatives
+            // Mnemonics with opcode values at least 300 use an encoded immediate form.
           } else if (opcode >= 300) {
             address = 0
             addressingMode = addressingModes.immediate
@@ -623,8 +630,10 @@ export class Parser {
             this.memory.setWord(this.programCounter, address)
             this.programCounter += 1
           } else {
+            // Parse the operand and determine one of the machine addressing modes.
             this.address = 0
             addressingMode = addressingModes.none
+            // `(address)` selects indirect addressing.
             if (this.currentToken == this.scanner.openParen) {
               this.currentToken = this.scanner.nextToken()
               addressingMode = addressingModes.indirect
@@ -661,6 +670,7 @@ export class Parser {
                 )
               }
             } else if (this.currentToken == this.scanner.identifier) {
+              // An identifier operand denotes an absolute address.
               addressingMode = addressingModes.absolute
               name = this.scanner.getIdentifier()
               if (this.labels.has(name)) {
@@ -670,6 +680,7 @@ export class Parser {
               }
               this.currentToken = this.scanner.nextToken()
             } else if (this.currentToken == this.scanner.number) {
+              // A bare number denotes an absolute address.
               addressingMode = addressingModes.absolute
               this.address = this.scanner.getNumber()
               this.currentToken = this.scanner.nextToken()
@@ -677,6 +688,7 @@ export class Parser {
                 this.extended &&
                 this.currentToken == this.scanner.openParen
               ) {
+                // `number(SP)` denotes a stack-pointer offset.
                 addressingMode = addressingModes.offset
                 this.currentToken = this.scanner.nextToken()
                 if (this.currentToken == this.scanner.identifier) {
@@ -716,6 +728,7 @@ export class Parser {
                 }
               }
             } else if (this.currentToken == this.scanner.dollarSign) {
+              // `$value` selects immediate addressing.
               addressingMode = addressingModes.immediate
               this.currentToken = this.scanner.nextToken()
               sign = 1
@@ -741,6 +754,7 @@ export class Parser {
                     this.extended &&
                     this.currentToken == this.scanner.openParen
                   ) {
+                    // `$number(SP)` combines an immediate value with a stack offset.
                     addressingMode = addressingModes.offsetImmediate
                     this.currentToken = this.scanner.nextToken()
                     if (this.currentToken == this.scanner.identifier) {
@@ -781,6 +795,7 @@ export class Parser {
                 }
               }
             } else if (this.extended && this.currentToken == this.scanner.at) {
+              // `@number(SP)` is the extended offset-indirect addressing form.
               addressingMode = addressingModes.offsetIndirect
               this.currentToken = this.scanner.nextToken()
               if (this.currentToken == this.scanner.number) {
@@ -839,14 +854,17 @@ export class Parser {
                 )
               }
             }
+            // Encode the addressing mode and opcode in the first word.
             this.memory.setWord(
               this.programCounter,
               addressingMode * 256 + opcode
             )
             this.programCounter += 1
+            // Store the operand in the following word.
             this.memory.setWord(this.programCounter, this.address)
             this.programCounter += 1
           }
+          // Validate operand and addressing-mode constraints for this opcode.
           switch (opcode) {
             case instructions.halt:
             case instructions.reset:
@@ -975,6 +993,7 @@ export class Parser {
               }
               break
           }
+          // Anything remaining after a valid operand is an extra operand.
           if (
             this.currentToken != this.scanner.eof &&
             this.currentToken != this.scanner.lineBreak
@@ -986,6 +1005,7 @@ export class Parser {
             )
           }
         } else {
+          // Recover by reporting the bad mnemonic and discarding the rest of the line.
           this.errors.addError(
             'Kein gültiger Befehl: ' + name,
             instructionLine,
@@ -994,6 +1014,7 @@ export class Parser {
           this.skipLine()
         }
       } else if (this.currentToken != this.scanner.eof) {
+        // A statement must begin with an identifier; recover at the line boundary.
         this.errors.addError(
           'Bezeichner erwartet',
           this.scanner.getLine(),
@@ -1002,6 +1023,7 @@ export class Parser {
         this.skipLine()
       }
     }
+    // Reject programs that exceed the 16-bit addressable memory range.
     if (this.programCounter > 65536) {
       this.errors.addError(
         'Programm zu lang',
@@ -1010,6 +1032,7 @@ export class Parser {
       )
     }
 
+    // Resolve forward label references after the entire source has been scanned.
     for (const programCounter of this.fixups.keys()) {
       const name = this.fixups.get(programCounter)!
       if (this.labels.has(name)) {
@@ -1022,6 +1045,7 @@ export class Parser {
         )
       }
     }
+    // Assembly errors invalidate the generated program and clear its memory.
     if (this.errors.hasErrors()) {
       if (this.programCounter > 65536) {
         this.programCounter = 65534
