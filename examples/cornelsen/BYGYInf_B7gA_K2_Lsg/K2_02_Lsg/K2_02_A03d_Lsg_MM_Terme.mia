@@ -1,0 +1,13 @@
+	LOAD	b
+	MUL	b
+	STORE	hilf
+	LOAD	a
+	MUL	a
+	ADD	hilf
+	STORE	erg
+	HOLD
+a:	WORD	2
+b:	WORD	3
+
+hilf:	WORD	0
+erg:	WORD	0

@@ -1,0 +1,13 @@
+# Am Ende soll in Speicherzelle 100 stehen,
+# ob die Aussage "Zahl gerade" wahr ist (1) oder falsch (0)
+
+	LOADI 0
+	STORE 100
+	LOAD zahl
+	MODI 2
+	JMPNZ ende
+	LOADI 1
+	STORE 100
+ende:	HOLD
+
+zahl:	WORD 24

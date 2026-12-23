@@ -1,0 +1,15 @@
+vorbelegung:	LOADI 6
+	STORE 100	# Pilze
+	LOADI 2
+	STORE 101	# Leben
+
+start:	LOAD 100
+	CMPI 5
+	JMPN lebenabzug
+extraleben:	LOAD 101
+	ADDI 1
+	JMP ende
+lebenabzug:	LOAD 101
+	SUBI 1
+ende:	STORE 101
+	HOLD

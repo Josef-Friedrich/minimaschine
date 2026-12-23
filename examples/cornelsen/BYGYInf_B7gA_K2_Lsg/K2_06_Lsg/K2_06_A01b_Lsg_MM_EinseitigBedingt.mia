@@ -1,0 +1,6 @@
+	LOAD 100	# Warenkorbwert
+	CMP 102	# Rabattgrenze
+	JMPNP versand
+	SUB 103	# Rabatthöhe
+versand:	ADDI 5	# Versandkosten
+	STORE 100	# Gesamtpreis

@@ -1,0 +1,6 @@
+	LOAD 100	# Warenkorbwert
+	CMPI 160
+	JMPNP versand
+	SUBI 20	# Rabatt
+versand:	ADDI 5	# Versandkosten
+	STORE 100	# Gesamtpreis

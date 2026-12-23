@@ -1,0 +1,16 @@
+	LOAD xPos
+	JMPN lebenAbzug
+	CMPI 800
+	JMPP lebenAbzug
+	LOAD yPos
+	JMPN lebenAbzug
+	CMPI 550
+	JMPNP ende
+lebenAbzug:	LOAD leben
+	SUBI 1
+	STORE leben
+ende: 	HOLD
+
+xPos:	WORD 0
+yPos:	WORD 0
+leben:	WORD 3

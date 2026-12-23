@@ -1,0 +1,13 @@
+#Die Multiplikationen werden durch entsprechend viele Additionen ersetzt.
+	LOAD	100
+	ADD	101
+	ADD	101
+	ADD	102
+	ADD	102
+	ADD	102
+	ADD	103
+	ADD	103
+	ADD	103
+	ADD	103
+	STORE	104
+	HOLD

@@ -1,0 +1,14 @@
+	LOAD anzahlLeben
+	CMPI 5
+	JMPNP ende
+	LOAD anzahlPilze
+	CMPI 1
+	JMPN ende
+bonusAnr:	LOAD bonus
+	ADDI 1000
+	STORE bonus
+ende: 	HOLD
+
+anzahlLeben:	WORD 6
+anzahlPilze:	WORD 1
+bonus:	WORD 0

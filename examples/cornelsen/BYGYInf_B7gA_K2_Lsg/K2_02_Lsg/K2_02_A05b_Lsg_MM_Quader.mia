@@ -1,0 +1,13 @@
+	LOAD	a
+	MUL	a
+	MUL	a
+	STORE	vol
+	LOAD	a
+	MUL	a
+	MULI	6
+	STORE	ober
+	HOLD
+a:	WORD	2
+vol:	WORD	0
+ober:	WORD	0
+	

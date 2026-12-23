@@ -1,0 +1,23 @@
+start:
+	LOAD	i
+	CMP	max
+	JGT	ende
+	CMPI	0
+	JNE	weiter
+	LOAD	starts
+	ADDI	1
+	STORE	starts
+weiter:
+	LOAD	i
+	ADDI	1
+	JOV	ende
+	STORE	i
+	JMP	start
+ende:
+	HOLD
+
+starts:	WORD	0
+i:	WORD	0
+max:	WORD	32767
+
+

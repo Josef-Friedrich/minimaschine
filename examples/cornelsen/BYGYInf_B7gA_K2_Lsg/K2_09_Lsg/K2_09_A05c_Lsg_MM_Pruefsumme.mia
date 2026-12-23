@@ -1,0 +1,33 @@
+	LOAD i
+wiederh: CMPI 12       
+	JMPNN weiter
+	ADD startadresse
+	STORE hilfsadresse
+	LOAD i
+	MODI 2
+	CMPI 0
+	JMPZ ungeradeStelle
+	LOAD (hilfsadresse)
+	MULI 3
+	JMP addieren
+ungeradeStelle: LOAD (hilfsadresse)
+addieren: ADD pruefziffer
+	STORE pruefziffer
+iErhoehen: LOAD i
+	ADDI 1
+	STORE i
+	JMP wiederh
+weiter: LOAD pruefziffer
+	MODI 10
+	STORE pruefziffer
+	LOADI 10
+	SUB pruefziffer
+	MODI 10
+	STORE pruefziffer
+	HOLD
+
+
+i: WORD 0
+hilfsadresse: WORD 90
+startadresse: WORD 100
+pruefziffer: WORD 0

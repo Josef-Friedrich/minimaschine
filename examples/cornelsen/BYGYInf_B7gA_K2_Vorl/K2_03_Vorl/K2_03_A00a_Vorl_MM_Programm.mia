@@ -1,0 +1,4 @@
+	LOADI	5
+	ADD	$3
+	STORE	100
+	HOLD

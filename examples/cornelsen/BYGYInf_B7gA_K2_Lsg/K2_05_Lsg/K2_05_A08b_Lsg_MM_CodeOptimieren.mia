@@ -1,0 +1,10 @@
+vorbelegung:LOADI 950 # Grenzfall als beliebiger Beispielwert
+	STORE 100
+
+	LOAD 100	# aktuelle Miete
+	CMPI 950
+	JMPNN maxErreicht
+	ADDI 50
+maxErreicht:	ADDI 250  	# Nebenkosten
+	STORE 100
+	HOLD

@@ -1,0 +1,17 @@
+	LOADI 50	# obere Intervallgrenze als bel. Beispielwert
+	STORE 100	# zu prüfende Zahl
+	LOADI 25
+	STORE 101	# Untergrenze
+	LOADI 50
+	STORE 102	# Obergrenze
+
+	LOADI 0
+	STORE 103
+	LOAD 100
+	CMP 101
+	JMPN ende
+	CMP 102
+	JMPP ende
+	LOADI 1
+	STORE 103
+ende:	HOLD

@@ -1,0 +1,10 @@
+	LOAD ypos
+	SUBI 1
+	STORE ypos
+	CMPI 0
+	JMPP ende
+	LOADI 550
+	STORE ypos
+ende:	HOLD
+
+ypos:	WORD 500

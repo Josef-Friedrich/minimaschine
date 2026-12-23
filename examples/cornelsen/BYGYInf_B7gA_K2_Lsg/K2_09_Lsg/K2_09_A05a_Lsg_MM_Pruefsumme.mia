@@ -1,0 +1,19 @@
+	LOAD i
+wiederh: CMPI 10       
+	JMPNN Ende
+	ADD startadresse
+	STORE hilfsadresse
+	LOAD (hilfsadresse)
+	ADD quersumme
+	STORE quersumme
+	LOAD i
+	ADDI 1
+	STORE i
+	JMP wiederh
+ENde: HOLD
+
+
+i: WORD 0
+hilfsadresse: WORD 90
+startadresse: WORD 100
+quersumme: WORD 0

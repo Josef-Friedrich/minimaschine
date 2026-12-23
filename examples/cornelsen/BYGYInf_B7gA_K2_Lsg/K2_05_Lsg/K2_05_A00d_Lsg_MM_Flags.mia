@@ -1,0 +1,8 @@
+	LOAD punkte
+	CMPI 100
+	JMPP 8
+	SUBI 10
+	STORE punkte
+	HOLD
+
+punkte:	WORD 90

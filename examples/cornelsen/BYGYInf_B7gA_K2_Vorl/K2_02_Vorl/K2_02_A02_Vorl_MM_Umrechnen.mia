@@ -1,0 +1,4 @@
+	LOAd	100
+	MUL	100
+	STOR	#102
+	HOLD

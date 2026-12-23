@@ -1,0 +1,36 @@
+#Elementadressen des ersten Teilelements berechnen
+	LOADI	100
+	ADD	i
+	ADD	i
+	STORE	elementadri
+	LOADI	100
+	ADD	j
+	ADD	j
+	STORE	elementadrj
+#Erste Teilwerte vertauschen
+	LOAD	(elementadri)
+	STORE	hilf
+	LOAD	(elementadrj)
+	STORE	(elementadri)
+	LOAD	hilf
+	STORE	(elementadrj)
+#Elementadressen des zweiten Teilelements berechnen
+	LOAD	elementadri
+	ADDI	1
+	STORE	elementadri
+	LOAD	elementadrj
+	ADDI	1
+	STORE	elementadrj
+#Zweite Teilwerte vertauschen
+	LOAD	(elementadri)
+	STORE	hilf
+	LOAD	(elementadrj)
+	STORE	(elementadri)
+	LOAD	hilf
+	STORE	(elementadrj)
+	HOLD
+i:	WORD	4
+j:	WORD	3
+hilf:	WORD	0
+elementadri:	WORD	0
+elementadrj:	WORD	0

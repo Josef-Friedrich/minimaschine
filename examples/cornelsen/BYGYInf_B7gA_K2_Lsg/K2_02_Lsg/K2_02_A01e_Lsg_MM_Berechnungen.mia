@@ -1,0 +1,8 @@
+#Es werden die Inhalte der Zellen 100 und 101 vertauscht
+	LOAD	100
+	STORE	102
+	LOAD	101
+	STORE	100
+	LOAD	102
+	STORE	101
+	HOLD

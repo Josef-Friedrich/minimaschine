@@ -1,0 +1,13 @@
+wiederh:	LOAD Zahl1
+	MOD Zahl2
+	STORE Rest
+	LOAD Zahl2
+	STORE Zahl1
+	LOAD Rest
+	STORE Zahl2
+	JMPNZ wiederh
+Ende:	HOLD		
+	 		
+Zahl1: WORD 27
+Zahl2: WORD 6
+Rest: WORD	0

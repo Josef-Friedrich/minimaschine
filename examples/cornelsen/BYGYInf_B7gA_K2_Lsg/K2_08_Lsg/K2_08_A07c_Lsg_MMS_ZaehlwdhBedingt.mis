@@ -1,0 +1,11 @@
+PROGRAM SummeMitZaehlWh;
+VAR
+	summe endwert;
+BEGIN
+	summe := 0;
+	endwert := 5;
+	FOR i := 1 TO endwert BY + 1
+	DO
+		summe := summe + i;
+	END;
+END SummeMitZaehlWh.

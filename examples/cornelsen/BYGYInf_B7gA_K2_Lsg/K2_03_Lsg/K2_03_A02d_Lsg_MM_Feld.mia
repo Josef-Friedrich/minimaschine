@@ -1,0 +1,20 @@
+#Elementadressen berechnen
+	LOADI	100
+	ADD	i
+	STORE	elementadri
+	LOADI	100
+	ADD	j
+	STORE	elementadrj
+#Werte vertauschen
+	LOAD	(elementadri)
+	STORE	hilf
+	LOAD	(elementadrj)
+	STORE	(elementadri)
+	LOAD	hilf
+	STORE	(elementadrj)
+	HOLD
+i:	WORD	4
+j:	WORD	3
+hilf:	WORD	0
+elementadri:	WORD	0
+elementadrj:	WORD	0

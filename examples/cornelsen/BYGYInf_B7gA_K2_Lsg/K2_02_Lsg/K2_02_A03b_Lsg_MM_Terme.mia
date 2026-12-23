@@ -1,0 +1,11 @@
+	LOAD	b
+	SUB	c
+	MUL	d
+	ADD	a
+	STORE	erg
+	HOLD
+a:	WORD	2
+b:	WORD	3
+c:	WORD	4
+d:	WORD	5
+erg:	WORD	0

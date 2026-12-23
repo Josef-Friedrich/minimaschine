@@ -1,0 +1,9 @@
+wiederholung: 	CMP 101
+		JMPZ ende
+		LOAD aktuellePosition
+		ADDI 1
+		STORE aktuellePosition
+		JMP wiederholung
+ende:		HOLD
+
+aktuellePosition: WORD 1

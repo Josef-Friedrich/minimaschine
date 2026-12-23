@@ -1,0 +1,17 @@
+	LOAD summand
+wiederh:          CMP endwert
+	JMPP Ende
+	LOAD summand
+	MUL summand
+	ADD summe
+	STORE summe
+	LOAD summand
+	ADDI 1
+	STORE summand
+	JMP wiederh
+Ende:              HOLD
+		
+
+summe: WORD 0
+summand: WORD 1
+endwert: WORD 46

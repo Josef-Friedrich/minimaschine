@@ -1,0 +1,25 @@
+	LOAD i
+wiederh: LOAD i       
+	ADD startadresse
+	STORE hilfsadresse
+	LOAD (hilfsadresse)
+	CMPI 0
+	JMPZ Ende
+	ADD Verschiebung
+	STORE (hilfsadresse)
+	CMPI 90
+	JMPP ueberlauf
+	JMP weiter
+ueberlauf: SUBI 26
+	STORE (hilfsadresse)
+weiter: LOAD i
+	ADDI 1
+	STORE i
+	JMP wiederh
+Ende: HOLD
+
+i: WORD 0
+hilfsadresse: WORD 90
+startadresse: WORD 100
+Verschiebung: WORD 2
+

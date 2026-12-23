@@ -1,0 +1,36 @@
+wiederh1: LOAD i
+	CMPI 9
+	JMPP ende
+	
+wiederh2: LOAD j
+	CMPI 5
+	JMPP endewiederh2
+	LOAD startadresse
+	ADD j
+	STORE hilfsadresse
+	LOAD (hilfsadresse)
+	CMPI 1
+	JMPN null
+	SUBI 1
+	JMP weiter
+null:	ADDI 1
+weiter:	STORE (hilfsadresse)
+	LOAD j
+	ADDI 1
+	STORE j
+	JMP wiederh2
+endewiederh2: LOAD i
+	ADDI 1
+	STORE i
+	LOAD startadresse
+	ADDI 10	
+	STORE startadresse
+	LOADI 0
+	STORE j
+	JMP wiederh1
+ende: HOLD
+
+i: WORD 0
+j: WORD 0
+startadresse: WORD 100
+hilfsadresse: WORD 0

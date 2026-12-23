@@ -1,0 +1,51 @@
+#Kreis
+	LOAD	r
+	MUL	r
+	MUL	pi
+	DIVI	100
+	STORE	flaeche
+	LOAD	r
+	MULI	2
+	MUL	pi
+	DIVI	100
+	STORE	umfang
+#Kugel
+	LOAD	r
+	MUL	r
+	MUL	r
+	MUL	pi
+	DIVI	100
+	MULI	4
+	DIVI	3
+	STORE	vol1
+	LOAD	r
+	MUL	r
+	MUL	pi
+	DIVI	100
+	MULI	4
+	STORE	ober1
+#Kegel
+	LOAD	r
+	MUL	r
+	MUL	pi
+	DIVI	100
+	DIVI	3
+	MUL	h
+	STORE	vol2
+	LOAD	r
+	ADD	m
+	MUL	r
+	MUL	pi
+	DIVI	100
+	STORE	ober2
+	HOLD
+r:	WORD	4
+h:	WORD	8
+m:	WORD	9	# Mantellinie m vorab berechnet
+pi:	WORD	314
+flaeche:	WORD	0
+umfang:	WORD	0
+vol1:	WORD	0
+ober1:	WORD	0
+vol2:	WORD	0
+ober2:	WORD	0

@@ -1,0 +1,24 @@
+	LOAD	a
+	MUL	b
+	MUL	c
+	STORE	vol
+	LOAD	a
+	MUL	b
+	STORE	hilf
+	LOAD	b
+	MUL	c
+	ADD	hilf
+	STORE	hilf
+	LOAD	a
+	MUL	c
+	ADD	hilf
+	MULI	2
+	STORE	ober
+	HOLD
+a:	WORD	2
+b:	WORD	3
+c:	WORD	4
+hilf:	WORD	0
+vol:	WORD	0
+ober:	WORD	0
+	

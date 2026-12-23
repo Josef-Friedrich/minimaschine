@@ -1,0 +1,10 @@
+	LOAD xpos
+	ADDI 1
+	STORE xpos
+	CMPI 800
+	JMPNP ende
+	LOADI 0
+	STORE xpos
+ende:	HOLD
+
+xpos:	WORD 100

@@ -1,0 +1,14 @@
+wiederh:        LOAD endwert
+	ADD summe
+	STORE summe
+	LOAD endwert
+	SUBI 1
+	STORE endwert
+	JMPZ Ende
+	JMP wiederh
+Ende:              HOLD
+
+
+summe: WORD 0
+summand: WORD 1
+endwert: WORD 4

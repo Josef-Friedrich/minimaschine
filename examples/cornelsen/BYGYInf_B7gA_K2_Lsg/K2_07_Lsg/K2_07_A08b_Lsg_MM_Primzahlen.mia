@@ -1,0 +1,17 @@
+Start:               LOADI 2
+	STORE Teiler
+wiederh:          LOAD Zahl
+	MOD Teiler
+	JMPZ Abschluss
+	LOAD Teiler
+	ADDI 1
+	STORE Teiler
+	CMP Zahl
+	JMPN wiederh
+	LOADI 1
+Abschluss:       STORE Ergeb
+Ende:              HOLD		
+	 		
+Zahl: WORD 1147
+Teiler: WORD 2
+Ergeb: WORD 0

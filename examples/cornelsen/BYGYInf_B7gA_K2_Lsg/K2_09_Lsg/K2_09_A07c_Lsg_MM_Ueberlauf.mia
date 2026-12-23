@@ -1,0 +1,15 @@
+wiederh:	LOAD i
+	CMP max
+	JMPP Ende	
+	LOAD 100
+	ADDI 1
+	STORE 100
+	LOAD i
+	ADDI 1
+	JMPV Ende
+	STORE i
+	JMP wiederh
+Ende:	HOLD
+
+i: WORD 0
+max: WORD 32767

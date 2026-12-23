@@ -1,0 +1,16 @@
+PROGRAM SummeMitBedWh;
+VAR
+	summe, summand, endwert;
+BEGIN
+	summe := 0;
+	summand := 1;
+	endwert := 5;
+	WHILE summand <= endwert
+	DO
+		summe := summe + summand;
+		summand := summand + 1;
+	END;
+END SummeMitBedWh.
+
+
+	

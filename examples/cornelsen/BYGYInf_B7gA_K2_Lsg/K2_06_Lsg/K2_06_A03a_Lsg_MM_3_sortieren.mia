@@ -1,0 +1,16 @@
+start:	LOAD zahl1
+	STORE maximum
+	LOAD zahl2
+	CMP maximum
+	JMPN kleiner
+	STORE maximum
+kleiner:	LOAD zahl3
+	CMP maximum
+	JMPN ende
+	STORE maximum
+ende:	HOLD	
+ 	
+zahl1:	WORD 34
+zahl2:	WORD 75
+zahl3:	WORD 23
+maximum:	WORD 0

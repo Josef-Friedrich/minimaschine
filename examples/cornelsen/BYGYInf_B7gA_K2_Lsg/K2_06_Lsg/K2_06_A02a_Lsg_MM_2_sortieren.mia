@@ -1,0 +1,16 @@
+vorbelegung:	LOADI 22
+	STORE 100
+	LOADI 11
+	STORE 101
+
+start:	LOAD 100	# ZahlA
+	CMP 101 	# ZahlB
+	JMPNN agroeglb
+bgroessera:	STORE 102	# dann-Teil
+	LOAD 101
+	STORE 103
+	JMP ende
+agroeglb:	STORE 103	# sonst-Teil
+	LOAD 101
+	STORE 102
+ende:	HOLD

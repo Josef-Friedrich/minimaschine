@@ -1,0 +1,19 @@
+	LOADI 1
+	STORE summand
+wiederh:         CMP endwert
+	JMPP Ende
+	LOAD summe
+	CMPI 100
+	JMPP Ende
+	LOAD summe
+	ADD summand
+	STORE summe
+	LOAD summand
+	ADDI 1
+	STORE summand
+	JMP wiederh
+Ende:              HOLD
+
+summe: WORD 0
+summand: WORD 0
+endwert: WORD 5

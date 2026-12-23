@@ -1,0 +1,18 @@
+Vorbelegung:   LOADI 0
+	STORE 101
+Start:              LOADI 1
+	STORE 102
+	LOADI 4
+	STORE 103
+wiederh:          LOAD 102
+	CMP 103
+	JMPP Ende
+	MUL 102
+	ADD 101
+	STORE 101
+	LOAD 102
+	ADDI 1
+	STORE 102
+	JMP wiederh
+Ende:              HOLD
+	

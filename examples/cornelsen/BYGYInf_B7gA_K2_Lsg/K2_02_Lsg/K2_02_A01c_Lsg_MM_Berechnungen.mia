@@ -1,0 +1,22 @@
+#Die Werte 2, 3 und 4 werden in den Speicherzelle 105, 106 und 107 abgelegt.
+#Speicherzelle 108 wird zur Ablage der Zwischenergebnisse verwendet.
+	LOADI	2
+	STORE	105
+	LOADI	3
+	STORE	106
+	LOADI	4
+	STORE	107
+#Programmbeginn
+	LOAD	101
+	MUL	105
+	ADD	100
+	STORE	108
+	LOAD	102
+	MUL	106
+	ADD	108
+	STORE	108
+	LOAD	103
+	MUL	107
+	ADD	108
+	STORE	104
+	HOLD

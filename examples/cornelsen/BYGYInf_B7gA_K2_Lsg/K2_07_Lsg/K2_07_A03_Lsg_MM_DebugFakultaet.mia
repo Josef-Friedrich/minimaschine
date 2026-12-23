@@ -1,0 +1,11 @@
+	LOADI 1
+	STORE 101
+wiederh:          LOAD 100
+	JMPNP Ende
+	MUL 101
+	STORE 101
+	LOAD 100
+	SUBI 1
+	STORE 100
+	JMP wiederh
+Ende:              HOLD

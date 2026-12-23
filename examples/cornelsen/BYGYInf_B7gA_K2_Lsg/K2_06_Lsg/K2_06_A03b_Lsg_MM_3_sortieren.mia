@@ -1,0 +1,30 @@
+start:	LOAD zahl1
+	CMP zahl2
+	JMPNP vergleich2
+	STORE hilf	# Beginn x1 und x2 tauschen
+	LOAD zahl2
+	STORE zahl1
+	LOAD hilf
+	STORE zahl2	# Ende x1 und x2 tauschen
+vergleich2:	LOAD zahl2
+	CMP zahl3
+	JMPNP vergleich3
+	STORE hilf	# Beginn x2 und x3 tauschen
+	LOAD zahl3
+	STORE zahl2
+	LOAD hilf
+	STORE zahl3	# Ende x2 und x3 tauschen
+vergleich3:	LOAD zahl1
+	CMP zahl2
+	JMPNP ende
+	STORE hilf	# Beginn x1 und x2 tauschen
+	LOAD zahl2
+	STORE zahl1
+	LOAD hilf
+	STORE zahl2	# Ende x1 und x2 tauschen
+ende:	HOLD	
+ 	
+zahl1:	WORD 34
+zahl2:	WORD 75
+zahl3:	WORD 23
+hilf:	WORD 0

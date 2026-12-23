@@ -1,0 +1,5 @@
+	LOADI 175
+	CMPI 150	# alternativ SUBI 150
+	JMPNP 8
+	ADDI 10
+	HOLD

@@ -1,0 +1,24 @@
+	LOADI 21
+	STORE faktor1
+	LOADI 6
+	STORE faktor2
+	LOADI 0
+	STORE ergebnis
+	LOADI 0
+	STORE hilf
+wiederh:          LOAD faktor1
+	CMP hilf
+	JMPNP ende
+	LOAD ergebnis
+	ADD faktor2
+	STORE ergebnis
+	LOAD hilf
+	ADDI 1
+	STORE hilf
+	JMP wiederh
+ende:              HOLD
+
+faktor2:  WORD	0
+faktor1:  WORD	0
+hilf:        WORD	0	
+ergebnis: WORD	0

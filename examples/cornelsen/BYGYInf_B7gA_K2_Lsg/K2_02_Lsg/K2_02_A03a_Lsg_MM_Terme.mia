@@ -1,0 +1,9 @@
+	LOAD	a
+	ADD	b
+	DIV	c
+	STORE	erg
+	HOLD
+a:	WORD	2
+b:	WORD	3
+c:	WORD	4
+erg:	WORD	0

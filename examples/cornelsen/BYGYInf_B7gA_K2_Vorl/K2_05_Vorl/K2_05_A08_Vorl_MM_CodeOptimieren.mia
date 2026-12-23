@@ -1,0 +1,10 @@
+	LOAD	100 	# aktuelle Miete
+	SUBI	950
+	JMPNN	?
+	LOAD	100
+	ADDI	50
+	STORE	100
+	LOAD	100
+	ADDI	250 	# Nebenkosten
+	STORE	100
+	HOLD

@@ -1,0 +1,17 @@
+	LOAD anzahl
+	CMPI 15
+	JMPP rabatt
+	LOAD gesamtpreis
+	CMPI 300
+	JMPP rabatt
+	LOAD monat
+	CMPI 11
+	JMPNZ ende	
+rabatt:	LOAD gesamtpreis
+	SUBI 20
+	STORE gesamtpreis
+ende:	HOLD
+
+anzahl:	WORD 15
+gesamtpreis:	WORD 200
+monat:	WORD 10

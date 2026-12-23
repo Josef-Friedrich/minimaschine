@@ -1,0 +1,14 @@
+vorbelegung:	LOADI 22
+	STORE 100	# ZahlA
+	LOADI 11
+	STORE 101	# ZahlB
+
+start:	LOAD 101	# ZahlB
+	CMP 100 	# ZahlA
+	JMPNN ende
+agroesserb:	STORE 102	# speichere ZahlB in 102 zwischen
+	LOAD 100
+	STORE 101	# speichere ZahlA in 101
+	LOAD 102
+	STORE 100	# speichere ZahlB in 100
+ende:	HOLD

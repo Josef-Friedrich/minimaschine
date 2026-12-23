@@ -1,0 +1,9 @@
+vorbelegung:LOADI -44 # beliebiger Beispielwert
+	STORE 100
+
+start:	LOAD 100
+	CMPI 0
+	JMPNN ende
+	MULI -1
+ende:	STORE 101
+	HOLD

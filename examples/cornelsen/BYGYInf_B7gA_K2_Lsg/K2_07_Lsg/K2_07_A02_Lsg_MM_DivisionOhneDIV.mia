@@ -1,0 +1,19 @@
+	LOAD dividend
+	STORE hilf
+wiederh:          LOAD hilf
+	CMP divisor
+	JMPN Ende
+	LOAD hilf                                                                                          
+	SUB divisor
+	STORE hilf
+	LOAD ergebnis
+	ADDI 1
+	STORE ergebnis
+	JMP wiederh
+Ende:               HOLD
+
+
+dividend: WORD 10
+divisor: WORD 2
+hilf: WORD 0
+ergebnis: WORD 0

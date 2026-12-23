@@ -1,0 +1,4 @@
+	LOADI	4
+	ADDI	5
+	STORE	6
+	HOLD

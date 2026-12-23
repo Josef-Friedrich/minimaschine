@@ -1,0 +1,14 @@
+Vorbeleg: LOADI 5
+	STORE 100
+	
+Start: LOADI 1
+	STORE 101
+wiederh: LOAD 100
+	JMPZ Ende
+	MUL 101
+	STORE 101
+	LOAD 100
+	SUBI 1
+	STORE 100
+	JMP wiederh
+Ende:	HOLD		

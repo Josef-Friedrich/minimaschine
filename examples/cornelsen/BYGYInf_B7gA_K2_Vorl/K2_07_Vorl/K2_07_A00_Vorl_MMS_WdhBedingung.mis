@@ -1,0 +1,14 @@
+PROGRAM Einstieg_4_7; 
+VAR
+	summand1, summand2, hilf, ergebnis;
+BEGIN
+	summand1 := 8;
+	summand2 := 5;
+	ergebnis := summand2;
+	hilf := 0;
+	WHILE summand1 > hilf
+	DO
+		ergebnis := ergebnis + 1;
+		hilf := hilf  + 1;
+	END
+END  Einstieg_4_7.

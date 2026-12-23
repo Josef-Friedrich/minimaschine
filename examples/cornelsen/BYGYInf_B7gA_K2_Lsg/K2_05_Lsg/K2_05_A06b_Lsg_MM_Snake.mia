@@ -1,0 +1,12 @@
+	LOAD aepfel
+	CMPI 3
+	JMPNP ende
+	LOAD leben
+	ADDI 1
+	STORE leben
+ende:	LOADI 0
+	STORE aepfel
+	HOLD
+
+aepfel:	WORD 2
+leben:	WORD 3

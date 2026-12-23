@@ -1,0 +1,15 @@
+Vorbelegung:	LOADI 102
+              	STORE 100
+wiederh:        	LOAD (100)
+                	CMPI 0
+                	JMPZ Ende
+                	LOAD 100
+                	ADDI 100
+                	STORE 101
+                	LOAD (100)
+                	STORE (101)
+                	LOAD 100
+                	ADDI 1
+                	STORE 100
+                	JMP wiederh
+Ende:           	HOLD

@@ -1,0 +1,21 @@
+	LOAD n
+	STORE i	
+	LOAD i
+wiederh: CMPI 0
+	JMPZ Ende
+	LOAD potenz
+	MUL a
+	STORE potenz
+	LOAD i
+	SUBI 1
+	STORE i
+	JMP wiederh
+Ende: HOLD
+	
+
+
+
+i: WORD 0
+n: WORD 5
+a: WORD 2
+potenz: WORD 1

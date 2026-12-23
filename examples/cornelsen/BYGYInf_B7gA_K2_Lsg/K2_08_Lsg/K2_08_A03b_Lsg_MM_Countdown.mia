@@ -1,0 +1,15 @@
+	LOAD i
+wiederh:        CMP endwert
+	JMPZ ende
+	LOAD summe
+	ADD i
+	STORE summe
+	LOAD i
+	SUBI 1
+	STORE i
+	JMP wiederh
+ende:             HOLD
+
+i: WORD 5
+summe: WORD 0
+endwert: WORD 0

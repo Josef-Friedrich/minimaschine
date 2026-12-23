@@ -1,0 +1,9 @@
+	LOADI	100
+	ADD	i
+	STORE	elementadr
+	LOAD	wert
+	STORE	(elementadr)
+	HOLD
+i:	WORD	4
+wert:	WORD	12
+elementadr:	WORD	0
