@@ -16,9 +16,21 @@ import type { ErrorManager } from './error-manager.js'
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L8|Original Javascript source code}
  */
 class Codeablage {
+  /**
+   * Stores marken.
+   */
   declare marken: string[]
+  /**
+   * Stores befehle.
+   */
   declare befehle: string[]
+  /**
+   * Stores adressteile.
+   */
   declare adressteile: (string | null)[]
+  /**
+   * Stores markennummer.
+   */
   declare markennummer: number
 
   /**
@@ -36,6 +48,8 @@ class Codeablage {
   /**
    * Adds a label at the current output position.
    *
+   * @param marke - Label to add.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/CodeAblage.java#L11|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L16|Original Javascript source code}
    */
@@ -45,6 +59,9 @@ class Codeablage {
 
   /**
    * Adds an instruction and its operand at the current output position.
+   *
+   * @param befehl - Assembly instruction.
+   * @param adresse - Optional operand text.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/CodeAblage.java#L17|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L20|Original Javascript source code}
@@ -56,6 +73,10 @@ class Codeablage {
   /**
    * Adds one output line containing an optional label, instruction, and
    * operand.
+   *
+   * @param marke - Label to add.
+   * @param befehl - Assembly instruction.
+   * @param adresse - Optional operand text.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/CodeAblage.java#L23|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L24|Original Javascript source code}
@@ -73,6 +94,8 @@ class Codeablage {
   /**
    * Returns the index of the most recently emitted line.
    *
+   * @returns The requested numeric value.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/CodeAblage.java#L29|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L30|Original Javascript source code}
    */
@@ -82,6 +105,8 @@ class Codeablage {
 
   /**
    * Replaces a branch at the given output position with its inverse.
+   *
+   * @param pos - One-based or generated output position.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/CodeAblage.java#L33|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L34|Original Javascript source code}
@@ -121,6 +146,9 @@ class Codeablage {
   /**
    * Replaces the operand at an existing output position.
    *
+   * @param pos - One-based or generated output position.
+   * @param adressteil - Value supplied as adressteil.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/CodeAblage.java#L62|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L66|Original Javascript source code}
    */
@@ -130,6 +158,8 @@ class Codeablage {
 
   /**
    * Allocates and returns the next generated label number.
+   *
+   * @returns The requested numeric value.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/CodeAblage.java#L66|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L70|Original Javascript source code}
@@ -141,6 +171,8 @@ class Codeablage {
 
   /**
    * Serializes the accumulated output as assembler source.
+   *
+   * @returns The generated or requested string.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/CodeAblage.java#L71|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L75|Original Javascript source code}
@@ -174,7 +206,13 @@ class Codeablage {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L97|Original Javascript source code}
  */
 class StackVerwaltung {
+  /**
+   * Stores offset.
+   */
   declare offset: number
+  /**
+   * Stores lokaleLänge.
+   */
   declare lokaleLänge: number
   /**
    * Starts with no allocated stack storage.
@@ -209,6 +247,8 @@ class StackVerwaltung {
   /**
    * Reserves the specified number of words below the current offset.
    *
+   * @param länge - Value supplied as länge.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/StackVerwaltung.java#L15|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L111|Original Javascript source code}
    */
@@ -218,6 +258,8 @@ class StackVerwaltung {
 
   /**
    * Releases the specified number of words above the current offset.
+   *
+   * @param länge - Value supplied as länge.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/StackVerwaltung.java#L19|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L115|Original Javascript source code}
@@ -229,6 +271,8 @@ class StackVerwaltung {
   /**
    * Returns the current stack-relative offset.
    *
+   * @returns The requested numeric value.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/StackVerwaltung.java#L23|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L119|Original Javascript source code}
    */
@@ -238,6 +282,8 @@ class StackVerwaltung {
 
   /**
    * Reserves storage for local variables and records its size.
+   *
+   * @param länge - Value supplied as länge.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/StackVerwaltung.java#L27|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L123|Original Javascript source code}
@@ -250,6 +296,8 @@ class StackVerwaltung {
   /**
    * Returns the number of words reserved for local variables.
    *
+   * @returns The requested numeric value.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/StackVerwaltung.java#L32|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L128|Original Javascript source code}
    */
@@ -259,6 +307,10 @@ class StackVerwaltung {
 
   /**
    * Reserves storage for a new variable and returns its resulting offset.
+   *
+   * @param länge - Value supplied as länge.
+   *
+   * @returns The requested numeric value.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/StackVerwaltung.java#L36|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L132|Original Javascript source code}
@@ -289,6 +341,8 @@ abstract class TypenBeschreibung {
   /**
    * Returns the category identifier for this type.
    *
+   * @returns The requested numeric value.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypenBeschreibung.java#L4|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L145|Original Javascript source code}
    */
@@ -296,12 +350,18 @@ abstract class TypenBeschreibung {
   /**
    * Returns the number of machine words required by this type.
    *
+   * @returns The requested numeric value.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypenBeschreibung.java#L6|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L147|Original Javascript source code}
    */
   abstract SpeicherbedarfGeben(): number
   /**
    * Reports whether this type has the same category and shape as another.
+   *
+   * @param typ - Type description to compare.
+   *
+   * @returns `true` if the condition is met; otherwise `false`.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypenBeschreibung.java#L8|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L149|Original Javascript source code}
@@ -317,6 +377,8 @@ abstract class TypenBeschreibung {
  */
 class TypGanzzahl extends TypenBeschreibung {
   /**
+   * @returns The requested numeric value.
+   *
    * @inheritdoc
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypGanzzahl.java#L5|Original Java source code}
@@ -327,6 +389,8 @@ class TypGanzzahl extends TypenBeschreibung {
   }
 
   /**
+   * @returns The requested numeric value.
+   *
    * @inheritdoc
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypGanzzahl.java#L10|Original Java source code}
@@ -337,6 +401,10 @@ class TypGanzzahl extends TypenBeschreibung {
   }
 
   /**
+   * @param typ - Type description to compare.
+   *
+   * @returns `true` if the condition is met; otherwise `false`.
+   *
    * @inheritdoc
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypGanzzahl.java#L15|Original Java source code}
@@ -355,6 +423,8 @@ class TypGanzzahl extends TypenBeschreibung {
  */
 class TypWahrheitswert extends TypenBeschreibung {
   /**
+   * @returns The requested numeric value.
+   *
    * @inheritdoc
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypWahrheitswert.java#L5|Original Java source code}
@@ -365,6 +435,8 @@ class TypWahrheitswert extends TypenBeschreibung {
   }
 
   /**
+   * @returns The requested numeric value.
+   *
    * @inheritdoc
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypWahrheitswert.java#L10|Original Java source code}
@@ -375,6 +447,10 @@ class TypWahrheitswert extends TypenBeschreibung {
   }
 
   /**
+   * @param typ - Type description to compare.
+   *
+   * @returns `true` if the condition is met; otherwise `false`.
+   *
    * @inheritdoc
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypWahrheitswert.java#L15|Original Java source code}
@@ -392,10 +468,19 @@ class TypWahrheitswert extends TypenBeschreibung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L180|Original Javascript source code}
  */
 class TypFeld extends TypenBeschreibung {
+  /**
+   * Stores anzahl.
+   */
   declare anzahl: number
+  /**
+   * Stores elementTyp.
+   */
   declare elementTyp: TypenBeschreibung
   /**
    * Creates an array type with the specified length and element type.
+   *
+   * @param anz - Value supplied as anz.
+   * @param element - Value supplied as element.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypFeld.java#L7|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L181|Original Javascript source code}
@@ -407,6 +492,8 @@ class TypFeld extends TypenBeschreibung {
   }
 
   /**
+   * @returns The requested numeric value.
+   *
    * @inheritdoc
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypFeld.java#L13|Original Java source code}
@@ -417,6 +504,8 @@ class TypFeld extends TypenBeschreibung {
   }
 
   /**
+   * @returns The requested numeric value.
+   *
    * @inheritdoc
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypFeld.java#L18|Original Java source code}
@@ -429,6 +518,8 @@ class TypFeld extends TypenBeschreibung {
   /**
    * Returns the type of each array element.
    *
+   * @returns The described pseudocode type.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypFeld.java#L22|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L195|Original Javascript source code}
    */
@@ -437,6 +528,10 @@ class TypFeld extends TypenBeschreibung {
   }
 
   /**
+   * @param typ - Type description to compare.
+   *
+   * @returns `true` if the condition is met; otherwise `false`.
+   *
    * @inheritdoc
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypFeld.java#L27|Original Java source code}
@@ -462,6 +557,8 @@ class TypFeld extends TypenBeschreibung {
  */
 class TypLeer extends TypenBeschreibung {
   /**
+   * @returns The requested numeric value.
+   *
    * @inheritdoc
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypLeer.java#L5|Original Java source code}
@@ -472,6 +569,8 @@ class TypLeer extends TypenBeschreibung {
   }
 
   /**
+   * @returns The requested numeric value.
+   *
    * @inheritdoc
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypLeer.java#L10|Original Java source code}
@@ -482,6 +581,10 @@ class TypLeer extends TypenBeschreibung {
   }
 
   /**
+   * @param typ - Type description to compare.
+   *
+   * @returns `true` if the condition is met; otherwise `false`.
+   *
    * @inheritdoc
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypLeer.java#L15|Original Java source code}
@@ -499,11 +602,20 @@ class TypLeer extends TypenBeschreibung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L225|Original Javascript source code}
  */
 abstract class Attribut {
+  /**
+   * Stores t.
+   */
   declare t: Codeablage
+  /**
+   * Stores typ.
+   */
   declare typ: TypenBeschreibung
 
   /**
    * Creates a generated-value descriptor with its output sink and type.
+   *
+   * @param t - Value supplied as t.
+   * @param typ - Type description to compare.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Attribut.java#L7|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L226|Original Javascript source code}
@@ -521,6 +633,8 @@ abstract class Attribut {
 
   /**
    * Returns the source-language type represented by this descriptor.
+   *
+   * @returns The described pseudocode type.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Attribut.java#L18|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L237|Original Javascript source code}
@@ -540,6 +654,8 @@ abstract class Attribut {
   /**
    * Applies an instruction using the represented value as its operand.
    *
+   * @param operand - Value supplied as operand.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Attribut.java#L14|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L233|Original Javascript source code}
    */
@@ -547,6 +663,8 @@ abstract class Attribut {
 
   /**
    * Loads the represented address, optionally adding it to the accumulator.
+   *
+   * @param addieren - Whether the address should be increased.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Attribut.java#L16|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L235|Original Javascript source code}
@@ -563,6 +681,9 @@ abstract class Attribut {
 class AttributGeladen extends Attribut {
   /**
    * Creates a descriptor for a value already present in the accumulator.
+   *
+   * @param t - Value supplied as t.
+   * @param typ - Type description to compare.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributGeladen.java#L4|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L243|Original Javascript source code}
@@ -585,6 +706,8 @@ class AttributGeladen extends Attribut {
   }
 
   /**
+   * @param operand - Value supplied as operand.
+   *
    * @inheritdoc
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributGeladen.java#L13|Original Java source code}
@@ -596,6 +719,8 @@ class AttributGeladen extends Attribut {
   }
 
   /**
+   * @param _addieren - Value supplied as addieren.
+   *
    * @inheritdoc
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributGeladen.java#L18|Original Java source code}
@@ -614,9 +739,16 @@ class AttributGeladen extends Attribut {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L262|Original Javascript source code}
  */
 class AttributKonstante extends Attribut {
+  /**
+   * Stores wert.
+   */
   declare wert: number
   /**
    * Creates a descriptor for a compile-time constant.
+   *
+   * @param t - Value supplied as t.
+   * @param typ - Type description to compare.
+   * @param wert - Value supplied as wert.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributKonstante.java#L6|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L263|Original Javascript source code}
@@ -641,6 +773,8 @@ class AttributKonstante extends Attribut {
   }
 
   /**
+   * @param operand - Value supplied as operand.
+   *
    * @inheritdoc
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributKonstante.java#L17|Original Java source code}
@@ -651,6 +785,8 @@ class AttributKonstante extends Attribut {
   }
 
   /**
+   * @param _addieren - Value supplied as addieren.
+   *
    * @inheritdoc
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributKonstante.java#L22|Original Java source code}
@@ -663,6 +799,8 @@ class AttributKonstante extends Attribut {
 
   /**
    * Returns the constant's numeric value.
+   *
+   * @returns The requested numeric value.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributKonstante.java#L26|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L281|Original Javascript source code}
@@ -679,10 +817,17 @@ class AttributKonstante extends Attribut {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L286|Original Javascript source code}
  */
 class AttributVariable extends Attribut {
+  /**
+   * Stores name.
+   */
   declare name: string
 
   /**
    * Creates a descriptor for a named variable.
+   *
+   * @param t - Value supplied as t.
+   * @param typ - Type description to compare.
+   * @param name - Value supplied as name.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributVariable.java#L6|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L287|Original Javascript source code}
@@ -707,6 +852,8 @@ class AttributVariable extends Attribut {
   }
 
   /**
+   * @param operand - Value supplied as operand.
+   *
    * @inheritdoc
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributVariable.java#L17|Original Java source code}
@@ -717,6 +864,8 @@ class AttributVariable extends Attribut {
   }
 
   /**
+   * @param addieren - Whether the address should be increased.
+   *
    * @inheritdoc
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributVariable.java#L22|Original Java source code}
@@ -738,12 +887,27 @@ class AttributVariable extends Attribut {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L309|Original Javascript source code}
  */
 class AttributStack extends Attribut {
+  /**
+   * Stores offset.
+   */
   declare offset: number
+  /**
+   * Stores indirekt.
+   */
   declare indirekt: boolean
+  /**
+   * Stores stack.
+   */
   declare stack: StackVerwaltung
 
   /**
    * Creates a descriptor for a stack-relative value or address.
+   *
+   * @param t - Value supplied as t.
+   * @param typ - Type description to compare.
+   * @param stack - Stack offset manager.
+   * @param offset - Value supplied as offset.
+   * @param indirekt - Value supplied as indirekt.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributStack.java#L8|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L310|Original Javascript source code}
@@ -763,6 +927,8 @@ class AttributStack extends Attribut {
 
   /**
    * Returns the assembler operand for this stack-relative location.
+   *
+   * @returns The generated or requested string.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributStack.java#L15|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L317|Original Javascript source code}
@@ -786,6 +952,8 @@ class AttributStack extends Attribut {
   }
 
   /**
+   * @param operand - Value supplied as operand.
+   *
    * @inheritdoc
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributStack.java#L25|Original Java source code}
@@ -796,6 +964,8 @@ class AttributStack extends Attribut {
   }
 
   /**
+   * @param addieren - Whether the address should be increased.
+   *
    * @inheritdoc
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributStack.java#L30|Original Java source code}
@@ -818,12 +988,24 @@ class AttributStack extends Attribut {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L343|Original Javascript source code}
  */
 class AttributBedingung extends Attribut {
+  /**
+   * Stores wahr.
+   */
   declare wahr: number[]
+  /**
+   * Stores falsch.
+   */
   declare falsch: number[]
+  /**
+   * Stores codeindex.
+   */
   declare codeindex: number
 
   /**
    * Creates a condition descriptor with its initial unresolved branch.
+   *
+   * @param t - Value supplied as t.
+   * @param codeindex - Value supplied as codeindex.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributBedingung.java#L10|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L344|Original Javascript source code}
@@ -856,6 +1038,8 @@ class AttributBedingung extends Attribut {
   }
 
   /**
+   * @param operand - Value supplied as operand.
+   *
    * @inheritdoc
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributBedingung.java#L31|Original Java source code}
@@ -867,6 +1051,8 @@ class AttributBedingung extends Attribut {
   }
 
   /**
+   * @param _addieren - Value supplied as addieren.
+   *
    * @inheritdoc
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributBedingung.java#L36|Original Java source code}
@@ -879,6 +1065,10 @@ class AttributBedingung extends Attribut {
 
   /**
    * Resolves one branch list and returns the opposite list for later use.
+   *
+   * @param wahrListe - Value supplied as wahrListe.
+   *
+   * @returns The collected result values.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributBedingung.java#L40|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L375|Original Javascript source code}
@@ -899,6 +1089,9 @@ class AttributBedingung extends Attribut {
   /**
    * Appends unresolved branches to the true or false branch list.
    *
+   * @param wahrListe - Value supplied as wahrListe.
+   * @param sprünge - Value supplied as sprünge.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributBedingung.java#L53|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L388|Original Javascript source code}
    */
@@ -912,6 +1105,8 @@ class AttributBedingung extends Attribut {
 
   /**
    * Resolves every supplied branch to a newly emitted label.
+   *
+   * @param sprünge - Value supplied as sprünge.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributBedingung.java#L61|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L396|Original Javascript source code}
@@ -940,6 +1135,9 @@ class AttributBedingung extends Attribut {
   /**
    * Resolves each supplied branch to an existing generated label.
    *
+   * @param sprünge - Value supplied as sprünge.
+   * @param markennummer - Generated label number.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributBedingung.java#L78|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L411|Original Javascript source code}
    */
@@ -951,6 +1149,11 @@ class AttributBedingung extends Attribut {
 
   /**
    * Converts a value descriptor into a condition with branch lists.
+   *
+   * @param attribut - Value supplied as attribut.
+   * @param c - Value supplied as c.
+   *
+   * @returns The condition attribute produced by code generation.
    */
   static BedingungErzeugen(
     attribut: Attribut,
@@ -990,11 +1193,24 @@ const Bezeichnerart: Record<string, number> = {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L441|Original Javascript source code}
  */
 class Bezeichner {
+  /**
+   * Stores name.
+   */
   declare name: string
+  /**
+   * Stores art.
+   */
   declare art: number
+  /**
+   * Stores typ.
+   */
   declare typ: TypenBeschreibung
   /**
    * Creates an identifier with its category and declared type.
+   *
+   * @param name - Value supplied as name.
+   * @param art - Value supplied as art.
+   * @param typ - Type description to compare.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Bezeichner.java#L8|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L442|Original Javascript source code}
@@ -1008,6 +1224,8 @@ class Bezeichner {
   /**
    * Returns the category assigned to this identifier.
    *
+   * @returns The requested numeric value.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Bezeichner.java#L14|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L448|Original Javascript source code}
    */
@@ -1018,6 +1236,8 @@ class Bezeichner {
   /**
    * Returns the identifier's source name.
    *
+   * @returns The generated or requested string.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Bezeichner.java#L18|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L452|Original Javascript source code}
    */
@@ -1027,6 +1247,8 @@ class Bezeichner {
 
   /**
    * Returns the identifier's declared type.
+   *
+   * @returns The described pseudocode type.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Bezeichner.java#L22|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L456|Original Javascript source code}
@@ -1043,10 +1265,17 @@ class Bezeichner {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L461|Original Javascript source code}
  */
 class BezeichnerKonstante extends Bezeichner {
+  /**
+   * Stores wert.
+   */
   declare wert: number
 
   /**
    * Creates a named constant with its declared type and value.
+   *
+   * @param name - Value supplied as name.
+   * @param wert - Value supplied as wert.
+   * @param typ - Type description to compare.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerKonstante.java#L6|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L462|Original Javascript source code}
@@ -1058,6 +1287,8 @@ class BezeichnerKonstante extends Bezeichner {
 
   /**
    * Returns the constant's numeric value.
+   *
+   * @returns The requested numeric value.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerKonstante.java#L11|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L467|Original Javascript source code}
@@ -1074,10 +1305,18 @@ class BezeichnerKonstante extends Bezeichner {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L472|Original Javascript source code}
  */
 class BezeichnerFrame extends Bezeichner {
+  /**
+   * Stores offset.
+   */
   declare offset: number
 
   /**
    * Creates a frame-relative identifier at the supplied offset.
+   *
+   * @param name - Value supplied as name.
+   * @param art - Value supplied as art.
+   * @param typ - Type description to compare.
+   * @param offset - Value supplied as offset.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerFrame.java#L6|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L473|Original Javascript source code}
@@ -1095,6 +1334,8 @@ class BezeichnerFrame extends Bezeichner {
   /**
    * Returns the identifier's stack-frame offset.
    *
+   * @returns The requested numeric value.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerFrame.java#L11|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L478|Original Javascript source code}
    */
@@ -1104,6 +1345,8 @@ class BezeichnerFrame extends Bezeichner {
 
   /**
    * Shifts the identifier's offset by the given amount.
+   *
+   * @param delta - Value supplied as delta.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerFrame.java#L15|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L482|Original Javascript source code}
@@ -1120,13 +1363,32 @@ class BezeichnerFrame extends Bezeichner {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L487|Original Javascript source code}
  */
 class BezeichnerMethode extends Bezeichner {
+  /**
+   * Stores länge.
+   */
   declare länge: number
+  /**
+   * Stores bezeichner.
+   */
   declare bezeichner: Map<string, BezeichnerFrame>
+  /**
+   * Stores parameterliste.
+   */
   declare parameterliste: BezeichnerFrame[]
+  /**
+   * Stores anweisungen.
+   */
   declare anweisungen: Anweisung[]
 
   /**
    * Stores the parsed signature, frame size, locals, and method body.
+   *
+   * @param name - Value supplied as name.
+   * @param länge - Value supplied as länge.
+   * @param typ - Type description to compare.
+   * @param bezeichner - Identifier to use.
+   * @param parameterliste - Value supplied as parameterliste.
+   * @param anweisungen - Value supplied as anweisungen.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerMethode.java#L12|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L488|Original Javascript source code}
@@ -1149,6 +1411,8 @@ class BezeichnerMethode extends Bezeichner {
   /**
    * Returns the number of words reserved by the method frame.
    *
+   * @returns The requested numeric value.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerMethode.java#L22|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L496|Original Javascript source code}
    */
@@ -1158,6 +1422,8 @@ class BezeichnerMethode extends Bezeichner {
 
   /**
    * Returns the method's local-variable symbol table.
+   *
+   * @returns The generated Map<string, BezeichnerFrame> result.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerMethode.java#L26|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L500|Original Javascript source code}
@@ -1169,6 +1435,8 @@ class BezeichnerMethode extends Bezeichner {
   /**
    * Returns the method's formal parameters in declaration order.
    *
+   * @returns The collected result values.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerMethode.java#L30|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L504|Original Javascript source code}
    */
@@ -1178,6 +1446,8 @@ class BezeichnerMethode extends Bezeichner {
 
   /**
    * Returns the parsed statements in the method body.
+   *
+   * @returns The collected result values.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerMethode.java#L34|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L508|Original Javascript source code}
@@ -1255,16 +1525,40 @@ const ScannerToken: Record<string, number> = {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L572|Original Javascript source code}
  */
 class ScannerPeudo {
+  /**
+   * Stores quelle.
+   */
   declare quelle: string
+  /**
+   * Stores pos.
+   */
   declare pos: number
+  /**
+   * Stores zeilenNummer.
+   */
   declare zeilenNummer: number
+  /**
+   * Stores erweitert.
+   */
   declare erweitert: boolean
+  /**
+   * Stores ch.
+   */
   declare ch: string
+  /**
+   * Stores zahlenwert.
+   */
   declare zahlenwert: number
+  /**
+   * Stores name.
+   */
   declare name: string
 
   /**
    * Initializes scanning for source text in the selected language mode.
+   *
+   * @param q - Pseudocode source text.
+   * @param erweitert - Whether extended pseudocode syntax is enabled.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Scanner.java#L67|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L573|Original Javascript source code}
@@ -1300,6 +1594,8 @@ class ScannerPeudo {
 
   /**
    * Reads an identifier and returns its keyword token when recognized.
+   *
+   * @returns The requested numeric value.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Scanner.java#L86|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L596|Original Javascript source code}
@@ -1358,6 +1654,8 @@ class ScannerPeudo {
 
   /**
    * Returns the next token, skipping horizontal whitespace and comments.
+   *
+   * @returns The requested numeric value.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Scanner.java#L120|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L636|Original Javascript source code}
@@ -1473,6 +1771,8 @@ class ScannerPeudo {
   /**
    * Returns the most recently scanned identifier.
    *
+   * @returns The generated or requested string.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Scanner.java#L248|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L744|Original Javascript source code}
    */
@@ -1482,6 +1782,8 @@ class ScannerPeudo {
 
   /**
    * Returns the value of the most recently scanned integer.
+   *
+   * @returns The requested numeric value.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Scanner.java#L252|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L748|Original Javascript source code}
@@ -1493,6 +1795,8 @@ class ScannerPeudo {
   /**
    * Returns the current absolute position in the source text.
    *
+   * @returns The requested numeric value.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Scanner.java#L256|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L752|Original Javascript source code}
    */
@@ -1502,6 +1806,8 @@ class ScannerPeudo {
 
   /**
    * Returns the current one-based source line.
+   *
+   * @returns The requested numeric value.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Scanner.java#L260|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L756|Original Javascript source code}
@@ -1518,6 +1824,9 @@ class ScannerPeudo {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L761|Original Javascript source code}
  */
 class TextToken {
+  /**
+   * Stores tokentabelle.
+   */
   declare tokentabelle: Map<string, number>
   /**
    * Builds the reserved-word lookup table for pseudocode tokens.
@@ -1568,6 +1877,11 @@ class TextToken {
   /**
    * Checks whether a word is reserved in the selected language mode.
    *
+   * @param name - Value supplied as name.
+   * @param erweitert - Whether extended pseudocode syntax is enabled.
+   *
+   * @returns `true` if the condition is met; otherwise `false`.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TextToken.java#L48|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L802|Original Javascript source code}
    */
@@ -1580,6 +1894,10 @@ class TextToken {
 
   /**
    * Returns the token value associated with a reserved word.
+   *
+   * @param name - Value supplied as name.
+   *
+   * @returns The requested numeric value.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TextToken.java#L52|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L809|Original Javascript source code}
@@ -1601,15 +1919,37 @@ const tokenListe = new TextToken()
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L816|Original Javascript source code}
  */
 class ParserPseudo {
+  /**
+   * Stores ausgabe.
+   */
   declare ausgabe: Codeablage
+  /**
+   * Stores scanner.
+   */
   declare scanner: ScannerPeudo
+  /**
+   * Stores fehler.
+   */
   declare fehler: ErrorManager
+  /**
+   * Stores aktToken.
+   */
   declare aktToken: number
+  /**
+   * Stores programmname.
+   */
   declare programmname: string
+  /**
+   * Stores bezeichner.
+   */
   declare bezeichner: Map<string, Bezeichner>
 
   /**
    * Initializes shared parser state, built-in types, and boolean constants.
+   *
+   * @param text - Pseudocode source text.
+   * @param f - Error manager used to report diagnostics.
+   * @param erweitert - Whether extended pseudocode syntax is enabled.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Parser.java#L14|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L817|Original Javascript source code}
@@ -1643,6 +1983,8 @@ class ParserPseudo {
 
   /**
    * Reports whether the current token closes the active statement block.
+   *
+   * @returns `true` if the condition is met; otherwise `false`.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Parser.java#L28|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L844|Original Javascript source code}
@@ -1686,13 +2028,28 @@ class ParserPseudo {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L870|Original Javascript source code}
  */
 export class ParserEinfach extends ParserPseudo {
+  /**
+   * Stores akthilfsplatz.
+   */
   declare akthilfsplatz: number
+  /**
+   * Stores maxhilfsplatz.
+   */
   declare maxhilfsplatz: number
+  /**
+   * Stores hilfsbezeichner.
+   */
   declare hilfsbezeichner: Set<string>
+  /**
+   * Stores hilfsStack.
+   */
   declare hilfsStack: Bezeichner[]
 
   /**
    * Creates a parser for the simple pseudocode syntax.
+   *
+   * @param text - Pseudocode source text.
+   * @param f - Error manager used to report diagnostics.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L14|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L871|Original Javascript source code}
@@ -1708,6 +2065,8 @@ export class ParserEinfach extends ParserPseudo {
   /**
    * Parses the simple program and returns its generated assembler.
    *
+   * @returns The generated or requested string.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L19|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L879|Original Javascript source code}
    */
@@ -1719,6 +2078,10 @@ export class ParserEinfach extends ParserPseudo {
 
   /**
    * Resolves a name against temporary loop variables and declared identifiers.
+   *
+   * @param name - Value supplied as name.
+   *
+   * @returns The requested value, or `undefined` if it could not be found.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L25|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L885|Original Javascript source code}
@@ -2191,6 +2554,8 @@ export class ParserEinfach extends ParserPseudo {
   /**
    * Parses the lowest-precedence boolean expression.
    *
+   * @returns The generated Attribut result.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L337|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L1323|Original Javascript source code}
    */
@@ -2230,6 +2595,8 @@ export class ParserEinfach extends ParserPseudo {
   /**
    * Parses a conjunction expression.
    *
+   * @returns The generated Attribut result.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L362|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L1352|Original Javascript source code}
    */
@@ -2268,6 +2635,8 @@ export class ParserEinfach extends ParserPseudo {
 
   /**
    * Parses a comparison expression.
+   *
+   * @returns The generated Attribut result.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L387|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L1381|Original Javascript source code}
@@ -2353,6 +2722,8 @@ export class ParserEinfach extends ParserPseudo {
   /**
    * Parses addition and subtraction expressions.
    *
+   * @returns The generated Attribut result.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L451|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L1459|Original Javascript source code}
    */
@@ -2425,6 +2796,8 @@ export class ParserEinfach extends ParserPseudo {
 
   /**
    * Parses multiplication, division, and remainder expressions.
+   *
+   * @returns The generated Attribut result.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L505|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L1526|Original Javascript source code}
@@ -2501,6 +2874,8 @@ export class ParserEinfach extends ParserPseudo {
 
   /**
    * Parses a literal, identifier, grouped expression, or unary expression.
+   *
+   * @returns The generated Attribut result.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L561|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L1596|Original Javascript source code}
@@ -3359,10 +3734,15 @@ export class ParserEinfach extends ParserPseudo {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2400|Original Javascript source code}
  */
 abstract class Ausdruck {
+  /**
+   * Stores dateiPosition.
+   */
   declare dateiPosition: number
 
   /**
    * Stores the source position associated with this expression.
+   *
+   * @param dateiPosition - One-based source file position.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Ausdruck.java#L10|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2401|Original Javascript source code}
@@ -3374,6 +3754,8 @@ abstract class Ausdruck {
   /**
    * Returns the expression's source position.
    *
+   * @returns The requested numeric value.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Ausdruck.java#L14|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2405|Original Javascript source code}
    */
@@ -3383,6 +3765,15 @@ abstract class Ausdruck {
 
   /**
    * Evaluates this expression node during code generation.
+   *
+   * @param ausgabe - Code output accumulator.
+   * @param stack - Stack offset manager.
+   * @param global - Map of global identifiers.
+   * @param lokal - Map of local identifiers.
+   * @param hilfsStack - Stack of temporary identifiers.
+   * @param f - Error manager used to report diagnostics.
+   *
+   * @returns The generated Attribut result.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Ausdruck.java#L18|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2409|Original Javascript source code}
@@ -3396,6 +3787,19 @@ abstract class Ausdruck {
     f: ErrorManager
   ): Attribut
 
+  /**
+   * Execute the Abarbeiten2 operation.
+   *
+   * @param ausgabe - Code output accumulator.
+   * @param stack - Stack offset manager.
+   * @param global - Map of global identifiers.
+   * @param lokal - Map of local identifiers.
+   * @param hilfsStack - Stack of temporary identifiers.
+   * @param f - Error manager used to report diagnostics.
+   * @param _ergebnisfeld - Value supplied as ergebnisfeld.
+   *
+   * @returns The generated Attribut result.
+   */
   Abarbeiten2(
     ausgabe: Codeablage,
     stack: StackVerwaltung,
@@ -3416,10 +3820,20 @@ abstract class Ausdruck {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2414|Original Javascript source code}
  */
 class AufrufAusdruck extends Ausdruck {
+  /**
+   * Stores methodenName.
+   */
   declare methodenName: string
+  /**
+   * Stores parameter.
+   */
   declare parameter: Ausdruck[]
   /**
    * Creates an expression node for a call and its argument expressions.
+   *
+   * @param dateiPosition - One-based source file position.
+   * @param methodenName - Method or procedure name.
+   * @param parameter - List of call parameters.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AufrufAusdruck.java#L11|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2415|Original Javascript source code}
@@ -3437,6 +3851,15 @@ class AufrufAusdruck extends Ausdruck {
   /**
    * Generates code for the call and leaves its result in the accumulator.
    *
+   * @param ausgabe - Code output accumulator.
+   * @param stack - Stack offset manager.
+   * @param global - Map of global identifiers.
+   * @param lokal - Map of local identifiers.
+   * @param hilfsStack - Stack of temporary identifiers.
+   * @param f - Error manager used to report diagnostics.
+   *
+   * @returns The loaded attribute produced by code generation.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AufrufAusdruck.java#L18|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2421|Original Javascript source code}
    */
@@ -3453,6 +3876,16 @@ class AufrufAusdruck extends Ausdruck {
 
   /**
    * Generates a call, optionally writing an array result to a supplied target.
+   *
+   * @param ausgabe - Code output accumulator.
+   * @param stack - Stack offset manager.
+   * @param global - Map of global identifiers.
+   * @param lokal - Map of local identifiers.
+   * @param hilfsStack - Stack of temporary identifiers.
+   * @param f - Error manager used to report diagnostics.
+   * @param ergebnisfeld - Value supplied as ergebnisfeld.
+   *
+   * @returns The loaded attribute produced by code generation.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AufrufAusdruck.java#L29|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2425|Original Javascript source code}
@@ -3623,12 +4056,25 @@ class AufrufAusdruck extends Ausdruck {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2568|Original Javascript source code}
  */
 class BezeichnerAusdruck extends Ausdruck {
+  /**
+   * Stores bezeichner.
+   */
   declare bezeichner: string
+  /**
+   * Stores index.
+   */
   declare index: Ausdruck | null
+  /**
+   * Stores istZiel.
+   */
   declare istZiel: boolean
 
   /**
    * Creates a variable reference, optionally with an array index.
+   *
+   * @param dateiPosition - One-based source file position.
+   * @param bezeichner - Identifier to use.
+   * @param index - Value supplied as index.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerAusdruck.java#L12|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2569|Original Javascript source code}
@@ -3657,6 +4103,8 @@ class BezeichnerAusdruck extends Ausdruck {
   /**
    * Reports whether this reference selects an array element.
    *
+   * @returns `true` if the condition is met; otherwise `false`.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerAusdruck.java#L23|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2580|Original Javascript source code}
    */
@@ -3666,6 +4114,13 @@ class BezeichnerAusdruck extends Ausdruck {
 
   /**
    * Resolves a name in loop temporaries, local declarations, and globals.
+   *
+   * @param name - Value supplied as name.
+   * @param global - Map of global identifiers.
+   * @param lokal - Map of local identifiers.
+   * @param hilfsStack - Stack of temporary identifiers.
+   *
+   * @returns The requested value, or `undefined` if it could not be found.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerAusdruck.java#L27|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2584|Original Javascript source code}
@@ -3692,6 +4147,16 @@ class BezeichnerAusdruck extends Ausdruck {
 
   /**
    * Resolves the identifier and generates code for its value or address.
+   *
+   * @param ausgabe - Code output accumulator.
+   * @param stack - Stack offset manager.
+   * @param global - Map of global identifiers.
+   * @param lokal - Map of local identifiers.
+   * @param hilfsStack - Stack of temporary identifiers.
+   * @param f - Error manager used to report diagnostics.
+   *
+   * @returns The generated AttributGeladen | AttributKonstante |
+   *   AttributVariable | AttributStack result.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerAusdruck.java#L42|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2599|Original Javascript source code}
@@ -3796,12 +4261,26 @@ class BezeichnerAusdruck extends Ausdruck {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2685|Original Javascript source code}
  */
 class BinaerAusdruck extends Ausdruck {
+  /**
+   * Stores operator.
+   */
   declare operator: number
+  /**
+   * Stores linkerOperand.
+   */
   declare linkerOperand: Ausdruck
+  /**
+   * Stores rechterOperand.
+   */
   declare rechterOperand: Ausdruck
 
   /**
    * Creates a binary expression from its operator and two operands.
+   *
+   * @param dateiPosition - One-based source file position.
+   * @param operator - Value supplied as operator.
+   * @param linkerOperand - Value supplied as linkerOperand.
+   * @param rechterOperand - Value supplied as rechterOperand.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BinaerAusdruck.java#L12|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2686|Original Javascript source code}
@@ -3820,6 +4299,15 @@ class BinaerAusdruck extends Ausdruck {
 
   /**
    * Generates arithmetic, comparison, or short-circuit boolean code.
+   *
+   * @param ausgabe - Code output accumulator.
+   * @param stack - Stack offset manager.
+   * @param global - Map of global identifiers.
+   * @param lokal - Map of local identifiers.
+   * @param hilfsStack - Stack of temporary identifiers.
+   * @param f - Error manager used to report diagnostics.
+   *
+   * @returns The generated AttributGeladen | AttributBedingung result.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BinaerAusdruck.java#L20|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2693|Original Javascript source code}
@@ -4045,10 +4533,16 @@ class BinaerAusdruck extends Ausdruck {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2900|Original Javascript source code}
  */
 class KonstantenAusdruck extends Ausdruck {
+  /**
+   * Stores zahl.
+   */
   declare zahl: number
 
   /**
    * Creates a literal expression with its source position and value.
+   *
+   * @param dateiPosition - One-based source file position.
+   * @param zahl - Value supplied as zahl.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/KonstantenAusdruck.java#L10|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2901|Original Javascript source code}
@@ -4061,6 +4555,8 @@ class KonstantenAusdruck extends Ausdruck {
   /**
    * Returns the literal's integer value.
    *
+   * @returns The requested numeric value.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/KonstantenAusdruck.java#L15|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2906|Original Javascript source code}
    */
@@ -4070,6 +4566,15 @@ class KonstantenAusdruck extends Ausdruck {
 
   /**
    * Loads the literal value into the accumulator.
+   *
+   * @param ausgabe - Code output accumulator.
+   * @param _stack - Value supplied as stack.
+   * @param _global - Value supplied as global.
+   * @param _lokal - Value supplied as lokal.
+   * @param _hilfsStack - Value supplied as hilfsStack.
+   * @param _f - Value supplied as f.
+   *
+   * @returns The constant attribute produced by code generation.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/KonstantenAusdruck.java#L20|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2910|Original Javascript source code}
@@ -4093,11 +4598,21 @@ class KonstantenAusdruck extends Ausdruck {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2915|Original Javascript source code}
  */
 class UnaerAusdruck extends Ausdruck {
+  /**
+   * Stores operator.
+   */
   declare operator: number
+  /**
+   * Stores operand.
+   */
   declare operand: Ausdruck
 
   /**
    * Creates a unary expression from its operator and operand.
+   *
+   * @param dateiPosition - One-based source file position.
+   * @param operator - Value supplied as operator.
+   * @param operand - Value supplied as operand.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/UnaerAusdruck.java#L11|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2916|Original Javascript source code}
@@ -4110,6 +4625,15 @@ class UnaerAusdruck extends Ausdruck {
 
   /**
    * Generates code for a unary plus, minus, or logical negation.
+   *
+   * @param ausgabe - Code output accumulator.
+   * @param stack - Stack offset manager.
+   * @param global - Map of global identifiers.
+   * @param lokal - Map of local identifiers.
+   * @param hilfsStack - Stack of temporary identifiers.
+   * @param f - Error manager used to report diagnostics.
+   *
+   * @returns The generated Attribut result.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/UnaerAusdruck.java#L18|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2922|Original Javascript source code}
@@ -4174,11 +4698,20 @@ class UnaerAusdruck extends Ausdruck {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2968|Original Javascript source code}
  */
 class Anweisung {
+  /**
+   * Stores dateiPosition.
+   */
   declare dateiPosition: number
+  /**
+   * Stores zeilenNummer.
+   */
   declare zeilenNummer: number
 
   /**
    * Stores the source position and line associated with this statement.
+   *
+   * @param dateiPosition - One-based source file position.
+   * @param zeilenNummer - Value supplied as zeilenNummer.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Anweisung.java#L11|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2969|Original Javascript source code}
@@ -4190,6 +4723,13 @@ class Anweisung {
 
   /**
    * Generates assembler for this statement node.
+   *
+   * @param ausgabe - Code output accumulator.
+   * @param _stack - Value supplied as stack.
+   * @param _global - Value supplied as global.
+   * @param _lokal - Value supplied as lokal.
+   * @param _hilfsStack - Value supplied as hilfsStack.
+   * @param _f - Value supplied as f.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Anweisung.java#L16-L25|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2974-L2976|Original Javascript source code}
@@ -4213,14 +4753,37 @@ class Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2979|Original Javascript source code}
  */
 class BedingteAnweisung extends Anweisung {
+  /**
+   * Stores bedingungFalls.
+   */
   declare bedingungFalls: Ausdruck
+  /**
+   * Stores anweisungenFalls.
+   */
   declare anweisungenFalls: Anweisung[]
+  /**
+   * Stores bedingungenSonstFalls.
+   */
   declare bedingungenSonstFalls: Ausdruck[]
+  /**
+   * Stores anweisungenSonstFalls.
+   */
   declare anweisungenSonstFalls: Anweisung[][]
+  /**
+   * Stores anweisungenSonst.
+   */
   declare anweisungenSonst: Anweisung[]
 
   /**
    * Stores the condition and statement lists for all conditional branches.
+   *
+   * @param dateiPosition - One-based source file position.
+   * @param zeilenNummer - Value supplied as zeilenNummer.
+   * @param bedingungFalls - Value supplied as bedingungFalls.
+   * @param anweisungenFalls - Value supplied as anweisungenFalls.
+   * @param bedingungenSonstFalls - Value supplied as bedingungenSonstFalls.
+   * @param anweisungenSonstFalls - Value supplied as anweisungenSonstFalls.
+   * @param anweisungenSonst - Value supplied as anweisungenSonst.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BedingteAnweisung.java#L14|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2980|Original Javascript source code}
@@ -4244,6 +4807,13 @@ class BedingteAnweisung extends Anweisung {
 
   /**
    * Generates branch code for the if, else-if, and optional else bodies.
+   *
+   * @param ausgabe - Code output accumulator.
+   * @param stack - Stack offset manager.
+   * @param global - Map of global identifiers.
+   * @param lokal - Map of local identifiers.
+   * @param hilfsStack - Stack of temporary identifiers.
+   * @param f - Error manager used to report diagnostics.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BedingteAnweisung.java#L26|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2997|Original Javascript source code}
@@ -4325,13 +4895,32 @@ class BedingteAnweisung extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3060|Original Javascript source code}
  */
 class MehrfachAuswahl extends Anweisung {
+  /**
+   * Stores selektor.
+   */
   declare selektor: Ausdruck
+  /**
+   * Stores label.
+   */
   declare label: number[][]
+  /**
+   * Stores anweisungen.
+   */
   declare anweisungen: Anweisung[][]
+  /**
+   * Stores anweisungenSonst.
+   */
   declare anweisungenSonst: Anweisung[]
 
   /**
    * Stores the selector, case labels, and statement lists for a selection.
+   *
+   * @param dateiPosition - One-based source file position.
+   * @param zeilenNummer - Value supplied as zeilenNummer.
+   * @param selektor - Value supplied as selektor.
+   * @param label - Value supplied as label.
+   * @param anweisungen - Value supplied as anweisungen.
+   * @param anweisungenSonst - Value supplied as anweisungenSonst.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/MehrfachAuswahl.java#L13|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3061|Original Javascript source code}
@@ -4353,6 +4942,13 @@ class MehrfachAuswahl extends Anweisung {
 
   /**
    * Generates comparisons and branches for each selection case.
+   *
+   * @param ausgabe - Code output accumulator.
+   * @param stack - Stack offset manager.
+   * @param global - Map of global identifiers.
+   * @param lokal - Map of local identifiers.
+   * @param hilfsStack - Stack of temporary identifiers.
+   * @param f - Error manager used to report diagnostics.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/MehrfachAuswahl.java#L22|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3076|Original Javascript source code}
@@ -4453,11 +5049,22 @@ class MehrfachAuswahl extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3158|Original Javascript source code}
  */
 class ProzedurAufruf extends Anweisung {
+  /**
+   * Stores methodenName.
+   */
   declare methodenName: string
+  /**
+   * Stores parameter.
+   */
   declare parameter: Ausdruck[]
 
   /**
    * Creates a procedure-call statement with its argument expressions.
+   *
+   * @param dateiPosition - One-based source file position.
+   * @param zeilenNummer - Value supplied as zeilenNummer.
+   * @param methodenName - Method or procedure name.
+   * @param parameter - List of call parameters.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ProzedurAufruf.java#L11|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3159|Original Javascript source code}
@@ -4475,6 +5082,13 @@ class ProzedurAufruf extends Anweisung {
 
   /**
    * Generates a method call whose result is not used as an expression.
+   *
+   * @param ausgabe - Code output accumulator.
+   * @param stack - Stack offset manager.
+   * @param global - Map of global identifiers.
+   * @param lokal - Map of local identifiers.
+   * @param hilfsStack - Stack of temporary identifiers.
+   * @param f - Error manager used to report diagnostics.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ProzedurAufruf.java#L18|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3165|Original Javascript source code}
@@ -4619,10 +5233,17 @@ let RueckkehrAnweisung_resTyp: TypenBeschreibung | null = null
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3287|Original Javascript source code}
  */
 class RueckkehrAnweisung extends Anweisung {
+  /**
+   * Stores wert.
+   */
   declare wert: Ausdruck | null
 
   /**
    * Creates a return statement with an optional result expression.
+   *
+   * @param dateiPosition - One-based source file position.
+   * @param zeilenNummer - Value supplied as zeilenNummer.
+   * @param wert - Value supplied as wert.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/RueckkehrAnweisung.java#L12|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3288|Original Javascript source code}
@@ -4638,6 +5259,13 @@ class RueckkehrAnweisung extends Anweisung {
 
   /**
    * Generates the return value handling and method return instruction.
+   *
+   * @param ausgabe - Code output accumulator.
+   * @param stack - Stack offset manager.
+   * @param global - Map of global identifiers.
+   * @param lokal - Map of local identifiers.
+   * @param hilfsStack - Stack of temporary identifiers.
+   * @param f - Error manager used to report diagnostics.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/RueckkehrAnweisung.java#L18|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3293|Original Javascript source code}
@@ -4723,11 +5351,26 @@ class RueckkehrAnweisung extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3354|Original Javascript source code}
  */
 class WiederholungAlle extends Anweisung {
+  /**
+   * Stores werteName.
+   */
   declare werteName: string
+  /**
+   * Stores werte.
+   */
   declare werte: Ausdruck
+  /**
+   * Stores anweisungen.
+   */
   declare anweisungen: Anweisung[]
   /**
    * Creates a loop that iterates over a named array.
+   *
+   * @param dateiPosition - One-based source file position.
+   * @param zeilenNummer - Value supplied as zeilenNummer.
+   * @param werteName - Value supplied as werteName.
+   * @param werte - Value supplied as werte.
+   * @param anweisungen - Value supplied as anweisungen.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/WiederholungAlle.java#L12|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3355|Original Javascript source code}
@@ -4747,6 +5390,13 @@ class WiederholungAlle extends Anweisung {
 
   /**
    * Generates a loop over each element in the selected array.
+   *
+   * @param ausgabe - Code output accumulator.
+   * @param stack - Stack offset manager.
+   * @param global - Map of global identifiers.
+   * @param lokal - Map of local identifiers.
+   * @param hilfsStack - Stack of temporary identifiers.
+   * @param f - Error manager used to report diagnostics.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/WiederholungAlle.java#L20|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3362|Original Javascript source code}
@@ -4828,11 +5478,22 @@ class WiederholungAlle extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3425|Original Javascript source code}
  */
 class WiederholungEingang extends Anweisung {
+  /**
+   * Stores bedingung.
+   */
   declare bedingung: Ausdruck
+  /**
+   * Stores anweisungen.
+   */
   declare anweisungen: Anweisung[]
 
   /**
    * Creates a condition-first loop with its body.
+   *
+   * @param dateiPosition - One-based source file position.
+   * @param zeilenNummer - Value supplied as zeilenNummer.
+   * @param bedingung - Value supplied as bedingung.
+   * @param anweisungen - Value supplied as anweisungen.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/WiederholungEingang.java#L11|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3426|Original Javascript source code}
@@ -4850,6 +5511,13 @@ class WiederholungEingang extends Anweisung {
 
   /**
    * Generates a loop that checks its condition before executing the body.
+   *
+   * @param ausgabe - Code output accumulator.
+   * @param stack - Stack offset manager.
+   * @param global - Map of global identifiers.
+   * @param lokal - Map of local identifiers.
+   * @param hilfsStack - Stack of temporary identifiers.
+   * @param f - Error manager used to report diagnostics.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/WiederholungEingang.java#L18|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3432|Original Javascript source code}
@@ -4893,11 +5561,22 @@ class WiederholungEingang extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3457|Original Javascript source code}
  */
 class WiederholungEnde extends Anweisung {
+  /**
+   * Stores bedingung.
+   */
   declare bedingung: Ausdruck
+  /**
+   * Stores anweisungen.
+   */
   declare anweisungen: Anweisung[]
 
   /**
    * Creates a condition-last loop with its body.
+   *
+   * @param dateiPosition - One-based source file position.
+   * @param zeilenNummer - Value supplied as zeilenNummer.
+   * @param bedingung - Value supplied as bedingung.
+   * @param anweisungen - Value supplied as anweisungen.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/WiederholungEnde.java#L11|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3458|Original Javascript source code}
@@ -4915,6 +5594,13 @@ class WiederholungEnde extends Anweisung {
 
   /**
    * Generates a loop that checks its condition after executing the body.
+   *
+   * @param ausgabe - Code output accumulator.
+   * @param stack - Stack offset manager.
+   * @param global - Map of global identifiers.
+   * @param lokal - Map of local identifiers.
+   * @param hilfsStack - Stack of temporary identifiers.
+   * @param f - Error manager used to report diagnostics.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/WiederholungEnde.java#L18|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3464|Original Javascript source code}
@@ -4957,14 +5643,37 @@ class WiederholungEnde extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3491|Original Javascript source code}
  */
 class WiederholungZaehler extends Anweisung {
+  /**
+   * Stores zählerName.
+   */
   declare zählerName: string
+  /**
+   * Stores startWert.
+   */
   declare startWert: Ausdruck
+  /**
+   * Stores endWert.
+   */
   declare endWert: Ausdruck
+  /**
+   * Stores schrittweite.
+   */
   declare schrittweite: number
+  /**
+   * Stores anweisungen.
+   */
   declare anweisungen: Anweisung[]
 
   /**
    * Creates a counted loop with bounds, step, and body.
+   *
+   * @param dateiPosition - One-based source file position.
+   * @param zeilenNummer - Value supplied as zeilenNummer.
+   * @param zählerName - Value supplied as zählerName.
+   * @param startWert - Value supplied as startWert.
+   * @param endWert - Value supplied as endWert.
+   * @param schrittweite - Value supplied as schrittweite.
+   * @param anweisungen - Value supplied as anweisungen.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/WiederholungZaehler.java#L14|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3492|Original Javascript source code}
@@ -4988,6 +5697,13 @@ class WiederholungZaehler extends Anweisung {
 
   /**
    * Generates initialization, bounds checks, and updates for a counted loop.
+   *
+   * @param ausgabe - Code output accumulator.
+   * @param stack - Stack offset manager.
+   * @param global - Map of global identifiers.
+   * @param lokal - Map of local identifiers.
+   * @param hilfsStack - Stack of temporary identifiers.
+   * @param f - Error manager used to report diagnostics.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/WiederholungZaehler.java#L24|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3509|Original Javascript source code}
@@ -5069,11 +5785,22 @@ class WiederholungZaehler extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3572|Original Javascript source code}
  */
 class Zuweisung extends Anweisung {
+  /**
+   * Stores ziel.
+   */
   declare ziel: BezeichnerAusdruck
+  /**
+   * Stores rechts.
+   */
   declare rechts: Ausdruck
 
   /**
    * Creates an assignment node from its target and value expressions.
+   *
+   * @param dateiPosition - One-based source file position.
+   * @param zeilenNummer - Value supplied as zeilenNummer.
+   * @param ziel - Value supplied as ziel.
+   * @param rechts - Value supplied as rechts.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Zuweisung.java#L11|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3573|Original Javascript source code}
@@ -5091,6 +5818,13 @@ class Zuweisung extends Anweisung {
 
   /**
    * Generates code to store the right-hand expression in the assignment target.
+   *
+   * @param ausgabe - Code output accumulator.
+   * @param stack - Stack offset manager.
+   * @param global - Map of global identifiers.
+   * @param lokal - Map of local identifiers.
+   * @param hilfsStack - Stack of temporary identifiers.
+   * @param f - Error manager used to report diagnostics.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Zuweisung.java#L18|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3579|Original Javascript source code}
@@ -5202,13 +5936,28 @@ class Zuweisung extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3672|Original Javascript source code}
  */
 export class ParserErweitert extends ParserPseudo {
+  /**
+   * Stores aktTiefe.
+   */
   declare aktTiefe: number
+  /**
+   * Stores maxTiefe.
+   */
   declare maxTiefe: number
+  /**
+   * Stores maxTiefeProgramm.
+   */
   declare maxTiefeProgramm: number
+  /**
+   * Stores anweisungenRumpf.
+   */
   declare anweisungenRumpf: Anweisung[]
 
   /**
    * Creates a parser for the extended language and its compilation passes.
+   *
+   * @param text - Pseudocode source text.
+   * @param f - Error manager used to report diagnostics.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L13|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3673|Original Javascript source code}
@@ -5223,6 +5972,8 @@ export class ParserErweitert extends ParserPseudo {
 
   /**
    * Runs both compilation passes and returns the generated assembler.
+   *
+   * @returns The generated or requested string.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L19|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3681|Original Javascript source code}
@@ -5337,6 +6088,10 @@ export class ParserErweitert extends ParserPseudo {
   /**
    * Parses a comma-separated identifier list and checks for duplicate names.
    *
+   * @param _lokaleBezeichner - Value supplied as lokaleBezeichner.
+   *
+   * @returns The collected result values.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L101|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3779|Original Javascript source code}
    */
@@ -5373,6 +6128,8 @@ export class ParserErweitert extends ParserPseudo {
 
   /**
    * Parses a scalar or fixed-size array type declaration.
+   *
+   * @returns The described pseudocode type.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L127|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3811|Original Javascript source code}
@@ -5465,6 +6222,8 @@ export class ParserErweitert extends ParserPseudo {
 
   /**
    * Parses a method signature, local declarations, and method body.
+   *
+   * @returns The compiled method identifier.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L196|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3906|Original Javascript source code}
@@ -5613,6 +6372,8 @@ export class ParserErweitert extends ParserPseudo {
   /**
    * Parses a sequence of statements up to the active block terminator.
    *
+   * @returns The collected result values.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L313|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4053|Original Javascript source code}
    */
@@ -5663,6 +6424,10 @@ export class ParserErweitert extends ParserPseudo {
   /**
    * Parses an assignment target and value into a statement node.
    *
+   * @param ergebnisName - Value supplied as ergebnisName.
+   *
+   * @returns The parsed assignment statement.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L357|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4097|Original Javascript source code}
    */
@@ -5701,6 +6466,10 @@ export class ParserErweitert extends ParserPseudo {
   /**
    * Parses a procedure call and its comma-separated argument expressions.
    *
+   * @param methodenName - Method or procedure name.
+   *
+   * @returns The parsed procedure call.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L386|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4132|Original Javascript source code}
    */
@@ -5728,6 +6497,8 @@ export class ParserErweitert extends ParserPseudo {
   /**
    * Parses a chain of logical OR expressions.
    *
+   * @returns The parsed expression.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L410|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4153|Original Javascript source code}
    */
@@ -5748,6 +6519,8 @@ export class ParserErweitert extends ParserPseudo {
   /**
    * Parses a chain of logical AND expressions.
    *
+   * @returns The parsed expression.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L419|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4167|Original Javascript source code}
    */
@@ -5767,6 +6540,8 @@ export class ParserErweitert extends ParserPseudo {
 
   /**
    * Parses an optional comparison between arithmetic expressions.
+   *
+   * @returns The parsed expression.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L428|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4181|Original Javascript source code}
@@ -5789,6 +6564,8 @@ export class ParserErweitert extends ParserPseudo {
   /**
    * Parses addition and subtraction with left associativity.
    *
+   * @returns The parsed expression.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L441|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4196|Original Javascript source code}
    */
@@ -5809,6 +6586,8 @@ export class ParserErweitert extends ParserPseudo {
 
   /**
    * Parses multiplication, division, and remainder with left associativity.
+   *
+   * @returns The parsed expression.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L455|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4211|Original Javascript source code}
@@ -5832,6 +6611,8 @@ export class ParserErweitert extends ParserPseudo {
   /**
    * Parses a primary expression, function call, array access, or unary
    * operation.
+   *
+   * @returns The parsed expression.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L469|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4227|Original Javascript source code}
@@ -5939,6 +6720,8 @@ export class ParserErweitert extends ParserPseudo {
   /**
    * Parses a conditional with optional else-if and else branches.
    *
+   * @returns The parsed statement.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L545|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4336|Original Javascript source code}
    */
@@ -6011,6 +6794,8 @@ export class ParserErweitert extends ParserPseudo {
 
   /**
    * Parses a selection statement and its labeled cases.
+   *
+   * @returns The parsed statement.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L604|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4412|Original Javascript source code}
@@ -6131,6 +6916,8 @@ export class ParserErweitert extends ParserPseudo {
   /**
    * Parses a condition-first loop and its body.
    *
+   * @returns The parsed statement.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L706|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4537|Original Javascript source code}
    */
@@ -6161,6 +6948,8 @@ export class ParserErweitert extends ParserPseudo {
   /**
    * Parses a condition-last loop and its body.
    *
+   * @returns The parsed statement.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L726|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4561|Original Javascript source code}
    */
@@ -6179,6 +6968,8 @@ export class ParserErweitert extends ParserPseudo {
 
   /**
    * Parses a counted loop with bounds and an optional nonzero step.
+   *
+   * @returns The parsed statement.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L740|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4577|Original Javascript source code}
@@ -6270,6 +7061,8 @@ export class ParserErweitert extends ParserPseudo {
   /**
    * Parses a loop that iterates over every element of an array.
    *
+   * @returns The parsed statement.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L820|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4676|Original Javascript source code}
    */
@@ -6319,6 +7112,8 @@ export class ParserErweitert extends ParserPseudo {
 
   /**
    * Parses a method return statement and its optional result expression.
+   *
+   * @returns The parsed return statement.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L867|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4729|Original Javascript source code}
