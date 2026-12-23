@@ -1045,5 +1045,7 @@ TypeScript-Produktionsquellen in `docs/`. `just doc` öffnet sie anschließend
 über `xdg-open` im Browser und benötigt dafür `just` sowie eine grafische
 Umgebung. Testdateien sind ausgeschlossen. Die Dokumentation enthält auch
 private und interne Mitglieder dokumentierter Exporte; nicht exportierte
-Deklarationen werden von TypeDoc nicht vollständig erfasst. Das generierte
-Verzeichnis wird bei jedem Aufruf bereinigt und nicht ins VSIX aufgenommen.
+Deklarationen werden erfasst, soweit dokumentierte Typen auf sie verweisen.
+EBNF- und Minisprache-Codebeispiele erscheinen dort ohne Syntaxhervorhebung.
+Das generierte Verzeichnis wird bei jedem Aufruf bereinigt und nicht ins VSIX
+aufgenommen.

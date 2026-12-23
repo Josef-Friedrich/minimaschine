@@ -2,10 +2,13 @@
   "entryPoints": ["src"],
   "entryPointStrategy": "expand",
   "tsconfig": "tsconfig.host.json",
+  "plugin": ["typedoc-plugin-missing-exports"],
   "exclude": ["**/*.test.ts", "**/*.integration-host.ts"],
+  "excludeExternals": true,
   "excludePrivate": false,
   "excludePrivateClassFields": false,
   "excludeInternal": false,
+  "ignoredHighlightLanguages": ["ebnf", "minisprache"],
   "visibilityFilters": {
     "private": true,
     "protected": true,
