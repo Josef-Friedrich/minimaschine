@@ -4,7 +4,11 @@ import { format } from 'node:util'
 
 import { describe, expect, it } from 'vitest'
 
-import { instructions } from './minimaschine/cpu-constants.js'
+import {
+  documentedAssemblyInstructions,
+  instructionGroups,
+  instructions
+} from './minimaschine/cpu-constants.js'
 
 const cliPath = fileURLToPath(new URL('../dist/src/cli.js', import.meta.url))
 
@@ -66,6 +70,118 @@ describe('minimaschine CLI', (): void => {
       expect(result.stderr).toBe('')
     }
   )
+
+  it.each([
+    { args: [], english: false },
+    { args: ['--de'], english: false },
+    { args: ['--en'], english: true },
+    { args: ['--en', '--markdown'], english: true },
+    { args: ['-m'], english: false }
+  ])(
+    'prints all assembly instructions grouped as Markdown for $args',
+    ({ args, english }): void => {
+      const result = runCli('help', 'assembly-instructions', ...args)
+
+      expect(result.status).toBe(0)
+      expect(result.stderr).toBe('')
+      const sections = result.stdout.trim().split('\n\n')
+      expect(sections).toHaveLength(Object.keys(instructionGroups).length * 2)
+
+      Object.entries(instructionGroups).forEach(([id, group], index) => {
+        expect(sections[index * 2]).toBe(
+          `#### ${english ? group.name : group.nameDe}`
+        )
+        const rows = sections[index * 2 + 1].split('\n').map((row) =>
+          row
+            .split('|')
+            .slice(1, -1)
+            .map((cell) => cell.trim())
+        )
+        expect(rows[0]).toEqual(
+          english ? ['Instruction', 'Description'] : ['Befehl', 'Bedeutung']
+        )
+        expect(rows[1]).toEqual([
+          expect.stringMatching(/^-+$/),
+          expect.stringMatching(/^-+$/)
+        ])
+        expect(rows.slice(2)).toEqual(
+          Object.values(documentedAssemblyInstructions)
+            .filter((instruction) => instruction.group === id)
+            .map((instruction) => {
+              const operand = english
+                ? instruction.operand
+                : instruction.operandDe
+              return [
+                `\`${instruction.name}${operand ? ` ${operand}` : ''}\``,
+                english ? instruction.description : instruction.descriptionDe
+              ]
+            })
+        )
+      })
+    }
+  )
+
+  it.each([
+    { args: ['--json'], english: false },
+    { args: ['--de', '-j'], english: false },
+    { args: ['--en', '--json'], english: true }
+  ])(
+    'prints grouped assembly instructions as localized JSON for $args',
+    ({ args, english }): void => {
+      const result = runCli('help', ...args, 'assembly-instructions')
+
+      expect(result.status).toBe(0)
+      expect(result.stderr).toBe('')
+      expect(JSON.parse(result.stdout)).toEqual(
+        Object.entries(instructionGroups).map(([id, group]) => ({
+          name: english ? group.name : group.nameDe,
+          instructions: Object.values(documentedAssemblyInstructions)
+            .filter((instruction) => instruction.group === id)
+            .map((instruction) => {
+              const operand = english
+                ? instruction.operand
+                : instruction.operandDe
+              return {
+                name: instruction.name,
+                ...(operand && { operand }),
+                description: english
+                  ? instruction.description
+                  : instruction.descriptionDe
+              }
+            })
+        }))
+      )
+    }
+  )
+
+  it.each([
+    {
+      args: ['help', 'assembly-instructions', '--de', '--en'],
+      message:
+        'Die Optionen --de und --en können nicht gemeinsam verwendet werden.'
+    },
+    {
+      args: ['help', 'machine-instructions', '--en'],
+      message:
+        'Die Optionen --de und --en gelten nur für assembly-instructions.'
+    },
+    {
+      args: ['--de'],
+      message:
+        'Die Optionen --de und --en gelten nur für assembly-instructions.'
+    },
+    {
+      args: ['help', 'assembly-instructions', '--markdown', '--json'],
+      message:
+        'Die Optionen --markdown und --json können nicht gemeinsam verwendet werden.'
+    }
+  ])('rejects invalid assembly options $args', ({ args, message }): void => {
+    const result = runCli(...args)
+
+    expect(result.status).not.toBe(0)
+    expect(result.stdout).toBe('')
+    expect(result.stderr).toContain(message)
+  })
 
   it.each([{ args: [] }, { args: ['help'] }, { args: ['--help'] }])(
     'shows help for arguments $args',

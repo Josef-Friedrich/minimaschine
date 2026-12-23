@@ -1048,12 +1048,21 @@ npm install -g ./minimaschine-0.2.0.tgz
 minimaschine help machine-instructions
 minimaschine help --markdown machine-instructions
 minimaschine help --json machine-instructions
+minimaschine help assembly-instructions
+minimaschine help assembly-instructions --en --json
 ```
 
-`npm pack` baut das Paket automatisch. Der Befehl gibt das Objekt der
+`npm pack` baut das Paket automatisch. `machine-instructions` gibt das Objekt der
 Maschinenbefehle aus. Mit `--markdown` (oder `-m`) wird es als Markdown-Tabelle,
 mit `--json` (oder `-j`) als JSON ausgegeben. Die Optionen können nicht
 kombiniert werden; `minimaschine --help` zeigt die verfügbare Hilfe.
+
+`assembly-instructions` gibt die Assemblerbefehle gruppiert als Markdown-Tabellen
+aus. Mit `--json` (oder `-j`) erfolgt die Ausgabe als Array von Gruppen mit
+`name` und `instructions`; jeder Befehl enthält `name`, gegebenenfalls `operand`
+und `description`. Die Sprache ist standardmäßig Deutsch (`--de`), mit `--en`
+Englisch. Die Sprachoptionen können nicht kombiniert werden und gelten nur für
+`assembly-instructions`. `--markdown` (oder `-m`) ist ebenfalls zulässig.
 
 Für die lokale Entwicklung lässt sich die Kommandozeile mit `npm run build` und
 anschließend `npm link` einbinden. Nach Änderungen an den Quellen muss
