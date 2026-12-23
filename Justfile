@@ -13,6 +13,10 @@ test_unit:
 build:
     npm run build
 
+doc:
+    npm run doc
+    xdg-open ./docs/index.html
+
 lint:
     npm run lint
 

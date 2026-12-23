@@ -2,6 +2,7 @@ src/**/*.test.ts
 src/**/*.integration-host.ts
 vitest.config.ts
 .test-dist/**
+docs/**
 .vscode/**
 .gitignore
 orig/**

@@ -1039,3 +1039,11 @@ Host und benötigen eine grafische Umgebung. Die Testquellen liegen neben dem
 getesteten Code in `src/`; der Einstiegspunkt für den Erweiterungshost wird nach
 `.test-dist/` kompiliert. `npm run check` prüft auch die Tests auf Typfehler.
 Das VSIX wird über `vscode:prepublish` vor dem Paketieren gebaut.
+
+`npm run doc` erzeugt mit TypeDoc eine HTML-Dokumentation der
+TypeScript-Produktionsquellen in `docs/`. `just doc` öffnet sie anschließend
+über `xdg-open` im Browser und benötigt dafür `just` sowie eine grafische
+Umgebung. Testdateien sind ausgeschlossen. Die Dokumentation enthält auch
+private und interne Mitglieder dokumentierter Exporte; nicht exportierte
+Deklarationen werden von TypeDoc nicht vollständig erfasst. Das generierte
+Verzeichnis wird bei jedem Aufruf bereinigt und nicht ins VSIX aufgenommen.

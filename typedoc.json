@@ -1,0 +1,16 @@
+{
+  "entryPoints": ["src"],
+  "entryPointStrategy": "expand",
+  "tsconfig": "tsconfig.host.json",
+  "exclude": ["**/*.test.ts", "**/*.integration-host.ts"],
+  "excludePrivate": false,
+  "excludePrivateClassFields": false,
+  "excludeInternal": false,
+  "visibilityFilters": {
+    "private": true,
+    "protected": true,
+    "inherited": true,
+    "external": false
+  },
+  "out": "docs"
+}
