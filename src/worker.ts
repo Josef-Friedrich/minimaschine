@@ -12,7 +12,10 @@ import { assemblerInstructions } from './minimaschine/cpu-constants.js'
 import { Cpu, DetailedCpu, SimpleCpu, microSteps } from './minimaschine/cpu.js'
 import { ErrorManager } from './minimaschine/error-manager.js'
 import { sharedMemory } from './minimaschine/memory.js'
-import { ParserEinfach, ParserErweitert } from './minimaschine/pseudocode.js'
+import {
+  PseudocodeParser,
+  ExtendedPseudocodeParser
+} from './minimaschine/pseudocode.js'
 
 /**
  * Discriminated requests accepted by the machine worker.
@@ -149,9 +152,9 @@ function translate(sourceText: string): {
 } {
   const errors = new ErrorManager()
   const parser = extended
-    ? new ParserErweitert(sourceText, errors)
-    : new ParserEinfach(sourceText, errors)
-  const text = parser.Parse()
+    ? new ExtendedPseudocodeParser(sourceText, errors)
+    : new PseudocodeParser(sourceText, errors)
+  const text = parser.parse()
   const error = failure(errors, false, true)
   if (error) {
     const position = error.column ?? error.line

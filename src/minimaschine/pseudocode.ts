@@ -15,23 +15,26 @@ import type { ErrorManager } from './error-manager.js'
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/CodeAblage.java#L5|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L8|Original Javascript source code}
  */
-class Codeablage {
+class CodeStorage {
   /**
-   * Stores marken.
+   * Labels for each emitted assembler output line.
    */
-  declare marken: string[]
+  declare labels: string[]
+
   /**
-   * Stores befehle.
+   * Instruction mnemonics for each emitted assembler output line.
    */
-  declare befehle: string[]
+  declare instructions: string[]
+
   /**
-   * Stores adressteile.
+   * Optional operands for each emitted assembler output line.
    */
-  declare adressteile: (string | null)[]
+  declare addressParts: (string | null)[]
+
   /**
-   * Stores markennummer.
+   * Number used to allocate the next generated internal label.
    */
-  declare markennummer: number
+  declare labelNumber: number
 
   /**
    * Initializes empty instruction, operand, and label lists.
@@ -39,56 +42,56 @@ class Codeablage {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L9|Original Javascript source code}
    */
   constructor() {
-    this.marken = []
-    this.befehle = []
-    this.adressteile = []
-    this.markennummer = 0
+    this.labels = []
+    this.instructions = []
+    this.addressParts = []
+    this.labelNumber = 0
   }
 
   /**
    * Adds a label at the current output position.
    *
-   * @param marke - Label to add.
+   * @param label - Label to add.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/CodeAblage.java#L11|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L16|Original Javascript source code}
    */
-  MarkeEintragen(marke: string): void {
-    this.MarkeUndBefehlEintragen(marke, '', '')
+  addLabel(label: string): void {
+    this.addLabelAndInstruction(label, '', '')
   }
 
   /**
    * Adds an instruction and its operand at the current output position.
    *
-   * @param befehl - Assembly instruction.
-   * @param adresse - Optional operand text.
+   * @param instruction - Assembly instruction.
+   * @param address - Optional operand text.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/CodeAblage.java#L17|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L20|Original Javascript source code}
    */
-  BefehlEintragen(befehl: string, adresse: string | null): void {
-    this.MarkeUndBefehlEintragen('', befehl, adresse)
+  addInstruction(instruction: string, address: string | null): void {
+    this.addLabelAndInstruction('', instruction, address)
   }
 
   /**
    * Adds one output line containing an optional label, instruction, and
    * operand.
    *
-   * @param marke - Label to add.
-   * @param befehl - Assembly instruction.
-   * @param adresse - Optional operand text.
+   * @param label - Label to add.
+   * @param instruction - Assembly instruction.
+   * @param address - Optional operand text.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/CodeAblage.java#L23|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L24|Original Javascript source code}
    */
-  MarkeUndBefehlEintragen(
-    marke: string,
-    befehl: string,
-    adresse: string | null
+  addLabelAndInstruction(
+    label: string,
+    instruction: string,
+    address: string | null
   ): void {
-    this.marken.push(marke)
-    this.befehle.push(befehl)
-    this.adressteile.push(adresse)
+    this.labels.push(label)
+    this.instructions.push(instruction)
+    this.addressParts.push(address)
   }
 
   /**
@@ -99,43 +102,43 @@ class Codeablage {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/CodeAblage.java#L29|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L30|Original Javascript source code}
    */
-  CodepositionGeben(): number {
-    return this.befehle.length - 1
+  getCodePosition(): number {
+    return this.instructions.length - 1
   }
 
   /**
    * Replaces a branch at the given output position with its inverse.
    *
-   * @param pos - One-based or generated output position.
+   * @param position - One-based or generated output position.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/CodeAblage.java#L33|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L34|Original Javascript source code}
    */
-  SprungInvertieren(pos: number): void {
-    switch (this.befehle[pos]) {
+  invertJump(position: number): void {
+    switch (this.instructions[position]) {
       case 'JMPNZ':
-        this.befehle[pos] = 'JMPZ'
+        this.instructions[position] = 'JMPZ'
         break
       case 'JMPZ':
-        this.befehle[pos] = 'JMPNZ'
+        this.instructions[position] = 'JMPNZ'
         break
       case 'JMPP':
-        this.befehle[pos] = 'JMPNP'
+        this.instructions[position] = 'JMPNP'
         break
       case 'JMPNN':
-        this.befehle[pos] = 'JMPN'
+        this.instructions[position] = 'JMPN'
         break
       case 'JMPN':
-        this.befehle[pos] = 'JMPNN'
+        this.instructions[position] = 'JMPNN'
         break
       case 'JMPNP':
-        this.befehle[pos] = 'JMPP'
+        this.instructions[position] = 'JMPP'
         break
       case 'JMP':
-        this.befehle[pos] = 'NOP'
+        this.instructions[position] = 'NOP'
         break
       case 'NOP':
-        this.befehle[pos] = 'JMP'
+        this.instructions[position] = 'JMP'
         break
       default:
         //nix
@@ -146,14 +149,14 @@ class Codeablage {
   /**
    * Replaces the operand at an existing output position.
    *
-   * @param pos - One-based or generated output position.
-   * @param adressteil - Value supplied as adressteil.
+   * @param position - One-based or generated output position.
+   * @param addressPart - Value supplied as adressteil.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/CodeAblage.java#L62|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L66|Original Javascript source code}
    */
-  AdressteilSetzen(pos: number, adressteil: string): void {
-    this.adressteile[pos] = adressteil
+  setAddressPart(position: number, addressPart: string): void {
+    this.addressParts[position] = addressPart
   }
 
   /**
@@ -164,9 +167,9 @@ class Codeablage {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/CodeAblage.java#L66|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L70|Original Javascript source code}
    */
-  MarkennummerGeben(): number {
-    this.markennummer += 1
-    return this.markennummer
+  getLabelNumber(): number {
+    this.labelNumber += 1
+    return this.labelNumber
   }
 
   /**
@@ -177,23 +180,23 @@ class Codeablage {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/CodeAblage.java#L71|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L75|Original Javascript source code}
    */
-  AssemblerGeben(): string {
-    if (this.marken.length == 0) {
+  getAssembler(): string {
+    if (this.labels.length == 0) {
       return ''
     }
     let text = ''
-    for (let i = 0; i < this.marken.length; i++) {
-      let zeile = this.marken[i]
-      if (zeile != '' && zeile.charAt(0) != '#') {
-        zeile += ':'
+    for (let i = 0; i < this.labels.length; i++) {
+      let line = this.labels[i]
+      if (line != '' && line.charAt(0) != '#') {
+        line += ':'
       }
-      if (this.befehle[i] != '') {
-        zeile = zeile + '\t' + this.befehle[i]
-        if (this.adressteile[i] != '') {
-          zeile = zeile + '\t' + this.adressteile[i]
+      if (this.instructions[i] != '') {
+        line = line + '\t' + this.instructions[i]
+        if (this.addressParts[i] != '') {
+          line = line + '\t' + this.addressParts[i]
         }
       }
-      text = text + zeile + '\n'
+      text = text + line + '\n'
     }
     return text
   }
@@ -205,15 +208,15 @@ class Codeablage {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/StackVerwaltung.java#L3|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L97|Original Javascript source code}
  */
-class StackVerwaltung {
+class StackManager {
   /**
-   * Stores offset.
+   * Current stack-relative offset for generated frame accesses.
    */
   declare offset: number
   /**
-   * Stores lokaleLänge.
+   * Number of words reserved for local variables.
    */
-  declare lokaleLänge: number
+  declare localLength: number
   /**
    * Starts with no allocated stack storage.
    *
@@ -221,7 +224,7 @@ class StackVerwaltung {
    */
   constructor() {
     this.offset = 0
-    this.lokaleLänge = 0
+    this.localLength = 0
   }
 
   /**
@@ -230,7 +233,7 @@ class StackVerwaltung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/StackVerwaltung.java#L7|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L103|Original Javascript source code}
    */
-  Dekrementieren(): void {
+  decrement(): void {
     this.offset -= 1
   }
 
@@ -240,32 +243,32 @@ class StackVerwaltung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/StackVerwaltung.java#L11|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L107|Original Javascript source code}
    */
-  Inkrementieren(): void {
+  increment(): void {
     this.offset += 1
   }
 
   /**
    * Reserves the specified number of words below the current offset.
    *
-   * @param länge - Value supplied as länge.
+   * @param length - Value supplied as länge.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/StackVerwaltung.java#L15|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L111|Original Javascript source code}
    */
-  Dekrementieren2(länge: number): void {
-    this.offset -= länge
+  decrementBy(length: number): void {
+    this.offset -= length
   }
 
   /**
    * Releases the specified number of words above the current offset.
    *
-   * @param länge - Value supplied as länge.
+   * @param length - Value supplied as länge.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/StackVerwaltung.java#L19|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L115|Original Javascript source code}
    */
-  Inkrementieren2(länge: number): void {
-    this.offset += länge
+  incrementBy(length: number): void {
+    this.offset += length
   }
 
   /**
@@ -276,21 +279,21 @@ class StackVerwaltung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/StackVerwaltung.java#L23|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L119|Original Javascript source code}
    */
-  OffsetGeben(): number {
+  getOffset(): number {
     return this.offset
   }
 
   /**
    * Reserves storage for local variables and records its size.
    *
-   * @param länge - Value supplied as länge.
+   * @param length - Value supplied as länge.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/StackVerwaltung.java#L27|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L123|Original Javascript source code}
    */
-  LokalenPlatzBelegen(länge: number): void {
-    this.lokaleLänge = länge
-    this.offset -= länge
+  allocateLocalStorage(length: number): void {
+    this.localLength = length
+    this.offset -= length
   }
 
   /**
@@ -301,22 +304,22 @@ class StackVerwaltung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/StackVerwaltung.java#L32|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L128|Original Javascript source code}
    */
-  LokalenPlatzGeben(): number {
-    return this.lokaleLänge
+  getLocalStorage(): number {
+    return this.localLength
   }
 
   /**
    * Reserves storage for a new variable and returns its resulting offset.
    *
-   * @param länge - Value supplied as länge.
+   * @param length - Value supplied as länge.
    *
    * @returns The requested numeric value.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/StackVerwaltung.java#L36|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L132|Original Javascript source code}
    */
-  OffsetFürNeueVariableGeben(länge: number): number {
-    this.offset -= länge
+  getOffsetForNewVariable(length: number): number {
+    this.offset -= length
     return this.offset
   }
 }
@@ -324,11 +327,11 @@ class StackVerwaltung {
 /**
  * Numeric identifiers for the pseudocode type categories.
  */
-const Typ: Record<string, number> = {
-  ganzzahl: 0,
-  wahrheitswert: 1,
-  feld: 2,
-  leer: 3
+const Type: Record<string, number> = {
+  integer: 0,
+  boolean: 1,
+  array: 2,
+  void: 3
 }
 
 /**
@@ -337,7 +340,7 @@ const Typ: Record<string, number> = {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypenBeschreibung.java#L3|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L144|Original Javascript source code}
  */
-abstract class TypenBeschreibung {
+abstract class TypeDescription {
   /**
    * Returns the category identifier for this type.
    *
@@ -346,7 +349,7 @@ abstract class TypenBeschreibung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypenBeschreibung.java#L4|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L145|Original Javascript source code}
    */
-  abstract TypGeben(): number
+  abstract getType(): number
   /**
    * Returns the number of machine words required by this type.
    *
@@ -355,18 +358,18 @@ abstract class TypenBeschreibung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypenBeschreibung.java#L6|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L147|Original Javascript source code}
    */
-  abstract SpeicherbedarfGeben(): number
+  abstract getMemoryRequirement(): number
   /**
    * Reports whether this type has the same category and shape as another.
    *
-   * @param typ - Type description to compare.
+   * @param type - Type description to compare.
    *
    * @returns `true` if the condition is met; otherwise `false`.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypenBeschreibung.java#L8|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L149|Original Javascript source code}
    */
-  abstract TypIstGleich(typ: TypenBeschreibung): boolean
+  abstract isTypeEqual(type: TypeDescription): boolean
 }
 
 /**
@@ -375,7 +378,7 @@ abstract class TypenBeschreibung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypGanzzahl.java#L3|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L152|Original Javascript source code}
  */
-class TypGanzzahl extends TypenBeschreibung {
+class IntegerType extends TypeDescription {
   /**
    * @returns The requested numeric value.
    *
@@ -384,8 +387,8 @@ class TypGanzzahl extends TypenBeschreibung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypGanzzahl.java#L5|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L153|Original Javascript source code}
    */
-  TypGeben(): number {
-    return Typ.ganzzahl
+  getType(): number {
+    return Type.integer
   }
 
   /**
@@ -396,12 +399,12 @@ class TypGanzzahl extends TypenBeschreibung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypGanzzahl.java#L10|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L157|Original Javascript source code}
    */
-  SpeicherbedarfGeben(): number {
+  getMemoryRequirement(): number {
     return 1
   }
 
   /**
-   * @param typ - Type description to compare.
+   * @param type - Type description to compare.
    *
    * @returns `true` if the condition is met; otherwise `false`.
    *
@@ -410,8 +413,8 @@ class TypGanzzahl extends TypenBeschreibung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypGanzzahl.java#L15|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L161|Original Javascript source code}
    */
-  TypIstGleich(typ: TypenBeschreibung): boolean {
-    return typ.TypGeben() == Typ.ganzzahl
+  isTypeEqual(type: TypeDescription): boolean {
+    return type.getType() == Type.integer
   }
 }
 
@@ -421,7 +424,7 @@ class TypGanzzahl extends TypenBeschreibung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypWahrheitswert.java#L3|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L166|Original Javascript source code}
  */
-class TypWahrheitswert extends TypenBeschreibung {
+class BooleanType extends TypeDescription {
   /**
    * @returns The requested numeric value.
    *
@@ -430,8 +433,8 @@ class TypWahrheitswert extends TypenBeschreibung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypWahrheitswert.java#L5|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L167|Original Javascript source code}
    */
-  TypGeben(): number {
-    return Typ.wahrheitswert
+  getType(): number {
+    return Type.boolean
   }
 
   /**
@@ -442,12 +445,12 @@ class TypWahrheitswert extends TypenBeschreibung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypWahrheitswert.java#L10|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L171|Original Javascript source code}
    */
-  SpeicherbedarfGeben(): number {
+  getMemoryRequirement(): number {
     return 1
   }
 
   /**
-   * @param typ - Type description to compare.
+   * @param type - Type description to compare.
    *
    * @returns `true` if the condition is met; otherwise `false`.
    *
@@ -456,8 +459,8 @@ class TypWahrheitswert extends TypenBeschreibung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypWahrheitswert.java#L15|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L175|Original Javascript source code}
    */
-  TypIstGleich(typ: TypenBeschreibung): boolean {
-    return typ.TypGeben() == Typ.wahrheitswert
+  isTypeEqual(type: TypeDescription): boolean {
+    return type.getType() == Type.boolean
   }
 }
 
@@ -467,27 +470,27 @@ class TypWahrheitswert extends TypenBeschreibung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypFeld.java#L3|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L180|Original Javascript source code}
  */
-class TypFeld extends TypenBeschreibung {
+class ArrayType extends TypeDescription {
   /**
-   * Stores anzahl.
+   * Number of elements in the array.
    */
   declare anzahl: number
   /**
-   * Stores elementTyp.
+   * Source-language type of every array element.
    */
-  declare elementTyp: TypenBeschreibung
+  declare elementTyp: TypeDescription
   /**
    * Creates an array type with the specified length and element type.
    *
-   * @param anz - Value supplied as anz.
+   * @param count - Value supplied as anz.
    * @param element - Value supplied as element.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypFeld.java#L7|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L181|Original Javascript source code}
    */
-  constructor(anz: number, element: TypGanzzahl) {
+  constructor(count: number, element: IntegerType) {
     super()
-    this.anzahl = anz
+    this.anzahl = count
     this.elementTyp = element
   }
 
@@ -499,8 +502,8 @@ class TypFeld extends TypenBeschreibung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypFeld.java#L13|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L187|Original Javascript source code}
    */
-  TypGeben(): number {
-    return Typ.feld
+  getType(): number {
+    return Type.array
   }
 
   /**
@@ -511,7 +514,7 @@ class TypFeld extends TypenBeschreibung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypFeld.java#L18|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L191|Original Javascript source code}
    */
-  SpeicherbedarfGeben(): number {
+  getMemoryRequirement(): number {
     return this.anzahl
   }
 
@@ -523,12 +526,12 @@ class TypFeld extends TypenBeschreibung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypFeld.java#L22|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L195|Original Javascript source code}
    */
-  ElementTypGeben(): TypenBeschreibung {
+  getElementType(): TypeDescription {
     return this.elementTyp
   }
 
   /**
-   * @param typ - Type description to compare.
+   * @param type - Type description to compare.
    *
    * @returns `true` if the condition is met; otherwise `false`.
    *
@@ -537,11 +540,11 @@ class TypFeld extends TypenBeschreibung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypFeld.java#L27|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L199|Original Javascript source code}
    */
-  TypIstGleich(typ: TypenBeschreibung): boolean {
-    if (typ instanceof TypFeld) {
+  isTypeEqual(type: TypeDescription): boolean {
+    if (type instanceof ArrayType) {
       return (
-        this.elementTyp.TypIstGleich(typ.ElementTypGeben()) &&
-        this.SpeicherbedarfGeben() == typ.SpeicherbedarfGeben()
+        this.elementTyp.isTypeEqual(type.getElementType()) &&
+        this.getMemoryRequirement() == type.getMemoryRequirement()
       )
     } else {
       return false
@@ -555,7 +558,7 @@ class TypFeld extends TypenBeschreibung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypLeer.java#L3|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L211|Original Javascript source code}
  */
-class TypLeer extends TypenBeschreibung {
+class VoidType extends TypeDescription {
   /**
    * @returns The requested numeric value.
    *
@@ -564,8 +567,8 @@ class TypLeer extends TypenBeschreibung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypLeer.java#L5|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L212|Original Javascript source code}
    */
-  TypGeben(): number {
-    return Typ.leer
+  getType(): number {
+    return Type.void
   }
 
   /**
@@ -576,12 +579,12 @@ class TypLeer extends TypenBeschreibung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypLeer.java#L10|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L216|Original Javascript source code}
    */
-  SpeicherbedarfGeben(): number {
+  getMemoryRequirement(): number {
     return 0
   }
 
   /**
-   * @param typ - Type description to compare.
+   * @param type - Type description to compare.
    *
    * @returns `true` if the condition is met; otherwise `false`.
    *
@@ -590,8 +593,8 @@ class TypLeer extends TypenBeschreibung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TypLeer.java#L15|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L220|Original Javascript source code}
    */
-  TypIstGleich(typ: TypenBeschreibung): boolean {
-    return typ.TypGeben() == Typ.leer
+  isTypeEqual(type: TypeDescription): boolean {
+    return type.getType() == Type.void
   }
 }
 
@@ -601,28 +604,28 @@ class TypLeer extends TypenBeschreibung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Attribut.java#L3|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L225|Original Javascript source code}
  */
-abstract class Attribut {
+abstract class Attribute {
   /**
-   * Stores t.
+   * Output accumulator used when code is generated for this value.
    */
-  declare t: Codeablage
+  declare t: CodeStorage
   /**
-   * Stores typ.
+   * Source-language type represented by this attribute.
    */
-  declare typ: TypenBeschreibung
+  declare type: TypeDescription
 
   /**
    * Creates a generated-value descriptor with its output sink and type.
    *
    * @param t - Value supplied as t.
-   * @param typ - Type description to compare.
+   * @param type - Type description to compare.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Attribut.java#L7|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L226|Original Javascript source code}
    */
-  constructor(t: Codeablage, typ: TypenBeschreibung) {
+  constructor(t: CodeStorage, type: TypeDescription) {
     this.t = t
-    this.typ = typ
+    this.type = type
   }
 
   //abstract void Laden();
@@ -639,8 +642,8 @@ abstract class Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Attribut.java#L18|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L237|Original Javascript source code}
    */
-  TypGeben(): TypenBeschreibung {
-    return this.typ
+  getType(): TypeDescription {
+    return this.type
   }
 
   /**
@@ -649,7 +652,7 @@ abstract class Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Attribut.java#L12|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L231|Original Javascript source code}
    */
-  abstract Laden(): void
+  abstract load(): void
 
   /**
    * Applies an instruction using the represented value as its operand.
@@ -659,17 +662,17 @@ abstract class Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Attribut.java#L14|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L233|Original Javascript source code}
    */
-  abstract Operation(operand: string): void
+  abstract applyOperation(operand: string): void
 
   /**
    * Loads the represented address, optionally adding it to the accumulator.
    *
-   * @param addieren - Whether the address should be increased.
+   * @param add - Whether the address should be increased.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Attribut.java#L16|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L235|Original Javascript source code}
    */
-  abstract AdresseLaden(addieren: boolean): void
+  abstract loadAddress(add: boolean): void
 }
 
 /**
@@ -678,21 +681,21 @@ abstract class Attribut {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributGeladen.java#L3|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L242|Original Javascript source code}
  */
-class AttributGeladen extends Attribut {
+class LoadedAttribute extends Attribute {
   /**
    * Creates a descriptor for a value already present in the accumulator.
    *
    * @param t - Value supplied as t.
-   * @param typ - Type description to compare.
+   * @param type - Type description to compare.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributGeladen.java#L4|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L243|Original Javascript source code}
    */
   constructor(
-    t: Codeablage,
-    typ: TypFeld | TypGanzzahl | TypGanzzahl | TypWahrheitswert
+    t: CodeStorage,
+    type: ArrayType | IntegerType | IntegerType | BooleanType
   ) {
-    super(t, typ)
+    super(t, type)
   }
 
   /**
@@ -701,7 +704,7 @@ class AttributGeladen extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributGeladen.java#L9|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L247|Original Javascript source code}
    */
-  Laden(): void {
+  load(): void {
     // Ist schon im Akkumulator
   }
 
@@ -713,9 +716,9 @@ class AttributGeladen extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributGeladen.java#L13|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L251|Original Javascript source code}
    */
-  Operation(operand: string): void {
+  applyOperation(operand: string): void {
     //geht nicht
-    this.t.BefehlEintragen(operand + 'ill', null)
+    this.t.addInstruction(operand + 'ill', null)
   }
 
   /**
@@ -726,9 +729,9 @@ class AttributGeladen extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributGeladen.java#L18|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L256|Original Javascript source code}
    */
-  AdresseLaden(_addieren: boolean): void {
+  loadAddress(_addieren: boolean): void {
     //geht nicht
-    this.t.BefehlEintragen('ill', null)
+    this.t.addInstruction('ill', null)
   }
 }
 
@@ -738,28 +741,28 @@ class AttributGeladen extends Attribut {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributKonstante.java#L3|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L262|Original Javascript source code}
  */
-class AttributKonstante extends Attribut {
+class ConstantAttribute extends Attribute {
   /**
-   * Stores wert.
+   * Compile-time numeric value represented by this attribute.
    */
-  declare wert: number
+  declare value: number
   /**
    * Creates a descriptor for a compile-time constant.
    *
    * @param t - Value supplied as t.
-   * @param typ - Type description to compare.
-   * @param wert - Value supplied as wert.
+   * @param type - Type description to compare.
+   * @param value - Value supplied as wert.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributKonstante.java#L6|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L263|Original Javascript source code}
    */
   constructor(
-    t: Codeablage,
-    typ: TypFeld | TypGanzzahl | TypGanzzahl,
-    wert: number
+    t: CodeStorage,
+    type: ArrayType | IntegerType | IntegerType,
+    value: number
   ) {
-    super(t, typ)
-    this.wert = wert
+    super(t, type)
+    this.value = value
   }
 
   /**
@@ -768,8 +771,8 @@ class AttributKonstante extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributKonstante.java#L12|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L268|Original Javascript source code}
    */
-  Laden(): void {
-    this.t.BefehlEintragen('LOADI', '' + this.wert)
+  load(): void {
+    this.t.addInstruction('LOADI', '' + this.value)
   }
 
   /**
@@ -780,8 +783,8 @@ class AttributKonstante extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributKonstante.java#L17|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L272|Original Javascript source code}
    */
-  Operation(operand: string): void {
-    this.t.BefehlEintragen(operand + 'I', '' + this.wert)
+  applyOperation(operand: string): void {
+    this.t.addInstruction(operand + 'I', '' + this.value)
   }
 
   /**
@@ -792,9 +795,9 @@ class AttributKonstante extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributKonstante.java#L22|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L276|Original Javascript source code}
    */
-  AdresseLaden(_addieren: boolean): void {
+  loadAddress(_addieren: boolean): void {
     //geht nicht
-    this.t.BefehlEintragen('ill', null)
+    this.t.addInstruction('ill', null)
   }
 
   /**
@@ -805,8 +808,8 @@ class AttributKonstante extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributKonstante.java#L26|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L281|Original Javascript source code}
    */
-  WertGeben(): number {
-    return this.wert
+  getValue(): number {
+    return this.value
   }
 }
 
@@ -816,9 +819,9 @@ class AttributKonstante extends Attribut {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributVariable.java#L3|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L286|Original Javascript source code}
  */
-class AttributVariable extends Attribut {
+class VariableAttribute extends Attribute {
   /**
-   * Stores name.
+   * Assembly name or label that identifies the variable.
    */
   declare name: string
 
@@ -826,18 +829,18 @@ class AttributVariable extends Attribut {
    * Creates a descriptor for a named variable.
    *
    * @param t - Value supplied as t.
-   * @param typ - Type description to compare.
+   * @param type - Type description to compare.
    * @param name - Value supplied as name.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributVariable.java#L6|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L287|Original Javascript source code}
    */
   constructor(
-    t: Codeablage,
-    typ: TypFeld | TypGanzzahl | TypGanzzahl,
+    t: CodeStorage,
+    type: ArrayType | IntegerType | IntegerType,
     name: string
   ) {
-    super(t, typ)
+    super(t, type)
     this.name = name
   }
 
@@ -847,8 +850,8 @@ class AttributVariable extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributVariable.java#L12|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L292|Original Javascript source code}
    */
-  Laden(): void {
-    this.t.BefehlEintragen('LOAD', this.name)
+  load(): void {
+    this.t.addInstruction('LOAD', this.name)
   }
 
   /**
@@ -859,23 +862,23 @@ class AttributVariable extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributVariable.java#L17|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L296|Original Javascript source code}
    */
-  Operation(operand: string): void {
-    this.t.BefehlEintragen(operand, this.name)
+  applyOperation(operand: string): void {
+    this.t.addInstruction(operand, this.name)
   }
 
   /**
-   * @param addieren - Whether the address should be increased.
+   * @param add - Whether the address should be increased.
    *
    * @inheritdoc
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributVariable.java#L22|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L300|Original Javascript source code}
    */
-  AdresseLaden(addieren: boolean): void {
-    if (addieren) {
-      this.t.BefehlEintragen('ADDI', this.name)
+  loadAddress(add: boolean): void {
+    if (add) {
+      this.t.addInstruction('ADDI', this.name)
     } else {
-      this.t.BefehlEintragen('LOADI', this.name)
+      this.t.addInstruction('LOADI', this.name)
     }
   }
 }
@@ -886,42 +889,42 @@ class AttributVariable extends Attribut {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributStack.java#L3|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L309|Original Javascript source code}
  */
-class AttributStack extends Attribut {
+class StackAttribute extends Attribute {
   /**
-   * Stores offset.
+   * Absolute stack-frame offset of the referenced value.
    */
   declare offset: number
   /**
-   * Stores indirekt.
+   * Whether memory indirection through the stack address is used.
    */
-  declare indirekt: boolean
+  declare indirect: boolean
   /**
-   * Stores stack.
+   * Stack manager used to convert absolute offsets to current operands.
    */
-  declare stack: StackVerwaltung
+  declare stack: StackManager
 
   /**
    * Creates a descriptor for a stack-relative value or address.
    *
    * @param t - Value supplied as t.
-   * @param typ - Type description to compare.
+   * @param type - Type description to compare.
    * @param stack - Stack offset manager.
    * @param offset - Value supplied as offset.
-   * @param indirekt - Value supplied as indirekt.
+   * @param indirect - Value supplied as indirekt.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributStack.java#L8|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L310|Original Javascript source code}
    */
   constructor(
-    t: Codeablage,
-    typ: TypFeld | TypGanzzahl | TypGanzzahl,
-    stack: StackVerwaltung,
+    t: CodeStorage,
+    type: ArrayType | IntegerType | IntegerType,
+    stack: StackManager,
     offset: number,
-    indirekt: boolean
+    indirect: boolean
   ) {
-    super(t, typ)
+    super(t, type)
     this.offset = offset
-    this.indirekt = indirekt
+    this.indirect = indirect
     this.stack = stack
   }
 
@@ -933,10 +936,10 @@ class AttributStack extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributStack.java#L15|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L317|Original Javascript source code}
    */
-  AdressteilGeben(): string {
+  getAddressPart(): string {
     return (
-      (this.indirekt ? '@' : '') +
-      (this.offset - this.stack.OffsetGeben()) +
+      (this.indirect ? '@' : '') +
+      (this.offset - this.stack.getOffset()) +
       '(SP)'
     )
   }
@@ -947,8 +950,8 @@ class AttributStack extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributStack.java#L20|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L325|Original Javascript source code}
    */
-  Laden(): void {
-    this.t.BefehlEintragen('LOAD', this.AdressteilGeben())
+  load(): void {
+    this.t.addInstruction('LOAD', this.getAddressPart())
   }
 
   /**
@@ -959,23 +962,23 @@ class AttributStack extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributStack.java#L25|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L329|Original Javascript source code}
    */
-  Operation(operand: string): void {
-    this.t.BefehlEintragen(operand, this.AdressteilGeben())
+  applyOperation(operand: string): void {
+    this.t.addInstruction(operand, this.getAddressPart())
   }
 
   /**
-   * @param addieren - Whether the address should be increased.
+   * @param add - Whether the address should be increased.
    *
    * @inheritdoc
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributStack.java#L30|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L333|Original Javascript source code}
    */
-  AdresseLaden(addieren: boolean): void {
-    this.t.BefehlEintragen(
-      addieren ? 'ADD' : 'LOAD',
-      (this.indirekt ? '' : '$') +
-        (this.offset - this.stack.OffsetGeben()) +
+  loadAddress(add: boolean): void {
+    this.t.addInstruction(
+      add ? 'ADD' : 'LOAD',
+      (this.indirect ? '' : '$') +
+        (this.offset - this.stack.getOffset()) +
         '(SP)'
     )
   }
@@ -987,34 +990,34 @@ class AttributStack extends Attribut {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributBedingung.java#L5|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L343|Original Javascript source code}
  */
-class AttributBedingung extends Attribut {
+class ConditionAttribute extends Attribute {
   /**
-   * Stores wahr.
+   * Pending branch positions that execute when the condition is true.
    */
   declare wahr: number[]
   /**
-   * Stores falsch.
+   * Pending branch positions that execute when the condition is false.
    */
   declare falsch: number[]
   /**
-   * Stores codeindex.
+   * Code position recorded for the first unresolved jump branch.
    */
-  declare codeindex: number
+  declare codeIndex: number
 
   /**
    * Creates a condition descriptor with its initial unresolved branch.
    *
    * @param t - Value supplied as t.
-   * @param codeindex - Value supplied as codeindex.
+   * @param codeIndex - Value supplied as codeindex.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributBedingung.java#L10|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L344|Original Javascript source code}
    */
-  constructor(t: Codeablage, codeindex: number) {
-    super(t, new TypWahrheitswert())
+  constructor(t: CodeStorage, codeIndex: number) {
+    super(t, new BooleanType())
     this.wahr = []
     this.falsch = []
-    this.codeindex = codeindex
+    this.codeIndex = codeIndex
   }
 
   /**
@@ -1023,18 +1026,18 @@ class AttributBedingung extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributBedingung.java#L16|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L351|Original Javascript source code}
    */
-  Laden(): void {
-    this.SprüngeFixieren(this.wahr)
-    this.t.SprungInvertieren(this.codeindex)
-    this.falsch.push(this.codeindex)
-    this.t.BefehlEintragen('LOADI', '1')
-    this.t.BefehlEintragen('JMP', 'M$')
-    const index = this.t.CodepositionGeben()
-    this.SprüngeFixieren(this.falsch)
-    this.t.BefehlEintragen('LOADI', '0')
-    const markennummer = this.t.MarkennummerGeben()
-    this.t.MarkeEintragen('M$' + markennummer)
-    this.t.AdressteilSetzen(index, 'M$' + markennummer)
+  load(): void {
+    this.fixJumps(this.wahr)
+    this.t.invertJump(this.codeIndex)
+    this.falsch.push(this.codeIndex)
+    this.t.addInstruction('LOADI', '1')
+    this.t.addInstruction('JMP', 'M$')
+    const index = this.t.getCodePosition()
+    this.fixJumps(this.falsch)
+    this.t.addInstruction('LOADI', '0')
+    const labelNumber = this.t.getLabelNumber()
+    this.t.addLabel('M$' + labelNumber)
+    this.t.setAddressPart(index, 'M$' + labelNumber)
   }
 
   /**
@@ -1045,9 +1048,9 @@ class AttributBedingung extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributBedingung.java#L31|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L365|Original Javascript source code}
    */
-  Operation(operand: string | null): void {
+  applyOperation(operand: string | null): void {
     //geht nicht
-    this.t.BefehlEintragen(operand + 'ill', null)
+    this.t.addInstruction(operand + 'ill', null)
   }
 
   /**
@@ -1058,30 +1061,30 @@ class AttributBedingung extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributBedingung.java#L36|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L370|Original Javascript source code}
    */
-  AdresseLaden(_addieren: boolean): void {
+  loadAddress(_addieren: boolean): void {
     //geht nicht
-    this.t.BefehlEintragen('ill', null)
+    this.t.addInstruction('ill', null)
   }
 
   /**
    * Resolves one branch list and returns the opposite list for later use.
    *
-   * @param wahrListe - Value supplied as wahrListe.
+   * @param trueList - Value supplied as wahrListe.
    *
    * @returns The collected result values.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributBedingung.java#L40|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L375|Original Javascript source code}
    */
-  SprunglisteFixierenundGeben(wahrListe: boolean): number[] {
-    if (wahrListe) {
-      this.SprüngeFixieren(this.wahr)
-      this.t.SprungInvertieren(this.codeindex)
-      this.falsch.push(this.codeindex)
+  fixAndGetJumpList(trueList: boolean): number[] {
+    if (trueList) {
+      this.fixJumps(this.wahr)
+      this.t.invertJump(this.codeIndex)
+      this.falsch.push(this.codeIndex)
       return this.falsch
     } else {
-      this.SprüngeFixieren(this.falsch)
-      this.wahr.push(this.codeindex)
+      this.fixJumps(this.falsch)
+      this.wahr.push(this.codeIndex)
       return this.wahr
     }
   }
@@ -1089,34 +1092,34 @@ class AttributBedingung extends Attribut {
   /**
    * Appends unresolved branches to the true or false branch list.
    *
-   * @param wahrListe - Value supplied as wahrListe.
-   * @param sprünge - Value supplied as sprünge.
+   * @param trueList - Value supplied as wahrListe.
+   * @param jumps - Value supplied as sprünge.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributBedingung.java#L53|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L388|Original Javascript source code}
    */
-  SprüngeAnfügen(wahrListe: boolean, sprünge: number[]): void {
-    if (wahrListe) {
-      this.wahr = this.wahr.concat(sprünge)
+  appendJumps(trueList: boolean, jumps: number[]): void {
+    if (trueList) {
+      this.wahr = this.wahr.concat(jumps)
     } else {
-      this.falsch = this.falsch.concat(sprünge)
+      this.falsch = this.falsch.concat(jumps)
     }
   }
 
   /**
    * Resolves every supplied branch to a newly emitted label.
    *
-   * @param sprünge - Value supplied as sprünge.
+   * @param jumps - Value supplied as sprünge.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributBedingung.java#L61|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L396|Original Javascript source code}
    */
-  SprüngeFixieren(sprünge: number[]): void {
-    const markennummer = this.t.MarkennummerGeben()
-    for (const i of sprünge) {
-      this.t.AdressteilSetzen(i, 'M$' + markennummer)
+  fixJumps(jumps: number[]): void {
+    const labelNumber = this.t.getLabelNumber()
+    for (const i of jumps) {
+      this.t.setAddressPart(i, 'M$' + labelNumber)
     }
-    this.t.MarkeEintragen('M$' + markennummer)
+    this.t.addLabel('M$' + labelNumber)
   }
 
   /**
@@ -1125,53 +1128,53 @@ class AttributBedingung extends Attribut {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributBedingung.java#L71|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L404|Original Javascript source code}
    */
-  SprüngeVertauschen(): void {
+  swapJumps(): void {
     const hilf = this.wahr
     this.wahr = this.falsch
     this.falsch = hilf
-    this.t.SprungInvertieren(this.codeindex)
+    this.t.invertJump(this.codeIndex)
   }
 
   /**
    * Resolves each supplied branch to an existing generated label.
    *
-   * @param sprünge - Value supplied as sprünge.
-   * @param markennummer - Generated label number.
+   * @param jumps - Value supplied as sprünge.
+   * @param labelNumber - Generated label number.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AttributBedingung.java#L78|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L411|Original Javascript source code}
    */
-  SprüngeFixierenAnMarke(sprünge: number[], markennummer: number): void {
-    for (const i of sprünge) {
-      this.t.AdressteilSetzen(i, 'M$' + markennummer)
+  fixJumpsToLabel(jumps: number[], labelNumber: number): void {
+    for (const i of jumps) {
+      this.t.setAddressPart(i, 'M$' + labelNumber)
     }
   }
 
   /**
    * Converts a value descriptor into a condition with branch lists.
    *
-   * @param attribut - Value supplied as attribut.
+   * @param attribute - Value supplied as attribut.
    * @param c - Value supplied as c.
    *
    * @returns The condition attribute produced by code generation.
    */
-  static BedingungErzeugen(
-    attribut: Attribut,
-    c: Codeablage
-  ): AttributBedingung {
-    if (attribut instanceof AttributBedingung) {
-      return attribut
-    } else if (attribut instanceof AttributKonstante) {
-      if (attribut.WertGeben() > 0) {
-        c.BefehlEintragen('JMP', 'M$')
+  static createCondition(
+    attribute: Attribute,
+    c: CodeStorage
+  ): ConditionAttribute {
+    if (attribute instanceof ConditionAttribute) {
+      return attribute
+    } else if (attribute instanceof ConstantAttribute) {
+      if (attribute.getValue() > 0) {
+        c.addInstruction('JMP', 'M$')
       } else {
-        c.BefehlEintragen('NOP', 'M$')
+        c.addInstruction('NOP', 'M$')
       }
-      return new AttributBedingung(c, c.CodepositionGeben())
+      return new ConditionAttribute(c, c.getCodePosition())
     } else {
-      attribut.Laden()
-      c.BefehlEintragen('JMPNZ', 'M$')
-      return new AttributBedingung(c, c.CodepositionGeben())
+      attribute.load()
+      c.addInstruction('JMPNZ', 'M$')
+      return new ConditionAttribute(c, c.getCodePosition())
     }
   }
 }
@@ -1179,11 +1182,11 @@ class AttributBedingung extends Attribut {
 /**
  * Numeric categories used to distinguish declared identifiers.
  */
-const Bezeichnerart: Record<string, number> = {
-  konstante: 0,
+const IdentifierKind: Record<string, number> = {
+  constant: 0,
   variable: 1,
-  typ: 2,
-  methode: 3
+  type: 2,
+  method: 3
 }
 
 /**
@@ -1192,33 +1195,33 @@ const Bezeichnerart: Record<string, number> = {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Bezeichner.java#L3|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L441|Original Javascript source code}
  */
-class Bezeichner {
+class Identifier {
   /**
-   * Stores name.
+   * Source name of the declared identifier.
    */
   declare name: string
   /**
-   * Stores art.
+   * Category of the identifier, such as constant, variable, type, or method.
    */
   declare art: number
   /**
-   * Stores typ.
+   * Declared source-language type of the identifier.
    */
-  declare typ: TypenBeschreibung
+  declare type: TypeDescription
   /**
    * Creates an identifier with its category and declared type.
    *
    * @param name - Value supplied as name.
    * @param art - Value supplied as art.
-   * @param typ - Type description to compare.
+   * @param type - Type description to compare.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Bezeichner.java#L8|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L442|Original Javascript source code}
    */
-  constructor(name: string, art: number, typ: TypenBeschreibung) {
+  constructor(name: string, art: number, type: TypeDescription) {
     this.name = name
     this.art = art
-    this.typ = typ
+    this.type = type
   }
 
   /**
@@ -1229,7 +1232,7 @@ class Bezeichner {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Bezeichner.java#L14|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L448|Original Javascript source code}
    */
-  ArtGeben(): number {
+  getKind(): number {
     return this.art
   }
 
@@ -1241,7 +1244,7 @@ class Bezeichner {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Bezeichner.java#L18|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L452|Original Javascript source code}
    */
-  NamenGeben(): string {
+  getName(): string {
     return this.name
   }
 
@@ -1253,8 +1256,8 @@ class Bezeichner {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Bezeichner.java#L22|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L456|Original Javascript source code}
    */
-  TypGeben(): TypenBeschreibung {
-    return this.typ
+  getType(): TypeDescription {
+    return this.type
   }
 }
 
@@ -1264,25 +1267,25 @@ class Bezeichner {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerKonstante.java#L3|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L461|Original Javascript source code}
  */
-class BezeichnerKonstante extends Bezeichner {
+class ConstantIdentifier extends Identifier {
   /**
-   * Stores wert.
+   * Compile-time numeric value of the constant.
    */
-  declare wert: number
+  declare value: number
 
   /**
    * Creates a named constant with its declared type and value.
    *
    * @param name - Value supplied as name.
-   * @param wert - Value supplied as wert.
-   * @param typ - Type description to compare.
+   * @param value - Value supplied as wert.
+   * @param type - Type description to compare.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerKonstante.java#L6|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L462|Original Javascript source code}
    */
-  constructor(name: string, wert: number, typ: TypWahrheitswert) {
-    super(name, Bezeichnerart.konstante, typ)
-    this.wert = wert
+  constructor(name: string, value: number, type: BooleanType) {
+    super(name, IdentifierKind.constant, type)
+    this.value = value
   }
 
   /**
@@ -1293,8 +1296,8 @@ class BezeichnerKonstante extends Bezeichner {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerKonstante.java#L11|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L467|Original Javascript source code}
    */
-  WertGeben(): number {
-    return this.wert
+  getValue(): number {
+    return this.value
   }
 }
 
@@ -1304,9 +1307,9 @@ class BezeichnerKonstante extends Bezeichner {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerFrame.java#L3|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L472|Original Javascript source code}
  */
-class BezeichnerFrame extends Bezeichner {
+class FrameIdentifier extends Identifier {
   /**
-   * Stores offset.
+   * Stack-frame offset assigned to the variable or parameter.
    */
   declare offset: number
 
@@ -1315,7 +1318,7 @@ class BezeichnerFrame extends Bezeichner {
    *
    * @param name - Value supplied as name.
    * @param art - Value supplied as art.
-   * @param typ - Type description to compare.
+   * @param type - Type description to compare.
    * @param offset - Value supplied as offset.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerFrame.java#L6|Original Java source code}
@@ -1324,10 +1327,10 @@ class BezeichnerFrame extends Bezeichner {
   constructor(
     name: string,
     art: number,
-    typ: TypenBeschreibung,
+    type: TypeDescription,
     offset: number
   ) {
-    super(name, art, typ)
+    super(name, art, type)
     this.offset = offset
   }
 
@@ -1339,7 +1342,7 @@ class BezeichnerFrame extends Bezeichner {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerFrame.java#L11|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L478|Original Javascript source code}
    */
-  OffsetGeben(): number {
+  getOffset(): number {
     return this.offset
   }
 
@@ -1351,7 +1354,7 @@ class BezeichnerFrame extends Bezeichner {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerFrame.java#L15|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L482|Original Javascript source code}
    */
-  OffestErhöhen(delta: number): void {
+  increaseOffset(delta: number): void {
     this.offset += delta
   }
 }
@@ -1362,50 +1365,50 @@ class BezeichnerFrame extends Bezeichner {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerMethode.java#L6|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L487|Original Javascript source code}
  */
-class BezeichnerMethode extends Bezeichner {
+class MethodIdentifier extends Identifier {
   /**
-   * Stores länge.
+   * Number of words reserved for the method frame.
    */
-  declare länge: number
+  declare length: number
   /**
-   * Stores bezeichner.
+   * Local identifier table keyed by source name.
    */
-  declare bezeichner: Map<string, BezeichnerFrame>
+  declare identifiers: Map<string, FrameIdentifier>
   /**
-   * Stores parameterliste.
+   * Formal parameters in declaration order.
    */
-  declare parameterliste: BezeichnerFrame[]
+  declare parameterList: FrameIdentifier[]
   /**
-   * Stores anweisungen.
+   * Parsed statements in the method body.
    */
-  declare anweisungen: Anweisung[]
+  declare instructions: Statement[]
 
   /**
    * Stores the parsed signature, frame size, locals, and method body.
    *
    * @param name - Value supplied as name.
-   * @param länge - Value supplied as länge.
-   * @param typ - Type description to compare.
-   * @param bezeichner - Identifier to use.
-   * @param parameterliste - Value supplied as parameterliste.
-   * @param anweisungen - Value supplied as anweisungen.
+   * @param length - Value supplied as länge.
+   * @param type - Type description to compare.
+   * @param identifiers - Identifier to use.
+   * @param parameterList - Value supplied as parameterliste.
+   * @param instructions - Value supplied as anweisungen.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerMethode.java#L12|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L488|Original Javascript source code}
    */
   constructor(
     name: string,
-    länge: number,
-    typ: TypLeer,
-    bezeichner: Map<string, BezeichnerFrame>,
-    parameterliste: BezeichnerFrame[],
-    anweisungen: Anweisung[]
+    length: number,
+    type: VoidType,
+    identifiers: Map<string, FrameIdentifier>,
+    parameterList: FrameIdentifier[],
+    instructions: Statement[]
   ) {
-    super(name, Bezeichnerart.methode, typ)
-    this.länge = länge
-    this.bezeichner = bezeichner
-    this.parameterliste = parameterliste
-    this.anweisungen = anweisungen
+    super(name, IdentifierKind.method, type)
+    this.length = length
+    this.identifiers = identifiers
+    this.parameterList = parameterList
+    this.instructions = instructions
   }
 
   /**
@@ -1416,8 +1419,8 @@ class BezeichnerMethode extends Bezeichner {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerMethode.java#L22|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L496|Original Javascript source code}
    */
-  FramegrößeGeben(): number {
-    return this.länge
+  getFrameSize(): number {
+    return this.length
   }
 
   /**
@@ -1428,8 +1431,8 @@ class BezeichnerMethode extends Bezeichner {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerMethode.java#L26|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L500|Original Javascript source code}
    */
-  LokaleVariableGeben(): Map<string, BezeichnerFrame> {
-    return this.bezeichner
+  getLocalIdentifiers(): Map<string, FrameIdentifier> {
+    return this.identifiers
   }
 
   /**
@@ -1440,8 +1443,8 @@ class BezeichnerMethode extends Bezeichner {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerMethode.java#L30|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L504|Original Javascript source code}
    */
-  ParameterlisteGeben(): BezeichnerFrame[] {
-    return this.parameterliste
+  getParameterList(): FrameIdentifier[] {
+    return this.parameterList
   }
 
   /**
@@ -1452,8 +1455,8 @@ class BezeichnerMethode extends Bezeichner {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerMethode.java#L34|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L508|Original Javascript source code}
    */
-  AnweisungenGeben(): Anweisung[] {
-    return this.anweisungen
+  getInstructions(): Statement[] {
+    return this.instructions
   }
 }
 
@@ -1463,59 +1466,59 @@ class BezeichnerMethode extends Bezeichner {
 const ScannerToken: Record<string, number> = {
   eof: 0,
   illegal: 1,
-  bezeichner: 2,
-  zahl: 3,
-  zeile: 4,
-  programm_token: 10,
-  endeprogramm_token: 11,
-  var_token: 12,
-  feld_token: 13,
-  falls_token: 20,
-  dann_token: 21,
-  sonstfalls_token: 22,
-  sonst_token: 23,
-  endefalls_token: 24,
-  wiederhole_token: 30,
-  solange_token: 31,
-  endewiederhole_token: 32,
-  bis_token: 33,
-  zähle_token: 35,
-  von_token: 36,
-  schritt_token: 37,
-  endezähle_token: 38,
-  für_token: 40,
-  alle_token: 41,
-  in_token: 42,
-  endefür_token: 43,
-  unterscheide_token: 45,
-  fall_token: 46,
-  endeunterscheide_token: 47,
-  pfeil: 48,
-  doppelpunkt: 50,
-  punkt: 51,
-  komma: 52,
-  zuweisung: 53,
+  identifiers: 2,
+  number: 3,
+  line: 4,
+  programToken: 10,
+  endProgramToken: 11,
+  variableToken: 12,
+  arrayToken: 13,
+  ifToken: 20,
+  thenToken: 21,
+  elseIfToken: 22,
+  elseToken: 23,
+  endIfToken: 24,
+  repeatToken: 30,
+  whileToken: 31,
+  endRepeatToken: 32,
+  untilToken: 33,
+  countToken: 35,
+  fromToken: 36,
+  stepToken: 37,
+  endCountToken: 38,
+  forToken: 40,
+  allToken: 41,
+  inToken: 42,
+  endForToken: 43,
+  switchToken: 45,
+  caseToken: 46,
+  endSwitchToken: 47,
+  arrow: 48,
+  colon: 50,
+  dot: 51,
+  comma: 52,
+  assignment: 53,
   plus: 54,
   minus: 55,
-  mal: 56,
-  geteilt: 57,
-  rest: 58,
-  gleich: 60,
-  ungleich: 61,
-  kleiner: 62,
-  kleinergleich: 63,
-  größer: 64,
-  größergleich: 65,
-  und: 66,
-  oder: 67,
-  nicht: 68,
-  klammerauf: 70,
-  klammerzu: 71,
-  eckigeauf: 72,
-  eckigezu: 73,
-  methoden_token: 102,
-  endemethoden_token: 103,
-  return_token: 104
+  multiply: 56,
+  divide: 57,
+  remainder: 58,
+  equal: 60,
+  notEqual: 61,
+  lessThan: 62,
+  lessThanOrEqual: 63,
+  greaterThan: 64,
+  greaterThanOrEqual: 65,
+  and: 66,
+  or: 67,
+  not: 68,
+  leftParen: 70,
+  rightParen: 71,
+  leftBracket: 72,
+  rightBracket: 73,
+  methodToken: 102,
+  endMethodsToken: 103,
+  returnToken: 104
 }
 
 /**
@@ -1524,54 +1527,54 @@ const ScannerToken: Record<string, number> = {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Scanner.java#L3|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L572|Original Javascript source code}
  */
-class ScannerPeudo {
+class PseudocodeScanner {
   /**
-   * Stores quelle.
+   * Complete pseudocode source being scanned.
    */
-  declare quelle: string
+  declare source: string
   /**
-   * Stores pos.
+   * Zero-based index of the next character in the source.
    */
-  declare pos: number
+  declare position: number
   /**
-   * Stores zeilenNummer.
+   * One-based source line currently being scanned.
    */
-  declare zeilenNummer: number
+  declare lineNumber: number
   /**
-   * Stores erweitert.
+   * Whether extended pseudocode syntax and keywords are enabled.
    */
-  declare erweitert: boolean
+  declare extended: boolean
   /**
-   * Stores ch.
+   * Current character read from the source.
    */
   declare ch: string
   /**
-   * Stores zahlenwert.
+   * Numeric value of the most recently scanned integer token.
    */
-  declare zahlenwert: number
+  declare numericValue: number
   /**
-   * Stores name.
+   * Text of the most recently scanned identifier or keyword.
    */
   declare name: string
 
   /**
    * Initializes scanning for source text in the selected language mode.
    *
-   * @param q - Pseudocode source text.
-   * @param erweitert - Whether extended pseudocode syntax is enabled.
+   * @param source - Pseudocode source text.
+   * @param extended - Whether extended pseudocode syntax is enabled.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Scanner.java#L67|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L573|Original Javascript source code}
    */
-  constructor(q: string, erweitert: boolean) {
-    this.quelle = q
-    this.pos = 0
-    this.zeilenNummer = 1
-    this.erweitert = erweitert
+  constructor(source: string, extended: boolean) {
+    this.source = source
+    this.position = 0
+    this.lineNumber = 1
+    this.extended = extended
     this.ch = ''
-    this.zahlenwert = 0
+    this.numericValue = 0
     this.name = ''
-    this.NächstesZeichen()
+    this.nextCharacter()
   }
 
   /**
@@ -1580,12 +1583,12 @@ class ScannerPeudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Scanner.java#L75|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L584|Original Javascript source code}
    */
-  NächstesZeichen(): void {
-    if (this.pos < this.quelle.length) {
-      this.ch = this.quelle.charAt(this.pos)
-      this.pos += 1
+  nextCharacter(): void {
+    if (this.position < this.source.length) {
+      this.ch = this.source.charAt(this.position)
+      this.position += 1
       if (this.ch == '\n') {
-        this.zeilenNummer += 1
+        this.lineNumber += 1
       }
     } else {
       this.ch = ''
@@ -1600,28 +1603,28 @@ class ScannerPeudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Scanner.java#L86|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L596|Original Javascript source code}
    */
-  Bezeichner(): number {
-    let start = this.pos - 1
-    let länge = 0
-    let chUp = this.ch.toUpperCase()
+  Identifier(): number {
+    let start = this.position - 1
+    let length = 0
+    let upperChar = this.ch.toUpperCase()
     while (
-      ('A' <= chUp && chUp <= 'Z') ||
+      ('A' <= upperChar && upperChar <= 'Z') ||
       ('0' <= this.ch && this.ch <= '9') ||
-      chUp == 'Ä' ||
-      chUp == 'Ö' ||
-      chUp == 'Ü' ||
+      upperChar == 'Ä' ||
+      upperChar == 'Ö' ||
+      upperChar == 'Ü' ||
       this.ch == 'ß' ||
       this.ch == '_'
     ) {
-      this.NächstesZeichen()
-      chUp = this.ch.toUpperCase()
-      länge += 1
+      this.nextCharacter()
+      upperChar = this.ch.toUpperCase()
+      length += 1
     }
-    this.name = this.quelle.slice(start, start + länge)
-    if (tokenListe.BezeichnerTesten(this.name, this.erweitert)) {
-      return tokenListe.TokenwertGeben(this.name)
+    this.name = this.source.slice(start, start + length)
+    if (tokenList.isIdentifier(this.name, this.extended)) {
+      return tokenList.getTokenValue(this.name)
     } else {
-      return ScannerToken.bezeichner
+      return ScannerToken.identifiers
     }
   }
 
@@ -1631,11 +1634,11 @@ class ScannerPeudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Scanner.java#L103|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L621|Original Javascript source code}
    */
-  Kommentar(): void {
+  skipComment(): void {
     while (this.ch != '\n' && this.ch != '') {
-      this.NächstesZeichen()
+      this.nextCharacter()
     }
-    this.NächstesZeichen()
+    this.nextCharacter()
   }
 
   /**
@@ -1644,11 +1647,11 @@ class ScannerPeudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Scanner.java#L111|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L628|Original Javascript source code}
    */
-  Zahl(): void {
-    this.zahlenwert = 0
+  readNumber(): void {
+    this.numericValue = 0
     while ('0' <= this.ch && this.ch <= '9') {
-      this.zahlenwert = this.zahlenwert * 10 + Number.parseInt(this.ch)
-      this.NächstesZeichen()
+      this.numericValue = this.numericValue * 10 + Number.parseInt(this.ch)
+      this.nextCharacter()
     }
   }
 
@@ -1660,100 +1663,100 @@ class ScannerPeudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Scanner.java#L120|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L636|Original Javascript source code}
    */
-  NächstesToken(): number {
+  nextToken(): number {
     while (this.ch == ' ' || this.ch == '\t' || this.ch == '\r') {
-      this.NächstesZeichen()
+      this.nextCharacter()
     }
     if (this.ch == '') {
-      this.NächstesZeichen()
+      this.nextCharacter()
       return ScannerToken.eof
     } else if (this.ch == '\n') {
-      this.NächstesZeichen()
-      return ScannerToken.zeile
+      this.nextCharacter()
+      return ScannerToken.line
     } else if (this.ch == ':') {
-      this.NächstesZeichen()
-      return ScannerToken.doppelpunkt
+      this.nextCharacter()
+      return ScannerToken.colon
     } else if (this.ch == '.') {
-      this.NächstesZeichen()
-      return ScannerToken.punkt
+      this.nextCharacter()
+      return ScannerToken.dot
     } else if (this.ch == ',') {
-      this.NächstesZeichen()
-      return ScannerToken.komma
+      this.nextCharacter()
+      return ScannerToken.comma
     } else if (this.ch == '+') {
-      this.NächstesZeichen()
+      this.nextCharacter()
       return ScannerToken.plus
     } else if (this.ch == '-') {
-      this.NächstesZeichen()
+      this.nextCharacter()
       if ((this.ch as string) == '>') {
-        this.NächstesZeichen()
-        return ScannerToken.pfeil
+        this.nextCharacter()
+        return ScannerToken.arrow
       } else {
         return ScannerToken.minus
       }
     } else if (this.ch == '*') {
-      this.NächstesZeichen()
-      return ScannerToken.mal
+      this.nextCharacter()
+      return ScannerToken.multiply
     } else if (this.ch == '/') {
-      this.NächstesZeichen()
+      this.nextCharacter()
       if (this.ch == '/') {
-        this.Kommentar()
-        return ScannerToken.zeile
+        this.skipComment()
+        return ScannerToken.line
       } else {
-        return ScannerToken.geteilt
+        return ScannerToken.divide
       }
     } else if (this.ch == '%') {
-      this.NächstesZeichen()
-      return ScannerToken.rest
+      this.nextCharacter()
+      return ScannerToken.remainder
     } else if (this.ch == '=') {
-      this.NächstesZeichen()
+      this.nextCharacter()
       if ((this.ch as string) == '=') {
-        this.NächstesZeichen()
-        return ScannerToken.gleich
+        this.nextCharacter()
+        return ScannerToken.equal
       } else {
-        return ScannerToken.zuweisung
+        return ScannerToken.assignment
       }
     } else if (this.ch == '<') {
-      this.NächstesZeichen()
+      this.nextCharacter()
       if ((this.ch as string) == '=') {
-        this.NächstesZeichen()
-        return ScannerToken.kleinergleich
+        this.nextCharacter()
+        return ScannerToken.lessThanOrEqual
       } else if ((this.ch as string) == '>') {
-        this.NächstesZeichen()
-        return ScannerToken.ungleich
+        this.nextCharacter()
+        return ScannerToken.notEqual
       } else {
-        return ScannerToken.kleiner
+        return ScannerToken.lessThan
       }
     } else if (this.ch == '>') {
-      this.NächstesZeichen()
+      this.nextCharacter()
       if ((this.ch as string) == '=') {
-        this.NächstesZeichen()
-        return ScannerToken.größergleich
+        this.nextCharacter()
+        return ScannerToken.greaterThanOrEqual
       } else {
-        return ScannerToken.größer
+        return ScannerToken.greaterThan
       }
     } else if (this.ch == '!') {
-      this.NächstesZeichen()
+      this.nextCharacter()
       if ((this.ch as string) == '=') {
-        this.NächstesZeichen()
-        return ScannerToken.ungleich
+        this.nextCharacter()
+        return ScannerToken.notEqual
       } else {
         return ScannerToken.illegal
       }
     } else if (this.ch == '(') {
-      this.NächstesZeichen()
-      return ScannerToken.klammerauf
+      this.nextCharacter()
+      return ScannerToken.leftParen
     } else if (this.ch == ')') {
-      this.NächstesZeichen()
-      return ScannerToken.klammerzu
+      this.nextCharacter()
+      return ScannerToken.rightParen
     } else if (this.ch == '[') {
-      this.NächstesZeichen()
-      return ScannerToken.eckigeauf
+      this.nextCharacter()
+      return ScannerToken.leftBracket
     } else if (this.ch == ']') {
-      this.NächstesZeichen()
-      return ScannerToken.eckigezu
+      this.nextCharacter()
+      return ScannerToken.rightBracket
     } else if ('0' <= this.ch && this.ch <= '9') {
-      this.Zahl()
-      return ScannerToken.zahl
+      this.readNumber()
+      return ScannerToken.number
     } else if (
       ('a' <= this.ch && this.ch <= 'z') ||
       ('A' <= this.ch && this.ch <= 'Z') ||
@@ -1762,9 +1765,9 @@ class ScannerPeudo {
       this.ch.toUpperCase() == 'Ü' ||
       this.ch == 'ß'
     ) {
-      return this.Bezeichner()
+      return this.Identifier()
     }
-    this.NächstesZeichen()
+    this.nextCharacter()
     return ScannerToken.illegal
   }
 
@@ -1776,7 +1779,7 @@ class ScannerPeudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Scanner.java#L248|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L744|Original Javascript source code}
    */
-  BezeichnerGeben(): string {
+  getIdentifier(): string {
     return this.name
   }
 
@@ -1788,8 +1791,8 @@ class ScannerPeudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Scanner.java#L252|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L748|Original Javascript source code}
    */
-  ZahlGeben(): number {
-    return this.zahlenwert
+  getNumber(): number {
+    return this.numericValue
   }
 
   /**
@@ -1800,8 +1803,8 @@ class ScannerPeudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Scanner.java#L256|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L752|Original Javascript source code}
    */
-  PositionGeben(): number {
-    return this.pos
+  getPosition(): number {
+    return this.position
   }
 
   /**
@@ -1812,8 +1815,8 @@ class ScannerPeudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Scanner.java#L260|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L756|Original Javascript source code}
    */
-  ZeileGeben(): number {
-    return this.zeilenNummer
+  getLine(): number {
+    return this.lineNumber
   }
 }
 
@@ -1825,9 +1828,9 @@ class ScannerPeudo {
  */
 class TextToken {
   /**
-   * Stores tokentabelle.
+   * Lookup table mapping reserved pseudocode words to scanner tokens.
    */
-  declare tokentabelle: Map<string, number>
+  declare tokenTable: Map<string, number>
   /**
    * Builds the reserved-word lookup table for pseudocode tokens.
    *
@@ -1835,61 +1838,56 @@ class TextToken {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L762|Original Javascript source code}
    */
   constructor() {
-    this.tokentabelle = new Map()
-    this.tokentabelle.set('programm', ScannerToken.programm_token)
-    this.tokentabelle.set('endeprogramm', ScannerToken.endeprogramm_token)
-    this.tokentabelle.set('attribut', ScannerToken.var_token)
-    this.tokentabelle.set('var', ScannerToken.var_token)
-    this.tokentabelle.set('falls', ScannerToken.falls_token)
-    this.tokentabelle.set('dann', ScannerToken.dann_token)
-    this.tokentabelle.set('sonstfalls', ScannerToken.sonstfalls_token)
-    this.tokentabelle.set('sonst', ScannerToken.sonst_token)
-    this.tokentabelle.set('endefalls', ScannerToken.endefalls_token)
-    this.tokentabelle.set('wiederhole', ScannerToken.wiederhole_token)
-    this.tokentabelle.set('solange', ScannerToken.solange_token)
-    this.tokentabelle.set('endewiederhole', ScannerToken.endewiederhole_token)
-    this.tokentabelle.set('bis', ScannerToken.bis_token)
-    this.tokentabelle.set('zähle', ScannerToken.zähle_token)
-    this.tokentabelle.set('von', ScannerToken.von_token)
-    this.tokentabelle.set('schritt', ScannerToken.schritt_token)
-    this.tokentabelle.set('endezähle', ScannerToken.endezähle_token)
-    this.tokentabelle.set('für', ScannerToken.für_token)
-    this.tokentabelle.set('alle', ScannerToken.alle_token)
-    this.tokentabelle.set('jedes', ScannerToken.alle_token)
-    this.tokentabelle.set('in', ScannerToken.in_token)
-    this.tokentabelle.set('endefür', ScannerToken.endefür_token)
-    this.tokentabelle.set('unterscheide', ScannerToken.unterscheide_token)
-    this.tokentabelle.set('fall', ScannerToken.fall_token)
-    this.tokentabelle.set(
-      'endeunterscheide',
-      ScannerToken.endeunterscheide_token
-    )
-    this.tokentabelle.set('und', ScannerToken.und)
-    this.tokentabelle.set('oder', ScannerToken.oder)
-    this.tokentabelle.set('nicht', ScannerToken.nicht)
-    this.tokentabelle.set('FELD', ScannerToken.feld_token)
+    this.tokenTable = new Map()
+    this.tokenTable.set('programm', ScannerToken.programToken)
+    this.tokenTable.set('endeprogramm', ScannerToken.endProgramToken)
+    this.tokenTable.set('attribut', ScannerToken.variableToken)
+    this.tokenTable.set('var', ScannerToken.variableToken)
+    this.tokenTable.set('falls', ScannerToken.ifToken)
+    this.tokenTable.set('dann', ScannerToken.thenToken)
+    this.tokenTable.set('sonstfalls', ScannerToken.elseIfToken)
+    this.tokenTable.set('sonst', ScannerToken.elseToken)
+    this.tokenTable.set('endefalls', ScannerToken.endIfToken)
+    this.tokenTable.set('wiederhole', ScannerToken.repeatToken)
+    this.tokenTable.set('solange', ScannerToken.whileToken)
+    this.tokenTable.set('endewiederhole', ScannerToken.endRepeatToken)
+    this.tokenTable.set('bis', ScannerToken.untilToken)
+    this.tokenTable.set('zähle', ScannerToken.countToken)
+    this.tokenTable.set('von', ScannerToken.fromToken)
+    this.tokenTable.set('schritt', ScannerToken.stepToken)
+    this.tokenTable.set('endezähle', ScannerToken.endCountToken)
+    this.tokenTable.set('für', ScannerToken.forToken)
+    this.tokenTable.set('alle', ScannerToken.allToken)
+    this.tokenTable.set('jedes', ScannerToken.allToken)
+    this.tokenTable.set('in', ScannerToken.inToken)
+    this.tokenTable.set('endefür', ScannerToken.endForToken)
+    this.tokenTable.set('unterscheide', ScannerToken.switchToken)
+    this.tokenTable.set('fall', ScannerToken.caseToken)
+    this.tokenTable.set('endeunterscheide', ScannerToken.endSwitchToken)
+    this.tokenTable.set('und', ScannerToken.and)
+    this.tokenTable.set('oder', ScannerToken.or)
+    this.tokenTable.set('nicht', ScannerToken.not)
+    this.tokenTable.set('FELD', ScannerToken.arrayToken)
 
-    this.tokentabelle.set('methode', ScannerToken.methoden_token)
-    this.tokentabelle.set('endemethode', ScannerToken.endemethoden_token)
-    this.tokentabelle.set('return', ScannerToken.return_token)
+    this.tokenTable.set('methode', ScannerToken.methodToken)
+    this.tokenTable.set('endemethode', ScannerToken.endMethodsToken)
+    this.tokenTable.set('return', ScannerToken.returnToken)
   }
 
   /**
    * Checks whether a word is reserved in the selected language mode.
    *
    * @param name - Value supplied as name.
-   * @param erweitert - Whether extended pseudocode syntax is enabled.
+   * @param extended - Whether extended pseudocode syntax is enabled.
    *
    * @returns `true` if the condition is met; otherwise `false`.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TextToken.java#L48|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L802|Original Javascript source code}
    */
-  BezeichnerTesten(name: string, erweitert: boolean): boolean {
-    const token = this.tokentabelle.get(name)
-    return (
-      token !== undefined && (erweitert || token < ScannerToken.methoden_token)
-    )
+  isIdentifier(name: string, extended: boolean): boolean {
+    const token = this.tokenTable.get(name)
+    return token !== undefined && (extended || token < ScannerToken.methodToken)
   }
 
   /**
@@ -1902,15 +1900,15 @@ class TextToken {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/TextToken.java#L52|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L809|Original Javascript source code}
    */
-  TokenwertGeben(name: string): number {
-    return this.tokentabelle.get(name) ?? ScannerToken.illegal
+  getTokenValue(name: string): number {
+    return this.tokenTable.get(name) ?? ScannerToken.illegal
   }
 }
 
 /**
  * Shared lookup table for pseudocode keywords.
  */
-const tokenListe = new TextToken()
+const tokenList = new TextToken()
 
 /**
  * Shared scanner state and recovery helpers for pseudocode parsers.
@@ -1918,64 +1916,64 @@ const tokenListe = new TextToken()
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Parser.java#L6|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L816|Original Javascript source code}
  */
-class ParserPseudo {
+class PseudocodeParserBase {
   /**
-   * Stores ausgabe.
+   * Accumulator for generated labels, instructions, and operands.
    */
-  declare ausgabe: Codeablage
+  declare output: CodeStorage
   /**
-   * Stores scanner.
+   * Scanner that supplies tokens and source positions.
    */
-  declare scanner: ScannerPeudo
+  declare scanner: PseudocodeScanner
   /**
-   * Stores fehler.
+   * Error collector used for diagnostics.
    */
-  declare fehler: ErrorManager
+  declare errorManager: ErrorManager
   /**
-   * Stores aktToken.
+   * Scanner token currently being parsed.
    */
-  declare aktToken: number
+  declare currentToken: number
   /**
-   * Stores programmname.
+   * Name declared in the `programm` header.
    */
-  declare programmname: string
+  declare programName: string
   /**
-   * Stores bezeichner.
+   * Table of types and declared global identifiers.
    */
-  declare bezeichner: Map<string, Bezeichner>
+  declare identifiers: Map<string, Identifier>
 
   /**
    * Initializes shared parser state, built-in types, and boolean constants.
    *
    * @param text - Pseudocode source text.
    * @param f - Error manager used to report diagnostics.
-   * @param erweitert - Whether extended pseudocode syntax is enabled.
+   * @param extended - Whether extended pseudocode syntax is enabled.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Parser.java#L14|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L817|Original Javascript source code}
    */
-  constructor(text: string, f: ErrorManager, erweitert: boolean) {
-    this.ausgabe = new Codeablage()
-    this.scanner = new ScannerPeudo(text, erweitert)
-    this.fehler = f
-    this.aktToken = this.scanner.NächstesToken()
-    this.programmname = ''
-    this.bezeichner = new Map()
-    this.bezeichner.set(
+  constructor(text: string, f: ErrorManager, extended: boolean) {
+    this.output = new CodeStorage()
+    this.scanner = new PseudocodeScanner(text, extended)
+    this.errorManager = f
+    this.currentToken = this.scanner.nextToken()
+    this.programName = ''
+    this.identifiers = new Map()
+    this.identifiers.set(
       'GANZZAHL',
-      new Bezeichner('GANZZAHL', Bezeichnerart.typ, new TypGanzzahl())
+      new Identifier('GANZZAHL', IdentifierKind.type, new IntegerType())
     )
-    this.bezeichner.set(
+    this.identifiers.set(
       'WAHRHEITSWERT',
-      new Bezeichner('WAHRHEITSWERT', Bezeichnerart.typ, new TypWahrheitswert())
+      new Identifier('WAHRHEITSWERT', IdentifierKind.type, new BooleanType())
     )
-    this.bezeichner.set(
+    this.identifiers.set(
       'WAHR',
-      new BezeichnerKonstante('WAHR', 1, new TypWahrheitswert())
+      new ConstantIdentifier('WAHR', 1, new BooleanType())
     )
-    this.bezeichner.set(
+    this.identifiers.set(
       'FALSCH',
-      new BezeichnerKonstante('FALSCH', 0, new TypWahrheitswert())
+      new ConstantIdentifier('FALSCH', 0, new BooleanType())
     )
   }
 
@@ -1989,19 +1987,19 @@ class ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Parser.java#L28|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L844|Original Javascript source code}
    */
-  BlockendeTesten(): boolean {
+  isBlockEnd(): boolean {
     return (
-      this.aktToken == ScannerToken.sonst_token ||
-      this.aktToken == ScannerToken.sonstfalls_token ||
-      this.aktToken == ScannerToken.endefalls_token ||
-      this.aktToken == ScannerToken.endewiederhole_token ||
-      this.aktToken == ScannerToken.endezähle_token ||
-      this.aktToken == ScannerToken.bis_token ||
-      this.aktToken == ScannerToken.fall_token ||
-      this.aktToken == ScannerToken.endeunterscheide_token ||
-      this.aktToken == ScannerToken.endefür_token ||
-      this.aktToken == ScannerToken.endemethoden_token ||
-      this.aktToken == ScannerToken.endeprogramm_token
+      this.currentToken == ScannerToken.elseToken ||
+      this.currentToken == ScannerToken.elseIfToken ||
+      this.currentToken == ScannerToken.endIfToken ||
+      this.currentToken == ScannerToken.endRepeatToken ||
+      this.currentToken == ScannerToken.endCountToken ||
+      this.currentToken == ScannerToken.untilToken ||
+      this.currentToken == ScannerToken.caseToken ||
+      this.currentToken == ScannerToken.endSwitchToken ||
+      this.currentToken == ScannerToken.endForToken ||
+      this.currentToken == ScannerToken.endMethodsToken ||
+      this.currentToken == ScannerToken.endProgramToken
     )
   }
 
@@ -2011,12 +2009,12 @@ class ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Parser.java#L42|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L860|Original Javascript source code}
    */
-  SkipBisZeile(): void {
+  skipToLine(): void {
     while (
-      this.aktToken != ScannerToken.zeile &&
-      this.aktToken != ScannerToken.eof
+      this.currentToken != ScannerToken.line &&
+      this.currentToken != ScannerToken.eof
     ) {
-      this.aktToken = this.scanner.NächstesToken()
+      this.currentToken = this.scanner.nextToken()
     }
   }
 }
@@ -2027,23 +2025,26 @@ class ParserPseudo {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L8|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L870|Original Javascript source code}
  */
-export class ParserEinfach extends ParserPseudo {
+export class PseudocodeParser extends PseudocodeParserBase {
   /**
-   * Stores akthilfsplatz.
+   * Stack offset currently assigned to the next temporary helper.
    */
-  declare akthilfsplatz: number
+  declare currentHelperPlace: number
+
   /**
-   * Stores maxhilfsplatz.
+   * Lowest stack offset reached by temporary helpers.
    */
-  declare maxhilfsplatz: number
+  declare maximumHelperPlace: number
+
   /**
-   * Stores hilfsbezeichner.
+   * Names of global helper variables generated for loop results.
    */
-  declare hilfsbezeichner: Set<string>
+  declare helperIdentifiers: Set<string>
+
   /**
-   * Stores hilfsStack.
+   * Temporary loop identifiers currently active in nested constructs.
    */
-  declare hilfsStack: Bezeichner[]
+  declare helperStack: Identifier[]
 
   /**
    * Creates a parser for the simple pseudocode syntax.
@@ -2056,10 +2057,10 @@ export class ParserEinfach extends ParserPseudo {
    */
   constructor(text: string, f: ErrorManager) {
     super(text, f, false)
-    this.akthilfsplatz = 0
-    this.maxhilfsplatz = 0
-    this.hilfsbezeichner = new Set()
-    this.hilfsStack = []
+    this.currentHelperPlace = 0
+    this.maximumHelperPlace = 0
+    this.helperIdentifiers = new Set()
+    this.helperStack = []
   }
 
   /**
@@ -2070,10 +2071,10 @@ export class ParserEinfach extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L19|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L879|Original Javascript source code}
    */
-  Parse(): string {
-    this.Programm()
-    this.VariableAusgeben()
-    return this.ausgabe.AssemblerGeben()
+  parse(): string {
+    this.parseProgram()
+    this.emitVariables()
+    return this.output.getAssembler()
   }
 
   /**
@@ -2086,16 +2087,16 @@ export class ParserEinfach extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L25|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L885|Original Javascript source code}
    */
-  BezeichnerSuchen(name: string): Bezeichner | null | undefined {
-    for (let i = 0; i < this.hilfsStack.length; i += 1) {
-      const vollername = this.hilfsStack[i].NamenGeben()
-      const index = vollername.indexOf('$')
-      if (name == vollername.slice(0, index)) {
-        return this.hilfsStack[i]
+  findIdentifier(name: string): Identifier | null | undefined {
+    for (let i = 0; i < this.helperStack.length; i += 1) {
+      const fullName = this.helperStack[i].getName()
+      const index = fullName.indexOf('$')
+      if (name == fullName.slice(0, index)) {
+        return this.helperStack[i]
       }
     }
-    if (this.bezeichner.has(name)) {
-      return this.bezeichner.get(name)
+    if (this.identifiers.has(name)) {
+      return this.identifiers.get(name)
     }
     return null
   }
@@ -2106,69 +2107,69 @@ export class ParserEinfach extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L37|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L899|Original Javascript source code}
    */
-  Programm(): void {
-    if (this.aktToken == ScannerToken.programm_token) {
-      this.aktToken = this.scanner.NächstesToken()
-      if (this.aktToken == ScannerToken.bezeichner) {
-        this.programmname = this.scanner.BezeichnerGeben()
-        this.aktToken = this.scanner.NächstesToken()
+  parseProgram(): void {
+    if (this.currentToken == ScannerToken.programToken) {
+      this.currentToken = this.scanner.nextToken()
+      if (this.currentToken == ScannerToken.identifiers) {
+        this.programName = this.scanner.getIdentifier()
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.fehler.addError(
+        this.errorManager.addError(
           'Bezeichner erwartet',
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
       }
-      if (this.aktToken == ScannerToken.zeile) {
-        this.aktToken = this.scanner.NächstesToken()
+      if (this.currentToken == ScannerToken.line) {
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.fehler.addError(
+        this.errorManager.addError(
           'Neue Zeile erwartet',
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
       }
       while (
-        this.aktToken == ScannerToken.var_token ||
-        this.aktToken == ScannerToken.zeile
+        this.currentToken == ScannerToken.variableToken ||
+        this.currentToken == ScannerToken.line
       ) {
-        if (this.aktToken == ScannerToken.var_token) {
-          this.Variablenvereinbarung()
+        if (this.currentToken == ScannerToken.variableToken) {
+          this.parseVariableDeclaration()
         } else {
-          this.aktToken = this.scanner.NächstesToken()
+          this.currentToken = this.scanner.nextToken()
         }
       }
-      if (this.aktToken != ScannerToken.endeprogramm_token) {
-        this.Block()
-        if (this.aktToken != ScannerToken.endeprogramm_token) {
-          this.fehler.addError(
+      if (this.currentToken != ScannerToken.endProgramToken) {
+        this.parseBlock()
+        if (this.currentToken != ScannerToken.endProgramToken) {
+          this.errorManager.addError(
             "'endeprogramm' erwartet",
-            this.scanner.ZeileGeben(),
-            this.scanner.PositionGeben()
+            this.scanner.getLine(),
+            this.scanner.getPosition()
           )
         }
       }
-      if (this.aktToken == ScannerToken.endeprogramm_token) {
-        this.aktToken = this.scanner.NächstesToken()
+      if (this.currentToken == ScannerToken.endProgramToken) {
+        this.currentToken = this.scanner.nextToken()
       }
-      while (this.aktToken == ScannerToken.zeile) {
-        this.aktToken = this.scanner.NächstesToken()
+      while (this.currentToken == ScannerToken.line) {
+        this.currentToken = this.scanner.nextToken()
       }
-      if (this.aktToken != ScannerToken.eof) {
-        this.fehler.addError(
+      if (this.currentToken != ScannerToken.eof) {
+        this.errorManager.addError(
           'unzulässige Zeichen am Programmende',
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
       }
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         "'programm' erwartet",
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
-    this.ausgabe.BefehlEintragen('HALT', '')
+    this.output.addInstruction('HALT', '')
   }
 
   /**
@@ -2177,156 +2178,157 @@ export class ParserEinfach extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L84|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L962|Original Javascript source code}
    */
-  Variablenvereinbarung(): void {
+  parseVariableDeclaration(): void {
     let name
-    let namen = []
-    let typ = new TypGanzzahl()
+    let names = []
+    let type = new IntegerType()
 
-    this.aktToken = this.scanner.NächstesToken() //Skip var // attribut
-    if (this.aktToken != ScannerToken.bezeichner) {
-      this.fehler.addError(
+    this.currentToken = this.scanner.nextToken() //Skip var // attribut
+    if (this.currentToken != ScannerToken.identifiers) {
+      this.errorManager.addError(
         'Bezeichner erwartet',
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
-      this.SkipBisZeile()
-      this.aktToken = this.scanner.NächstesToken() //Skip '\n'
+      this.skipToLine()
+      this.currentToken = this.scanner.nextToken() //Skip '\n'
     } else {
       do {
-        name = this.scanner.BezeichnerGeben()
-        if (this.bezeichner.has(name) || namen.indexOf(name) != -1) {
-          this.fehler.addError(
+        name = this.scanner.getIdentifier()
+        if (this.identifiers.has(name) || names.indexOf(name) != -1) {
+          this.errorManager.addError(
             'Bezeichner schon vereinbart',
-            this.scanner.ZeileGeben(),
-            this.scanner.PositionGeben()
+            this.scanner.getLine(),
+            this.scanner.getPosition()
           )
         } else {
-          namen.push(name)
+          names.push(name)
         }
-        this.aktToken = this.scanner.NächstesToken()
-        if (this.aktToken == ScannerToken.komma) {
-          this.aktToken = this.scanner.NächstesToken() //Skip ','
+        this.currentToken = this.scanner.nextToken()
+        if (this.currentToken == ScannerToken.comma) {
+          this.currentToken = this.scanner.nextToken() //Skip ','
         }
-      } while (this.aktToken == ScannerToken.bezeichner)
-      if (this.aktToken == ScannerToken.doppelpunkt) {
-        this.aktToken = this.scanner.NächstesToken() //Skip ':'
-        name = this.scanner.BezeichnerGeben()
-        if (this.aktToken == ScannerToken.bezeichner) {
+      } while (this.currentToken == ScannerToken.identifiers)
+      if (this.currentToken == ScannerToken.colon) {
+        this.currentToken = this.scanner.nextToken() //Skip ':'
+        name = this.scanner.getIdentifier()
+        if (this.currentToken == ScannerToken.identifiers) {
           if (
-            !this.bezeichner.has(name) ||
-            this.bezeichner.get(name)?.ArtGeben() != Bezeichnerart.typ
+            !this.identifiers.has(name) ||
+            this.identifiers.get(name)?.getKind() != IdentifierKind.type
           ) {
-            this.fehler.addError(
+            this.errorManager.addError(
               'Typenbezeichner erwartet',
-              this.scanner.ZeileGeben(),
-              this.scanner.PositionGeben()
+              this.scanner.getLine(),
+              this.scanner.getPosition()
             )
           } else {
-            typ = this.bezeichner.get(name)?.TypGeben() ?? typ
+            type = this.identifiers.get(name)?.getType() ?? type
           }
-          this.aktToken = this.scanner.NächstesToken() //Skip Typ
-        } else if (this.aktToken == ScannerToken.feld_token) {
-          this.aktToken = this.scanner.NächstesToken()
-          let elementtyp = new TypGanzzahl()
-          let elementAnzahl = 10 //Dummywert
-          if (this.aktToken == ScannerToken.kleiner) {
-            this.aktToken = this.scanner.NächstesToken()
-            if (this.aktToken == ScannerToken.bezeichner) {
-              name = this.scanner.BezeichnerGeben()
+          this.currentToken = this.scanner.nextToken() //Skip Typ
+        } else if (this.currentToken == ScannerToken.arrayToken) {
+          this.currentToken = this.scanner.nextToken()
+          let elementType = new IntegerType()
+          let elementCount = 10 //Dummywert
+          if (this.currentToken == ScannerToken.lessThan) {
+            this.currentToken = this.scanner.nextToken()
+            if (this.currentToken == ScannerToken.identifiers) {
+              name = this.scanner.getIdentifier()
               if (
-                !this.bezeichner.has(name) ||
-                this.bezeichner.get(name)?.ArtGeben() != Bezeichnerart.typ
+                !this.identifiers.has(name) ||
+                this.identifiers.get(name)?.getKind() != IdentifierKind.type
               ) {
-                this.fehler.addError(
+                this.errorManager.addError(
                   'Typenbezeichner erwartet',
-                  this.scanner.ZeileGeben(),
-                  this.scanner.PositionGeben()
+                  this.scanner.getLine(),
+                  this.scanner.getPosition()
                 )
               } else {
-                elementtyp = this.bezeichner.get(name)?.TypGeben() ?? elementtyp
+                elementType =
+                  this.identifiers.get(name)?.getType() ?? elementType
               }
-              this.aktToken = this.scanner.NächstesToken()
-              if (this.aktToken == ScannerToken.größer) {
-                this.aktToken = this.scanner.NächstesToken()
-                if (this.aktToken == ScannerToken.eckigeauf) {
-                  this.aktToken = this.scanner.NächstesToken()
-                  if (this.aktToken == ScannerToken.zahl) {
-                    let zahl = this.scanner.ZahlGeben()
-                    if (zahl > 0 && zahl <= 32767) {
-                      elementAnzahl = zahl
+              this.currentToken = this.scanner.nextToken()
+              if (this.currentToken == ScannerToken.greaterThan) {
+                this.currentToken = this.scanner.nextToken()
+                if (this.currentToken == ScannerToken.leftBracket) {
+                  this.currentToken = this.scanner.nextToken()
+                  if (this.currentToken == ScannerToken.number) {
+                    let number = this.scanner.getNumber()
+                    if (number > 0 && number <= 32767) {
+                      elementCount = number
                     } else {
-                      this.fehler.addError(
+                      this.errorManager.addError(
                         'Die Elementanzahl muss größer 0 und kleiner als 32768 sein.',
-                        this.scanner.ZeileGeben(),
-                        this.scanner.PositionGeben()
+                        this.scanner.getLine(),
+                        this.scanner.getPosition()
                       )
                     }
-                    this.aktToken = this.scanner.NächstesToken()
-                    if (this.aktToken == ScannerToken.eckigezu) {
-                      this.aktToken = this.scanner.NächstesToken()
+                    this.currentToken = this.scanner.nextToken()
+                    if (this.currentToken == ScannerToken.rightBracket) {
+                      this.currentToken = this.scanner.nextToken()
                     } else {
-                      this.fehler.addError(
+                      this.errorManager.addError(
                         "']' erwartet",
-                        this.scanner.ZeileGeben(),
-                        this.scanner.PositionGeben()
+                        this.scanner.getLine(),
+                        this.scanner.getPosition()
                       )
-                      this.SkipBisZeile()
+                      this.skipToLine()
                     }
                   } else {
-                    this.fehler.addError(
+                    this.errorManager.addError(
                       'Zahl erwartet',
-                      this.scanner.ZeileGeben(),
-                      this.scanner.PositionGeben()
+                      this.scanner.getLine(),
+                      this.scanner.getPosition()
                     )
-                    this.SkipBisZeile()
+                    this.skipToLine()
                   }
                 } else {
-                  this.fehler.addError(
+                  this.errorManager.addError(
                     "'[' erwartet",
-                    this.scanner.ZeileGeben(),
-                    this.scanner.PositionGeben()
+                    this.scanner.getLine(),
+                    this.scanner.getPosition()
                   )
-                  this.SkipBisZeile()
+                  this.skipToLine()
                 }
               } else {
-                this.fehler.addError(
+                this.errorManager.addError(
                   "'>' erwartet",
-                  this.scanner.ZeileGeben(),
-                  this.scanner.PositionGeben()
+                  this.scanner.getLine(),
+                  this.scanner.getPosition()
                 )
-                this.SkipBisZeile()
+                this.skipToLine()
               }
             }
           } else {
-            this.fehler.addError(
+            this.errorManager.addError(
               "'<' erwartet",
-              this.scanner.ZeileGeben(),
-              this.scanner.PositionGeben()
+              this.scanner.getLine(),
+              this.scanner.getPosition()
             )
-            this.SkipBisZeile()
+            this.skipToLine()
           }
-          typ = new TypFeld(elementAnzahl, elementtyp)
+          type = new ArrayType(elementCount, elementType)
         } else {
-          this.fehler.addError(
+          this.errorManager.addError(
             'Typenbezeichner erwartet',
-            this.scanner.ZeileGeben(),
-            this.scanner.PositionGeben()
+            this.scanner.getLine(),
+            this.scanner.getPosition()
           )
-          this.SkipBisZeile()
+          this.skipToLine()
         }
-        this.aktToken = this.scanner.NächstesToken() //Skip '\n'
+        this.currentToken = this.scanner.nextToken() //Skip '\n'
       } else {
-        this.fehler.addError(
+        this.errorManager.addError(
           "':' erwartet",
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
-        this.SkipBisZeile()
-        this.aktToken = this.scanner.NächstesToken() //Skip '\n'
+        this.skipToLine()
+        this.currentToken = this.scanner.nextToken() //Skip '\n'
       }
     }
-    for (const n of namen) {
-      this.bezeichner.set(n, new Bezeichner(n, Bezeichnerart.variable, typ))
+    for (const n of names) {
+      this.identifiers.set(n, new Identifier(n, IdentifierKind.variable, type))
     }
   }
 
@@ -2336,45 +2338,45 @@ export class ParserEinfach extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L189|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L1115|Original Javascript source code}
    */
-  Block(): void {
-    while (!this.BlockendeTesten() && this.aktToken != ScannerToken.eof) {
-      if (this.aktToken != ScannerToken.zeile) {
-        this.ausgabe.MarkeEintragen('#Zeile ' + this.scanner.ZeileGeben())
+  parseBlock(): void {
+    while (!this.isBlockEnd() && this.currentToken != ScannerToken.eof) {
+      if (this.currentToken != ScannerToken.line) {
+        this.output.addLabel('#Zeile ' + this.scanner.getLine())
       }
-      if (this.aktToken == ScannerToken.bezeichner) {
-        this.Zuweisung()
-      } else if (this.aktToken == ScannerToken.falls_token) {
-        this.BedingteAnweisung()
-      } else if (this.aktToken == ScannerToken.wiederhole_token) {
-        this.aktToken = this.scanner.NächstesToken()
-        if (this.aktToken == ScannerToken.solange_token) {
-          this.aktToken = this.scanner.NächstesToken()
-          this.WiederholungEingang()
+      if (this.currentToken == ScannerToken.identifiers) {
+        this.parseAssignment()
+      } else if (this.currentToken == ScannerToken.ifToken) {
+        this.ConditionalStatement()
+      } else if (this.currentToken == ScannerToken.repeatToken) {
+        this.currentToken = this.scanner.nextToken()
+        if (this.currentToken == ScannerToken.whileToken) {
+          this.currentToken = this.scanner.nextToken()
+          this.WhileStatement()
         } else {
-          this.WiederholungEnde()
+          this.UntilStatement()
         }
-      } else if (this.aktToken == ScannerToken.zähle_token) {
-        this.WiederholungZaehl()
-      } else if (this.aktToken == ScannerToken.für_token) {
-        this.WiederholungAlle()
-      } else if (this.aktToken == ScannerToken.unterscheide_token) {
-        this.MehrfachAuswahl()
+      } else if (this.currentToken == ScannerToken.countToken) {
+        this.CountStatement()
+      } else if (this.currentToken == ScannerToken.forToken) {
+        this.ForAllStatement()
+      } else if (this.currentToken == ScannerToken.switchToken) {
+        this.MultipleChoiceStatement()
       }
-      if (this.aktToken == ScannerToken.zeile) {
-        this.aktToken = this.scanner.NächstesToken()
-      } else if (!this.BlockendeTesten()) {
-        this.fehler.addError(
+      if (this.currentToken == ScannerToken.line) {
+        this.currentToken = this.scanner.nextToken()
+      } else if (!this.isBlockEnd()) {
+        this.errorManager.addError(
           "'\n' erwartet",
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
         if (
-          this.aktToken != ScannerToken.bezeichner &&
-          this.aktToken != ScannerToken.falls_token &&
-          this.aktToken != ScannerToken.wiederhole_token &&
-          this.aktToken != ScannerToken.zähle_token
+          this.currentToken != ScannerToken.identifiers &&
+          this.currentToken != ScannerToken.ifToken &&
+          this.currentToken != ScannerToken.repeatToken &&
+          this.currentToken != ScannerToken.countToken
         ) {
-          this.aktToken = this.scanner.NächstesToken() // Skip was auch immer
+          this.currentToken = this.scanner.nextToken() // Skip was auch immer
         }
       }
     }
@@ -2386,167 +2388,173 @@ export class ParserEinfach extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L226|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L1159|Original Javascript source code}
    */
-  Zuweisung(): void {
-    let ergebnisName = this.scanner.BezeichnerGeben()
-    this.aktToken = this.scanner.NächstesToken()
-    let ergebnis = this.BezeichnerSuchen(ergebnisName)
-    if (ergebnis == null) {
-      this.fehler.addError(
-        'Unbekannte Variable ' + ergebnisName,
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+  parseAssignment(): void {
+    let resultName = this.scanner.getIdentifier()
+    this.currentToken = this.scanner.nextToken()
+    let identifier = this.findIdentifier(resultName)
+    if (identifier == null) {
+      this.errorManager.addError(
+        'Unbekannte Variable ' + resultName,
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
-      ergebnis = new Bezeichner(
-        ergebnisName,
-        Bezeichnerart.variable,
-        this.aktToken == ScannerToken.eckigeauf
-          ? new TypFeld(10, new TypGanzzahl())
-          : new TypGanzzahl()
+      identifier = new Identifier(
+        resultName,
+        IdentifierKind.variable,
+        this.currentToken == ScannerToken.leftBracket
+          ? new ArrayType(10, new IntegerType())
+          : new IntegerType()
       )
     } else {
-      if (ergebnis.ArtGeben() != Bezeichnerart.variable) {
-        this.fehler.addError(
+      if (identifier.getKind() != IdentifierKind.variable) {
+        this.errorManager.addError(
           'Variable erwartet',
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
       }
     }
-    let res = new AttributVariable(
-      this.ausgabe,
-      ergebnis.TypGeben(),
-      ergebnis.NamenGeben()
+    let target = new VariableAttribute(
+      this.output,
+      identifier.getType(),
+      identifier.getName()
     )
-    let indiziert = this.aktToken == ScannerToken.eckigeauf
-    let elementtyp: TypenBeschreibung = new TypGanzzahl()
+    let indexed = this.currentToken == ScannerToken.leftBracket
+    let elementType: TypeDescription = new IntegerType()
 
-    if (indiziert) {
-      const ergebnisTyp = ergebnis.TypGeben()
-      if (!(ergebnisTyp instanceof TypFeld)) {
-        this.fehler.addError(
+    if (indexed) {
+      const resultType = target.getType()
+      if (!(resultType instanceof ArrayType)) {
+        this.errorManager.addError(
           'Feld erwartet',
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
       } else {
-        elementtyp = ergebnisTyp.ElementTypGeben()
+        elementType = resultType.getElementType()
       }
-      this.aktToken = this.scanner.NächstesToken()
-      let indexwert = this.Ausdruck()
-      if (indexwert.TypGeben().TypGeben() != Typ.ganzzahl) {
-        this.fehler.addError(
+      this.currentToken = this.scanner.nextToken()
+      let indexValue = this.parseExpression()
+      if (indexValue.getType().getType() != Type.integer) {
+        this.errorManager.addError(
           'Ganze Zahl erwartet',
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
       }
-      indexwert.Laden()
-      res.AdresseLaden(true)
-      this.akthilfsplatz += 1
-      if (this.akthilfsplatz > this.maxhilfsplatz) {
-        this.maxhilfsplatz = this.akthilfsplatz
+      indexValue.load()
+      target.loadAddress(true)
+      this.currentHelperPlace += 1
+      if (this.currentHelperPlace > this.maximumHelperPlace) {
+        this.maximumHelperPlace = this.currentHelperPlace
       }
-      this.ausgabe.BefehlEintragen('STORE', 'hi$' + this.akthilfsplatz)
-      res = new AttributVariable(
-        this.ausgabe,
-        ergebnis.TypGeben(),
-        'hi$' + this.akthilfsplatz
+      this.output.addInstruction('STORE', 'hi$' + this.currentHelperPlace)
+      target = new VariableAttribute(
+        this.output,
+        target.getType(),
+        'hi$' + this.currentHelperPlace
       )
-      if (this.aktToken == ScannerToken.eckigezu) {
-        this.aktToken = this.scanner.NächstesToken()
+      if (this.currentToken == ScannerToken.rightBracket) {
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.fehler.addError(
+        this.errorManager.addError(
           "']' erwartet",
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
       }
     }
-    if (this.aktToken == ScannerToken.zuweisung) {
-      this.aktToken = this.scanner.NächstesToken()
+    if (this.currentToken == ScannerToken.assignment) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         "'=' erwartet",
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
-      if (this.aktToken == ScannerToken.gleich) //'=='
+      if (this.currentToken == ScannerToken.equal) //'=='
       {
-        this.aktToken = this.scanner.NächstesToken()
+        this.currentToken = this.scanner.nextToken()
       }
     }
-    let wert = this.Ausdruck()
-    let berechnungstyp = wert.TypGeben()
-    if (indiziert) {
-      wert.Laden()
-      if (!elementtyp.TypIstGleich(berechnungstyp)) {
-        this.fehler.addError(
+    let value = this.parseExpression()
+    let calculationType = value.getType()
+    if (indexed) {
+      value.load()
+      if (!elementType.isTypeEqual(calculationType)) {
+        this.errorManager.addError(
           'Elementtyp erwartet',
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
       }
-      this.ausgabe.BefehlEintragen('STORE', '(hi$' + this.akthilfsplatz + ')')
-      this.akthilfsplatz -= 1
+      this.output.addInstruction(
+        'STORE',
+        '(hi$' + this.currentHelperPlace + ')'
+      )
+      this.currentHelperPlace -= 1
     } else {
-      if (res.TypGeben() instanceof TypFeld) {
-        let resTyp = res.TypGeben()
-        if (wert.TypGeben().TypGeben() != Typ.feld) {
-          this.fehler.addError(
+      if (target.getType() instanceof ArrayType) {
+        let resultType = target.getType()
+        if (value.getType().getType() != Type.array) {
+          this.errorManager.addError(
             'Feld erwartet',
-            this.scanner.ZeileGeben(),
-            this.scanner.PositionGeben()
+            this.scanner.getLine(),
+            this.scanner.getPosition()
           )
         } else {
-          let wertTyp = wert.TypGeben()
-          if (wertTyp.SpeicherbedarfGeben() != resTyp.SpeicherbedarfGeben()) {
-            this.fehler.addError(
+          let valueType = value.getType()
+          if (
+            valueType.getMemoryRequirement() !=
+            resultType.getMemoryRequirement()
+          ) {
+            this.errorManager.addError(
               'Die Felder müssen gleiche Länge haben',
-              this.scanner.ZeileGeben(),
-              this.scanner.PositionGeben()
+              this.scanner.getLine(),
+              this.scanner.getPosition()
             )
-          } else if (wertTyp.TypGeben() != resTyp.TypGeben()) {
-            this.fehler.addError(
+          } else if (valueType.getType() != resultType.getType()) {
+            this.errorManager.addError(
               'Die Felder müssen gleichen Elementtyp haben',
-              this.scanner.ZeileGeben(),
-              this.scanner.PositionGeben()
+              this.scanner.getLine(),
+              this.scanner.getPosition()
             )
           }
         }
-        if (resTyp.SpeicherbedarfGeben() == 1) {
-          wert.Laden()
-          this.ausgabe.BefehlEintragen('STORE', ergebnisName)
+        if (resultType.getMemoryRequirement() == 1) {
+          value.load()
+          this.output.addInstruction('STORE', resultName)
         } else {
-          if (this.maxhilfsplatz < 2) {
-            this.maxhilfsplatz = 2
+          if (this.maximumHelperPlace < 2) {
+            this.maximumHelperPlace = 2
           }
-          wert.AdresseLaden(false)
-          this.ausgabe.BefehlEintragen('STORE', 'hi$1')
-          res.AdresseLaden(false)
-          this.ausgabe.BefehlEintragen('STORE', 'hi$2')
-          this.ausgabe.BefehlEintragen('LOAD', '(hi$1)')
-          this.ausgabe.BefehlEintragen('STORE', '(hi$2)')
-          for (let i = 2; i <= resTyp.SpeicherbedarfGeben(); i += 1) {
-            this.ausgabe.BefehlEintragen('LOAD', 'hi$1')
-            this.ausgabe.BefehlEintragen('ADDI', '1')
-            this.ausgabe.BefehlEintragen('STORE', 'hi$1')
-            this.ausgabe.BefehlEintragen('LOAD', 'hi$2')
-            this.ausgabe.BefehlEintragen('ADDI', '1')
-            this.ausgabe.BefehlEintragen('STORE', 'hi$2')
-            this.ausgabe.BefehlEintragen('LOAD', '(hi$1)')
-            this.ausgabe.BefehlEintragen('STORE', '(hi$2)')
+          value.loadAddress(false)
+          this.output.addInstruction('STORE', 'hi$1')
+          target.loadAddress(false)
+          this.output.addInstruction('STORE', 'hi$2')
+          this.output.addInstruction('LOAD', '(hi$1)')
+          this.output.addInstruction('STORE', '(hi$2)')
+          for (let i = 2; i <= resultType.getMemoryRequirement(); i += 1) {
+            this.output.addInstruction('LOAD', 'hi$1')
+            this.output.addInstruction('ADDI', '1')
+            this.output.addInstruction('STORE', 'hi$1')
+            this.output.addInstruction('LOAD', 'hi$2')
+            this.output.addInstruction('ADDI', '1')
+            this.output.addInstruction('STORE', 'hi$2')
+            this.output.addInstruction('LOAD', '(hi$1)')
+            this.output.addInstruction('STORE', '(hi$2)')
           }
         }
       } else {
-        wert.Laden()
-        if (!ergebnis.TypGeben().TypIstGleich(berechnungstyp)) {
-          this.fehler.addError(
+        value.load()
+        if (!target.getType().isTypeEqual(calculationType)) {
+          this.errorManager.addError(
             'gleiche Typen erwartet',
-            this.scanner.ZeileGeben(),
-            this.scanner.PositionGeben()
+            this.scanner.getLine(),
+            this.scanner.getPosition()
           )
         }
-        this.ausgabe.BefehlEintragen('STORE', ergebnis.NamenGeben())
+        this.output.addInstruction('STORE', identifier.getName())
       }
     }
   }
@@ -2559,37 +2567,37 @@ export class ParserEinfach extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L337|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L1323|Original Javascript source code}
    */
-  Ausdruck(): Attribut {
-    let vergleich = this.AusdruckUnd()
-    if (this.aktToken == ScannerToken.oder) {
-      if (vergleich.TypGeben().TypGeben() != Typ.wahrheitswert) {
-        this.fehler.addError(
+  parseExpression(): Attribute {
+    let comparison = this.parseAndExpression()
+    if (this.currentToken == ScannerToken.or) {
+      if (comparison.getType().getType() != Type.boolean) {
+        this.errorManager.addError(
           'Wahrheitswert erwartet',
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
       }
-      let bedingung = AttributBedingung.BedingungErzeugen(
-        vergleich,
-        this.ausgabe
+      let condition = ConditionAttribute.createCondition(
+        comparison,
+        this.output
       )
-      while (this.aktToken == ScannerToken.oder) {
-        this.aktToken = this.scanner.NächstesToken()
-        const andereListe = bedingung.SprunglisteFixierenundGeben(false) //linker Operand falsch
-        vergleich = this.AusdruckUnd()
-        if (vergleich.TypGeben().TypGeben() != Typ.wahrheitswert) {
-          this.fehler.addError(
+      while (this.currentToken == ScannerToken.or) {
+        this.currentToken = this.scanner.nextToken()
+        const otherList = condition.fixAndGetJumpList(false) //linker Operand falsch
+        comparison = this.parseAndExpression()
+        if (comparison.getType().getType() != Type.boolean) {
+          this.errorManager.addError(
             'Wahrheitswert erwartet',
-            this.scanner.ZeileGeben(),
-            this.scanner.PositionGeben()
+            this.scanner.getLine(),
+            this.scanner.getPosition()
           )
         }
-        bedingung = AttributBedingung.BedingungErzeugen(vergleich, this.ausgabe)
-        bedingung.SprüngeAnfügen(true, andereListe) //Liste für wahr an rechten Operanden anfügen
+        condition = ConditionAttribute.createCondition(comparison, this.output)
+        condition.appendJumps(true, otherList) //Liste für wahr an rechten Operanden anfügen
       }
-      return bedingung
+      return condition
     }
-    return vergleich
+    return comparison
   }
 
   /**
@@ -2600,37 +2608,37 @@ export class ParserEinfach extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L362|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L1352|Original Javascript source code}
    */
-  AusdruckUnd(): Attribut {
-    let vergleich = this.AusdruckVergleich()
-    if (this.aktToken == ScannerToken.und) {
-      if (vergleich.TypGeben().TypGeben() != Typ.wahrheitswert) {
-        this.fehler.addError(
+  parseAndExpression(): Attribute {
+    let comparison = this.parseComparisonExpression()
+    if (this.currentToken == ScannerToken.and) {
+      if (comparison.getType().getType() != Type.boolean) {
+        this.errorManager.addError(
           'Wahrheitswert erwartet',
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
       }
-      let bedingung = AttributBedingung.BedingungErzeugen(
-        vergleich,
-        this.ausgabe
+      let condition = ConditionAttribute.createCondition(
+        comparison,
+        this.output
       )
-      while (this.aktToken == ScannerToken.und) {
-        this.aktToken = this.scanner.NächstesToken()
-        const andereListe = bedingung.SprunglisteFixierenundGeben(true) //linker Operand wahr
-        vergleich = this.AusdruckVergleich()
-        if (vergleich.TypGeben().TypGeben() != Typ.wahrheitswert) {
-          this.fehler.addError(
+      while (this.currentToken == ScannerToken.and) {
+        this.currentToken = this.scanner.nextToken()
+        const otherList = condition.fixAndGetJumpList(true) //linker Operand wahr
+        comparison = this.parseComparisonExpression()
+        if (comparison.getType().getType() != Type.boolean) {
+          this.errorManager.addError(
             'Wahrheitswert erwartet',
-            this.scanner.ZeileGeben(),
-            this.scanner.PositionGeben()
+            this.scanner.getLine(),
+            this.scanner.getPosition()
           )
         }
-        bedingung = AttributBedingung.BedingungErzeugen(vergleich, this.ausgabe)
-        bedingung.SprüngeAnfügen(false, andereListe) //Liste für falsch an rechten Operanden anfügen
+        condition = ConditionAttribute.createCondition(comparison, this.output)
+        condition.appendJumps(false, otherList) //Liste für falsch an rechten Operanden anfügen
       }
-      return bedingung
+      return condition
     }
-    return vergleich
+    return comparison
   }
 
   /**
@@ -2641,82 +2649,87 @@ export class ParserEinfach extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L387|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L1381|Original Javascript source code}
    */
-  AusdruckVergleich(): Attribut {
-    let ausdruck1 = this.AusdruckStrich()
+  parseComparisonExpression(): Attribute {
+    let leftExpression = this.parseAdditiveExpression()
     let operand = ''
-    if (this.aktToken == ScannerToken.gleich) {
+    if (this.currentToken == ScannerToken.equal) {
       operand = 'JMPZ'
-    } else if (this.aktToken == ScannerToken.ungleich) {
+    } else if (this.currentToken == ScannerToken.notEqual) {
       operand = 'JMPNZ'
-    } else if (this.aktToken == ScannerToken.kleiner) {
+    } else if (this.currentToken == ScannerToken.lessThan) {
       operand = 'JMPN'
-    } else if (this.aktToken == ScannerToken.kleinergleich) {
+    } else if (this.currentToken == ScannerToken.lessThanOrEqual) {
       operand = 'JMPNP'
-    } else if (this.aktToken == ScannerToken.größer) {
+    } else if (this.currentToken == ScannerToken.greaterThan) {
       operand = 'JMPP'
-    } else if (this.aktToken == ScannerToken.größergleich) {
+    } else if (this.currentToken == ScannerToken.greaterThanOrEqual) {
       operand = 'JMPNN'
     } else {
-      return ausdruck1
+      return leftExpression
     }
-    let benutzt = 0
-    if (ausdruck1 instanceof AttributGeladen) {
-      this.akthilfsplatz += 1
-      if (this.akthilfsplatz > this.maxhilfsplatz) {
-        this.maxhilfsplatz = this.akthilfsplatz
+    let used = 0
+    if (leftExpression instanceof LoadedAttribute) {
+      this.currentHelperPlace += 1
+      if (this.currentHelperPlace > this.maximumHelperPlace) {
+        this.maximumHelperPlace = this.currentHelperPlace
       }
-      this.ausgabe.BefehlEintragen('STORE', 'hi$' + this.akthilfsplatz)
-      ausdruck1 = new AttributVariable(
-        this.ausgabe,
-        ausdruck1.TypGeben(),
-        'hi$' + this.akthilfsplatz
+      this.output.addInstruction('STORE', 'hi$' + this.currentHelperPlace)
+      leftExpression = new VariableAttribute(
+        this.output,
+        leftExpression.getType(),
+        'hi$' + this.currentHelperPlace
       )
-      benutzt = 1
+      used = 1
     }
-    this.aktToken = this.scanner.NächstesToken()
-    let ausdruck2 = this.AusdruckStrich()
+    this.currentToken = this.scanner.nextToken()
+    let rightExpression = this.parseAdditiveExpression()
     if (
-      ausdruck1.TypGeben().TypGeben() != Typ.ganzzahl &&
-      ausdruck1.TypGeben().TypGeben() != Typ.wahrheitswert
+      leftExpression.getType().getType() != Type.integer &&
+      leftExpression.getType().getType() != Type.boolean
     ) {
-      this.fehler.addError(
+      this.errorManager.addError(
         'Vergleiche nur für ganze Zahlen oder Wahrheitswerte erlaubt',
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
-    } else if (!ausdruck1.TypGeben().TypIstGleich(ausdruck2.TypGeben())) {
-      this.fehler.addError(
+    } else if (
+      !leftExpression.getType().isTypeEqual(rightExpression.getType())
+    ) {
+      this.errorManager.addError(
         'gleiche Typen erwartet',
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
-    if (ausdruck2 instanceof AttributBedingung) {
-      ausdruck2.Laden()
-      ausdruck2 = new AttributGeladen(this.ausgabe, ausdruck2.TypGeben())
+    if (rightExpression instanceof ConditionAttribute) {
+      rightExpression.load()
+      rightExpression = new LoadedAttribute(
+        this.output,
+        rightExpression.getType()
+      )
     }
-    if (ausdruck2 instanceof AttributGeladen) {
-      this.akthilfsplatz += 1
-      if (this.akthilfsplatz > this.maxhilfsplatz) {
-        this.maxhilfsplatz = this.akthilfsplatz
+    if (rightExpression instanceof LoadedAttribute) {
+      this.currentHelperPlace += 1
+      if (this.currentHelperPlace > this.maximumHelperPlace) {
+        this.maximumHelperPlace = this.currentHelperPlace
       }
-      this.ausgabe.BefehlEintragen('STORE', 'hi$' + this.akthilfsplatz)
-      ausdruck2 = new AttributVariable(
-        this.ausgabe,
-        ausdruck2.TypGeben(),
-        'hi$' + this.akthilfsplatz
+      this.output.addInstruction('STORE', 'hi$' + this.currentHelperPlace)
+      rightExpression = new VariableAttribute(
+        this.output,
+        rightExpression.getType(),
+        'hi$' + this.currentHelperPlace
       )
-      benutzt += 1
+      used += 1
     }
-    ausdruck1.Laden()
-    ausdruck2.Operation('CMP')
-    this.akthilfsplatz -= benutzt
-    this.ausgabe.BefehlEintragen(operand, 'M$')
-    ausdruck1 = new AttributBedingung(
-      this.ausgabe,
-      this.ausgabe.CodepositionGeben()
+    leftExpression.load()
+    rightExpression.applyOperation('CMP')
+    this.currentHelperPlace -= used
+    this.output.addInstruction(operand, 'M$')
+    leftExpression = new ConditionAttribute(
+      this.output,
+      this.output.getCodePosition()
     )
-    return ausdruck1
+    return leftExpression
   }
 
   /**
@@ -2727,71 +2740,71 @@ export class ParserEinfach extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L451|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L1459|Original Javascript source code}
    */
-  AusdruckStrich(): Attribut {
-    let summand1 = this.AusdruckPunkt()
+  parseAdditiveExpression(): Attribute {
+    let leftSummand = this.parseMultiplicativeExpression()
     while (
-      this.aktToken == ScannerToken.plus ||
-      this.aktToken == ScannerToken.minus
+      this.currentToken == ScannerToken.plus ||
+      this.currentToken == ScannerToken.minus
     ) {
       let operand = ''
-      if (this.aktToken == ScannerToken.plus) {
+      if (this.currentToken == ScannerToken.plus) {
         operand = 'ADD'
-      } else if (this.aktToken == ScannerToken.minus) {
+      } else if (this.currentToken == ScannerToken.minus) {
         operand = 'SUB'
       }
-      let benutzt = 0
-      if (summand1 instanceof AttributGeladen) {
-        this.akthilfsplatz += 1
-        if (this.akthilfsplatz > this.maxhilfsplatz) {
-          this.maxhilfsplatz = this.akthilfsplatz
+      let used = 0
+      if (leftSummand instanceof LoadedAttribute) {
+        this.currentHelperPlace += 1
+        if (this.currentHelperPlace > this.maximumHelperPlace) {
+          this.maximumHelperPlace = this.currentHelperPlace
         }
-        this.ausgabe.BefehlEintragen('STORE', 'hi$' + this.akthilfsplatz)
-        summand1 = new AttributVariable(
-          this.ausgabe,
-          summand1.TypGeben(),
-          'hi$' + this.akthilfsplatz
+        this.output.addInstruction('STORE', 'hi$' + this.currentHelperPlace)
+        leftSummand = new VariableAttribute(
+          this.output,
+          leftSummand.getType(),
+          'hi$' + this.currentHelperPlace
         )
-        benutzt = 1
+        used = 1
       }
-      this.aktToken = this.scanner.NächstesToken()
-      let summand2 = this.AusdruckPunkt()
+      this.currentToken = this.scanner.nextToken()
+      let rightSummand = this.parseMultiplicativeExpression()
       if (
-        summand2.TypGeben().TypGeben() != Typ.ganzzahl ||
-        summand1.TypGeben().TypGeben() != Typ.ganzzahl
+        rightSummand.getType().getType() != Type.integer ||
+        leftSummand.getType().getType() != Type.integer
       ) {
-        this.fehler.addError(
+        this.errorManager.addError(
           "'+' und '-' nur für ganze Zahlen möglich",
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
       }
       if (
-        summand2 instanceof AttributGeladen &&
+        rightSummand instanceof LoadedAttribute &&
         operand == 'ADD'
       ) // Abkürzung bei Kommutativität
       {
-        summand1.Operation(operand)
+        leftSummand.applyOperation(operand)
       } else {
-        if (summand2 instanceof AttributGeladen) {
-          this.akthilfsplatz += 1
-          if (this.akthilfsplatz > this.maxhilfsplatz) {
-            this.maxhilfsplatz = this.akthilfsplatz
+        if (rightSummand instanceof LoadedAttribute) {
+          this.currentHelperPlace += 1
+          if (this.currentHelperPlace > this.maximumHelperPlace) {
+            this.maximumHelperPlace = this.currentHelperPlace
           }
-          this.ausgabe.BefehlEintragen('STORE', 'hi$' + this.akthilfsplatz)
-          summand2 = new AttributVariable(
-            this.ausgabe,
-            summand2.TypGeben(),
-            'hi$' + this.akthilfsplatz
+          this.output.addInstruction('STORE', 'hi$' + this.currentHelperPlace)
+          rightSummand = new VariableAttribute(
+            this.output,
+            rightSummand.getType(),
+            'hi$' + this.currentHelperPlace
           )
-          benutzt += 1
+          used += 1
         }
-        summand1.Laden()
-        summand2.Operation(operand)
+        leftSummand.load()
+        rightSummand.applyOperation(operand)
       }
-      summand1 = new AttributGeladen(this.ausgabe, summand1.TypGeben())
-      this.akthilfsplatz -= benutzt
+      leftSummand = new LoadedAttribute(this.output, leftSummand.getType())
+      this.currentHelperPlace -= used
     }
-    return summand1
+    return leftSummand
   }
 
   /**
@@ -2802,74 +2815,74 @@ export class ParserEinfach extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L505|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L1526|Original Javascript source code}
    */
-  AusdruckPunkt(): Attribut {
-    let faktor1 = this.Faktor()
+  parseMultiplicativeExpression(): Attribute {
+    let leftFactor = this.parseFactor()
     while (
-      this.aktToken == ScannerToken.mal ||
-      this.aktToken == ScannerToken.geteilt ||
-      this.aktToken == ScannerToken.rest
+      this.currentToken == ScannerToken.multiply ||
+      this.currentToken == ScannerToken.divide ||
+      this.currentToken == ScannerToken.remainder
     ) {
       let operand = ''
-      if (this.aktToken == ScannerToken.mal) {
+      if (this.currentToken == ScannerToken.multiply) {
         operand = 'MUL'
-      } else if (this.aktToken == ScannerToken.geteilt) {
+      } else if (this.currentToken == ScannerToken.divide) {
         operand = 'DIV'
-      } else if (this.aktToken == ScannerToken.rest) {
+      } else if (this.currentToken == ScannerToken.remainder) {
         operand = 'MOD'
       }
-      let benutzt = 0
-      if (faktor1 instanceof AttributGeladen) {
-        this.akthilfsplatz += 1
-        if (this.akthilfsplatz > this.maxhilfsplatz) {
-          this.maxhilfsplatz = this.akthilfsplatz
+      let used = 0
+      if (leftFactor instanceof LoadedAttribute) {
+        this.currentHelperPlace += 1
+        if (this.currentHelperPlace > this.maximumHelperPlace) {
+          this.maximumHelperPlace = this.currentHelperPlace
         }
-        this.ausgabe.BefehlEintragen('STORE', 'hi$' + this.akthilfsplatz)
-        faktor1 = new AttributVariable(
-          this.ausgabe,
-          faktor1.TypGeben(),
-          'hi$' + this.akthilfsplatz
+        this.output.addInstruction('STORE', 'hi$' + this.currentHelperPlace)
+        leftFactor = new VariableAttribute(
+          this.output,
+          leftFactor.getType(),
+          'hi$' + this.currentHelperPlace
         )
-        benutzt = 1
+        used = 1
       }
-      this.aktToken = this.scanner.NächstesToken()
-      let faktor2 = this.Faktor()
+      this.currentToken = this.scanner.nextToken()
+      let rightFactor = this.parseFactor()
       if (
-        faktor1.TypGeben().TypGeben() != Typ.ganzzahl ||
-        faktor1.TypGeben().TypGeben() != Typ.ganzzahl
+        leftFactor.getType().getType() != Type.integer ||
+        leftFactor.getType().getType() != Type.integer
       ) {
-        this.fehler.addError(
+        this.errorManager.addError(
           "'*', '/' und '%' nur für ganze Zahlen möglich",
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
       }
       if (
-        faktor2 instanceof AttributGeladen &&
+        rightFactor instanceof LoadedAttribute &&
         operand == 'MUL'
       ) // Abkürzung bei Kommutativität
       {
-        faktor1.Operation(operand)
+        leftFactor.applyOperation(operand)
       } else {
-        if (faktor2 instanceof AttributGeladen) {
-          this.akthilfsplatz += 1
-          if (this.akthilfsplatz > this.maxhilfsplatz) {
-            this.maxhilfsplatz = this.akthilfsplatz
+        if (rightFactor instanceof LoadedAttribute) {
+          this.currentHelperPlace += 1
+          if (this.currentHelperPlace > this.maximumHelperPlace) {
+            this.maximumHelperPlace = this.currentHelperPlace
           }
-          this.ausgabe.BefehlEintragen('STORE', 'hi$' + this.akthilfsplatz)
-          faktor2 = new AttributVariable(
-            this.ausgabe,
-            faktor2.TypGeben(),
-            'hi$' + this.akthilfsplatz
+          this.output.addInstruction('STORE', 'hi$' + this.currentHelperPlace)
+          rightFactor = new VariableAttribute(
+            this.output,
+            rightFactor.getType(),
+            'hi$' + this.currentHelperPlace
           )
-          benutzt += 1
+          used += 1
         }
-        faktor1.Laden()
-        faktor2.Operation(operand)
+        leftFactor.load()
+        rightFactor.applyOperation(operand)
       }
-      faktor1 = new AttributGeladen(this.ausgabe, new TypGanzzahl())
-      this.akthilfsplatz -= benutzt
+      leftFactor = new LoadedAttribute(this.output, new IntegerType())
+      this.currentHelperPlace -= used
     }
-    return faktor1
+    return leftFactor
   }
 
   /**
@@ -2880,168 +2893,179 @@ export class ParserEinfach extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L561|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L1596|Original Javascript source code}
    */
-  Faktor(): Attribut {
-    let ergebnis
-    if (this.aktToken == ScannerToken.bezeichner) {
-      let name = this.scanner.BezeichnerGeben()
-      let typ = new TypGanzzahl()
-      let bez = this.BezeichnerSuchen(name)
-      if (bez == null) {
-        this.fehler.addError(
+  parseFactor(): Attribute {
+    let result
+    if (this.currentToken == ScannerToken.identifiers) {
+      let name = this.scanner.getIdentifier()
+      let type = new IntegerType()
+      let identifier = this.findIdentifier(name)
+      if (identifier == null) {
+        this.errorManager.addError(
           'Unbekannter Bezeichner ' + name,
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
       } else {
         if (
-          bez.ArtGeben() == Bezeichnerart.variable ||
-          bez.ArtGeben() == Bezeichnerart.konstante
+          identifier.getKind() == IdentifierKind.variable ||
+          identifier.getKind() == IdentifierKind.constant
         ) {
-          typ = bez.TypGeben()
+          type = identifier.getType()
         } else {
-          this.fehler.addError(
+          this.errorManager.addError(
             'Variablenbezeichner oder Konstantenbezeichner erwartet: ' + name,
-            this.scanner.ZeileGeben(),
-            this.scanner.PositionGeben()
+            this.scanner.getLine(),
+            this.scanner.getPosition()
           )
         }
       }
-      if (bez == null) {
-        ergebnis = new AttributVariable(this.ausgabe, typ, name)
+      if (identifier == null) {
+        result = new VariableAttribute(this.output, type, name)
       } else {
-        if (bez instanceof BezeichnerKonstante) {
-          ergebnis = new AttributKonstante(this.ausgabe, typ, bez.WertGeben())
+        if (identifier instanceof ConstantIdentifier) {
+          result = new ConstantAttribute(
+            this.output,
+            type,
+            identifier.getValue()
+          )
         } else {
-          ergebnis = new AttributVariable(this.ausgabe, typ, bez.NamenGeben())
+          result = new VariableAttribute(
+            this.output,
+            type,
+            identifier.getName()
+          )
         }
       }
-      this.aktToken = this.scanner.NächstesToken()
-      if (this.aktToken == ScannerToken.eckigeauf) {
-        if (typ instanceof TypFeld) {
-          typ = typ.ElementTypGeben()
+      this.currentToken = this.scanner.nextToken()
+      if (this.currentToken == ScannerToken.leftBracket) {
+        if (type instanceof ArrayType) {
+          type = type.getElementType()
         } else {
-          typ = new TypGanzzahl()
-          this.fehler.addError(
+          type = new IntegerType()
+          this.errorManager.addError(
             'Feldbezeichner erwartet',
-            this.scanner.ZeileGeben(),
-            this.scanner.PositionGeben()
+            this.scanner.getLine(),
+            this.scanner.getPosition()
           )
         }
-        this.aktToken = this.scanner.NächstesToken()
-        let index = this.Ausdruck()
-        if (this.aktToken == ScannerToken.eckigezu) {
-          this.aktToken = this.scanner.NächstesToken()
+        this.currentToken = this.scanner.nextToken()
+        let index = this.parseExpression()
+        if (this.currentToken == ScannerToken.rightBracket) {
+          this.currentToken = this.scanner.nextToken()
         } else {
-          this.fehler.addError(
+          this.errorManager.addError(
             "']' erwartet",
-            this.scanner.ZeileGeben(),
-            this.scanner.PositionGeben()
+            this.scanner.getLine(),
+            this.scanner.getPosition()
           )
-          if (!this.BlockendeTesten() && this.aktToken != ScannerToken.zeile) {
-            this.aktToken = this.scanner.NächstesToken() // Skip, um die Quelle abzuarbeiten.
+          if (!this.isBlockEnd() && this.currentToken != ScannerToken.line) {
+            this.currentToken = this.scanner.nextToken() // Skip, um die Quelle abzuarbeiten.
           }
         }
-        index.Laden()
-        ergebnis.AdresseLaden(true)
-        this.akthilfsplatz += 1
-        if (this.akthilfsplatz > this.maxhilfsplatz) {
-          this.maxhilfsplatz = this.akthilfsplatz
+        index.load()
+        result.loadAddress(true)
+        this.currentHelperPlace += 1
+        if (this.currentHelperPlace > this.maximumHelperPlace) {
+          this.maximumHelperPlace = this.currentHelperPlace
         }
-        this.ausgabe.BefehlEintragen('STORE', 'hi$' + this.akthilfsplatz)
-        this.ausgabe.BefehlEintragen('LOAD', '(hi$' + this.akthilfsplatz + ')')
-        this.akthilfsplatz -= 1
-        ergebnis = new AttributGeladen(this.ausgabe, typ)
+        this.output.addInstruction('STORE', 'hi$' + this.currentHelperPlace)
+        this.output.addInstruction(
+          'LOAD',
+          '(hi$' + this.currentHelperPlace + ')'
+        )
+        this.currentHelperPlace -= 1
+        result = new LoadedAttribute(this.output, type)
       }
-    } else if (this.aktToken == ScannerToken.zahl) {
-      ergebnis = new AttributKonstante(
-        this.ausgabe,
-        new TypGanzzahl(),
-        this.scanner.ZahlGeben()
+    } else if (this.currentToken == ScannerToken.number) {
+      result = new ConstantAttribute(
+        this.output,
+        new IntegerType(),
+        this.scanner.getNumber()
       )
-      this.aktToken = this.scanner.NächstesToken()
-    } else if (this.aktToken == ScannerToken.klammerauf) {
-      this.aktToken = this.scanner.NächstesToken()
-      ergebnis = this.Ausdruck()
-      if (this.aktToken == ScannerToken.klammerzu) {
-        this.aktToken = this.scanner.NächstesToken()
+      this.currentToken = this.scanner.nextToken()
+    } else if (this.currentToken == ScannerToken.leftParen) {
+      this.currentToken = this.scanner.nextToken()
+      result = this.parseExpression()
+      if (this.currentToken == ScannerToken.rightParen) {
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.fehler.addError(
+        this.errorManager.addError(
           "')' erwartet",
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
-        if (!this.BlockendeTesten() && this.aktToken != ScannerToken.zeile) {
-          this.aktToken = this.scanner.NächstesToken() // Skip, um die Quelle abzuarbeiten.
+        if (!this.isBlockEnd() && this.currentToken != ScannerToken.line) {
+          this.currentToken = this.scanner.nextToken() // Skip, um die Quelle abzuarbeiten.
         }
       }
-    } else if (this.aktToken == ScannerToken.nicht) {
-      this.aktToken = this.scanner.NächstesToken()
-      ergebnis = this.Faktor()
-      if (ergebnis.TypGeben().TypGeben() != Typ.wahrheitswert) {
-        this.fehler.addError(
+    } else if (this.currentToken == ScannerToken.not) {
+      this.currentToken = this.scanner.nextToken()
+      result = this.parseFactor()
+      if (result.getType().getType() != Type.boolean) {
+        this.errorManager.addError(
           'Wahrheitswert erwartet',
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
       }
-      if (ergebnis instanceof AttributBedingung) {
-        ergebnis.SprüngeVertauschen()
+      if (result instanceof ConditionAttribute) {
+        result.swapJumps()
       } else {
-        ergebnis.Laden()
-        this.ausgabe.BefehlEintragen('ADDI', '1')
-        this.ausgabe.BefehlEintragen('MODI', '2')
-        ergebnis = new AttributGeladen(this.ausgabe, new TypWahrheitswert())
+        result.load()
+        this.output.addInstruction('ADDI', '1')
+        this.output.addInstruction('MODI', '2')
+        result = new LoadedAttribute(this.output, new BooleanType())
       }
-    } else if (this.aktToken == ScannerToken.plus) {
-      this.aktToken = this.scanner.NächstesToken()
-      ergebnis = this.Faktor()
-      if (ergebnis.TypGeben().TypGeben() != Typ.ganzzahl) {
-        this.fehler.addError(
+    } else if (this.currentToken == ScannerToken.plus) {
+      this.currentToken = this.scanner.nextToken()
+      result = this.parseFactor()
+      if (result.getType().getType() != Type.integer) {
+        this.errorManager.addError(
           'Ganze Zahl erwartet',
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
       }
-    } else if (this.aktToken == ScannerToken.minus) {
-      this.aktToken = this.scanner.NächstesToken()
-      ergebnis = this.Faktor()
-      if (ergebnis.TypGeben().TypGeben() != Typ.ganzzahl) {
-        this.fehler.addError(
+    } else if (this.currentToken == ScannerToken.minus) {
+      this.currentToken = this.scanner.nextToken()
+      result = this.parseFactor()
+      if (result.getType().getType() != Type.integer) {
+        this.errorManager.addError(
           'Ganze Zahl erwartet',
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
       }
-      let benutzt = 0
-      if (ergebnis instanceof AttributGeladen) {
-        this.akthilfsplatz += 1
-        if (this.akthilfsplatz > this.maxhilfsplatz) {
-          this.maxhilfsplatz = this.akthilfsplatz
+      let used = 0
+      if (result instanceof LoadedAttribute) {
+        this.currentHelperPlace += 1
+        if (this.currentHelperPlace > this.maximumHelperPlace) {
+          this.maximumHelperPlace = this.currentHelperPlace
         }
-        this.ausgabe.BefehlEintragen('STORE', 'hi$' + this.akthilfsplatz)
-        ergebnis = new AttributVariable(
-          this.ausgabe,
-          ergebnis.TypGeben(),
-          'hi$' + this.akthilfsplatz
+        this.output.addInstruction('STORE', 'hi$' + this.currentHelperPlace)
+        result = new VariableAttribute(
+          this.output,
+          result.getType(),
+          'hi$' + this.currentHelperPlace
         )
-        benutzt = 1
+        used = 1
       }
-      this.ausgabe.BefehlEintragen('LOADI', '0')
-      ergebnis.Operation('SUB')
-      ergebnis = new AttributGeladen(this.ausgabe, ergebnis.TypGeben())
-      this.akthilfsplatz -= benutzt
+      this.output.addInstruction('LOADI', '0')
+      result.applyOperation('SUB')
+      result = new LoadedAttribute(this.output, result.getType())
+      this.currentHelperPlace -= used
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         "Bezeichner, Zahl 'nicht' oder '(' erwartet",
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
-      ergebnis = new AttributKonstante(this.ausgabe, new TypGanzzahl(), 0)
-      if (!this.BlockendeTesten()) {
-        this.aktToken = this.scanner.NächstesToken() // Skip, um die Quelle abzuarbeiten.
+      result = new ConstantAttribute(this.output, new IntegerType(), 0)
+      if (!this.isBlockEnd()) {
+        this.currentToken = this.scanner.nextToken() // Skip, um die Quelle abzuarbeiten.
       }
     }
-    return ergebnis
+    return result
   }
 
   /**
@@ -3050,106 +3074,106 @@ export class ParserEinfach extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L684|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L1760|Original Javascript source code}
    */
-  BedingteAnweisung(): void {
-    let markeEnde = this.ausgabe.MarkennummerGeben()
-    this.aktToken = this.scanner.NächstesToken() // Skip falls
-    let bedingung = this.Ausdruck()
-    if (bedingung.TypGeben().TypGeben() != Typ.wahrheitswert) {
-      this.fehler.addError(
+  ConditionalStatement(): void {
+    let endLabel = this.output.getLabelNumber()
+    this.currentToken = this.scanner.nextToken() // Skip falls
+    let comparison = this.parseExpression()
+    if (comparison.getType().getType() != Type.boolean) {
+      this.errorManager.addError(
         'Wahrheitswert erwartet',
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
-    let bed = AttributBedingung.BedingungErzeugen(bedingung, this.ausgabe)
-    let weiter = bed.SprunglisteFixierenundGeben(true)
-    if (this.aktToken == ScannerToken.dann_token) {
-      this.aktToken = this.scanner.NächstesToken()
+    let condition = ConditionAttribute.createCondition(comparison, this.output)
+    let next = condition.fixAndGetJumpList(true)
+    if (this.currentToken == ScannerToken.thenToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         "'dann' erwartet",
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
-    if (this.aktToken == ScannerToken.zeile) {
-      this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
+    if (this.currentToken == ScannerToken.line) {
+      this.currentToken = this.scanner.nextToken() //Skip Zeilenwechsel
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         'Zeilenwechsel erwartet',
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
-    this.Block()
+    this.parseBlock()
     if (
-      this.aktToken == ScannerToken.sonstfalls_token ||
-      this.aktToken == ScannerToken.sonst_token
+      this.currentToken == ScannerToken.elseIfToken ||
+      this.currentToken == ScannerToken.elseToken
     ) {
-      this.ausgabe.BefehlEintragen('JMP', 'M$' + markeEnde) //Hinter den Rest des Statements springen
+      this.output.addInstruction('JMP', 'M$' + endLabel) //Hinter den Rest des Statements springen
     }
-    while (this.aktToken == ScannerToken.sonstfalls_token) {
-      bed.SprüngeFixieren(weiter)
-      this.aktToken = this.scanner.NächstesToken() // Skip sonstfalls
-      bedingung = this.Ausdruck()
-      if (bedingung.TypGeben().TypGeben() != Typ.wahrheitswert) {
-        this.fehler.addError(
+    while (this.currentToken == ScannerToken.elseIfToken) {
+      condition.fixJumps(next)
+      this.currentToken = this.scanner.nextToken() // Skip sonstfalls
+      const comparison = this.parseExpression()
+      if (comparison.getType().getType() != Type.boolean) {
+        this.errorManager.addError(
           'Wahrheitswert erwartet',
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
       }
-      bed = AttributBedingung.BedingungErzeugen(bedingung, this.ausgabe)
-      weiter = bed.SprunglisteFixierenundGeben(true)
-      if (this.aktToken == ScannerToken.dann_token) {
-        this.aktToken = this.scanner.NächstesToken()
+      condition = ConditionAttribute.createCondition(comparison, this.output)
+      next = condition.fixAndGetJumpList(true)
+      if (this.currentToken == ScannerToken.thenToken) {
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.fehler.addError(
+        this.errorManager.addError(
           "'dann' erwartet",
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
       }
-      if (this.aktToken == ScannerToken.zeile) {
-        this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
+      if (this.currentToken == ScannerToken.line) {
+        this.currentToken = this.scanner.nextToken() //Skip Zeilenwechsel
       } else {
-        this.fehler.addError(
+        this.errorManager.addError(
           'Zeilenwechsel erwartet',
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
       }
-      this.Block()
+      this.parseBlock()
       if (
-        this.aktToken == ScannerToken.sonstfalls_token ||
-        this.aktToken == ScannerToken.sonst_token
+        this.currentToken == ScannerToken.elseIfToken ||
+        this.currentToken == ScannerToken.elseToken
       ) {
-        this.ausgabe.BefehlEintragen('JMP', 'M$' + markeEnde) //Hinter den Rest des Statements springen
+        this.output.addInstruction('JMP', 'M$' + endLabel) //Hinter den Rest des Statements springen
       }
     }
-    bed.SprüngeFixieren(weiter)
-    if (this.aktToken == ScannerToken.sonst_token) {
-      this.aktToken = this.scanner.NächstesToken()
-      if (this.aktToken == ScannerToken.zeile) {
-        this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
+    condition.fixJumps(next)
+    if (this.currentToken == ScannerToken.elseToken) {
+      this.currentToken = this.scanner.nextToken()
+      if (this.currentToken == ScannerToken.line) {
+        this.currentToken = this.scanner.nextToken() //Skip Zeilenwechsel
       } else {
-        this.fehler.addError(
+        this.errorManager.addError(
           'Zeilenwechsel erwartet',
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
       }
-      this.Block()
+      this.parseBlock()
     }
-    this.ausgabe.MarkeEintragen('M$' + markeEnde)
-    if (this.aktToken != ScannerToken.endefalls_token) {
-      this.fehler.addError(
+    this.output.addLabel('M$' + endLabel)
+    if (this.currentToken != ScannerToken.endIfToken) {
+      this.errorManager.addError(
         "'endefalls' erwartet",
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
-    this.aktToken = this.scanner.NächstesToken()
+    this.currentToken = this.scanner.nextToken()
   }
 
   /**
@@ -3158,182 +3182,182 @@ export class ParserEinfach extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L759|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L1862|Original Javascript source code}
    */
-  MehrfachAuswahl(): void {
-    let minLabel = Number.MAX_SAFE_INTEGER
-    let maxLabel = Number.MIN_SAFE_INTEGER
-    let endeMarke = this.ausgabe.MarkennummerGeben()
-    let sonstMarke = this.ausgabe.MarkennummerGeben()
-    let tabellenMarke = this.ausgabe.MarkennummerGeben()
-    let tabelle = new Map()
-    let minLabelIndex
-    let maxLabelIndex
+  MultipleChoiceStatement(): void {
+    let minimumLabel = Number.MAX_SAFE_INTEGER
+    let maximumLabel = Number.MIN_SAFE_INTEGER
+    let endLabel = this.output.getLabelNumber()
+    let elseLabel = this.output.getLabelNumber()
+    let tableLabel = this.output.getLabelNumber()
+    let table = new Map()
+    let minimumLabelIndex
+    let maximumLabelIndex
 
-    this.aktToken = this.scanner.NächstesToken() //Skip unterscheide
-    let selektor = this.Ausdruck()
-    if (selektor.TypGeben().TypGeben() != Typ.ganzzahl) {
-      this.fehler.addError(
+    this.currentToken = this.scanner.nextToken() //Skip unterscheide
+    let selector = this.parseExpression()
+    if (selector.getType().getType() != Type.integer) {
+      this.errorManager.addError(
         'ganze Zahl erwartet',
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
-    if (this.aktToken == ScannerToken.zeile) {
-      this.aktToken = this.scanner.NächstesToken() //Skip unterscheide
+    if (this.currentToken == ScannerToken.line) {
+      this.currentToken = this.scanner.nextToken() //Skip unterscheide
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         'Zeilenwechsel erwartet',
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
-    selektor.Laden()
-    this.ausgabe.BefehlEintragen('CMPI', '0') //Hier wird maxLabel ergänzt
-    maxLabelIndex = this.ausgabe.CodepositionGeben()
-    this.ausgabe.BefehlEintragen('JMPP', 'M$' + sonstMarke) //Wert größer als der größte Auswahlwert
-    this.ausgabe.BefehlEintragen('SUBI', '0') //Hier wird minLabel ergänzt
-    minLabelIndex = this.ausgabe.CodepositionGeben()
-    this.ausgabe.BefehlEintragen('JMPN', 'M$' + sonstMarke) //Wert kleiner als der kleinste Auswahlwert
-    this.ausgabe.BefehlEintragen('ADDI', 'M$' + tabellenMarke) //Adresse des Sprungziels
-    this.akthilfsplatz += 1
-    if (this.akthilfsplatz > this.maxhilfsplatz) {
-      this.maxhilfsplatz = this.akthilfsplatz
+    selector.load()
+    this.output.addInstruction('CMPI', '0') //Hier wird maxLabel ergänzt
+    maximumLabelIndex = this.output.getCodePosition()
+    this.output.addInstruction('JMPP', 'M$' + elseLabel) //Wert größer als der größte Auswahlwert
+    this.output.addInstruction('SUBI', '0') //Hier wird minLabel ergänzt
+    minimumLabelIndex = this.output.getCodePosition()
+    this.output.addInstruction('JMPN', 'M$' + elseLabel) //Wert kleiner als der kleinste Auswahlwert
+    this.output.addInstruction('ADDI', 'M$' + tableLabel) //Adresse des Sprungziels
+    this.currentHelperPlace += 1
+    if (this.currentHelperPlace > this.maximumHelperPlace) {
+      this.maximumHelperPlace = this.currentHelperPlace
     }
-    this.ausgabe.BefehlEintragen('STORE', 'hi$' + this.akthilfsplatz)
-    this.ausgabe.BefehlEintragen('LOAD', '(hi$' + this.akthilfsplatz + ')') //Adresse laden
-    this.ausgabe.BefehlEintragen('STORE', 'hi$' + this.akthilfsplatz)
-    this.ausgabe.BefehlEintragen('JMP', '(hi$' + this.akthilfsplatz + ')') //Zum selektierten Fall springen
-    this.akthilfsplatz -= 1
-    while (this.aktToken == ScannerToken.fall_token) {
-      this.aktToken = this.scanner.NächstesToken() //Skip fall
-      let fallMarke = 'M$' + this.ausgabe.MarkennummerGeben()
-      let zahl = 0
-      if (this.aktToken == ScannerToken.zahl) {
-        zahl = this.scanner.ZahlGeben()
-        this.aktToken = this.scanner.NächstesToken()
+    this.output.addInstruction('STORE', 'hi$' + this.currentHelperPlace)
+    this.output.addInstruction('LOAD', '(hi$' + this.currentHelperPlace + ')') //Adresse laden
+    this.output.addInstruction('STORE', 'hi$' + this.currentHelperPlace)
+    this.output.addInstruction('JMP', '(hi$' + this.currentHelperPlace + ')') //Zum selektierten Fall springen
+    this.currentHelperPlace -= 1
+    while (this.currentToken == ScannerToken.caseToken) {
+      this.currentToken = this.scanner.nextToken() //Skip fall
+      let caseLabel = 'M$' + this.output.getLabelNumber()
+      let number = 0
+      if (this.currentToken == ScannerToken.number) {
+        number = this.scanner.getNumber()
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.fehler.addError(
+        this.errorManager.addError(
           'Zahl erwartet',
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
       }
-      if (tabelle.has(zahl)) {
-        this.fehler.addError(
+      if (table.has(number)) {
+        this.errorManager.addError(
           'Auswahlwert darf nicht doppelt vorkommen',
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
       } else {
-        tabelle.set(zahl, fallMarke)
+        table.set(number, caseLabel)
       }
-      if (zahl < minLabel) {
-        minLabel = zahl
+      if (number < minimumLabel) {
+        minimumLabel = number
       }
-      if (zahl > maxLabel) {
-        maxLabel = zahl
+      if (number > maximumLabel) {
+        maximumLabel = number
       }
-      while (this.aktToken == ScannerToken.komma) {
-        this.aktToken = this.scanner.NächstesToken()
-        zahl = 0
-        if (this.aktToken == ScannerToken.zahl) {
-          zahl = this.scanner.ZahlGeben()
-          this.aktToken = this.scanner.NächstesToken()
+      while (this.currentToken == ScannerToken.comma) {
+        this.currentToken = this.scanner.nextToken()
+        number = 0
+        if (this.currentToken == ScannerToken.number) {
+          number = this.scanner.getNumber()
+          this.currentToken = this.scanner.nextToken()
         } else {
-          this.fehler.addError(
+          this.errorManager.addError(
             'Zahl erwartet',
-            this.scanner.ZeileGeben(),
-            this.scanner.PositionGeben()
+            this.scanner.getLine(),
+            this.scanner.getPosition()
           )
         }
-        if (tabelle.has(zahl)) {
-          this.fehler.addError(
+        if (table.has(number)) {
+          this.errorManager.addError(
             'Auswahlwert darf nicht doppelt vorkommen',
-            this.scanner.ZeileGeben(),
-            this.scanner.PositionGeben()
+            this.scanner.getLine(),
+            this.scanner.getPosition()
           )
         } else {
-          tabelle.set(zahl, fallMarke)
+          table.set(number, caseLabel)
         }
-        if (zahl < minLabel) {
-          minLabel = zahl
+        if (number < minimumLabel) {
+          minimumLabel = number
         }
-        if (zahl > maxLabel) {
-          maxLabel = zahl
+        if (number > maximumLabel) {
+          maximumLabel = number
         }
       }
-      if (this.aktToken == ScannerToken.doppelpunkt) {
-        this.aktToken = this.scanner.NächstesToken()
+      if (this.currentToken == ScannerToken.colon) {
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.fehler.addError(
+        this.errorManager.addError(
           "':' erwartet",
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
       }
-      if (this.aktToken == ScannerToken.zeile) {
-        this.aktToken = this.scanner.NächstesToken() //Skip unterscheide
+      if (this.currentToken == ScannerToken.line) {
+        this.currentToken = this.scanner.nextToken() //Skip unterscheide
       } else {
-        this.fehler.addError(
+        this.errorManager.addError(
           'Zeilenwechsel erwartet',
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
       }
-      this.ausgabe.MarkeEintragen(fallMarke)
-      this.Block()
-      this.ausgabe.BefehlEintragen('JMP', 'M$' + endeMarke)
+      this.output.addLabel(caseLabel)
+      this.parseBlock()
+      this.output.addInstruction('JMP', 'M$' + endLabel)
     }
-    this.ausgabe.MarkeEintragen('M$' + sonstMarke)
-    if (this.aktToken == ScannerToken.sonst_token) {
-      this.aktToken = this.scanner.NächstesToken() //Skip sonst
-      if (this.aktToken == ScannerToken.doppelpunkt) {
-        this.aktToken = this.scanner.NächstesToken()
+    this.output.addLabel('M$' + elseLabel)
+    if (this.currentToken == ScannerToken.elseToken) {
+      this.currentToken = this.scanner.nextToken() //Skip sonst
+      if (this.currentToken == ScannerToken.colon) {
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.fehler.addError(
+        this.errorManager.addError(
           "':' erwartet",
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
       }
-      if (this.aktToken == ScannerToken.zeile) {
-        this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
+      if (this.currentToken == ScannerToken.line) {
+        this.currentToken = this.scanner.nextToken() //Skip Zeilenwechsel
       } else {
-        this.fehler.addError(
+        this.errorManager.addError(
           'Zeilenwechsel erwartet',
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
       }
-      this.Block()
+      this.parseBlock()
     }
-    this.ausgabe.BefehlEintragen('JMP', 'M$' + endeMarke)
-    if (this.aktToken != ScannerToken.endeunterscheide_token) {
-      this.fehler.addError(
+    this.output.addInstruction('JMP', 'M$' + endLabel)
+    if (this.currentToken != ScannerToken.endSwitchToken) {
+      this.errorManager.addError(
         "'endeunterscheide' erwartet",
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
-    this.aktToken = this.scanner.NächstesToken() //Skip Blockende
+    this.currentToken = this.scanner.nextToken() //Skip Blockende
 
-    this.ausgabe.AdressteilSetzen(maxLabelIndex, '' + maxLabel)
-    this.ausgabe.AdressteilSetzen(minLabelIndex, '' + minLabel)
+    this.output.setAddressPart(maximumLabelIndex, '' + maximumLabel)
+    this.output.setAddressPart(minimumLabelIndex, '' + minimumLabel)
     /* Tabelle aufbauen */
-    this.ausgabe.MarkeEintragen('M$' + tabellenMarke)
-    if (minLabel <= maxLabel) // Es gibt mindestens 1 fall-Statement
+    this.output.addLabel('M$' + tableLabel)
+    if (minimumLabel <= maximumLabel) // Es gibt mindestens 1 fall-Statement
     {
-      for (let i = minLabel; i <= maxLabel; i += 1) {
-        if (tabelle.has(i)) {
-          this.ausgabe.BefehlEintragen('WORD', tabelle.get(i))
+      for (let i = minimumLabel; i <= maximumLabel; i += 1) {
+        if (table.has(i)) {
+          this.output.addInstruction('WORD', table.get(i))
         } else {
-          this.ausgabe.BefehlEintragen('WORD', 'M$' + sonstMarke)
+          this.output.addInstruction('WORD', 'M$' + elseLabel)
         }
       }
     } else // Es gibt nur sonst
     {
-      this.ausgabe.BefehlEintragen('WORD', 'M$' + sonstMarke)
+      this.output.addInstruction('WORD', 'M$' + elseLabel)
     }
-    this.ausgabe.MarkeEintragen('M$' + endeMarke)
+    this.output.addLabel('M$' + endLabel)
   }
 
   /**
@@ -3342,41 +3366,41 @@ export class ParserEinfach extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L906|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2040|Original Javascript source code}
    */
-  WiederholungEingang(): void {
-    let markeStart = this.ausgabe.MarkennummerGeben()
-    this.ausgabe.MarkeEintragen('M$' + markeStart)
-    let bedingung = this.Ausdruck()
-    if (bedingung.TypGeben().TypGeben() != Typ.wahrheitswert) {
-      this.fehler.addError(
+  WhileStatement(): void {
+    let startLabel = this.output.getLabelNumber()
+    this.output.addLabel('M$' + startLabel)
+    let comparison = this.parseExpression()
+    if (comparison.getType().getType() != Type.boolean) {
+      this.errorManager.addError(
         'Wahrheitswert erwartet',
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
-    let bed = AttributBedingung.BedingungErzeugen(bedingung, this.ausgabe)
-    const raus = bed.SprunglisteFixierenundGeben(true)
-    if (this.aktToken == ScannerToken.zeile) {
-      this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
+    let condition = ConditionAttribute.createCondition(comparison, this.output)
+    const exit = condition.fixAndGetJumpList(true)
+    if (this.currentToken == ScannerToken.line) {
+      this.currentToken = this.scanner.nextToken() //Skip Zeilenwechsel
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         'Zeilenwechsel erwartet',
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
-    this.Block()
-    this.ausgabe.BefehlEintragen('JMP', 'M$' + markeStart)
-    bed.SprüngeFixieren(raus)
-    if (this.aktToken != ScannerToken.endewiederhole_token) {
-      this.fehler.addError(
+    this.parseBlock()
+    this.output.addInstruction('JMP', 'M$' + startLabel)
+    condition.fixJumps(exit)
+    if (this.currentToken != ScannerToken.endRepeatToken) {
+      this.errorManager.addError(
         "'endewiederhole' erwartet",
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
-    if (this.BlockendeTesten()) // sonst eof
+    if (this.isBlockEnd()) // sonst eof
     {
-      this.aktToken = this.scanner.NächstesToken()
+      this.currentToken = this.scanner.nextToken()
     }
   }
 
@@ -3386,46 +3410,46 @@ export class ParserEinfach extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L934|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2078|Original Javascript source code}
    */
-  WiederholungEnde(): void {
-    let markeStart = this.ausgabe.MarkennummerGeben()
-    this.ausgabe.MarkeEintragen('M$' + markeStart)
-    if (this.aktToken == ScannerToken.zeile) {
-      this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
+  UntilStatement(): void {
+    let startLabel = this.output.getLabelNumber()
+    this.output.addLabel('M$' + startLabel)
+    if (this.currentToken == ScannerToken.line) {
+      this.currentToken = this.scanner.nextToken() //Skip Zeilenwechsel
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         'Zeilenwechsel erwartet',
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
-    this.Block()
-    if (this.aktToken == ScannerToken.bis_token) {
-      this.aktToken = this.scanner.NächstesToken()
+    this.parseBlock()
+    if (this.currentToken == ScannerToken.untilToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         "'bis' erwartet",
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
-    let bedingung = this.Ausdruck()
-    if (bedingung.TypGeben().TypGeben() != Typ.wahrheitswert) {
-      this.fehler.addError(
+    let comparison = this.parseExpression()
+    if (comparison.getType().getType() != Type.boolean) {
+      this.errorManager.addError(
         'Wahrheitswert erwartet',
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
-    let bed = AttributBedingung.BedingungErzeugen(bedingung, this.ausgabe)
-    const weiter = bed.SprunglisteFixierenundGeben(true)
-    bed.SprüngeFixierenAnMarke(weiter, markeStart)
-    if (this.aktToken == ScannerToken.zeile) {
-      this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
+    let condition = ConditionAttribute.createCondition(comparison, this.output)
+    const next = condition.fixAndGetJumpList(true)
+    condition.fixJumpsToLabel(next, startLabel)
+    if (this.currentToken == ScannerToken.line) {
+      this.currentToken = this.scanner.nextToken() //Skip Zeilenwechsel
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         'Zeilenwechsel erwartet',
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
   }
@@ -3436,146 +3460,146 @@ export class ParserEinfach extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L965|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2122|Original Javascript source code}
    */
-  WiederholungZaehl(): void {
-    const markeStart = this.ausgabe.MarkennummerGeben()
-    const markeEnde = this.ausgabe.MarkennummerGeben()
-    let schritt
-    let zählerName
-    this.akthilfsplatz += 1
-    if (this.akthilfsplatz > this.maxhilfsplatz) {
-      this.maxhilfsplatz = this.akthilfsplatz
+  CountStatement(): void {
+    const startLabel = this.output.getLabelNumber()
+    const endLabel = this.output.getLabelNumber()
+    let step
+    let counterName
+    this.currentHelperPlace += 1
+    if (this.currentHelperPlace > this.maximumHelperPlace) {
+      this.maximumHelperPlace = this.currentHelperPlace
     }
-    const endwert = 'hi$' + this.akthilfsplatz
-    this.aktToken = this.scanner.NächstesToken() // Skip zähle
-    if (this.aktToken == ScannerToken.bezeichner) {
-      zählerName =
-        this.scanner.BezeichnerGeben() + '$' + (this.hilfsStack.length + 1)
-      this.aktToken = this.scanner.NächstesToken()
+    const endValue = 'hi$' + this.currentHelperPlace
+    this.currentToken = this.scanner.nextToken() // Skip zähle
+    if (this.currentToken == ScannerToken.identifiers) {
+      counterName =
+        this.scanner.getIdentifier() + '$' + (this.helperStack.length + 1)
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         'Bezeichner erwartet',
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
-      zählerName = 'dummy'
+      counterName = 'dummy'
     }
-    if (this.aktToken == ScannerToken.von_token) {
-      this.aktToken = this.scanner.NächstesToken()
+    if (this.currentToken == ScannerToken.fromToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         "'von' erwartet",
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
-    let wert = this.Ausdruck()
-    if (wert.TypGeben().TypGeben() != Typ.ganzzahl) {
-      this.fehler.addError(
+    let value = this.parseExpression()
+    if (value.getType().getType() != Type.integer) {
+      this.errorManager.addError(
         'ganze Zahl erwartet',
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
-    wert.Laden()
-    this.ausgabe.BefehlEintragen('STORE', zählerName)
-    if (this.aktToken == ScannerToken.bis_token) {
-      this.aktToken = this.scanner.NächstesToken()
+    value.load()
+    this.output.addInstruction('STORE', counterName)
+    if (this.currentToken == ScannerToken.untilToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         "'bis' erwartet",
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
-    wert = this.Ausdruck()
-    if (wert.TypGeben().TypGeben() != Typ.ganzzahl) {
-      this.fehler.addError(
+    value = this.parseExpression()
+    if (value.getType().getType() != Type.integer) {
+      this.errorManager.addError(
         'ganze Zahl erwartet',
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
-    wert.Laden()
-    this.ausgabe.BefehlEintragen('STORE', endwert)
-    if (this.aktToken == ScannerToken.schritt_token) {
-      this.aktToken = this.scanner.NächstesToken()
-      let negativ = false
-      if (this.aktToken == ScannerToken.plus) {
-        this.aktToken = this.scanner.NächstesToken()
-      } else if (this.aktToken == ScannerToken.minus) {
-        this.aktToken = this.scanner.NächstesToken()
-        negativ = true
+    value.load()
+    this.output.addInstruction('STORE', endValue)
+    if (this.currentToken == ScannerToken.stepToken) {
+      this.currentToken = this.scanner.nextToken()
+      let negative = false
+      if (this.currentToken == ScannerToken.plus) {
+        this.currentToken = this.scanner.nextToken()
+      } else if (this.currentToken == ScannerToken.minus) {
+        this.currentToken = this.scanner.nextToken()
+        negative = true
       }
-      if (this.aktToken == ScannerToken.zahl) {
-        schritt = this.scanner.ZahlGeben()
-        this.aktToken = this.scanner.NächstesToken()
+      if (this.currentToken == ScannerToken.number) {
+        step = this.scanner.getNumber()
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.fehler.addError(
+        this.errorManager.addError(
           'Zahl erwartet',
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
-        schritt = 1
+        step = 1
       }
-      if (negativ) {
-        schritt = -schritt
+      if (negative) {
+        step = -step
       }
-      if (schritt == 0) {
-        this.fehler.addError(
+      if (step == 0) {
+        this.errorManager.addError(
           'Die Schrittweite darf nicht 0 sein',
-          this.scanner.ZeileGeben(),
-          this.scanner.PositionGeben()
+          this.scanner.getLine(),
+          this.scanner.getPosition()
         )
-        schritt = 1
+        step = 1
       }
     } else {
-      schritt = 1
+      step = 1
     }
-    this.hilfsStack.unshift(
-      new Bezeichner(zählerName, Bezeichnerart.konstante, new TypGanzzahl())
+    this.helperStack.unshift(
+      new Identifier(counterName, IdentifierKind.constant, new IntegerType())
     )
-    this.hilfsbezeichner.add(zählerName)
-    this.ausgabe.MarkeEintragen('M$' + markeStart)
-    this.ausgabe.BefehlEintragen('LOAD', zählerName)
-    this.ausgabe.BefehlEintragen('CMP', endwert)
-    if (schritt > 0) {
-      this.ausgabe.BefehlEintragen('JMPP', 'M$' + markeEnde)
+    this.helperIdentifiers.add(counterName)
+    this.output.addLabel('M$' + startLabel)
+    this.output.addInstruction('LOAD', counterName)
+    this.output.addInstruction('CMP', endValue)
+    if (step > 0) {
+      this.output.addInstruction('JMPP', 'M$' + endLabel)
     } else {
-      this.ausgabe.BefehlEintragen('JMPN', 'M$' + markeEnde)
+      this.output.addInstruction('JMPN', 'M$' + endLabel)
     }
-    if (this.aktToken == ScannerToken.zeile) {
-      this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
+    if (this.currentToken == ScannerToken.line) {
+      this.currentToken = this.scanner.nextToken() //Skip Zeilenwechsel
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         'Zeilenwechsel erwartet',
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
-    this.Block()
-    this.ausgabe.BefehlEintragen('LOAD', zählerName)
-    this.ausgabe.BefehlEintragen('ADDI', '' + schritt)
-    this.ausgabe.BefehlEintragen('JMPV', 'M$' + markeEnde)
-    this.ausgabe.BefehlEintragen('STORE', zählerName)
-    this.ausgabe.BefehlEintragen('JMP', 'M$' + markeStart)
-    this.ausgabe.MarkeEintragen('M$' + markeEnde)
-    if (this.aktToken != ScannerToken.endezähle_token) {
-      this.fehler.addError(
+    this.parseBlock()
+    this.output.addInstruction('LOAD', counterName)
+    this.output.addInstruction('ADDI', '' + step)
+    this.output.addInstruction('JMPV', 'M$' + endLabel)
+    this.output.addInstruction('STORE', counterName)
+    this.output.addInstruction('JMP', 'M$' + startLabel)
+    this.output.addLabel('M$' + endLabel)
+    if (this.currentToken != ScannerToken.endCountToken) {
+      this.errorManager.addError(
         "'endezähle' erwartet",
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
-    this.aktToken = this.scanner.NächstesToken()
-    this.akthilfsplatz -= 1
-    this.hilfsStack.shift()
-    if (this.aktToken == ScannerToken.zeile) {
-      this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
+    this.currentToken = this.scanner.nextToken()
+    this.currentHelperPlace -= 1
+    this.helperStack.shift()
+    if (this.currentToken == ScannerToken.line) {
+      this.currentToken = this.scanner.nextToken() //Skip Zeilenwechsel
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         'Zeilenwechsel erwartet',
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
   }
@@ -3586,117 +3610,117 @@ export class ParserEinfach extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L1079|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2266|Original Javascript source code}
    */
-  WiederholungAlle(): void {
-    const markeStart = this.ausgabe.MarkennummerGeben()
-    const markeEnde = this.ausgabe.MarkennummerGeben()
+  ForAllStatement(): void {
+    const startLabel = this.output.getLabelNumber()
+    const endLabel = this.output.getLabelNumber()
     let elementName
-    let typ: TypFeld
-    this.akthilfsplatz += 1
-    if (this.akthilfsplatz > this.maxhilfsplatz) {
-      this.maxhilfsplatz = this.akthilfsplatz
+    let type: ArrayType
+    this.currentHelperPlace += 1
+    if (this.currentHelperPlace > this.maximumHelperPlace) {
+      this.maximumHelperPlace = this.currentHelperPlace
     }
-    const zählerName = 'hi$' + this.akthilfsplatz
+    const counterName = 'hi$' + this.currentHelperPlace
 
-    this.aktToken = this.scanner.NächstesToken() // Skip für
-    if (this.aktToken == ScannerToken.alle_token) {
-      this.aktToken = this.scanner.NächstesToken()
+    this.currentToken = this.scanner.nextToken() // Skip für
+    if (this.currentToken == ScannerToken.allToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         "'alle' erwartet",
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
-    if (this.aktToken == ScannerToken.bezeichner) {
+    if (this.currentToken == ScannerToken.identifiers) {
       elementName =
-        this.scanner.BezeichnerGeben() + '$' + (this.hilfsStack.length + 1)
-      this.aktToken = this.scanner.NächstesToken()
+        this.scanner.getIdentifier() + '$' + (this.helperStack.length + 1)
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         'Bezeichner erwartet',
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
       elementName = 'dummy'
     }
-    if (this.aktToken == ScannerToken.in_token) {
-      this.aktToken = this.scanner.NächstesToken()
+    if (this.currentToken == ScannerToken.inToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         "'in' erwartet",
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
-    let wert = this.Ausdruck()
-    const wertTyp = wert.TypGeben()
-    if (wertTyp instanceof TypFeld) {
-      typ = wertTyp
+    let value = this.parseExpression()
+    const valueType = value.getType()
+    if (valueType instanceof ArrayType) {
+      type = valueType
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         'Feld erwartet',
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
-      typ = new TypFeld(10, new TypGanzzahl())
+      type = new ArrayType(10, new IntegerType())
     }
-    if (this.aktToken == ScannerToken.zeile) {
-      this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
+    if (this.currentToken == ScannerToken.line) {
+      this.currentToken = this.scanner.nextToken() //Skip Zeilenwechsel
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         'Zeilenwechsel erwartet',
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
-    this.hilfsStack.unshift(
-      new Bezeichner(
+    this.helperStack.unshift(
+      new Identifier(
         elementName,
-        Bezeichnerart.konstante,
-        typ.ElementTypGeben()
+        IdentifierKind.constant,
+        type.getElementType()
       )
     )
-    this.hilfsbezeichner.add(elementName)
-    this.ausgabe.BefehlEintragen('LOADI', '0')
-    this.ausgabe.BefehlEintragen('STORE', zählerName)
-    this.ausgabe.MarkeEintragen('M$' + markeStart)
-    this.ausgabe.BefehlEintragen('LOAD', zählerName)
-    this.ausgabe.BefehlEintragen('CMPI', '' + (typ.SpeicherbedarfGeben() - 1))
-    this.ausgabe.BefehlEintragen('JMPP', 'M$' + markeEnde)
-    this.ausgabe.BefehlEintragen('LOAD', zählerName)
-    wert.AdresseLaden(true)
-    this.akthilfsplatz += 1
-    if (this.akthilfsplatz > this.maxhilfsplatz) {
-      this.maxhilfsplatz = this.akthilfsplatz
+    this.helperIdentifiers.add(elementName)
+    this.output.addInstruction('LOADI', '0')
+    this.output.addInstruction('STORE', counterName)
+    this.output.addLabel('M$' + startLabel)
+    this.output.addInstruction('LOAD', counterName)
+    this.output.addInstruction('CMPI', '' + (type.getMemoryRequirement() - 1))
+    this.output.addInstruction('JMPP', 'M$' + endLabel)
+    this.output.addInstruction('LOAD', counterName)
+    value.loadAddress(true)
+    this.currentHelperPlace += 1
+    if (this.currentHelperPlace > this.maximumHelperPlace) {
+      this.maximumHelperPlace = this.currentHelperPlace
     }
-    this.ausgabe.BefehlEintragen('STORE', 'hi$' + this.akthilfsplatz)
-    this.ausgabe.BefehlEintragen('LOAD', '(hi$' + this.akthilfsplatz + ')')
-    this.ausgabe.BefehlEintragen('STORE', elementName)
-    this.akthilfsplatz -= 1
-    this.Block()
-    this.ausgabe.BefehlEintragen('LOAD', zählerName)
-    this.ausgabe.BefehlEintragen('ADDI', '1')
-    this.ausgabe.BefehlEintragen('JMPV', 'M$' + markeEnde)
-    this.ausgabe.BefehlEintragen('STORE', zählerName)
-    this.ausgabe.BefehlEintragen('JMP', 'M$' + markeStart)
-    this.ausgabe.MarkeEintragen('M$' + markeEnde)
-    if (this.aktToken != ScannerToken.endefür_token) {
-      this.fehler.addError(
+    this.output.addInstruction('STORE', 'hi$' + this.currentHelperPlace)
+    this.output.addInstruction('LOAD', '(hi$' + this.currentHelperPlace + ')')
+    this.output.addInstruction('STORE', elementName)
+    this.currentHelperPlace -= 1
+    this.parseBlock()
+    this.output.addInstruction('LOAD', counterName)
+    this.output.addInstruction('ADDI', '1')
+    this.output.addInstruction('JMPV', 'M$' + endLabel)
+    this.output.addInstruction('STORE', counterName)
+    this.output.addInstruction('JMP', 'M$' + startLabel)
+    this.output.addLabel('M$' + endLabel)
+    if (this.currentToken != ScannerToken.endForToken) {
+      this.errorManager.addError(
         "'endefür' erwartet",
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
-    this.aktToken = this.scanner.NächstesToken()
-    this.akthilfsplatz -= 1
-    this.hilfsStack.shift()
-    if (this.aktToken == ScannerToken.zeile) {
-      this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
+    this.currentToken = this.scanner.nextToken()
+    this.currentHelperPlace -= 1
+    this.helperStack.shift()
+    if (this.currentToken == ScannerToken.line) {
+      this.currentToken = this.scanner.nextToken() //Skip Zeilenwechsel
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         'Zeilenwechsel erwartet',
-        this.scanner.ZeileGeben(),
-        this.scanner.PositionGeben()
+        this.scanner.getLine(),
+        this.scanner.getPosition()
       )
     }
   }
@@ -3707,22 +3731,26 @@ export class ParserEinfach extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserEinfach.java#L1165|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2380|Original Javascript source code}
    */
-  VariableAusgeben(): void {
-    for (let bez of this.bezeichner.values()) {
-      if (bez.ArtGeben() == Bezeichnerart.variable) {
-        this.ausgabe.MarkeUndBefehlEintragen(bez.NamenGeben(), 'WORD', '0')
-        if (bez.TypGeben().SpeicherbedarfGeben() > 1) {
-          for (let i = 2; i <= bez.TypGeben().SpeicherbedarfGeben(); i += 1) {
-            this.ausgabe.BefehlEintragen('WORD', '0')
+  emitVariables(): void {
+    for (let identifier of this.identifiers.values()) {
+      if (identifier.getKind() == IdentifierKind.variable) {
+        this.output.addLabelAndInstruction(identifier.getName(), 'WORD', '0')
+        if (identifier.getType().getMemoryRequirement() > 1) {
+          for (
+            let i = 2;
+            i <= identifier.getType().getMemoryRequirement();
+            i += 1
+          ) {
+            this.output.addInstruction('WORD', '0')
           }
         }
       }
     }
-    for (let i = 1; i <= this.maxhilfsplatz; i++) {
-      this.ausgabe.MarkeUndBefehlEintragen('hi$' + i, 'WORD', '0')
+    for (let i = 1; i <= this.maximumHelperPlace; i++) {
+      this.output.addLabelAndInstruction('hi$' + i, 'WORD', '0')
     }
-    for (let name of this.hilfsbezeichner) {
-      this.ausgabe.MarkeUndBefehlEintragen(name, 'WORD', '0')
+    for (let name of this.helperIdentifiers) {
+      this.output.addLabelAndInstruction(name, 'WORD', '0')
     }
   }
 }
@@ -3733,22 +3761,22 @@ export class ParserEinfach extends ParserPseudo {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Ausdruck.java#L7|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2400|Original Javascript source code}
  */
-abstract class Ausdruck {
+abstract class parseExpression {
   /**
-   * Stores dateiPosition.
+   * One-based source position at which this expression starts.
    */
-  declare dateiPosition: number
+  declare sourcePosition: number
 
   /**
    * Stores the source position associated with this expression.
    *
-   * @param dateiPosition - One-based source file position.
+   * @param sourcePosition - One-based source file position.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Ausdruck.java#L10|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2401|Original Javascript source code}
    */
-  constructor(dateiPosition: number) {
-    this.dateiPosition = dateiPosition
+  constructor(sourcePosition: number) {
+    this.sourcePosition = sourcePosition
   }
 
   /**
@@ -3759,18 +3787,18 @@ abstract class Ausdruck {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Ausdruck.java#L14|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2405|Original Javascript source code}
    */
-  DateiPositionGeben(): number {
-    return this.dateiPosition
+  getSourcePosition(): number {
+    return this.sourcePosition
   }
 
   /**
    * Evaluates this expression node during code generation.
    *
-   * @param ausgabe - Code output accumulator.
+   * @param output - Code output accumulator.
    * @param stack - Stack offset manager.
    * @param global - Map of global identifiers.
    * @param lokal - Map of local identifiers.
-   * @param hilfsStack - Stack of temporary identifiers.
+   * @param helperStack - Stack of temporary identifiers.
    * @param f - Error manager used to report diagnostics.
    *
    * @returns The generated Attribut result.
@@ -3778,38 +3806,38 @@ abstract class Ausdruck {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Ausdruck.java#L18|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2409|Original Javascript source code}
    */
-  abstract Abarbeiten(
-    ausgabe: Codeablage,
-    stack: StackVerwaltung,
-    global: Map<string, Bezeichner>,
-    lokal: Map<string, Bezeichner>,
-    hilfsStack: Bezeichner[],
+  abstract execute(
+    output: CodeStorage,
+    stack: StackManager,
+    global: Map<string, Identifier>,
+    lokal: Map<string, Identifier>,
+    helperStack: Identifier[],
     f: ErrorManager
-  ): Attribut
+  ): Attribute
 
   /**
    * Execute the Abarbeiten2 operation.
    *
-   * @param ausgabe - Code output accumulator.
+   * @param output - Code output accumulator.
    * @param stack - Stack offset manager.
    * @param global - Map of global identifiers.
    * @param lokal - Map of local identifiers.
-   * @param hilfsStack - Stack of temporary identifiers.
+   * @param helperStack - Stack of temporary identifiers.
    * @param f - Error manager used to report diagnostics.
    * @param _ergebnisfeld - Value supplied as ergebnisfeld.
    *
    * @returns The generated Attribut result.
    */
-  Abarbeiten2(
-    ausgabe: Codeablage,
-    stack: StackVerwaltung,
-    global: Map<string, Bezeichner>,
-    lokal: Map<string, Bezeichner>,
-    hilfsStack: Bezeichner[],
+  execute2(
+    output: CodeStorage,
+    stack: StackManager,
+    global: Map<string, Identifier>,
+    lokal: Map<string, Identifier>,
+    helperStack: Identifier[],
     f: ErrorManager,
-    _ergebnisfeld: Attribut | null
-  ): Attribut {
-    return this.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
+    _ergebnisfeld: Attribute | null
+  ): Attribute {
+    return this.execute(output, stack, global, lokal, helperStack, f)
   }
 }
 
@@ -3819,43 +3847,43 @@ abstract class Ausdruck {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AufrufAusdruck.java#L7|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2414|Original Javascript source code}
  */
-class AufrufAusdruck extends Ausdruck {
+class CallExpression extends parseExpression {
   /**
-   * Stores methodenName.
+   * Name of the function or method to call.
    */
-  declare methodenName: string
+  declare methodName: string
   /**
-   * Stores parameter.
+   * Argument expressions passed to the call.
    */
-  declare parameter: Ausdruck[]
+  declare parameter: parseExpression[]
   /**
    * Creates an expression node for a call and its argument expressions.
    *
-   * @param dateiPosition - One-based source file position.
-   * @param methodenName - Method or procedure name.
+   * @param sourcePosition - One-based source file position.
+   * @param methodName - Method or procedure name.
    * @param parameter - List of call parameters.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AufrufAusdruck.java#L11|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2415|Original Javascript source code}
    */
   constructor(
-    dateiPosition: number,
-    methodenName: string,
-    parameter: Ausdruck[]
+    sourcePosition: number,
+    methodName: string,
+    parameter: parseExpression[]
   ) {
-    super(dateiPosition)
-    this.methodenName = methodenName
+    super(sourcePosition)
+    this.methodName = methodName
     this.parameter = parameter
   }
 
   /**
    * Generates code for the call and leaves its result in the accumulator.
    *
-   * @param ausgabe - Code output accumulator.
+   * @param output - Code output accumulator.
    * @param stack - Stack offset manager.
    * @param global - Map of global identifiers.
    * @param lokal - Map of local identifiers.
-   * @param hilfsStack - Stack of temporary identifiers.
+   * @param helperStack - Stack of temporary identifiers.
    * @param f - Error manager used to report diagnostics.
    *
    * @returns The loaded attribute produced by code generation.
@@ -3863,25 +3891,25 @@ class AufrufAusdruck extends Ausdruck {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AufrufAusdruck.java#L18|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2421|Original Javascript source code}
    */
-  Abarbeiten(
-    ausgabe: Codeablage,
-    stack: StackVerwaltung,
-    global: Map<string, Bezeichner>,
-    lokal: Map<string, Bezeichner>,
-    hilfsStack: Bezeichner[],
+  execute(
+    output: CodeStorage,
+    stack: StackManager,
+    global: Map<string, Identifier>,
+    lokal: Map<string, Identifier>,
+    helperStack: Identifier[],
     f: ErrorManager
-  ): AttributGeladen {
-    return this.Abarbeiten2(ausgabe, stack, global, lokal, hilfsStack, f, null)
+  ): LoadedAttribute {
+    return this.execute2(output, stack, global, lokal, helperStack, f, null)
   }
 
   /**
    * Generates a call, optionally writing an array result to a supplied target.
    *
-   * @param ausgabe - Code output accumulator.
+   * @param output - Code output accumulator.
    * @param stack - Stack offset manager.
    * @param global - Map of global identifiers.
    * @param lokal - Map of local identifiers.
-   * @param hilfsStack - Stack of temporary identifiers.
+   * @param helperStack - Stack of temporary identifiers.
    * @param f - Error manager used to report diagnostics.
    * @param ergebnisfeld - Value supplied as ergebnisfeld.
    *
@@ -3890,161 +3918,161 @@ class AufrufAusdruck extends Ausdruck {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/AufrufAusdruck.java#L29|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2425|Original Javascript source code}
    */
-  Abarbeiten2(
-    ausgabe: Codeablage,
-    stack: StackVerwaltung,
-    global: Map<string, Bezeichner>,
-    lokal: Map<string, Bezeichner>,
-    hilfsStack: Bezeichner[],
+  execute2(
+    output: CodeStorage,
+    stack: StackManager,
+    global: Map<string, Identifier>,
+    lokal: Map<string, Identifier>,
+    helperStack: Identifier[],
     f: ErrorManager,
     ergebnisfeld:
-      | AttributGeladen
-      | AttributKonstante
-      | AttributVariable
-      | AttributStack
+      | LoadedAttribute
+      | ConstantAttribute
+      | VariableAttribute
+      | StackAttribute
       | null
-  ): AttributGeladen {
-    let methode = null
-    if (!global.has(this.methodenName)) {
+  ): LoadedAttribute {
+    let method = null
+    if (!global.has(this.methodName)) {
       f.addError(
-        'Unbekannter Bezeichner ' + this.methodenName,
-        this.dateiPosition
+        'Unbekannter Bezeichner ' + this.methodName,
+        this.sourcePosition
       )
     } else {
-      const kandidat = global.get(this.methodenName)
-      if (kandidat instanceof BezeichnerMethode) {
-        methode = kandidat
+      const kandidat = global.get(this.methodName)
+      if (kandidat instanceof MethodIdentifier) {
+        method = kandidat
       } else {
-        f.addError('Methodenbezeichner erwartet', this.dateiPosition)
+        f.addError('Methodenbezeichner erwartet', this.sourcePosition)
       }
     }
-    if (methode != null) {
-      let resTyp = methode.TypGeben()
-      let formaleParameter = methode.ParameterlisteGeben()
-      if (formaleParameter.length != this.parameter.length) {
+    if (method != null) {
+      let resultType = method.getType()
+      let formalParameter = method.getParameterList()
+      if (formalParameter.length != this.parameter.length) {
         f.addError(
           'Anzahl formaler und aktueller Parameter unterschiedlich',
-          this.dateiPosition
+          this.sourcePosition
         )
       }
-      if (resTyp.TypGeben() == Typ.leer) {
-        f.addError('Methode muss Ergebnis haben', this.dateiPosition)
-        resTyp = new TypGanzzahl()
+      if (resultType.getType() == Type.void) {
+        f.addError('Methode muss Ergebnis haben', this.sourcePosition)
+        resultType = new IntegerType()
       }
-      const offsetStart = stack.OffsetGeben()
+      const startOffset = stack.getOffset()
       for (let nummer = 0; nummer < this.parameter.length; nummer += 1) {
-        if (nummer >= formaleParameter.length) {
-          this.parameter[nummer].Abarbeiten(
-            ausgabe,
+        if (nummer >= formalParameter.length) {
+          this.parameter[nummer].execute(
+            output,
             stack,
             global,
             lokal,
-            hilfsStack,
+            helperStack,
             f
           ) // Ausdrücke nur abarbeiten
         } else {
           if (
-            formaleParameter[nummer].TypGeben().TypGeben() == Typ.feld &&
-            this.parameter[nummer] instanceof AufrufAusdruck
+            formalParameter[nummer].getType().getType() == Type.array &&
+            this.parameter[nummer] instanceof CallExpression
           ) {
             //Platz schaffen und  Zieladresse übergeben
-            const länge = formaleParameter[nummer]
-              .TypGeben()
-              .SpeicherbedarfGeben()
-            ausgabe.BefehlEintragen('RSV', '$' + länge)
-            stack.Dekrementieren2(länge)
-            const res = new AttributStack(
-              ausgabe,
-              formaleParameter[nummer].TypGeben(),
+            const length = formalParameter[nummer]
+              .getType()
+              .getMemoryRequirement()
+            output.addInstruction('RSV', '$' + length)
+            stack.decrementBy(length)
+            const result = new StackAttribute(
+              output,
+              formalParameter[nummer].getType(),
               stack,
-              stack.OffsetGeben(),
+              stack.getOffset(),
               false
             )
-            this.parameter[nummer].Abarbeiten2(
-              ausgabe,
+            this.parameter[nummer].execute2(
+              output,
               stack,
               global,
               lokal,
-              hilfsStack,
+              helperStack,
               f,
-              res
+              result
             )
           } else {
-            let wert = this.parameter[nummer].Abarbeiten(
-              ausgabe,
+            let value = this.parameter[nummer].execute(
+              output,
               stack,
               global,
               lokal,
-              hilfsStack,
+              helperStack,
               f
             )
             if (
-              !wert.TypGeben().TypIstGleich(formaleParameter[nummer].TypGeben())
+              !value.getType().isTypeEqual(formalParameter[nummer].getType())
             ) {
               f.addError(
                 'Typ des formalen und aktuellen Parameters ' +
                   (nummer + 1) +
                   ' unterschiedlich',
-                this.dateiPosition
+                this.sourcePosition
               )
             }
-            if (wert.TypGeben() instanceof TypFeld) {
-              const länge = wert.TypGeben().SpeicherbedarfGeben()
-              ausgabe.BefehlEintragen('RSV', '$' + länge)
-              ausgabe.BefehlEintragen('LOAD', '$0(SP)')
-              ausgabe.BefehlEintragen('PUSH', '')
-              stack.Dekrementieren2(länge + 1)
-              wert.AdresseLaden(false)
-              ausgabe.BefehlEintragen('PUSH', '')
-              stack.Dekrementieren()
-              for (let i = 0; i < länge; i += 1) {
-                ausgabe.BefehlEintragen('LOAD', '@0(SP)')
-                ausgabe.BefehlEintragen('STORE', '@1(SP)')
-                ausgabe.BefehlEintragen('LOAD', '0(SP)')
-                ausgabe.BefehlEintragen('ADDI', '1')
-                ausgabe.BefehlEintragen('STORE', '0(SP)')
-                ausgabe.BefehlEintragen('LOAD', '1(SP)')
-                ausgabe.BefehlEintragen('ADDI', '1')
-                ausgabe.BefehlEintragen('STORE', '1(SP)')
+            if (value.getType() instanceof ArrayType) {
+              const length = value.getType().getMemoryRequirement()
+              output.addInstruction('RSV', '$' + length)
+              output.addInstruction('LOAD', '$0(SP)')
+              output.addInstruction('PUSH', '')
+              stack.decrementBy(length + 1)
+              value.loadAddress(false)
+              output.addInstruction('PUSH', '')
+              stack.decrement()
+              for (let i = 0; i < length; i += 1) {
+                output.addInstruction('LOAD', '@0(SP)')
+                output.addInstruction('STORE', '@1(SP)')
+                output.addInstruction('LOAD', '0(SP)')
+                output.addInstruction('ADDI', '1')
+                output.addInstruction('STORE', '0(SP)')
+                output.addInstruction('LOAD', '1(SP)')
+                output.addInstruction('ADDI', '1')
+                output.addInstruction('STORE', '1(SP)')
               }
-              ausgabe.BefehlEintragen('REL', '$2')
-              stack.Inkrementieren2(2)
+              output.addInstruction('REL', '$2')
+              stack.incrementBy(2)
             } else {
-              wert.Laden()
-              ausgabe.BefehlEintragen('PUSH', '')
-              stack.Dekrementieren()
+              value.load()
+              output.addInstruction('PUSH', '')
+              stack.decrement()
             }
           }
         }
       }
-      if (resTyp.TypGeben() == Typ.feld) {
+      if (resultType.getType() == Type.array) {
         if (ergebnisfeld == null) {
           f.addError(
             'Interner Fehler: Ergebnisadresse fehlt',
-            this.dateiPosition
+            this.sourcePosition
           )
-          ausgabe.BefehlEintragen('LOADI', '0')
+          output.addInstruction('LOADI', '0')
         } else {
-          if (!ergebnisfeld.TypGeben().TypIstGleich(methode.TypGeben())) {
+          if (!ergebnisfeld.getType().isTypeEqual(method.getType())) {
             f.addError(
               'Typ von Methodenergebnis und Ziel stimmen nicht überein.',
-              this.dateiPosition
+              this.sourcePosition
             )
           }
-          ergebnisfeld.AdresseLaden(false)
+          ergebnisfeld.loadAddress(false)
         }
-        ausgabe.BefehlEintragen('PUSH', '')
-        stack.Dekrementieren()
+        output.addInstruction('PUSH', '')
+        stack.decrement()
       }
-      const diff = offsetStart - stack.OffsetGeben()
-      ausgabe.BefehlEintragen('JSR', this.methodenName)
+      const diff = startOffset - stack.getOffset()
+      output.addInstruction('JSR', this.methodName)
       if (diff > 0) {
-        ausgabe.BefehlEintragen('REL', '$' + diff)
-        stack.Inkrementieren2(diff)
+        output.addInstruction('REL', '$' + diff)
+        stack.incrementBy(diff)
       }
-      return new AttributGeladen(ausgabe, methode.TypGeben())
+      return new LoadedAttribute(output, method.getType())
     } else {
-      return new AttributGeladen(ausgabe, new TypGanzzahl())
+      return new LoadedAttribute(output, new IntegerType())
     }
   }
 }
@@ -4055,39 +4083,39 @@ class AufrufAusdruck extends Ausdruck {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerAusdruck.java#L7|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2568|Original Javascript source code}
  */
-class BezeichnerAusdruck extends Ausdruck {
+class IdentifierExpression extends parseExpression {
   /**
-   * Stores bezeichner.
+   * Source name of the referenced identifier.
    */
-  declare bezeichner: string
+  declare identifiers: string
   /**
-   * Stores index.
+   * Optional expression selecting an array element.
    */
-  declare index: Ausdruck | null
+  declare index: parseExpression | null
   /**
-   * Stores istZiel.
+   * Whether this reference is the target of an assignment.
    */
-  declare istZiel: boolean
+  declare isTarget: boolean
 
   /**
    * Creates a variable reference, optionally with an array index.
    *
-   * @param dateiPosition - One-based source file position.
-   * @param bezeichner - Identifier to use.
+   * @param sourcePosition - One-based source file position.
+   * @param identifiers - Identifier to use.
    * @param index - Value supplied as index.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerAusdruck.java#L12|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2569|Original Javascript source code}
    */
   constructor(
-    dateiPosition: number,
-    bezeichner: string,
-    index: Ausdruck | null
+    sourcePosition: number,
+    identifiers: string,
+    index: parseExpression | null
   ) {
-    super(dateiPosition)
-    this.bezeichner = bezeichner
+    super(sourcePosition)
+    this.identifiers = identifiers
     this.index = index
-    this.istZiel = false
+    this.isTarget = false
   }
 
   /**
@@ -4096,8 +4124,8 @@ class BezeichnerAusdruck extends Ausdruck {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerAusdruck.java#L19|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2576|Original Javascript source code}
    */
-  IstZielSetzen(): void {
-    this.istZiel = true
+  setTarget(): void {
+    this.isTarget = true
   }
 
   /**
@@ -4108,7 +4136,7 @@ class BezeichnerAusdruck extends Ausdruck {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerAusdruck.java#L23|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2580|Original Javascript source code}
    */
-  HatIndex(): boolean {
+  hasIndex(): boolean {
     return this.index != null
   }
 
@@ -4118,22 +4146,22 @@ class BezeichnerAusdruck extends Ausdruck {
    * @param name - Value supplied as name.
    * @param global - Map of global identifiers.
    * @param lokal - Map of local identifiers.
-   * @param hilfsStack - Stack of temporary identifiers.
+   * @param helperStack - Stack of temporary identifiers.
    *
    * @returns The requested value, or `undefined` if it could not be found.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerAusdruck.java#L27|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2584|Original Javascript source code}
    */
-  BezeichnerSuchen(
+  findIdentifier(
     name: string,
-    global: Map<string, Bezeichner>,
-    lokal: Map<string, Bezeichner>,
-    hilfsStack: Bezeichner[]
-  ): Bezeichner | null | undefined {
-    for (let i = 0; i < hilfsStack.length; i += 1) {
-      if (name == hilfsStack[i].NamenGeben()) {
-        return hilfsStack[i]
+    global: Map<string, Identifier>,
+    lokal: Map<string, Identifier>,
+    helperStack: Identifier[]
+  ): Identifier | null | undefined {
+    for (let i = 0; i < helperStack.length; i += 1) {
+      if (name == helperStack[i].getName()) {
+        return helperStack[i]
       }
     }
     if (lokal.has(name)) {
@@ -4148,11 +4176,11 @@ class BezeichnerAusdruck extends Ausdruck {
   /**
    * Resolves the identifier and generates code for its value or address.
    *
-   * @param ausgabe - Code output accumulator.
+   * @param output - Code output accumulator.
    * @param stack - Stack offset manager.
    * @param global - Map of global identifiers.
    * @param lokal - Map of local identifiers.
-   * @param hilfsStack - Stack of temporary identifiers.
+   * @param helperStack - Stack of temporary identifiers.
    * @param f - Error manager used to report diagnostics.
    *
    * @returns The generated AttributGeladen | AttributKonstante |
@@ -4161,96 +4189,101 @@ class BezeichnerAusdruck extends Ausdruck {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BezeichnerAusdruck.java#L42|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2599|Original Javascript source code}
    */
-  Abarbeiten(
-    ausgabe: Codeablage,
-    stack: StackVerwaltung,
-    global: Map<string, Bezeichner>,
-    lokal: Map<string, Bezeichner>,
-    hilfsStack: Bezeichner[],
+  execute(
+    output: CodeStorage,
+    stack: StackManager,
+    global: Map<string, Identifier>,
+    lokal: Map<string, Identifier>,
+    helperStack: Identifier[],
     f: ErrorManager
-  ): AttributGeladen | AttributKonstante | AttributVariable | AttributStack {
-    let ergebnis
-    let typ =
+  ): LoadedAttribute | ConstantAttribute | VariableAttribute | StackAttribute {
+    let result
+    let type =
       this.index != null
-        ? new TypFeld(10, new TypGanzzahl())
-        : new TypGanzzahl()
-    let bez = this.BezeichnerSuchen(this.bezeichner, global, lokal, hilfsStack)
-    if (bez == null) {
+        ? new ArrayType(10, new IntegerType())
+        : new IntegerType()
+    let identifier = this.findIdentifier(
+      this.identifiers,
+      global,
+      lokal,
+      helperStack
+    )
+    if (identifier == null) {
       f.addError(
-        'Unbekannter Bezeichner ' + this.bezeichner,
-        this.dateiPosition
+        'Unbekannter Bezeichner ' + this.identifiers,
+        this.sourcePosition
       )
     } else {
       if (
-        bez.ArtGeben() == Bezeichnerart.variable ||
-        bez.ArtGeben() == Bezeichnerart.konstante
+        identifier.getKind() == IdentifierKind.variable ||
+        identifier.getKind() == IdentifierKind.constant
       ) {
-        typ = bez.TypGeben()
-        if (bez.ArtGeben() == Bezeichnerart.konstante && this.istZiel) {
+        type = identifier.getType()
+        if (identifier.getKind() == IdentifierKind.constant && this.isTarget) {
           f.addError(
-            'Variable erwartet: ' + this.bezeichner,
-            this.dateiPosition
+            'Variable erwartet: ' + this.identifiers,
+            this.sourcePosition
           )
         }
       } else {
         f.addError(
           'Variablenbezeichner oder Konstantenbezeichner erwartet: ' +
-            this.bezeichner,
-          this.dateiPosition
+            this.identifiers,
+          this.sourcePosition
         )
       }
     }
-    if (bez == null) {
-      ergebnis = new AttributVariable(ausgabe, typ, this.bezeichner)
+    if (identifier == null) {
+      result = new VariableAttribute(output, type, this.identifiers)
     } else {
-      if (bez instanceof BezeichnerKonstante) {
-        ergebnis = new AttributKonstante(ausgabe, typ, bez.WertGeben())
-      } else if (bez instanceof BezeichnerFrame) {
-        ergebnis = new AttributStack(
-          ausgabe,
-          typ,
+      if (identifier instanceof ConstantIdentifier) {
+        result = new ConstantAttribute(output, type, identifier.getValue())
+      } else if (identifier instanceof FrameIdentifier) {
+        result = new StackAttribute(
+          output,
+          type,
           stack,
-          bez.OffsetGeben(),
+          identifier.getOffset(),
           false
         )
       } else {
-        ergebnis = new AttributVariable(ausgabe, typ, bez.NamenGeben())
+        result = new VariableAttribute(output, type, identifier.getName())
       }
     }
     if (this.index != null) {
-      if (typ instanceof TypFeld) {
-        typ = typ.ElementTypGeben()
+      if (type instanceof ArrayType) {
+        type = type.getElementType()
       } else {
-        typ = new TypGanzzahl()
-        f.addError('Feldbezeichner erwartet', this.dateiPosition)
+        type = new IntegerType()
+        f.addError('Feldbezeichner erwartet', this.sourcePosition)
       }
-      const indexAusdruck = this.index.Abarbeiten(
-        ausgabe,
+      const indexAusdruck = this.index.execute(
+        output,
         stack,
         global,
         lokal,
-        hilfsStack,
+        helperStack,
         f
       )
-      indexAusdruck.Laden()
-      ergebnis.AdresseLaden(true)
-      ausgabe.BefehlEintragen('PUSH', '')
-      if (this.istZiel) {
-        stack.Dekrementieren()
-        ergebnis = new AttributStack(
-          ausgabe,
-          typ,
+      indexAusdruck.load()
+      result.loadAddress(true)
+      output.addInstruction('PUSH', '')
+      if (this.isTarget) {
+        stack.decrement()
+        result = new StackAttribute(
+          output,
+          type,
           stack,
-          stack.OffsetGeben(),
+          stack.getOffset(),
           true
         )
       } else {
-        ausgabe.BefehlEintragen('LOAD', '@0(SP)')
-        ausgabe.BefehlEintragen('REL', '$1')
-        ergebnis = new AttributGeladen(ausgabe, typ)
+        output.addInstruction('LOAD', '@0(SP)')
+        output.addInstruction('REL', '$1')
+        result = new LoadedAttribute(output, type)
       }
     }
-    return ergebnis
+    return result
   }
 }
 
@@ -4260,24 +4293,24 @@ class BezeichnerAusdruck extends Ausdruck {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BinaerAusdruck.java#L7|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2685|Original Javascript source code}
  */
-class BinaerAusdruck extends Ausdruck {
+class BinaryExpression extends parseExpression {
   /**
-   * Stores operator.
+   * Scanner token identifying the binary operator.
    */
   declare operator: number
   /**
-   * Stores linkerOperand.
+   * Expression on the left-hand side of the operator.
    */
-  declare linkerOperand: Ausdruck
+  declare linkerOperand: parseExpression
   /**
-   * Stores rechterOperand.
+   * Expression on the right-hand side of the operator.
    */
-  declare rechterOperand: Ausdruck
+  declare rechterOperand: parseExpression
 
   /**
    * Creates a binary expression from its operator and two operands.
    *
-   * @param dateiPosition - One-based source file position.
+   * @param sourcePosition - One-based source file position.
    * @param operator - Value supplied as operator.
    * @param linkerOperand - Value supplied as linkerOperand.
    * @param rechterOperand - Value supplied as rechterOperand.
@@ -4286,12 +4319,12 @@ class BinaerAusdruck extends Ausdruck {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2686|Original Javascript source code}
    */
   constructor(
-    dateiPosition: number,
+    sourcePosition: number,
     operator: number,
-    linkerOperand: Ausdruck,
-    rechterOperand: Ausdruck
+    linkerOperand: parseExpression,
+    rechterOperand: parseExpression
   ) {
-    super(dateiPosition)
+    super(sourcePosition)
     this.operator = operator
     this.linkerOperand = linkerOperand
     this.rechterOperand = rechterOperand
@@ -4300,11 +4333,11 @@ class BinaerAusdruck extends Ausdruck {
   /**
    * Generates arithmetic, comparison, or short-circuit boolean code.
    *
-   * @param ausgabe - Code output accumulator.
+   * @param output - Code output accumulator.
    * @param stack - Stack offset manager.
    * @param global - Map of global identifiers.
    * @param lokal - Map of local identifiers.
-   * @param hilfsStack - Stack of temporary identifiers.
+   * @param helperStack - Stack of temporary identifiers.
    * @param f - Error manager used to report diagnostics.
    *
    * @returns The generated AttributGeladen | AttributBedingung result.
@@ -4312,217 +4345,217 @@ class BinaerAusdruck extends Ausdruck {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BinaerAusdruck.java#L20|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2693|Original Javascript source code}
    */
-  Abarbeiten(
-    ausgabe: Codeablage,
-    stack: StackVerwaltung,
-    global: Map<string, Bezeichner>,
-    lokal: Map<string, Bezeichner>,
-    hilfsStack: Bezeichner[],
+  execute(
+    output: CodeStorage,
+    stack: StackManager,
+    global: Map<string, Identifier>,
+    lokal: Map<string, Identifier>,
+    helperStack: Identifier[],
     f: ErrorManager
-  ): AttributGeladen | AttributBedingung {
-    let operatorBefehl
+  ): LoadedAttribute | ConditionAttribute {
+    let operatorInstruction
     switch (this.operator) {
       case ScannerToken.plus:
-        operatorBefehl = 'ADD'
+        operatorInstruction = 'ADD'
         break
       case ScannerToken.minus:
-        operatorBefehl = 'SUB'
+        operatorInstruction = 'SUB'
         break
-      case ScannerToken.mal:
-        operatorBefehl = 'MUL'
+      case ScannerToken.multiply:
+        operatorInstruction = 'MUL'
         break
-      case ScannerToken.geteilt:
-        operatorBefehl = 'DIV'
+      case ScannerToken.divide:
+        operatorInstruction = 'DIV'
         break
-      case ScannerToken.rest:
-        operatorBefehl = 'MOD'
+      case ScannerToken.remainder:
+        operatorInstruction = 'MOD'
         break
-      case ScannerToken.gleich:
-        operatorBefehl = 'JMPZ'
+      case ScannerToken.equal:
+        operatorInstruction = 'JMPZ'
         break
-      case ScannerToken.ungleich:
-        operatorBefehl = 'JMPNZ'
+      case ScannerToken.notEqual:
+        operatorInstruction = 'JMPNZ'
         break
-      case ScannerToken.kleiner:
-        operatorBefehl = 'JMPN'
+      case ScannerToken.lessThan:
+        operatorInstruction = 'JMPN'
         break
-      case ScannerToken.kleinergleich:
-        operatorBefehl = 'JMPNP'
+      case ScannerToken.lessThanOrEqual:
+        operatorInstruction = 'JMPNP'
         break
-      case ScannerToken.größer:
-        operatorBefehl = 'JMPP'
+      case ScannerToken.greaterThan:
+        operatorInstruction = 'JMPP'
         break
-      case ScannerToken.größergleich:
-        operatorBefehl = 'JMPNN'
+      case ScannerToken.greaterThanOrEqual:
+        operatorInstruction = 'JMPNN'
         break
       default:
-        operatorBefehl = '' //Für 'und' und 'oder'
+        operatorInstruction = '' //Für 'und' und 'oder'
         break
     }
-    let ergebnis = null
-    let links = null
-    let rechts = null
+    let result = null
+    let left = null
+    let right = null
     if (
       this.operator >= ScannerToken.plus &&
-      this.operator <= ScannerToken.rest
+      this.operator <= ScannerToken.remainder
     ) {
       if (
-        this.rechterOperand instanceof KonstantenAusdruck ||
-        (this.rechterOperand instanceof BezeichnerAusdruck &&
-          !this.rechterOperand.HatIndex())
+        this.rechterOperand instanceof ConstantExpression ||
+        (this.rechterOperand instanceof IdentifierExpression &&
+          !this.rechterOperand.hasIndex())
       ) {
         // auf den Rechten Operanden kann direkt zugegriffen werden
-        links = this.linkerOperand.Abarbeiten(
-          ausgabe,
+        left = this.linkerOperand.execute(
+          output,
           stack,
           global,
           lokal,
-          hilfsStack,
+          helperStack,
           f
         )
-        links.Laden()
-        rechts = this.rechterOperand.Abarbeiten(
-          ausgabe,
+        left.load()
+        right = this.rechterOperand.execute(
+          output,
           stack,
           global,
           lokal,
-          hilfsStack,
+          helperStack,
           f
         )
-        rechts.Operation(operatorBefehl)
+        right.applyOperation(operatorInstruction)
       } else {
-        rechts = this.rechterOperand.Abarbeiten(
-          ausgabe,
+        right = this.rechterOperand.execute(
+          output,
           stack,
           global,
           lokal,
-          hilfsStack,
+          helperStack,
           f
         )
-        rechts.Laden()
-        ausgabe.BefehlEintragen('PUSH', '')
-        stack.Dekrementieren()
-        links = this.linkerOperand.Abarbeiten(
-          ausgabe,
+        right.load()
+        output.addInstruction('PUSH', '')
+        stack.decrement()
+        left = this.linkerOperand.execute(
+          output,
           stack,
           global,
           lokal,
-          hilfsStack,
+          helperStack,
           f
         )
-        links.Laden()
-        ausgabe.BefehlEintragen(operatorBefehl, '0(SP)')
-        ausgabe.BefehlEintragen('REL', '$1')
-        stack.Inkrementieren()
+        left.load()
+        output.addInstruction(operatorInstruction, '0(SP)')
+        output.addInstruction('REL', '$1')
+        stack.increment()
       }
-      ergebnis = new AttributGeladen(ausgabe, new TypGanzzahl())
+      result = new LoadedAttribute(output, new IntegerType())
       if (
-        links.TypGeben().TypGeben() != Typ.ganzzahl ||
-        rechts.TypGeben().TypGeben() != Typ.ganzzahl
+        left.getType().getType() != Type.integer ||
+        right.getType().getType() != Type.integer
       ) {
         f.addError(
           "'+', '-', '*', '/' und '%' nur für ganze Zahlen möglich",
-          this.dateiPosition
+          this.sourcePosition
         )
       }
     } else if (
-      this.operator >= ScannerToken.gleich &&
-      this.operator <= ScannerToken.größergleich
+      this.operator >= ScannerToken.equal &&
+      this.operator <= ScannerToken.greaterThanOrEqual
     ) {
       if (
-        this.rechterOperand instanceof KonstantenAusdruck ||
-        (this.rechterOperand instanceof BezeichnerAusdruck &&
-          !this.rechterOperand.HatIndex())
+        this.rechterOperand instanceof ConstantExpression ||
+        (this.rechterOperand instanceof IdentifierExpression &&
+          !this.rechterOperand.hasIndex())
       ) {
         // auf den Rechten Operanden kann direkt zugegriffen werden
-        links = this.linkerOperand.Abarbeiten(
-          ausgabe,
+        left = this.linkerOperand.execute(
+          output,
           stack,
           global,
           lokal,
-          hilfsStack,
+          helperStack,
           f
         )
-        links.Laden()
-        rechts = this.rechterOperand.Abarbeiten(
-          ausgabe,
+        left.load()
+        right = this.rechterOperand.execute(
+          output,
           stack,
           global,
           lokal,
-          hilfsStack,
+          helperStack,
           f
         )
-        rechts.Operation('CMP')
+        right.applyOperation('CMP')
       } else {
-        rechts = this.rechterOperand.Abarbeiten(
-          ausgabe,
+        right = this.rechterOperand.execute(
+          output,
           stack,
           global,
           lokal,
-          hilfsStack,
+          helperStack,
           f
         )
-        rechts.Laden()
-        ausgabe.BefehlEintragen('PUSH', '')
-        stack.Dekrementieren()
-        links = this.linkerOperand.Abarbeiten(
-          ausgabe,
+        right.load()
+        output.addInstruction('PUSH', '')
+        stack.decrement()
+        left = this.linkerOperand.execute(
+          output,
           stack,
           global,
           lokal,
-          hilfsStack,
+          helperStack,
           f
         )
-        links.Laden()
-        ausgabe.BefehlEintragen('CMP', '0(SP)')
-        ausgabe.BefehlEintragen('REL', '$1')
-        stack.Inkrementieren()
+        left.load()
+        output.addInstruction('CMP', '0(SP)')
+        output.addInstruction('REL', '$1')
+        stack.increment()
       }
       if (
-        links.TypGeben().TypGeben() != Typ.ganzzahl &&
-        links.TypGeben().TypGeben() != Typ.wahrheitswert
+        left.getType().getType() != Type.integer &&
+        left.getType().getType() != Type.boolean
       ) {
         f.addError(
           'Vergleiche nur für ganze Zahlen oder Wahrheitswerte erlaubt',
-          this.dateiPosition
+          this.sourcePosition
         )
-      } else if (!links.TypGeben().TypIstGleich(rechts.TypGeben())) {
-        f.addError('gleiche Typen erwartet', this.dateiPosition)
+      } else if (!left.getType().isTypeEqual(right.getType())) {
+        f.addError('gleiche Typen erwartet', this.sourcePosition)
       }
-      ausgabe.BefehlEintragen(operatorBefehl, 'M$')
-      ergebnis = new AttributBedingung(ausgabe, ausgabe.CodepositionGeben())
+      output.addInstruction(operatorInstruction, 'M$')
+      result = new ConditionAttribute(output, output.getCodePosition())
     } else //'und' und 'oder'
     {
-      links = this.linkerOperand.Abarbeiten(
-        ausgabe,
+      left = this.linkerOperand.execute(
+        output,
         stack,
         global,
         lokal,
-        hilfsStack,
+        helperStack,
         f
       )
-      if (links.TypGeben().TypGeben() != Typ.wahrheitswert) {
-        f.addError('Wahrheitswert erwartet', this.dateiPosition)
+      if (left.getType().getType() != Type.boolean) {
+        f.addError('Wahrheitswert erwartet', this.sourcePosition)
       }
-      links = AttributBedingung.BedingungErzeugen(links, ausgabe)
-      const andereListe = links.SprunglisteFixierenundGeben(
-        this.operator == ScannerToken.und
+      left = ConditionAttribute.createCondition(left, output)
+      const otherList = left.fixAndGetJumpList(
+        this.operator == ScannerToken.and
       ) //linker Operand wahr für 'und' und falsch für 'oder'
-      rechts = this.rechterOperand.Abarbeiten(
-        ausgabe,
+      right = this.rechterOperand.execute(
+        output,
         stack,
         global,
         lokal,
-        hilfsStack,
+        helperStack,
         f
       )
-      if (rechts.TypGeben().TypGeben() != Typ.wahrheitswert) {
-        f.addError('Wahrheitswert erwartet', this.dateiPosition)
+      if (right.getType().getType() != Type.boolean) {
+        f.addError('Wahrheitswert erwartet', this.sourcePosition)
       }
-      ergebnis = AttributBedingung.BedingungErzeugen(rechts, ausgabe)
-      ergebnis.SprüngeAnfügen(this.operator != ScannerToken.und, andereListe) //Liste für falsch / wahr an rechten Operanden anfügen
+      result = ConditionAttribute.createCondition(right, output)
+      result.appendJumps(this.operator != ScannerToken.and, otherList) //Liste für falsch / wahr an rechten Operanden anfügen
     }
-    return ergebnis
+    return result
   }
 }
 
@@ -4532,24 +4565,24 @@ class BinaerAusdruck extends Ausdruck {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/KonstantenAusdruck.java#L7|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2900|Original Javascript source code}
  */
-class KonstantenAusdruck extends Ausdruck {
+class ConstantExpression extends parseExpression {
   /**
-   * Stores zahl.
+   * Integer value represented by this literal.
    */
-  declare zahl: number
+  declare number: number
 
   /**
    * Creates a literal expression with its source position and value.
    *
-   * @param dateiPosition - One-based source file position.
-   * @param zahl - Value supplied as zahl.
+   * @param sourcePosition - One-based source file position.
+   * @param number - Value supplied as zahl.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/KonstantenAusdruck.java#L10|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2901|Original Javascript source code}
    */
-  constructor(dateiPosition: number, zahl: number) {
-    super(dateiPosition)
-    this.zahl = zahl
+  constructor(sourcePosition: number, number: number) {
+    super(sourcePosition)
+    this.number = number
   }
 
   /**
@@ -4560,14 +4593,14 @@ class KonstantenAusdruck extends Ausdruck {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/KonstantenAusdruck.java#L15|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2906|Original Javascript source code}
    */
-  ZahlGeben(): number {
-    return this.zahl
+  getNumber(): number {
+    return this.number
   }
 
   /**
    * Loads the literal value into the accumulator.
    *
-   * @param ausgabe - Code output accumulator.
+   * @param output - Code output accumulator.
    * @param _stack - Value supplied as stack.
    * @param _global - Value supplied as global.
    * @param _lokal - Value supplied as lokal.
@@ -4579,15 +4612,15 @@ class KonstantenAusdruck extends Ausdruck {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/KonstantenAusdruck.java#L20|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2910|Original Javascript source code}
    */
-  Abarbeiten(
-    ausgabe: Codeablage,
-    _stack: StackVerwaltung,
-    _global: Map<string, Bezeichner>,
-    _lokal: Map<string, Bezeichner>,
-    _hilfsStack: Bezeichner[],
+  execute(
+    output: CodeStorage,
+    _stack: StackManager,
+    _global: Map<string, Identifier>,
+    _lokal: Map<string, Identifier>,
+    _hilfsStack: Identifier[],
     _f: ErrorManager
-  ): AttributKonstante {
-    return new AttributKonstante(ausgabe, new TypGanzzahl(), this.zahl)
+  ): ConstantAttribute {
+    return new ConstantAttribute(output, new IntegerType(), this.number)
   }
 }
 
@@ -4597,28 +4630,32 @@ class KonstantenAusdruck extends Ausdruck {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/UnaerAusdruck.java#L7|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2915|Original Javascript source code}
  */
-class UnaerAusdruck extends Ausdruck {
+class UnaryExpression extends parseExpression {
   /**
-   * Stores operator.
+   * Scanner token identifying the unary operator.
    */
   declare operator: number
   /**
-   * Stores operand.
+   * Expression to which the unary operator applies.
    */
-  declare operand: Ausdruck
+  declare operand: parseExpression
 
   /**
    * Creates a unary expression from its operator and operand.
    *
-   * @param dateiPosition - One-based source file position.
+   * @param sourcePosition - One-based source file position.
    * @param operator - Value supplied as operator.
    * @param operand - Value supplied as operand.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/UnaerAusdruck.java#L11|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2916|Original Javascript source code}
    */
-  constructor(dateiPosition: number, operator: number, operand: Ausdruck) {
-    super(dateiPosition)
+  constructor(
+    sourcePosition: number,
+    operator: number,
+    operand: parseExpression
+  ) {
+    super(sourcePosition)
     this.operator = operator
     this.operand = operand
   }
@@ -4626,11 +4663,11 @@ class UnaerAusdruck extends Ausdruck {
   /**
    * Generates code for a unary plus, minus, or logical negation.
    *
-   * @param ausgabe - Code output accumulator.
+   * @param output - Code output accumulator.
    * @param stack - Stack offset manager.
    * @param global - Map of global identifiers.
    * @param lokal - Map of local identifiers.
-   * @param hilfsStack - Stack of temporary identifiers.
+   * @param helperStack - Stack of temporary identifiers.
    * @param f - Error manager used to report diagnostics.
    *
    * @returns The generated Attribut result.
@@ -4638,56 +4675,56 @@ class UnaerAusdruck extends Ausdruck {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/UnaerAusdruck.java#L18|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2922|Original Javascript source code}
    */
-  Abarbeiten(
-    ausgabe: Codeablage,
-    stack: StackVerwaltung,
-    global: Map<string, Bezeichner>,
-    lokal: Map<string, Bezeichner>,
-    hilfsStack: Bezeichner[],
+  execute(
+    output: CodeStorage,
+    stack: StackManager,
+    global: Map<string, Identifier>,
+    lokal: Map<string, Identifier>,
+    helperStack: Identifier[],
     f: ErrorManager
-  ): Attribut {
-    let ergebnis = this.operand.Abarbeiten(
-      ausgabe,
+  ): Attribute {
+    let result = this.operand.execute(
+      output,
       stack,
       global,
       lokal,
-      hilfsStack,
+      helperStack,
       f
     )
-    if (this.operator == ScannerToken.nicht) {
-      if (ergebnis.TypGeben().TypGeben() != Typ.wahrheitswert) {
-        f.addError('Wahrheitswert erwartet', this.dateiPosition)
+    if (this.operator == ScannerToken.not) {
+      if (result.getType().getType() != Type.boolean) {
+        f.addError('Wahrheitswert erwartet', this.sourcePosition)
       }
-      if (ergebnis instanceof AttributBedingung) {
-        ergebnis.SprüngeVertauschen()
+      if (result instanceof ConditionAttribute) {
+        result.swapJumps()
       } else {
-        ergebnis.Laden()
-        ausgabe.BefehlEintragen('ADDI', '1')
-        ausgabe.BefehlEintragen('MODI', '2')
-        ergebnis = new AttributGeladen(ausgabe, new TypWahrheitswert())
+        result.load()
+        output.addInstruction('ADDI', '1')
+        output.addInstruction('MODI', '2')
+        result = new LoadedAttribute(output, new BooleanType())
       }
     } else if (this.operator == ScannerToken.plus) {
-      if (ergebnis.TypGeben().TypGeben() != Typ.ganzzahl) {
-        f.addError('Ganze Zahl erwartet', this.dateiPosition)
+      if (result.getType().getType() != Type.integer) {
+        f.addError('Ganze Zahl erwartet', this.sourcePosition)
       }
     } else // monadisches minus
     {
-      if (ergebnis.TypGeben().TypGeben() != Typ.ganzzahl) {
-        f.addError('Ganze Zahl erwartet', this.dateiPosition)
+      if (result.getType().getType() != Type.integer) {
+        f.addError('Ganze Zahl erwartet', this.sourcePosition)
       }
-      if (ergebnis instanceof AttributGeladen) {
-        ausgabe.BefehlEintragen('PUSH', '')
-        stack.Dekrementieren()
-        ausgabe.BefehlEintragen('LOADI', '0')
-        ergebnis.Operation('SUB')
-        stack.Inkrementieren()
+      if (result instanceof LoadedAttribute) {
+        output.addInstruction('PUSH', '')
+        stack.decrement()
+        output.addInstruction('LOADI', '0')
+        result.applyOperation('SUB')
+        stack.increment()
       } else {
-        ausgabe.BefehlEintragen('LOADI', '0')
-        ergebnis.Operation('SUB')
+        output.addInstruction('LOADI', '0')
+        result.applyOperation('SUB')
       }
-      ergebnis = new AttributGeladen(ausgabe, ergebnis.TypGeben())
+      result = new LoadedAttribute(output, result.getType())
     }
-    return ergebnis
+    return result
   }
 }
 
@@ -4697,34 +4734,34 @@ class UnaerAusdruck extends Ausdruck {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Anweisung.java#L7|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2968|Original Javascript source code}
  */
-class Anweisung {
+class Statement {
   /**
-   * Stores dateiPosition.
+   * One-based source position at which this statement starts.
    */
-  declare dateiPosition: number
+  declare sourcePosition: number
   /**
-   * Stores zeilenNummer.
+   * One-based source line used in generated line comments.
    */
-  declare zeilenNummer: number
+  declare lineNumber: number
 
   /**
    * Stores the source position and line associated with this statement.
    *
-   * @param dateiPosition - One-based source file position.
-   * @param zeilenNummer - Value supplied as zeilenNummer.
+   * @param sourcePosition - One-based source file position.
+   * @param lineNumber - Value supplied as zeilenNummer.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Anweisung.java#L11|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2969|Original Javascript source code}
    */
-  constructor(dateiPosition: number, zeilenNummer: number) {
-    this.dateiPosition = dateiPosition
-    this.zeilenNummer = zeilenNummer
+  constructor(sourcePosition: number, lineNumber: number) {
+    this.sourcePosition = sourcePosition
+    this.lineNumber = lineNumber
   }
 
   /**
    * Generates assembler for this statement node.
    *
-   * @param ausgabe - Code output accumulator.
+   * @param output - Code output accumulator.
    * @param _stack - Value supplied as stack.
    * @param _global - Value supplied as global.
    * @param _lokal - Value supplied as lokal.
@@ -4734,15 +4771,15 @@ class Anweisung {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Anweisung.java#L16-L25|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2974-L2976|Original Javascript source code}
    */
-  Abarbeiten(
-    ausgabe: Codeablage,
-    _stack: StackVerwaltung,
-    _global: Map<string, Bezeichner>,
-    _lokal: Map<string, Bezeichner>,
-    _hilfsStack: Bezeichner[],
+  execute(
+    output: CodeStorage,
+    _stack: StackManager,
+    _global: Map<string, Identifier>,
+    _lokal: Map<string, Identifier>,
+    _hilfsStack: Identifier[],
     _f: ErrorManager
   ): void {
-    ausgabe.MarkeEintragen('#Zeile ' + this.zeilenNummer)
+    output.addLabel('#Zeile ' + this.lineNumber)
   }
 }
 
@@ -4752,139 +4789,139 @@ class Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BedingteAnweisung.java#L7|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2979|Original Javascript source code}
  */
-class BedingteAnweisung extends Anweisung {
+class ConditionalStatement extends Statement {
   /**
-   * Stores bedingungFalls.
+   * Boolean expression of the initial `falls` branch.
    */
-  declare bedingungFalls: Ausdruck
+  declare ifCondition: parseExpression
   /**
-   * Stores anweisungenFalls.
+   * Statements executed by the initial `falls` branch.
    */
-  declare anweisungenFalls: Anweisung[]
+  declare ifInstructions: Statement[]
   /**
-   * Stores bedingungenSonstFalls.
+   * Boolean expressions for each `sonstfalls` branch.
    */
-  declare bedingungenSonstFalls: Ausdruck[]
+  declare elseIfConditions: parseExpression[]
   /**
-   * Stores anweisungenSonstFalls.
+   * Statement lists associated with each `sonstfalls` branch.
    */
-  declare anweisungenSonstFalls: Anweisung[][]
+  declare elseIfInstructions: Statement[][]
   /**
-   * Stores anweisungenSonst.
+   * Statements executed by the optional `sonst` branch.
    */
-  declare anweisungenSonst: Anweisung[]
+  declare elseInstructions: Statement[]
 
   /**
    * Stores the condition and statement lists for all conditional branches.
    *
-   * @param dateiPosition - One-based source file position.
-   * @param zeilenNummer - Value supplied as zeilenNummer.
-   * @param bedingungFalls - Value supplied as bedingungFalls.
-   * @param anweisungenFalls - Value supplied as anweisungenFalls.
-   * @param bedingungenSonstFalls - Value supplied as bedingungenSonstFalls.
-   * @param anweisungenSonstFalls - Value supplied as anweisungenSonstFalls.
-   * @param anweisungenSonst - Value supplied as anweisungenSonst.
+   * @param sourcePosition - One-based source file position.
+   * @param lineNumber - Value supplied as zeilenNummer.
+   * @param ifCondition - Value supplied as bedingungFalls.
+   * @param ifInstructions - Value supplied as anweisungenFalls.
+   * @param elseIfConditions - Value supplied as bedingungenSonstFalls.
+   * @param elseIfInstructions - Value supplied as anweisungenSonstFalls.
+   * @param elseInstructions - Value supplied as anweisungenSonst.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BedingteAnweisung.java#L14|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2980|Original Javascript source code}
    */
   constructor(
-    dateiPosition: number,
-    zeilenNummer: number,
-    bedingungFalls: Ausdruck,
-    anweisungenFalls: Anweisung[],
-    bedingungenSonstFalls: Ausdruck[],
-    anweisungenSonstFalls: Anweisung[][],
-    anweisungenSonst: Anweisung[]
+    sourcePosition: number,
+    lineNumber: number,
+    ifCondition: parseExpression,
+    ifInstructions: Statement[],
+    elseIfConditions: parseExpression[],
+    elseIfInstructions: Statement[][],
+    elseInstructions: Statement[]
   ) {
-    super(dateiPosition, zeilenNummer)
-    this.bedingungFalls = bedingungFalls
-    this.anweisungenFalls = anweisungenFalls
-    this.bedingungenSonstFalls = bedingungenSonstFalls
-    this.anweisungenSonstFalls = anweisungenSonstFalls
-    this.anweisungenSonst = anweisungenSonst
+    super(sourcePosition, lineNumber)
+    this.ifCondition = ifCondition
+    this.ifInstructions = ifInstructions
+    this.elseIfConditions = elseIfConditions
+    this.elseIfInstructions = elseIfInstructions
+    this.elseInstructions = elseInstructions
   }
 
   /**
    * Generates branch code for the if, else-if, and optional else bodies.
    *
-   * @param ausgabe - Code output accumulator.
+   * @param output - Code output accumulator.
    * @param stack - Stack offset manager.
    * @param global - Map of global identifiers.
    * @param lokal - Map of local identifiers.
-   * @param hilfsStack - Stack of temporary identifiers.
+   * @param helperStack - Stack of temporary identifiers.
    * @param f - Error manager used to report diagnostics.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/BedingteAnweisung.java#L26|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L2997|Original Javascript source code}
    */
-  Abarbeiten(
-    ausgabe: Codeablage,
-    stack: StackVerwaltung,
-    global: Map<string, Bezeichner>,
-    lokal: Map<string, Bezeichner>,
-    hilfsStack: Bezeichner[],
+  execute(
+    output: CodeStorage,
+    stack: StackManager,
+    global: Map<string, Identifier>,
+    lokal: Map<string, Identifier>,
+    helperStack: Identifier[],
     f: ErrorManager
   ): void {
-    super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
-    const markeEnde = ausgabe.MarkennummerGeben()
-    let bedingung = this.bedingungFalls.Abarbeiten(
-      ausgabe,
+    super.execute(output, stack, global, lokal, helperStack, f)
+    const endLabel = output.getLabelNumber()
+    let comparison = this.ifCondition.execute(
+      output,
       stack,
       global,
       lokal,
-      hilfsStack,
+      helperStack,
       f
     )
-    if (bedingung.TypGeben().TypGeben() != Typ.wahrheitswert) {
-      f.addError('Wahrheitswert erwartet', this.dateiPosition)
+    if (comparison.getType().getType() != Type.boolean) {
+      f.addError('Wahrheitswert erwartet', this.sourcePosition)
     }
-    let bed = AttributBedingung.BedingungErzeugen(bedingung, ausgabe)
-    let weiter = bed.SprunglisteFixierenundGeben(true)
-    for (const a of this.anweisungenFalls) {
-      a.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
+    let condition = ConditionAttribute.createCondition(comparison, output)
+    let next = condition.fixAndGetJumpList(true)
+    for (const a of this.ifInstructions) {
+      a.execute(output, stack, global, lokal, helperStack, f)
     }
     if (
-      this.anweisungenSonstFalls.length > 0 ||
-      this.anweisungenSonst.length > 0
+      this.elseIfInstructions.length > 0 ||
+      this.elseInstructions.length > 0
     ) {
-      ausgabe.BefehlEintragen('JMP', 'M$' + markeEnde) //Hinter den Rest des Statements springen
+      output.addInstruction('JMP', 'M$' + endLabel) //Hinter den Rest des Statements springen
     }
-    for (let i = 0; i < this.bedingungenSonstFalls.length; i += 1) {
-      bed.SprüngeFixieren(weiter)
-      bedingung = this.bedingungenSonstFalls[i].Abarbeiten(
-        ausgabe,
+    for (let i = 0; i < this.elseIfConditions.length; i += 1) {
+      condition.fixJumps(next)
+      const comparison = this.elseIfConditions[i].execute(
+        output,
         stack,
         global,
         lokal,
-        hilfsStack,
+        helperStack,
         f
       )
-      if (bedingung.TypGeben().TypGeben() != Typ.wahrheitswert) {
+      if (comparison.getType().getType() != Type.boolean) {
         f.addError(
           'Wahrheitswert erwartet',
-          this.bedingungenSonstFalls[i].dateiPosition
+          this.elseIfConditions[i].sourcePosition
         )
       }
-      bed = AttributBedingung.BedingungErzeugen(bedingung, ausgabe)
-      weiter = bed.SprunglisteFixierenundGeben(true)
-      for (const a of this.anweisungenSonstFalls[i]) {
-        a.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
+      condition = ConditionAttribute.createCondition(comparison, output)
+      next = condition.fixAndGetJumpList(true)
+      for (const a of this.elseIfInstructions[i]) {
+        a.execute(output, stack, global, lokal, helperStack, f)
       }
       if (
-        i < this.bedingungenSonstFalls.length - 1 ||
-        this.anweisungenSonst.length > 0
+        i < this.elseIfConditions.length - 1 ||
+        this.elseInstructions.length > 0
       ) {
-        ausgabe.BefehlEintragen('JMP', 'M$' + markeEnde) //Hinter den Rest des Statements springen
+        output.addInstruction('JMP', 'M$' + endLabel) //Hinter den Rest des Statements springen
       }
     }
-    bed.SprüngeFixieren(weiter)
-    if (this.anweisungenSonst.length > 0) {
-      for (const a of this.anweisungenSonst) {
-        a.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
+    condition.fixJumps(next)
+    if (this.elseInstructions.length > 0) {
+      for (const a of this.elseInstructions) {
+        a.execute(output, stack, global, lokal, helperStack, f)
       }
     }
-    ausgabe.MarkeEintragen('M$' + markeEnde)
+    output.addLabel('M$' + endLabel)
   }
 }
 
@@ -4894,151 +4931,151 @@ class BedingteAnweisung extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/MehrfachAuswahl.java#L7|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3060|Original Javascript source code}
  */
-class MehrfachAuswahl extends Anweisung {
+class MultipleChoiceStatement extends Statement {
   /**
-   * Stores selektor.
+   * Integer expression whose value selects a case.
    */
-  declare selektor: Ausdruck
+  declare selector: parseExpression
   /**
-   * Stores label.
+   * Integer values grouped for each case branch.
    */
   declare label: number[][]
   /**
-   * Stores anweisungen.
+   * Statement lists associated with each group of case values.
    */
-  declare anweisungen: Anweisung[][]
+  declare instructions: Statement[][]
   /**
-   * Stores anweisungenSonst.
+   * Statements executed when no case label matches.
    */
-  declare anweisungenSonst: Anweisung[]
+  declare elseInstructions: Statement[]
 
   /**
    * Stores the selector, case labels, and statement lists for a selection.
    *
-   * @param dateiPosition - One-based source file position.
-   * @param zeilenNummer - Value supplied as zeilenNummer.
-   * @param selektor - Value supplied as selektor.
+   * @param sourcePosition - One-based source file position.
+   * @param lineNumber - Value supplied as zeilenNummer.
+   * @param selector - Value supplied as selektor.
    * @param label - Value supplied as label.
-   * @param anweisungen - Value supplied as anweisungen.
-   * @param anweisungenSonst - Value supplied as anweisungenSonst.
+   * @param instructions - Value supplied as anweisungen.
+   * @param elseInstructions - Value supplied as anweisungenSonst.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/MehrfachAuswahl.java#L13|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3061|Original Javascript source code}
    */
   constructor(
-    dateiPosition: number,
-    zeilenNummer: number,
-    selektor: Ausdruck,
+    sourcePosition: number,
+    lineNumber: number,
+    selector: parseExpression,
     label: number[][],
-    anweisungen: Anweisung[][],
-    anweisungenSonst: Anweisung[]
+    instructions: Statement[][],
+    elseInstructions: Statement[]
   ) {
-    super(dateiPosition, zeilenNummer)
-    this.selektor = selektor
+    super(sourcePosition, lineNumber)
+    this.selector = selector
     this.label = label
-    this.anweisungen = anweisungen
-    this.anweisungenSonst = anweisungenSonst
+    this.instructions = instructions
+    this.elseInstructions = elseInstructions
   }
 
   /**
    * Generates comparisons and branches for each selection case.
    *
-   * @param ausgabe - Code output accumulator.
+   * @param output - Code output accumulator.
    * @param stack - Stack offset manager.
    * @param global - Map of global identifiers.
    * @param lokal - Map of local identifiers.
-   * @param hilfsStack - Stack of temporary identifiers.
+   * @param helperStack - Stack of temporary identifiers.
    * @param f - Error manager used to report diagnostics.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/MehrfachAuswahl.java#L22|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3076|Original Javascript source code}
    */
-  Abarbeiten(
-    ausgabe: Codeablage,
-    stack: StackVerwaltung,
-    global: Map<string, Bezeichner>,
-    lokal: Map<string, Bezeichner>,
-    hilfsStack: Bezeichner[],
+  execute(
+    output: CodeStorage,
+    stack: StackManager,
+    global: Map<string, Identifier>,
+    lokal: Map<string, Identifier>,
+    helperStack: Identifier[],
     f: ErrorManager
   ): void {
-    super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
-    let minLabel = Number.MAX_SAFE_INTEGER
-    let maxLabel = Number.MIN_SAFE_INTEGER
-    const endeMarke = ausgabe.MarkennummerGeben()
-    const sonstMarke = ausgabe.MarkennummerGeben()
-    const tabellenMarke = ausgabe.MarkennummerGeben()
-    let tabelle = new Map()
-    let minLabelIndex
-    let maxLabelIndex
+    super.execute(output, stack, global, lokal, helperStack, f)
+    let minimumLabel = Number.MAX_SAFE_INTEGER
+    let maximumLabel = Number.MIN_SAFE_INTEGER
+    const endLabel = output.getLabelNumber()
+    const elseLabel = output.getLabelNumber()
+    const tableLabel = output.getLabelNumber()
+    let table = new Map()
+    let minimumLabelIndex
+    let maximumLabelIndex
 
-    const selektor = this.selektor.Abarbeiten(
-      ausgabe,
+    const selector = this.selector.execute(
+      output,
       stack,
       global,
       lokal,
-      hilfsStack,
+      helperStack,
       f
     )
-    if (selektor.TypGeben().TypGeben() != Typ.ganzzahl) {
-      f.addError('ganze Zahl erwartet', this.dateiPosition)
+    if (selector.getType().getType() != Type.integer) {
+      f.addError('ganze Zahl erwartet', this.sourcePosition)
     }
-    selektor.Laden()
-    ausgabe.BefehlEintragen('PUSH', '') //Platz für Sprungadresse reservieren
-    stack.Dekrementieren()
-    ausgabe.BefehlEintragen('CMPI', '0') //Hier wird maxLabel ergänzt
-    maxLabelIndex = ausgabe.CodepositionGeben()
-    ausgabe.BefehlEintragen('JMPP', 'M$' + sonstMarke) //Wert größer als der größte Auswahlwert
-    ausgabe.BefehlEintragen('SUBI', '0') //Hier wird minLabel ergänzt
-    minLabelIndex = ausgabe.CodepositionGeben()
-    ausgabe.BefehlEintragen('JMPN', 'M$' + sonstMarke) //Wert kleiner als der kleinste Auswahlwert
-    ausgabe.BefehlEintragen('ADDI', 'M$' + tabellenMarke) //Adresse des Sprungziels
-    ausgabe.BefehlEintragen('STORE', '0(SP)') //Tabellenadresse ablegen
-    ausgabe.BefehlEintragen('LOAD', '@0(SP)') //Zieladresse laden
-    ausgabe.BefehlEintragen('STORE', '0(SP)') //Adresse ablegen
-    ausgabe.BefehlEintragen('JMP', '@0(SP)') //Zum selektierten Fall springen
+    selector.load()
+    output.addInstruction('PUSH', '') //Platz für Sprungadresse reservieren
+    stack.decrement()
+    output.addInstruction('CMPI', '0') //Hier wird maxLabel ergänzt
+    maximumLabelIndex = output.getCodePosition()
+    output.addInstruction('JMPP', 'M$' + elseLabel) //Wert größer als der größte Auswahlwert
+    output.addInstruction('SUBI', '0') //Hier wird minLabel ergänzt
+    minimumLabelIndex = output.getCodePosition()
+    output.addInstruction('JMPN', 'M$' + elseLabel) //Wert kleiner als der kleinste Auswahlwert
+    output.addInstruction('ADDI', 'M$' + tableLabel) //Adresse des Sprungziels
+    output.addInstruction('STORE', '0(SP)') //Tabellenadresse ablegen
+    output.addInstruction('LOAD', '@0(SP)') //Zieladresse laden
+    output.addInstruction('STORE', '0(SP)') //Adresse ablegen
+    output.addInstruction('JMP', '@0(SP)') //Zum selektierten Fall springen
     for (let i = 0; i < this.label.length; i += 1) {
-      let fallMarke = 'M$' + ausgabe.MarkennummerGeben()
-      for (const zahl of this.label[i]) {
-        tabelle.set(zahl, fallMarke)
-        if (zahl < minLabel) {
-          minLabel = zahl
+      let caseLabel = 'M$' + output.getLabelNumber()
+      for (const number of this.label[i]) {
+        table.set(number, caseLabel)
+        if (number < minimumLabel) {
+          minimumLabel = number
         }
-        if (zahl > maxLabel) {
-          maxLabel = zahl
+        if (number > maximumLabel) {
+          maximumLabel = number
         }
       }
-      ausgabe.MarkeEintragen(fallMarke)
-      for (const a of this.anweisungen[i]) {
-        a.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
+      output.addLabel(caseLabel)
+      for (const a of this.instructions[i]) {
+        a.execute(output, stack, global, lokal, helperStack, f)
       }
-      ausgabe.BefehlEintragen('JMP', 'M$' + endeMarke)
+      output.addInstruction('JMP', 'M$' + endLabel)
     }
-    ausgabe.MarkeEintragen('M$' + sonstMarke)
-    for (const a of this.anweisungenSonst) {
-      a.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
+    output.addLabel('M$' + elseLabel)
+    for (const a of this.elseInstructions) {
+      a.execute(output, stack, global, lokal, helperStack, f)
     }
-    ausgabe.BefehlEintragen('JMP', 'M$' + endeMarke)
-    ausgabe.AdressteilSetzen(maxLabelIndex, '' + maxLabel)
-    ausgabe.AdressteilSetzen(minLabelIndex, '' + minLabel)
+    output.addInstruction('JMP', 'M$' + endLabel)
+    output.setAddressPart(maximumLabelIndex, '' + maximumLabel)
+    output.setAddressPart(minimumLabelIndex, '' + minimumLabel)
 
     /* Tabelle aufbauen */
-    ausgabe.MarkeEintragen('M$' + tabellenMarke)
-    if (minLabel <= maxLabel) // Es gibt mindestens 1 fall-Statement
+    output.addLabel('M$' + tableLabel)
+    if (minimumLabel <= maximumLabel) // Es gibt mindestens 1 fall-Statement
     {
-      for (let i = minLabel; i <= maxLabel; i += 1) {
-        if (tabelle.has(i)) {
-          ausgabe.BefehlEintragen('WORD', tabelle.get(i))
+      for (let i = minimumLabel; i <= maximumLabel; i += 1) {
+        if (table.has(i)) {
+          output.addInstruction('WORD', table.get(i))
         } else {
-          ausgabe.BefehlEintragen('WORD', 'M$' + sonstMarke)
+          output.addInstruction('WORD', 'M$' + elseLabel)
         }
       }
     } else // Es gibt nur sonst
     {
-      ausgabe.BefehlEintragen('WORD', 'M$' + sonstMarke)
+      output.addInstruction('WORD', 'M$' + elseLabel)
     }
-    ausgabe.MarkeEintragen('M$' + endeMarke)
-    ausgabe.BefehlEintragen('REL', '$1')
-    stack.Inkrementieren()
+    output.addLabel('M$' + endLabel)
+    output.addInstruction('REL', '$1')
+    stack.increment()
   }
 }
 
@@ -5048,183 +5085,183 @@ class MehrfachAuswahl extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ProzedurAufruf.java#L7|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3158|Original Javascript source code}
  */
-class ProzedurAufruf extends Anweisung {
+class ProcedureCall extends Statement {
   /**
-   * Stores methodenName.
+   * Name of the procedure to invoke.
    */
-  declare methodenName: string
+  declare methodName: string
   /**
-   * Stores parameter.
+   * Argument expressions passed to the procedure.
    */
-  declare parameter: Ausdruck[]
+  declare parameter: parseExpression[]
 
   /**
    * Creates a procedure-call statement with its argument expressions.
    *
-   * @param dateiPosition - One-based source file position.
-   * @param zeilenNummer - Value supplied as zeilenNummer.
-   * @param methodenName - Method or procedure name.
+   * @param sourcePosition - One-based source file position.
+   * @param lineNumber - Value supplied as zeilenNummer.
+   * @param methodName - Method or procedure name.
    * @param parameter - List of call parameters.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ProzedurAufruf.java#L11|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3159|Original Javascript source code}
    */
   constructor(
-    dateiPosition: number,
-    zeilenNummer: number,
-    methodenName: string,
-    parameter: Ausdruck[]
+    sourcePosition: number,
+    lineNumber: number,
+    methodName: string,
+    parameter: parseExpression[]
   ) {
-    super(dateiPosition, zeilenNummer)
-    this.methodenName = methodenName
+    super(sourcePosition, lineNumber)
+    this.methodName = methodName
     this.parameter = parameter
   }
 
   /**
    * Generates a method call whose result is not used as an expression.
    *
-   * @param ausgabe - Code output accumulator.
+   * @param output - Code output accumulator.
    * @param stack - Stack offset manager.
    * @param global - Map of global identifiers.
    * @param lokal - Map of local identifiers.
-   * @param hilfsStack - Stack of temporary identifiers.
+   * @param helperStack - Stack of temporary identifiers.
    * @param f - Error manager used to report diagnostics.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ProzedurAufruf.java#L18|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3165|Original Javascript source code}
    */
-  Abarbeiten(
-    ausgabe: Codeablage,
-    stack: StackVerwaltung,
-    global: Map<string, Bezeichner>,
-    lokal: Map<string, Bezeichner>,
-    hilfsStack: Bezeichner[],
+  execute(
+    output: CodeStorage,
+    stack: StackManager,
+    global: Map<string, Identifier>,
+    lokal: Map<string, Identifier>,
+    helperStack: Identifier[],
     f: ErrorManager
   ): void {
-    super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
-    let methode = null
-    if (!global.has(this.methodenName)) {
+    super.execute(output, stack, global, lokal, helperStack, f)
+    let method = null
+    if (!global.has(this.methodName)) {
       f.addError(
-        'Unbekannter Bezeichner ' + this.methodenName,
-        this.dateiPosition
+        'Unbekannter Bezeichner ' + this.methodName,
+        this.sourcePosition
       )
     } else {
-      const kandidat = global.get(this.methodenName)
-      if (kandidat instanceof BezeichnerMethode) {
-        methode = kandidat
+      const kandidat = global.get(this.methodName)
+      if (kandidat instanceof MethodIdentifier) {
+        method = kandidat
       } else {
-        f.addError('Methodenbezeichner erwartet', this.dateiPosition)
+        f.addError('Methodenbezeichner erwartet', this.sourcePosition)
       }
     }
-    if (methode != null) {
-      const formaleParameter = methode.ParameterlisteGeben()
-      if (formaleParameter.length != this.parameter.length) {
+    if (method != null) {
+      const formalParameter = method.getParameterList()
+      if (formalParameter.length != this.parameter.length) {
         f.addError(
           'Anzahl formaler und aktueller Parameter unterschiedlich',
-          this.dateiPosition
+          this.sourcePosition
         )
       }
-      if (methode.TypGeben().TypGeben() != Typ.leer) {
-        f.addError('Methode ohne Ergebnis erwartet', this.dateiPosition)
+      if (method.getType().getType() != Type.void) {
+        f.addError('Methode ohne Ergebnis erwartet', this.sourcePosition)
       }
-      const offsetStart = stack.OffsetGeben()
+      const startOffset = stack.getOffset()
       for (let nummer = 0; nummer < this.parameter.length; nummer += 1) {
-        if (nummer >= formaleParameter.length) {
-          this.parameter[nummer].Abarbeiten(
-            ausgabe,
+        if (nummer >= formalParameter.length) {
+          this.parameter[nummer].execute(
+            output,
             stack,
             global,
             lokal,
-            hilfsStack,
+            helperStack,
             f
           ) // Ausdrücke nur abarbeiten
         } else {
           if (
-            formaleParameter[nummer].TypGeben().TypGeben() == Typ.feld &&
-            this.parameter[nummer] instanceof AufrufAusdruck
+            formalParameter[nummer].getType().getType() == Type.array &&
+            this.parameter[nummer] instanceof CallExpression
           ) {
             //Platz schaffen und  Zieladresse übergeben
-            const länge = formaleParameter[nummer]
-              .TypGeben()
-              .SpeicherbedarfGeben()
-            ausgabe.BefehlEintragen('RSV', '$' + länge)
-            stack.Dekrementieren2(länge)
-            const res = new AttributStack(
-              ausgabe,
-              formaleParameter[nummer].TypGeben(),
+            const length = formalParameter[nummer]
+              .getType()
+              .getMemoryRequirement()
+            output.addInstruction('RSV', '$' + length)
+            stack.decrementBy(length)
+            const result = new StackAttribute(
+              output,
+              formalParameter[nummer].getType(),
               stack,
-              stack.OffsetGeben(),
+              stack.getOffset(),
               false
             )
-            this.parameter[nummer].Abarbeiten2(
-              ausgabe,
+            this.parameter[nummer].execute2(
+              output,
               stack,
               global,
               lokal,
-              hilfsStack,
+              helperStack,
               f,
-              res
+              result
             )
           } else {
-            let wert = this.parameter[nummer].Abarbeiten(
-              ausgabe,
+            let value = this.parameter[nummer].execute(
+              output,
               stack,
               global,
               lokal,
-              hilfsStack,
+              helperStack,
               f
             )
             if (
-              !wert.TypGeben().TypIstGleich(formaleParameter[nummer].TypGeben())
+              !value.getType().isTypeEqual(formalParameter[nummer].getType())
             ) {
               f.addError(
                 'Typ des formalen und aktuellen Parameters ' +
                   (nummer + 1) +
                   ' unterschiedlich',
-                this.dateiPosition
+                this.sourcePosition
               )
             }
-            if (wert.TypGeben().TypGeben() == Typ.feld) {
-              const länge = wert.TypGeben().SpeicherbedarfGeben()
-              ausgabe.BefehlEintragen('RSV', '$' + länge)
-              ausgabe.BefehlEintragen('LOAD', '$0(SP)')
-              ausgabe.BefehlEintragen('PUSH', '')
-              stack.Dekrementieren2(länge + 1)
-              wert.AdresseLaden(false)
-              ausgabe.BefehlEintragen('PUSH', '')
-              stack.Dekrementieren()
-              for (let i = 0; i < länge; i += 1) {
-                ausgabe.BefehlEintragen('LOAD', '@0(SP)')
-                ausgabe.BefehlEintragen('STORE', '@1(SP)')
-                ausgabe.BefehlEintragen('LOAD', '0(SP)')
-                ausgabe.BefehlEintragen('ADDI', '1')
-                ausgabe.BefehlEintragen('STORE', '0(SP)')
-                ausgabe.BefehlEintragen('LOAD', '1(SP)')
-                ausgabe.BefehlEintragen('ADDI', '1')
-                ausgabe.BefehlEintragen('STORE', '1(SP)')
+            if (value.getType().getType() == Type.array) {
+              const length = value.getType().getMemoryRequirement()
+              output.addInstruction('RSV', '$' + length)
+              output.addInstruction('LOAD', '$0(SP)')
+              output.addInstruction('PUSH', '')
+              stack.decrementBy(length + 1)
+              value.loadAddress(false)
+              output.addInstruction('PUSH', '')
+              stack.decrement()
+              for (let i = 0; i < length; i += 1) {
+                output.addInstruction('LOAD', '@0(SP)')
+                output.addInstruction('STORE', '@1(SP)')
+                output.addInstruction('LOAD', '0(SP)')
+                output.addInstruction('ADDI', '1')
+                output.addInstruction('STORE', '0(SP)')
+                output.addInstruction('LOAD', '1(SP)')
+                output.addInstruction('ADDI', '1')
+                output.addInstruction('STORE', '1(SP)')
               }
-              ausgabe.BefehlEintragen('REL', '$2')
-              stack.Inkrementieren2(2)
+              output.addInstruction('REL', '$2')
+              stack.incrementBy(2)
             } else {
-              wert.Laden()
-              ausgabe.BefehlEintragen('PUSH', '')
-              stack.Dekrementieren()
+              value.load()
+              output.addInstruction('PUSH', '')
+              stack.decrement()
             }
           }
         }
       }
-      const diff = offsetStart - stack.OffsetGeben()
-      ausgabe.BefehlEintragen('JSR', this.methodenName)
+      const diff = startOffset - stack.getOffset()
+      output.addInstruction('JSR', this.methodName)
       if (diff > 0) {
-        ausgabe.BefehlEintragen('REL', '$' + diff)
-        stack.Inkrementieren2(diff)
+        output.addInstruction('REL', '$' + diff)
+        stack.incrementBy(diff)
       }
     }
   }
 }
 
-let RueckkehrAnweisung_aussprungMarke = -1
-let RueckkehrAnweisung_resTyp: TypenBeschreibung | null = null
+let returnStatementExitLabel = -1
+let returnStatementResultType: TypeDescription | null = null
 
 /**
  * Represents a return statement, optionally carrying a result value.
@@ -5232,115 +5269,112 @@ let RueckkehrAnweisung_resTyp: TypenBeschreibung | null = null
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/RueckkehrAnweisung.java#L7|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3287|Original Javascript source code}
  */
-class RueckkehrAnweisung extends Anweisung {
+class ReturnStatement extends Statement {
   /**
-   * Stores wert.
+   * Optional expression whose value is returned to the caller.
    */
-  declare wert: Ausdruck | null
+  declare value: parseExpression | null
 
   /**
    * Creates a return statement with an optional result expression.
    *
-   * @param dateiPosition - One-based source file position.
-   * @param zeilenNummer - Value supplied as zeilenNummer.
-   * @param wert - Value supplied as wert.
+   * @param sourcePosition - One-based source file position.
+   * @param lineNumber - Value supplied as zeilenNummer.
+   * @param value - Value supplied as wert.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/RueckkehrAnweisung.java#L12|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3288|Original Javascript source code}
    */
   constructor(
-    dateiPosition: number,
-    zeilenNummer: number,
-    wert: Ausdruck | null
+    sourcePosition: number,
+    lineNumber: number,
+    value: parseExpression | null
   ) {
-    super(dateiPosition, zeilenNummer)
-    this.wert = wert
+    super(sourcePosition, lineNumber)
+    this.value = value
   }
 
   /**
    * Generates the return value handling and method return instruction.
    *
-   * @param ausgabe - Code output accumulator.
+   * @param output - Code output accumulator.
    * @param stack - Stack offset manager.
    * @param global - Map of global identifiers.
    * @param lokal - Map of local identifiers.
-   * @param hilfsStack - Stack of temporary identifiers.
+   * @param helperStack - Stack of temporary identifiers.
    * @param f - Error manager used to report diagnostics.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/RueckkehrAnweisung.java#L18|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3293|Original Javascript source code}
    */
-  Abarbeiten(
-    ausgabe: Codeablage,
-    stack: StackVerwaltung,
-    global: Map<string, Bezeichner>,
-    lokal: Map<string, Bezeichner>,
-    hilfsStack: Bezeichner[],
+  execute(
+    output: CodeStorage,
+    stack: StackManager,
+    global: Map<string, Identifier>,
+    lokal: Map<string, Identifier>,
+    helperStack: Identifier[],
     f: ErrorManager
   ): void {
-    super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
-    if (this.wert == null) {
-      if (RueckkehrAnweisung_resTyp?.TypGeben() != Typ.leer) {
-        f.addError('Ergebniswert erwartet', this.dateiPosition)
+    super.execute(output, stack, global, lokal, helperStack, f)
+    if (this.value == null) {
+      if (returnStatementResultType?.getType() != Type.void) {
+        f.addError('Ergebniswert erwartet', this.sourcePosition)
       }
       return
     }
-    const wert = this.wert.Abarbeiten(
-      ausgabe,
+    const value = this.value.execute(
+      output,
       stack,
       global,
       lokal,
-      hilfsStack,
+      helperStack,
       f
     )
-    const berechnungstyp = wert.TypGeben()
+    const calculationType = value.getType()
     if (
-      RueckkehrAnweisung_resTyp &&
-      !berechnungstyp.TypIstGleich(RueckkehrAnweisung_resTyp)
+      returnStatementResultType &&
+      !calculationType.isTypeEqual(returnStatementResultType)
     ) {
       f.addError(
         'Ausdruck hat nicht den erwarteten Rückgabetyp',
-        this.dateiPosition
+        this.sourcePosition
       )
     }
     if (
-      berechnungstyp instanceof TypFeld &&
-      RueckkehrAnweisung_resTyp instanceof TypFeld
+      calculationType instanceof ArrayType &&
+      returnStatementResultType instanceof ArrayType
     ) {
-      const resT = RueckkehrAnweisung_resTyp
-      const wertT = berechnungstyp
+      const resultType = returnStatementResultType
+      const valueType = calculationType
       if (
-        resT.ElementTypGeben().TypIstGleich(wertT.ElementTypGeben()) &&
-        resT.SpeicherbedarfGeben() == wertT.SpeicherbedarfGeben()
+        resultType.getElementType().isTypeEqual(valueType.getElementType()) &&
+        resultType.getMemoryRequirement() == valueType.getMemoryRequirement()
       ) {
-        wert.AdresseLaden(false)
-        ausgabe.BefehlEintragen('PUSH', '')
-        stack.Dekrementieren()
-        ausgabe.BefehlEintragen(
-          'LOAD',
-          '$' + (1 - stack.OffsetGeben()) + '(SP)'
-        )
-        ausgabe.BefehlEintragen('PUSH', '')
-        stack.Dekrementieren()
-        ausgabe.BefehlEintragen('LOAD', '@1(SP)')
-        ausgabe.BefehlEintragen('STORE', '@0(SP))')
-        for (let i = 2; i <= resT.SpeicherbedarfGeben(); i += 1) {
-          ausgabe.BefehlEintragen('LOAD', '1(SP)')
-          ausgabe.BefehlEintragen('ADDI', '1')
-          ausgabe.BefehlEintragen('STORE', '1(SP)')
-          ausgabe.BefehlEintragen('LOAD', '0(SP)')
-          ausgabe.BefehlEintragen('ADDI', '1')
-          ausgabe.BefehlEintragen('STORE', '0(SP)')
-          ausgabe.BefehlEintragen('LOAD', '@1(SP)')
-          ausgabe.BefehlEintragen('STORE', '@0(SP)')
+        value.loadAddress(false)
+        output.addInstruction('PUSH', '')
+        stack.decrement()
+        output.addInstruction('LOAD', '$' + (1 - stack.getOffset()) + '(SP)')
+        output.addInstruction('PUSH', '')
+        stack.decrement()
+        output.addInstruction('LOAD', '@1(SP)')
+        output.addInstruction('STORE', '@0(SP))')
+        for (let i = 2; i <= resultType.getMemoryRequirement(); i += 1) {
+          output.addInstruction('LOAD', '1(SP)')
+          output.addInstruction('ADDI', '1')
+          output.addInstruction('STORE', '1(SP)')
+          output.addInstruction('LOAD', '0(SP)')
+          output.addInstruction('ADDI', '1')
+          output.addInstruction('STORE', '0(SP)')
+          output.addInstruction('LOAD', '@1(SP)')
+          output.addInstruction('STORE', '@0(SP)')
         }
-        ausgabe.BefehlEintragen('REL', '$2')
-        stack.Inkrementieren2(2)
+        output.addInstruction('REL', '$2')
+        stack.incrementBy(2)
       }
     } else {
-      wert.Laden()
+      value.load()
     }
-    ausgabe.BefehlEintragen('JMP', 'M$' + RueckkehrAnweisung_aussprungMarke)
+    output.addInstruction('JMP', 'M$' + returnStatementExitLabel)
   }
 }
 
@@ -5350,124 +5384,124 @@ class RueckkehrAnweisung extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/WiederholungAlle.java#L7|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3354|Original Javascript source code}
  */
-class WiederholungAlle extends Anweisung {
+class ForAllStatement extends Statement {
   /**
-   * Stores werteName.
+   * Name assigned to the current array element during the loop.
    */
-  declare werteName: string
+  declare valuesName: string
   /**
-   * Stores werte.
+   * Expression that evaluates to the array being iterated.
    */
-  declare werte: Ausdruck
+  declare werte: parseExpression
   /**
-   * Stores anweisungen.
+   * Statements executed once for every array element.
    */
-  declare anweisungen: Anweisung[]
+  declare instructions: Statement[]
   /**
    * Creates a loop that iterates over a named array.
    *
-   * @param dateiPosition - One-based source file position.
-   * @param zeilenNummer - Value supplied as zeilenNummer.
-   * @param werteName - Value supplied as werteName.
+   * @param sourcePosition - One-based source file position.
+   * @param lineNumber - Value supplied as zeilenNummer.
+   * @param valuesName - Value supplied as werteName.
    * @param werte - Value supplied as werte.
-   * @param anweisungen - Value supplied as anweisungen.
+   * @param instructions - Value supplied as anweisungen.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/WiederholungAlle.java#L12|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3355|Original Javascript source code}
    */
   constructor(
-    dateiPosition: number,
-    zeilenNummer: number,
-    werteName: string,
-    werte: Ausdruck,
-    anweisungen: Anweisung[]
+    sourcePosition: number,
+    lineNumber: number,
+    valuesName: string,
+    werte: parseExpression,
+    instructions: Statement[]
   ) {
-    super(dateiPosition, zeilenNummer)
-    this.werteName = werteName
+    super(sourcePosition, lineNumber)
+    this.valuesName = valuesName
     this.werte = werte
-    this.anweisungen = anweisungen
+    this.instructions = instructions
   }
 
   /**
    * Generates a loop over each element in the selected array.
    *
-   * @param ausgabe - Code output accumulator.
+   * @param output - Code output accumulator.
    * @param stack - Stack offset manager.
    * @param global - Map of global identifiers.
    * @param lokal - Map of local identifiers.
-   * @param hilfsStack - Stack of temporary identifiers.
+   * @param helperStack - Stack of temporary identifiers.
    * @param f - Error manager used to report diagnostics.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/WiederholungAlle.java#L20|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3362|Original Javascript source code}
    */
-  Abarbeiten(
-    ausgabe: Codeablage,
-    stack: StackVerwaltung,
-    global: Map<string, Bezeichner>,
-    lokal: Map<string, Bezeichner>,
-    hilfsStack: Bezeichner[],
+  execute(
+    output: CodeStorage,
+    stack: StackManager,
+    global: Map<string, Identifier>,
+    lokal: Map<string, Identifier>,
+    helperStack: Identifier[],
     f: ErrorManager
   ): void {
-    super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
-    const markeStart = ausgabe.MarkennummerGeben()
-    const markeEnde = ausgabe.MarkennummerGeben()
-    const einzelWert = new AttributStack(
-      ausgabe,
-      new TypGanzzahl(),
+    super.execute(output, stack, global, lokal, helperStack, f)
+    const startLabel = output.getLabelNumber()
+    const endLabel = output.getLabelNumber()
+    const singleValue = new StackAttribute(
+      output,
+      new IntegerType(),
       stack,
-      hilfsStack.length - stack.LokalenPlatzGeben(),
+      helperStack.length - stack.getLocalStorage(),
       false
     )
-    const alleWerte = this.werte.Abarbeiten(
-      ausgabe,
+    const allValues = this.werte.execute(
+      output,
       stack,
       global,
       lokal,
-      hilfsStack,
+      helperStack,
       f
     )
-    let typ
-    if (alleWerte.TypGeben().TypGeben() == Typ.feld) {
-      typ = alleWerte.TypGeben()
+    let type
+    if (allValues.getType().getType() == Type.array) {
+      type = allValues.getType()
     } else {
-      f.addError('Feld erwartet', this.dateiPosition)
-      typ = new TypFeld(10, new TypGanzzahl())
+      f.addError('Feld erwartet', this.sourcePosition)
+      type = new ArrayType(10, new IntegerType())
     }
-    ausgabe.BefehlEintragen('LOADI', '0')
-    ausgabe.BefehlEintragen('PUSH', '')
-    stack.Dekrementieren()
-    ausgabe.MarkeEintragen('M$' + markeStart)
-    ausgabe.BefehlEintragen('LOAD', '0(SP)')
-    ausgabe.BefehlEintragen('CMPI', '' + (typ.SpeicherbedarfGeben() - 1))
-    ausgabe.BefehlEintragen('JMPP', 'M$' + markeEnde)
-    alleWerte.AdresseLaden(true)
-    ausgabe.BefehlEintragen('PUSH', '')
-    stack.Dekrementieren()
-    ausgabe.BefehlEintragen('LOAD', '@0(SP)')
-    einzelWert.Operation('STORE')
-    ausgabe.BefehlEintragen('REL', '$1')
-    stack.Inkrementieren()
+    output.addInstruction('LOADI', '0')
+    output.addInstruction('PUSH', '')
+    stack.decrement()
+    output.addLabel('M$' + startLabel)
+    output.addInstruction('LOAD', '0(SP)')
+    output.addInstruction('CMPI', '' + (type.getMemoryRequirement() - 1))
+    output.addInstruction('JMPP', 'M$' + endLabel)
+    allValues.loadAddress(true)
+    output.addInstruction('PUSH', '')
+    stack.decrement()
+    output.addInstruction('LOAD', '@0(SP)')
+    singleValue.applyOperation('STORE')
+    output.addInstruction('REL', '$1')
+    stack.increment()
 
-    const einzelWertBezeichner = new BezeichnerFrame(
-      this.werteName,
-      Bezeichnerart.konstante,
-      new TypGanzzahl(),
-      hilfsStack.length - stack.LokalenPlatzGeben()
+    const singleValueIdentifier = new FrameIdentifier(
+      this.valuesName,
+      IdentifierKind.constant,
+      new IntegerType(),
+      helperStack.length - stack.getLocalStorage()
     )
-    hilfsStack.push(einzelWertBezeichner)
-    for (const a of this.anweisungen) {
-      a.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
+    helperStack.push(singleValueIdentifier)
+    for (const a of this.instructions) {
+      a.execute(output, stack, global, lokal, helperStack, f)
     }
-    ausgabe.BefehlEintragen('LOAD', '0(SP)')
-    ausgabe.BefehlEintragen('ADDI', '1')
-    ausgabe.BefehlEintragen('JMPV', 'M$' + markeEnde)
-    ausgabe.BefehlEintragen('STORE', '0(SP)')
-    ausgabe.BefehlEintragen('JMP', 'M$' + markeStart)
-    ausgabe.MarkeEintragen('M$' + markeEnde)
-    ausgabe.BefehlEintragen('REL', '$1') //Zähler wieder frei geben
-    stack.Inkrementieren()
-    hilfsStack.pop()
+    output.addInstruction('LOAD', '0(SP)')
+    output.addInstruction('ADDI', '1')
+    output.addInstruction('JMPV', 'M$' + endLabel)
+    output.addInstruction('STORE', '0(SP)')
+    output.addInstruction('JMP', 'M$' + startLabel)
+    output.addLabel('M$' + endLabel)
+    output.addInstruction('REL', '$1') //Zähler wieder frei geben
+    stack.increment()
+    helperStack.pop()
   }
 }
 
@@ -5477,80 +5511,80 @@ class WiederholungAlle extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/WiederholungEingang.java#L7|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3425|Original Javascript source code}
  */
-class WiederholungEingang extends Anweisung {
+class WhileStatement extends Statement {
   /**
-   * Stores bedingung.
+   * Boolean expression checked before every loop iteration.
    */
-  declare bedingung: Ausdruck
+  declare condition: parseExpression
   /**
-   * Stores anweisungen.
+   * Statements executed while the condition remains true.
    */
-  declare anweisungen: Anweisung[]
+  declare instructions: Statement[]
 
   /**
    * Creates a condition-first loop with its body.
    *
-   * @param dateiPosition - One-based source file position.
-   * @param zeilenNummer - Value supplied as zeilenNummer.
-   * @param bedingung - Value supplied as bedingung.
-   * @param anweisungen - Value supplied as anweisungen.
+   * @param sourcePosition - One-based source file position.
+   * @param lineNumber - Value supplied as zeilenNummer.
+   * @param condition - Value supplied as bedingung.
+   * @param instructions - Value supplied as anweisungen.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/WiederholungEingang.java#L11|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3426|Original Javascript source code}
    */
   constructor(
-    dateiPosition: number,
-    zeilenNummer: number,
-    bedingung: Ausdruck,
-    anweisungen: Anweisung[]
+    sourcePosition: number,
+    lineNumber: number,
+    condition: parseExpression,
+    instructions: Statement[]
   ) {
-    super(dateiPosition, zeilenNummer)
-    this.bedingung = bedingung
-    this.anweisungen = anweisungen
+    super(sourcePosition, lineNumber)
+    this.condition = condition
+    this.instructions = instructions
   }
 
   /**
    * Generates a loop that checks its condition before executing the body.
    *
-   * @param ausgabe - Code output accumulator.
+   * @param output - Code output accumulator.
    * @param stack - Stack offset manager.
    * @param global - Map of global identifiers.
    * @param lokal - Map of local identifiers.
-   * @param hilfsStack - Stack of temporary identifiers.
+   * @param helperStack - Stack of temporary identifiers.
    * @param f - Error manager used to report diagnostics.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/WiederholungEingang.java#L18|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3432|Original Javascript source code}
    */
-  Abarbeiten(
-    ausgabe: Codeablage,
-    stack: StackVerwaltung,
-    global: Map<string, Bezeichner>,
-    lokal: Map<string, Bezeichner>,
-    hilfsStack: Bezeichner[],
+  execute(
+    output: CodeStorage,
+    stack: StackManager,
+    global: Map<string, Identifier>,
+    lokal: Map<string, Identifier>,
+    helperStack: Identifier[],
     f: ErrorManager
   ): void {
-    super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
-    const markeStart = ausgabe.MarkennummerGeben()
-    ausgabe.MarkeEintragen('M$' + markeStart)
-    const bedingung = this.bedingung.Abarbeiten(
-      ausgabe,
+    super.execute(output, stack, global, lokal, helperStack, f)
+    const startLabel = output.getLabelNumber()
+    output.addLabel('M$' + startLabel)
+    const comparison = this.condition.execute(
+      output,
       stack,
       global,
       lokal,
-      hilfsStack,
+      helperStack,
       f
     )
-    if (bedingung.TypGeben().TypGeben() != Typ.wahrheitswert) {
-      f.addError('Wahrheitswert erwartet', this.dateiPosition)
+    if (comparison.getType().getType() != Type.boolean) {
+      f.addError('Wahrheitswert erwartet', this.sourcePosition)
     }
-    const bed = AttributBedingung.BedingungErzeugen(bedingung, ausgabe)
-    const raus = bed.SprunglisteFixierenundGeben(true)
-    for (const a of this.anweisungen) {
-      a.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
+    const condition = ConditionAttribute.createCondition(comparison, output)
+    const exit = condition.fixAndGetJumpList(true)
+    for (const a of this.instructions) {
+      a.execute(output, stack, global, lokal, helperStack, f)
     }
-    ausgabe.BefehlEintragen('JMP', 'M$' + markeStart)
-    bed.SprüngeFixieren(raus)
+    output.addInstruction('JMP', 'M$' + startLabel)
+    condition.fixJumps(exit)
   }
 }
 
@@ -5560,79 +5594,79 @@ class WiederholungEingang extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/WiederholungEnde.java#L7|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3457|Original Javascript source code}
  */
-class WiederholungEnde extends Anweisung {
+class UntilStatement extends Statement {
   /**
-   * Stores bedingung.
+   * Boolean expression checked after every loop iteration.
    */
-  declare bedingung: Ausdruck
+  declare condition: parseExpression
   /**
-   * Stores anweisungen.
+   * Statements executed before the condition is checked.
    */
-  declare anweisungen: Anweisung[]
+  declare instructions: Statement[]
 
   /**
    * Creates a condition-last loop with its body.
    *
-   * @param dateiPosition - One-based source file position.
-   * @param zeilenNummer - Value supplied as zeilenNummer.
-   * @param bedingung - Value supplied as bedingung.
-   * @param anweisungen - Value supplied as anweisungen.
+   * @param sourcePosition - One-based source file position.
+   * @param lineNumber - Value supplied as zeilenNummer.
+   * @param condition - Value supplied as bedingung.
+   * @param instructions - Value supplied as anweisungen.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/WiederholungEnde.java#L11|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3458|Original Javascript source code}
    */
   constructor(
-    dateiPosition: number,
-    zeilenNummer: number,
-    bedingung: Ausdruck,
-    anweisungen: Anweisung[]
+    sourcePosition: number,
+    lineNumber: number,
+    condition: parseExpression,
+    instructions: Statement[]
   ) {
-    super(dateiPosition, zeilenNummer)
-    this.bedingung = bedingung
-    this.anweisungen = anweisungen
+    super(sourcePosition, lineNumber)
+    this.condition = condition
+    this.instructions = instructions
   }
 
   /**
    * Generates a loop that checks its condition after executing the body.
    *
-   * @param ausgabe - Code output accumulator.
+   * @param output - Code output accumulator.
    * @param stack - Stack offset manager.
    * @param global - Map of global identifiers.
    * @param lokal - Map of local identifiers.
-   * @param hilfsStack - Stack of temporary identifiers.
+   * @param helperStack - Stack of temporary identifiers.
    * @param f - Error manager used to report diagnostics.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/WiederholungEnde.java#L18|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3464|Original Javascript source code}
    */
-  Abarbeiten(
-    ausgabe: Codeablage,
-    stack: StackVerwaltung,
-    global: Map<string, Bezeichner>,
-    lokal: Map<string, Bezeichner>,
-    hilfsStack: Bezeichner[],
+  execute(
+    output: CodeStorage,
+    stack: StackManager,
+    global: Map<string, Identifier>,
+    lokal: Map<string, Identifier>,
+    helperStack: Identifier[],
     f: ErrorManager
   ): void {
-    super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
-    const markeStart = ausgabe.MarkennummerGeben()
-    ausgabe.MarkeEintragen('M$' + markeStart)
-    for (const a of this.anweisungen) {
-      a.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
+    super.execute(output, stack, global, lokal, helperStack, f)
+    const startLabel = output.getLabelNumber()
+    output.addLabel('M$' + startLabel)
+    for (const a of this.instructions) {
+      a.execute(output, stack, global, lokal, helperStack, f)
     }
-    const bedingung = this.bedingung.Abarbeiten(
-      ausgabe,
+    const comparison = this.condition.execute(
+      output,
       stack,
       global,
       lokal,
-      hilfsStack,
+      helperStack,
       f
     )
-    if (bedingung.TypGeben().TypGeben() != Typ.wahrheitswert) {
-      f.addError('Wahrheitswert erwartet', this.bedingung.DateiPositionGeben())
+    if (comparison.getType().getType() != Type.boolean) {
+      f.addError('Wahrheitswert erwartet', this.condition.getSourcePosition())
     }
-    const bed = AttributBedingung.BedingungErzeugen(bedingung, ausgabe)
-    const weiter = bed.SprunglisteFixierenundGeben(true)
-    bed.SprüngeFixierenAnMarke(weiter, markeStart)
+    const condition = ConditionAttribute.createCondition(comparison, output)
+    const next = condition.fixAndGetJumpList(true)
+    condition.fixJumpsToLabel(next, startLabel)
   }
 }
 
@@ -5642,139 +5676,139 @@ class WiederholungEnde extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/WiederholungZaehler.java#L7|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3491|Original Javascript source code}
  */
-class WiederholungZaehler extends Anweisung {
+class CountStatement extends Statement {
   /**
-   * Stores zählerName.
+   * Name of the loop variable used in the generated frame.
    */
-  declare zählerName: string
+  declare counterName: string
   /**
-   * Stores startWert.
+   * Expression defining the counter's initial value.
    */
-  declare startWert: Ausdruck
+  declare startValue: parseExpression
   /**
-   * Stores endWert.
+   * Expression defining the counter's final bound.
    */
-  declare endWert: Ausdruck
+  declare endValue: parseExpression
   /**
-   * Stores schrittweite.
+   * Increment applied to the counter after each iteration.
    */
   declare schrittweite: number
   /**
-   * Stores anweisungen.
+   * Statements executed for each counter value.
    */
-  declare anweisungen: Anweisung[]
+  declare instructions: Statement[]
 
   /**
    * Creates a counted loop with bounds, step, and body.
    *
-   * @param dateiPosition - One-based source file position.
-   * @param zeilenNummer - Value supplied as zeilenNummer.
-   * @param zählerName - Value supplied as zählerName.
-   * @param startWert - Value supplied as startWert.
-   * @param endWert - Value supplied as endWert.
+   * @param sourcePosition - One-based source file position.
+   * @param lineNumber - Value supplied as zeilenNummer.
+   * @param counterName - Value supplied as zählerName.
+   * @param startValue - Value supplied as startWert.
+   * @param endValue - Value supplied as endWert.
    * @param schrittweite - Value supplied as schrittweite.
-   * @param anweisungen - Value supplied as anweisungen.
+   * @param instructions - Value supplied as anweisungen.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/WiederholungZaehler.java#L14|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3492|Original Javascript source code}
    */
   constructor(
-    dateiPosition: number,
-    zeilenNummer: number,
-    zählerName: string,
-    startWert: Ausdruck,
-    endWert: Ausdruck,
+    sourcePosition: number,
+    lineNumber: number,
+    counterName: string,
+    startValue: parseExpression,
+    endValue: parseExpression,
     schrittweite: number,
-    anweisungen: Anweisung[]
+    instructions: Statement[]
   ) {
-    super(dateiPosition, zeilenNummer)
-    this.zählerName = zählerName
-    this.startWert = startWert
-    this.endWert = endWert
+    super(sourcePosition, lineNumber)
+    this.counterName = counterName
+    this.startValue = startValue
+    this.endValue = endValue
     this.schrittweite = schrittweite
-    this.anweisungen = anweisungen
+    this.instructions = instructions
   }
 
   /**
    * Generates initialization, bounds checks, and updates for a counted loop.
    *
-   * @param ausgabe - Code output accumulator.
+   * @param output - Code output accumulator.
    * @param stack - Stack offset manager.
    * @param global - Map of global identifiers.
    * @param lokal - Map of local identifiers.
-   * @param hilfsStack - Stack of temporary identifiers.
+   * @param helperStack - Stack of temporary identifiers.
    * @param f - Error manager used to report diagnostics.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/WiederholungZaehler.java#L24|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3509|Original Javascript source code}
    */
-  Abarbeiten(
-    ausgabe: Codeablage,
-    stack: StackVerwaltung,
-    global: Map<string, Bezeichner>,
-    lokal: Map<string, Bezeichner>,
-    hilfsStack: Bezeichner[],
+  execute(
+    output: CodeStorage,
+    stack: StackManager,
+    global: Map<string, Identifier>,
+    lokal: Map<string, Identifier>,
+    helperStack: Identifier[],
     f: ErrorManager
   ): void {
-    super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
-    const markeStart = ausgabe.MarkennummerGeben()
-    const markeEnde = ausgabe.MarkennummerGeben()
-    const zähler = new AttributStack(
-      ausgabe,
-      new TypGanzzahl(),
+    super.execute(output, stack, global, lokal, helperStack, f)
+    const startLabel = output.getLabelNumber()
+    const endLabel = output.getLabelNumber()
+    const counter = new StackAttribute(
+      output,
+      new IntegerType(),
       stack,
-      hilfsStack.length - stack.LokalenPlatzGeben(),
+      helperStack.length - stack.getLocalStorage(),
       false
     )
-    let wert = this.startWert.Abarbeiten(
-      ausgabe,
+    let value = this.startValue.execute(
+      output,
       stack,
       global,
       lokal,
-      hilfsStack,
+      helperStack,
       f
     )
-    if (wert.TypGeben().TypGeben() != Typ.ganzzahl) {
-      f.addError('ganze Zahl erwartet', this.dateiPosition)
+    if (value.getType().getType() != Type.integer) {
+      f.addError('ganze Zahl erwartet', this.sourcePosition)
     }
-    wert.Laden()
-    zähler.Operation('STORE')
-    wert = this.endWert.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
-    wert.Laden()
-    if (wert.TypGeben().TypGeben() != Typ.ganzzahl) {
-      f.addError('ganze Zahl erwartet', this.dateiPosition)
+    value.load()
+    counter.applyOperation('STORE')
+    value = this.endValue.execute(output, stack, global, lokal, helperStack, f)
+    value.load()
+    if (value.getType().getType() != Type.integer) {
+      f.addError('ganze Zahl erwartet', this.sourcePosition)
     }
-    ausgabe.BefehlEintragen('PUSH', '')
-    stack.Dekrementieren()
+    output.addInstruction('PUSH', '')
+    stack.decrement()
 
-    ausgabe.MarkeEintragen('M$' + markeStart)
-    zähler.Laden()
-    ausgabe.BefehlEintragen('CMP', '0(SP)')
+    output.addLabel('M$' + startLabel)
+    counter.load()
+    output.addInstruction('CMP', '0(SP)')
     if (this.schrittweite > 0) {
-      ausgabe.BefehlEintragen('JMPP', 'M$' + markeEnde)
+      output.addInstruction('JMPP', 'M$' + endLabel)
     } else {
-      ausgabe.BefehlEintragen('JMPN', 'M$' + markeEnde)
+      output.addInstruction('JMPN', 'M$' + endLabel)
     }
-    const zählerBezeichner = new BezeichnerFrame(
-      this.zählerName,
-      Bezeichnerart.konstante,
-      new TypGanzzahl(),
-      hilfsStack.length - stack.LokalenPlatzGeben()
+    const counterIdentifier = new FrameIdentifier(
+      this.counterName,
+      IdentifierKind.constant,
+      new IntegerType(),
+      helperStack.length - stack.getLocalStorage()
     )
-    hilfsStack.push(zählerBezeichner)
+    helperStack.push(counterIdentifier)
 
-    for (const a of this.anweisungen) {
-      a.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
+    for (const a of this.instructions) {
+      a.execute(output, stack, global, lokal, helperStack, f)
     }
-    zähler.Laden()
-    ausgabe.BefehlEintragen('ADDI', '' + this.schrittweite)
-    ausgabe.BefehlEintragen('JMPV', 'M$' + markeEnde)
-    zähler.Operation('STORE')
-    ausgabe.BefehlEintragen('JMP', 'M$' + markeStart)
-    ausgabe.MarkeEintragen('M$' + markeEnde)
-    ausgabe.BefehlEintragen('REL', '$1') //Endewert wieder frei geben
-    stack.Inkrementieren()
-    hilfsStack.pop()
+    counter.load()
+    output.addInstruction('ADDI', '' + this.schrittweite)
+    output.addInstruction('JMPV', 'M$' + endLabel)
+    counter.applyOperation('STORE')
+    output.addInstruction('JMP', 'M$' + startLabel)
+    output.addLabel('M$' + endLabel)
+    output.addInstruction('REL', '$1') //Endewert wieder frei geben
+    stack.increment()
+    helperStack.pop()
   }
 }
 
@@ -5784,146 +5818,149 @@ class WiederholungZaehler extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Zuweisung.java#L7|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3572|Original Javascript source code}
  */
-class Zuweisung extends Anweisung {
+class parseAssignment extends Statement {
   /**
-   * Stores ziel.
+   * Variable or array-element reference receiving the value.
    */
-  declare ziel: BezeichnerAusdruck
+  declare ziel: IdentifierExpression
   /**
-   * Stores rechts.
+   * Expression whose value is assigned to the target.
    */
-  declare rechts: Ausdruck
+  declare right: parseExpression
 
   /**
    * Creates an assignment node from its target and value expressions.
    *
-   * @param dateiPosition - One-based source file position.
-   * @param zeilenNummer - Value supplied as zeilenNummer.
+   * @param sourcePosition - One-based source file position.
+   * @param lineNumber - Value supplied as zeilenNummer.
    * @param ziel - Value supplied as ziel.
-   * @param rechts - Value supplied as rechts.
+   * @param right - Value supplied as rechts.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Zuweisung.java#L11|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3573|Original Javascript source code}
    */
   constructor(
-    dateiPosition: number,
-    zeilenNummer: number,
-    ziel: BezeichnerAusdruck,
-    rechts: Ausdruck
+    sourcePosition: number,
+    lineNumber: number,
+    ziel: IdentifierExpression,
+    right: parseExpression
   ) {
-    super(dateiPosition, zeilenNummer)
+    super(sourcePosition, lineNumber)
     this.ziel = ziel
-    this.rechts = rechts
+    this.right = right
   }
 
   /**
    * Generates code to store the right-hand expression in the assignment target.
    *
-   * @param ausgabe - Code output accumulator.
+   * @param output - Code output accumulator.
    * @param stack - Stack offset manager.
    * @param global - Map of global identifiers.
    * @param lokal - Map of local identifiers.
-   * @param hilfsStack - Stack of temporary identifiers.
+   * @param helperStack - Stack of temporary identifiers.
    * @param f - Error manager used to report diagnostics.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/Zuweisung.java#L18|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3579|Original Javascript source code}
    */
-  Abarbeiten(
-    ausgabe: Codeablage,
-    stack: StackVerwaltung,
-    global: Map<string, Bezeichner>,
-    lokal: Map<string, Bezeichner>,
-    hilfsStack: Bezeichner[],
+  execute(
+    output: CodeStorage,
+    stack: StackManager,
+    global: Map<string, Identifier>,
+    lokal: Map<string, Identifier>,
+    helperStack: Identifier[],
     f: ErrorManager
   ): void {
-    super.Abarbeiten(ausgabe, stack, global, lokal, hilfsStack, f)
-    const res = this.ziel.Abarbeiten(
-      ausgabe,
+    super.execute(output, stack, global, lokal, helperStack, f)
+    const result = this.ziel.execute(
+      output,
       stack,
       global,
       lokal,
-      hilfsStack,
+      helperStack,
       f
     )
     if (
-      res.TypGeben().TypGeben() == Typ.feld &&
-      this.rechts instanceof AufrufAusdruck
+      result.getType().getType() == Type.array &&
+      this.right instanceof CallExpression
     ) {
       //Nur Zieladresse übergeben und fertig
-      this.rechts.Abarbeiten2(ausgabe, stack, global, lokal, hilfsStack, f, res)
+      this.right.execute2(output, stack, global, lokal, helperStack, f, result)
       return
     }
-    const wert = this.rechts.Abarbeiten(
-      ausgabe,
+    const value = this.right.execute(
+      output,
       stack,
       global,
       lokal,
-      hilfsStack,
+      helperStack,
       f
     )
-    const berechnungstyp = wert.TypGeben()
-    if (this.ziel.HatIndex()) {
-      wert.Laden()
-      if (!berechnungstyp.TypIstGleich(res.TypGeben())) {
-        f.addError('Elementtyp erwartet', this.dateiPosition)
+    const calculationType = value.getType()
+    if (this.ziel.hasIndex()) {
+      value.load()
+      if (!calculationType.isTypeEqual(result.getType())) {
+        f.addError('Elementtyp erwartet', this.sourcePosition)
       }
-      res.Operation('STORE')
-      if (res instanceof AttributStack) //freigeben
+      result.applyOperation('STORE')
+      if (result instanceof StackAttribute) //freigeben
       {
-        ausgabe.BefehlEintragen('REL', '$1')
-        stack.Inkrementieren()
+        output.addInstruction('REL', '$1')
+        stack.increment()
       }
     } else {
-      if (res.TypGeben().TypGeben() == Typ.feld) {
-        const resTyp = res.TypGeben()
-        if (berechnungstyp.TypGeben() != Typ.feld) {
-          f.addError('Feld erwartet', this.dateiPosition)
+      if (result.getType().getType() == Type.array) {
+        const resultType = result.getType()
+        if (calculationType.getType() != Type.array) {
+          f.addError('Feld erwartet', this.sourcePosition)
         } else {
-          const wertTyp = berechnungstyp
-          if (wertTyp.SpeicherbedarfGeben() != resTyp.SpeicherbedarfGeben()) {
+          const valueType = calculationType
+          if (
+            valueType.getMemoryRequirement() !=
+            resultType.getMemoryRequirement()
+          ) {
             f.addError(
               'Die Felder müssen gleiche Länge haben',
-              this.dateiPosition
+              this.sourcePosition
             )
-          } else if (wertTyp.TypGeben() != resTyp.TypGeben()) {
+          } else if (valueType.getType() != resultType.getType()) {
             f.addError(
               'Die Felder müssen gleichen Elementtyp haben',
-              this.dateiPosition
+              this.sourcePosition
             )
           }
         }
-        if (resTyp.SpeicherbedarfGeben() == 1) {
-          wert.Laden()
-          res.Operation('STORE')
+        if (resultType.getMemoryRequirement() == 1) {
+          value.load()
+          result.applyOperation('STORE')
         } else {
-          wert.AdresseLaden(false)
-          ausgabe.BefehlEintragen('PUSH', '')
-          stack.Dekrementieren()
-          res.AdresseLaden(false)
-          ausgabe.BefehlEintragen('PUSH', '')
-          stack.Dekrementieren()
-          ausgabe.BefehlEintragen('LOAD', '@1(SP)')
-          ausgabe.BefehlEintragen('STORE', '@0(SP))')
-          for (let i = 2; i <= resTyp.SpeicherbedarfGeben(); i += 1) {
-            ausgabe.BefehlEintragen('LOAD', '1(SP)')
-            ausgabe.BefehlEintragen('ADDI', '1')
-            ausgabe.BefehlEintragen('STORE', '1(SP)')
-            ausgabe.BefehlEintragen('LOAD', '0(SP)')
-            ausgabe.BefehlEintragen('ADDI', '1')
-            ausgabe.BefehlEintragen('STORE', '0(SP)')
-            ausgabe.BefehlEintragen('LOAD', '@1(SP)')
-            ausgabe.BefehlEintragen('STORE', '@0(SP)')
+          value.loadAddress(false)
+          output.addInstruction('PUSH', '')
+          stack.decrement()
+          result.loadAddress(false)
+          output.addInstruction('PUSH', '')
+          stack.decrement()
+          output.addInstruction('LOAD', '@1(SP)')
+          output.addInstruction('STORE', '@0(SP))')
+          for (let i = 2; i <= resultType.getMemoryRequirement(); i += 1) {
+            output.addInstruction('LOAD', '1(SP)')
+            output.addInstruction('ADDI', '1')
+            output.addInstruction('STORE', '1(SP)')
+            output.addInstruction('LOAD', '0(SP)')
+            output.addInstruction('ADDI', '1')
+            output.addInstruction('STORE', '0(SP)')
+            output.addInstruction('LOAD', '@1(SP)')
+            output.addInstruction('STORE', '@0(SP)')
           }
-          ausgabe.BefehlEintragen('REL', '$2')
-          stack.Inkrementieren2(2)
+          output.addInstruction('REL', '$2')
+          stack.incrementBy(2)
         }
       } else {
-        wert.Laden()
-        if (!res.TypGeben().TypIstGleich(berechnungstyp)) {
-          f.addError('gleiche Typen erwartet', this.dateiPosition)
+        value.load()
+        if (!result.getType().isTypeEqual(calculationType)) {
+          f.addError('gleiche Typen erwartet', this.sourcePosition)
         }
-        res.Operation('STORE')
+        result.applyOperation('STORE')
       }
     }
   }
@@ -5935,23 +5972,23 @@ class Zuweisung extends Anweisung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L7|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3672|Original Javascript source code}
  */
-export class ParserErweitert extends ParserPseudo {
+export class ExtendedPseudocodeParser extends PseudocodeParserBase {
   /**
-   * Stores aktTiefe.
+   * Nesting depth of the construct currently being parsed.
    */
-  declare aktTiefe: number
+  declare currentDepth: number
   /**
-   * Stores maxTiefe.
+   * Maximum depth reached by nested helper constructs.
    */
-  declare maxTiefe: number
+  declare maximumDepth: number
   /**
-   * Stores maxTiefeProgramm.
+   * Maximum nesting depth reserved for the complete program.
    */
-  declare maxTiefeProgramm: number
+  declare maximumProgramDepth: number
   /**
-   * Stores anweisungenRumpf.
+   * Top-level statements compiled by the first pass.
    */
-  declare anweisungenRumpf: Anweisung[]
+  declare mainInstructions: Statement[]
 
   /**
    * Creates a parser for the extended language and its compilation passes.
@@ -5964,10 +6001,10 @@ export class ParserErweitert extends ParserPseudo {
    */
   constructor(text: string, f: ErrorManager) {
     super(text, f, true)
-    this.aktTiefe = 0
-    this.maxTiefe = 0
-    this.maxTiefeProgramm = 0
-    this.anweisungenRumpf = []
+    this.currentDepth = 0
+    this.maximumDepth = 0
+    this.maximumProgramDepth = 0
+    this.mainInstructions = []
   }
 
   /**
@@ -5978,13 +6015,13 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L19|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3681|Original Javascript source code}
    */
-  Parse(): string {
-    this.Pass1()
-    if (!this.fehler.hasErrors()) {
-      this.Pass2()
+  parse(): string {
+    this.firstPass()
+    if (!this.errorManager.hasErrors()) {
+      this.secondPass()
     }
-    this.VariableAusgeben()
-    return this.ausgabe.AssemblerGeben()
+    this.emitVariables()
+    return this.output.getAssembler()
   }
 
   /**
@@ -5993,8 +6030,8 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L29|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3690|Original Javascript source code}
    */
-  Pass1(): void {
-    this.Programm()
+  firstPass(): void {
+    this.parseProgram()
   }
 
   /**
@@ -6003,85 +6040,88 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L33|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3694|Original Javascript source code}
    */
-  Programm(): void {
-    if (this.aktToken == ScannerToken.programm_token) {
-      this.aktToken = this.scanner.NächstesToken()
-      if (this.aktToken == ScannerToken.bezeichner) {
-        this.programmname = this.scanner.BezeichnerGeben()
-        this.aktToken = this.scanner.NächstesToken()
+  parseProgram(): void {
+    if (this.currentToken == ScannerToken.programToken) {
+      this.currentToken = this.scanner.nextToken()
+      if (this.currentToken == ScannerToken.identifiers) {
+        this.programName = this.scanner.getIdentifier()
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.fehler.addError(
+        this.errorManager.addError(
           'Bezeichner erwartet',
-          this.scanner.PositionGeben()
+          this.scanner.getPosition()
         )
       }
-      if (this.aktToken == ScannerToken.zeile) {
-        this.aktToken = this.scanner.NächstesToken()
+      if (this.currentToken == ScannerToken.line) {
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.fehler.addError(
+        this.errorManager.addError(
           'Neue Zeile erwartet',
-          this.scanner.PositionGeben()
+          this.scanner.getPosition()
         )
       }
       while (
-        this.aktToken == ScannerToken.var_token ||
-        this.aktToken == ScannerToken.methoden_token ||
-        this.aktToken == ScannerToken.zeile
+        this.currentToken == ScannerToken.variableToken ||
+        this.currentToken == ScannerToken.methodToken ||
+        this.currentToken == ScannerToken.line
       ) {
-        if (this.aktToken == ScannerToken.var_token) {
-          let namen = this.NamenslisteAuswerten(this.bezeichner)
-          if (this.aktToken == ScannerToken.doppelpunkt) {
-            this.aktToken = this.scanner.NächstesToken() //Skip ':'
-            const typ = this.TypenangabeAuswerten()
-            for (let n of namen) {
-              this.bezeichner.set(
+        if (this.currentToken == ScannerToken.variableToken) {
+          let names = this.parseNameList(this.identifiers)
+          if (this.currentToken == ScannerToken.colon) {
+            this.currentToken = this.scanner.nextToken() //Skip ':'
+            const type = this.parseType()
+            for (let n of names) {
+              this.identifiers.set(
                 n,
-                new Bezeichner(n, Bezeichnerart.variable, typ)
+                new Identifier(n, IdentifierKind.variable, type)
               )
             }
           } else {
-            this.fehler.addError(
+            this.errorManager.addError(
               'Typenbezeichner erwartet',
-              this.scanner.PositionGeben()
+              this.scanner.getPosition()
             )
-            this.SkipBisZeile()
+            this.skipToLine()
           }
-          this.aktToken = this.scanner.NächstesToken() //Skip '\n'
-        } else if (this.aktToken == ScannerToken.methoden_token) {
-          const methode = this.MethodenVereinbarung()
-          this.bezeichner.set(methode.NamenGeben(), methode)
+          this.currentToken = this.scanner.nextToken() //Skip '\n'
+        } else if (this.currentToken == ScannerToken.methodToken) {
+          const method = this.parseMethodDeclaration()
+          this.identifiers.set(method.getName(), method)
         } else {
-          this.aktToken = this.scanner.NächstesToken()
+          this.currentToken = this.scanner.nextToken()
         }
       }
-      if (this.aktToken != ScannerToken.endeprogramm_token) {
-        this.aktTiefe = 0
-        this.maxTiefe = 0
-        this.maxTiefeProgramm = 0
-        this.anweisungenRumpf = this.Block()
-        this.maxTiefeProgramm = this.maxTiefe
-        if (this.aktToken != ScannerToken.endeprogramm_token) {
-          this.fehler.addError(
+      if (this.currentToken != ScannerToken.endProgramToken) {
+        this.currentDepth = 0
+        this.maximumDepth = 0
+        this.maximumProgramDepth = 0
+        this.mainInstructions = this.parseBlock()
+        this.maximumProgramDepth = this.maximumDepth
+        if (this.currentToken != ScannerToken.endProgramToken) {
+          this.errorManager.addError(
             "'endeprogramm' erwartet",
-            this.scanner.PositionGeben()
+            this.scanner.getPosition()
           )
         }
-        this.aktToken = this.scanner.NächstesToken()
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.aktToken = this.scanner.NächstesToken() //Skip 'endeprogramm'
-        this.anweisungenRumpf = []
+        this.currentToken = this.scanner.nextToken() //Skip 'endeprogramm'
+        this.mainInstructions = []
       }
-      while (this.aktToken == ScannerToken.zeile) {
-        this.aktToken = this.scanner.NächstesToken()
+      while (this.currentToken == ScannerToken.line) {
+        this.currentToken = this.scanner.nextToken()
       }
-      if (this.aktToken != ScannerToken.eof) {
-        this.fehler.addError(
+      if (this.currentToken != ScannerToken.eof) {
+        this.errorManager.addError(
           'unzulässige Zeichen am Programmende',
-          this.scanner.PositionGeben()
+          this.scanner.getPosition()
         )
       }
     } else {
-      this.fehler.addError("'programm' erwartet", this.scanner.PositionGeben())
+      this.errorManager.addError(
+        "'programm' erwartet",
+        this.scanner.getPosition()
+      )
     }
   }
 
@@ -6095,35 +6135,36 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L101|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3779|Original Javascript source code}
    */
-  NamenslisteAuswerten(
-    _lokaleBezeichner: ReadonlyMap<string, Bezeichner>
-  ): string[] {
+  parseNameList(_lokaleBezeichner: ReadonlyMap<string, Identifier>): string[] {
     let name
-    let namen = []
+    let names = []
 
-    this.aktToken = this.scanner.NächstesToken() //Skip var // attribut
-    if (this.aktToken != ScannerToken.bezeichner) {
-      this.fehler.addError('Bezeichner erwartet', this.scanner.PositionGeben())
-      this.SkipBisZeile()
-      this.aktToken = this.scanner.NächstesToken() //Skip '\n'
+    this.currentToken = this.scanner.nextToken() //Skip var // attribut
+    if (this.currentToken != ScannerToken.identifiers) {
+      this.errorManager.addError(
+        'Bezeichner erwartet',
+        this.scanner.getPosition()
+      )
+      this.skipToLine()
+      this.currentToken = this.scanner.nextToken() //Skip '\n'
     } else {
       do {
-        name = this.scanner.BezeichnerGeben()
-        if (this.bezeichner.has(name) || namen.indexOf(name) != -1) {
-          this.fehler.addError(
+        name = this.scanner.getIdentifier()
+        if (this.identifiers.has(name) || names.indexOf(name) != -1) {
+          this.errorManager.addError(
             'Bezeichner schon vereinbart',
-            this.scanner.PositionGeben()
+            this.scanner.getPosition()
           )
         } else {
-          namen.push(name)
+          names.push(name)
         }
-        this.aktToken = this.scanner.NächstesToken()
-        if (this.aktToken == ScannerToken.komma) {
-          this.aktToken = this.scanner.NächstesToken() //Skip ','
+        this.currentToken = this.scanner.nextToken()
+        if (this.currentToken == ScannerToken.comma) {
+          this.currentToken = this.scanner.nextToken() //Skip ','
         }
-      } while (this.aktToken == ScannerToken.bezeichner)
+      } while (this.currentToken == ScannerToken.identifiers)
     }
-    return namen
+    return names
   }
 
   /**
@@ -6134,90 +6175,96 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L127|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3811|Original Javascript source code}
    */
-  TypenangabeAuswerten(): TypenBeschreibung {
+  parseType(): TypeDescription {
     let name
-    let typ = new TypGanzzahl()
-    if (this.aktToken == ScannerToken.bezeichner) {
-      name = this.scanner.BezeichnerGeben()
+    let type = new IntegerType()
+    if (this.currentToken == ScannerToken.identifiers) {
+      name = this.scanner.getIdentifier()
       if (
-        !this.bezeichner.has(name) ||
-        this.bezeichner.get(name)?.ArtGeben() != Bezeichnerart.typ
+        !this.identifiers.has(name) ||
+        this.identifiers.get(name)?.getKind() != IdentifierKind.type
       ) {
-        this.fehler.addError(
+        this.errorManager.addError(
           'Typenbezeichner erwartet',
-          this.scanner.PositionGeben()
+          this.scanner.getPosition()
         )
       } else {
-        typ = this.bezeichner.get(name)?.TypGeben() ?? typ
+        type = this.identifiers.get(name)?.getType() ?? type
       }
-      this.aktToken = this.scanner.NächstesToken() //Skip Typ
-    } else if (this.aktToken == ScannerToken.feld_token) {
-      this.aktToken = this.scanner.NächstesToken()
-      let elementtyp = new TypGanzzahl()
-      let elementAnzahl = 10 //Dummywert
-      if (this.aktToken == ScannerToken.kleiner) {
-        this.aktToken = this.scanner.NächstesToken()
-        if (this.aktToken == ScannerToken.bezeichner) {
-          name = this.scanner.BezeichnerGeben()
+      this.currentToken = this.scanner.nextToken() //Skip Typ
+    } else if (this.currentToken == ScannerToken.arrayToken) {
+      this.currentToken = this.scanner.nextToken()
+      let elementType = new IntegerType()
+      let elementCount = 10 //Dummywert
+      if (this.currentToken == ScannerToken.lessThan) {
+        this.currentToken = this.scanner.nextToken()
+        if (this.currentToken == ScannerToken.identifiers) {
+          name = this.scanner.getIdentifier()
           if (
-            !this.bezeichner.has(name) ||
-            this.bezeichner.get(name)?.ArtGeben() != Bezeichnerart.typ
+            !this.identifiers.has(name) ||
+            this.identifiers.get(name)?.getKind() != IdentifierKind.type
           ) {
-            this.fehler.addError(
+            this.errorManager.addError(
               'Typenbezeichner erwartet',
-              this.scanner.PositionGeben()
+              this.scanner.getPosition()
             )
           } else {
-            elementtyp = this.bezeichner.get(name)?.TypGeben() ?? elementtyp
+            elementType = this.identifiers.get(name)?.getType() ?? elementType
           }
-          this.aktToken = this.scanner.NächstesToken()
-          if (this.aktToken == ScannerToken.größer) {
-            this.aktToken = this.scanner.NächstesToken()
-            if (this.aktToken == ScannerToken.eckigeauf) {
-              this.aktToken = this.scanner.NächstesToken()
-              if (this.aktToken == ScannerToken.zahl) {
-                let zahl = this.scanner.ZahlGeben()
-                if (zahl > 0 && zahl <= 32767) {
-                  elementAnzahl = zahl
+          this.currentToken = this.scanner.nextToken()
+          if (this.currentToken == ScannerToken.greaterThan) {
+            this.currentToken = this.scanner.nextToken()
+            if (this.currentToken == ScannerToken.leftBracket) {
+              this.currentToken = this.scanner.nextToken()
+              if (this.currentToken == ScannerToken.number) {
+                let number = this.scanner.getNumber()
+                if (number > 0 && number <= 32767) {
+                  elementCount = number
                 } else {
-                  this.fehler.addError(
+                  this.errorManager.addError(
                     'Die Elementanzahl muss größer 0 und kleiner als 32768 sein.',
-                    this.scanner.PositionGeben()
+                    this.scanner.getPosition()
                   )
                 }
-                this.aktToken = this.scanner.NächstesToken()
-                if (this.aktToken == ScannerToken.eckigezu) {
-                  this.aktToken = this.scanner.NächstesToken()
+                this.currentToken = this.scanner.nextToken()
+                if (this.currentToken == ScannerToken.rightBracket) {
+                  this.currentToken = this.scanner.nextToken()
                 } else {
-                  this.fehler.addError(
+                  this.errorManager.addError(
                     "']' erwartet",
-                    this.scanner.PositionGeben()
+                    this.scanner.getPosition()
                   )
-                  this.SkipBisZeile()
+                  this.skipToLine()
                 }
               } else {
-                this.fehler.addError(
+                this.errorManager.addError(
                   'Zahl erwartet',
-                  this.scanner.PositionGeben()
+                  this.scanner.getPosition()
                 )
-                this.SkipBisZeile()
+                this.skipToLine()
               }
             } else {
-              this.fehler.addError("'[' erwartet", this.scanner.PositionGeben())
-              this.SkipBisZeile()
+              this.errorManager.addError(
+                "'[' erwartet",
+                this.scanner.getPosition()
+              )
+              this.skipToLine()
             }
           } else {
-            this.fehler.addError("'>' erwartet", this.scanner.PositionGeben())
-            this.SkipBisZeile()
+            this.errorManager.addError(
+              "'>' erwartet",
+              this.scanner.getPosition()
+            )
+            this.skipToLine()
           }
         }
       } else {
-        this.fehler.addError("'<' erwartet", this.scanner.PositionGeben())
-        this.SkipBisZeile()
+        this.errorManager.addError("'<' erwartet", this.scanner.getPosition())
+        this.skipToLine()
       }
-      typ = new TypFeld(elementAnzahl, elementtyp)
+      type = new ArrayType(elementCount, elementType)
     }
-    return typ
+    return type
   }
 
   /**
@@ -6228,144 +6275,156 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L196|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L3906|Original Javascript source code}
    */
-  MethodenVereinbarung(): BezeichnerMethode {
-    let parameterliste: BezeichnerFrame[] = []
-    let lokaleBezeichner = new Map<string, BezeichnerFrame>()
-    let restyp = new TypLeer()
-    let anweisungen: Anweisung[] = []
-    let methodenname = 'dummy'
+  parseMethodDeclaration(): MethodIdentifier {
+    let parameterList: FrameIdentifier[] = []
+    let localIdentifiers = new Map<string, FrameIdentifier>()
+    let restyp = new VoidType()
+    let instructions: Statement[] = []
+    let methodName = 'dummy'
 
-    this.aktToken = this.scanner.NächstesToken() //skip 'methode'
-    if (this.aktToken == ScannerToken.bezeichner) {
-      methodenname = this.scanner.BezeichnerGeben()
-      this.aktToken = this.scanner.NächstesToken() //skip Methodenname
+    this.currentToken = this.scanner.nextToken() //skip 'methode'
+    if (this.currentToken == ScannerToken.identifiers) {
+      methodName = this.scanner.getIdentifier()
+      this.currentToken = this.scanner.nextToken() //skip Methodenname
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         'Methodenname erwartet',
-        this.scanner.PositionGeben()
+        this.scanner.getPosition()
       )
-      if (this.aktToken != ScannerToken.klammerauf) {
-        this.aktToken = this.scanner.NächstesToken() //skip was auch immer
+      if (this.currentToken != ScannerToken.leftParen) {
+        this.currentToken = this.scanner.nextToken() //skip was auch immer
       }
     }
-    if (this.aktToken == ScannerToken.klammerauf) {
-      this.aktToken = this.scanner.NächstesToken() //skip '('
+    if (this.currentToken == ScannerToken.leftParen) {
+      this.currentToken = this.scanner.nextToken() //skip '('
     } else {
-      this.fehler.addError("'(' erwartet", this.scanner.PositionGeben())
+      this.errorManager.addError("'(' erwartet", this.scanner.getPosition())
       if (
-        this.aktToken != ScannerToken.klammerzu &&
-        this.aktToken != ScannerToken.bezeichner &&
-        this.aktToken != ScannerToken.zeile
+        this.currentToken != ScannerToken.rightParen &&
+        this.currentToken != ScannerToken.identifiers &&
+        this.currentToken != ScannerToken.line
       ) {
-        this.aktToken = this.scanner.NächstesToken() //skip was auch immer
+        this.currentToken = this.scanner.nextToken() //skip was auch immer
       }
     }
-    while (this.aktToken == ScannerToken.bezeichner) //Parameterliste abarbeiten
-    {
-      let name = this.scanner.BezeichnerGeben()
-      this.aktToken = this.scanner.NächstesToken() //skip Bezeichner
-      if (this.aktToken == ScannerToken.doppelpunkt) {
-        this.aktToken = this.scanner.NächstesToken() //skip ':'
-        const typ = this.TypenangabeAuswerten()
-        for (const p of parameterliste) {
-          p.OffestErhöhen(typ.SpeicherbedarfGeben())
-        }
-        const bez = new BezeichnerFrame(name, Bezeichnerart.variable, typ, 1)
-        parameterliste.push(bez)
-        lokaleBezeichner.set(name, bez)
-      } else {
-        this.fehler.addError("':' erwartet", this.scanner.PositionGeben())
-      }
-      if (this.aktToken == ScannerToken.komma) {
-        this.aktToken = this.scanner.NächstesToken() //skip ','
-      } else if (this.aktToken != ScannerToken.klammerzu) {
-        this.fehler.addError("')' erwartet", this.scanner.PositionGeben())
-        if (this.aktToken != ScannerToken.zeile) {
-          this.aktToken = this.scanner.NächstesToken() //skip was auch immer
-        }
-      }
-    }
-    if (this.aktToken == ScannerToken.klammerzu) {
-      this.aktToken = this.scanner.NächstesToken() //skip ')'
-    } else {
-      this.fehler.addError("')' erwartet", this.scanner.PositionGeben())
-      if (
-        this.aktToken != ScannerToken.zeile &&
-        this.aktToken != ScannerToken.pfeil
-      ) {
-        this.aktToken = this.scanner.NächstesToken() //skip was auch immer
-      }
-    }
-    if (this.aktToken == ScannerToken.pfeil) {
-      this.aktToken = this.scanner.NächstesToken() //skip '->'
-      restyp = this.TypenangabeAuswerten()
-      if (restyp.TypGeben() == Typ.feld) //Platz für Rückgabeadresse
-      {
-        for (const p of parameterliste) {
-          p.OffestErhöhen(1)
-        }
-      }
-    }
-    if (this.aktToken != ScannerToken.zeile) {
-      this.fehler.addError(
-        'Zeilenwechsel erwartet',
-        this.scanner.PositionGeben()
-      )
-      this.SkipBisZeile()
-    }
-    this.aktToken = this.scanner.NächstesToken() //skip '\n'
-
-    let aktOffset = -1
     while (
-      this.aktToken == ScannerToken.var_token ||
-      this.aktToken == ScannerToken.zeile
+      this.currentToken == ScannerToken.identifiers
+    ) //Parameterliste abarbeiten
+    {
+      let name = this.scanner.getIdentifier()
+      this.currentToken = this.scanner.nextToken() //skip Bezeichner
+      if (this.currentToken == ScannerToken.colon) {
+        this.currentToken = this.scanner.nextToken() //skip ':'
+        const type = this.parseType()
+        for (const p of parameterList) {
+          p.increaseOffset(type.getMemoryRequirement())
+        }
+        const identifier = new FrameIdentifier(
+          name,
+          IdentifierKind.variable,
+          type,
+          1
+        )
+        parameterList.push(identifier)
+        localIdentifiers.set(name, identifier)
+      } else {
+        this.errorManager.addError("':' erwartet", this.scanner.getPosition())
+      }
+      if (this.currentToken == ScannerToken.comma) {
+        this.currentToken = this.scanner.nextToken() //skip ','
+      } else if (this.currentToken != ScannerToken.rightParen) {
+        this.errorManager.addError("')' erwartet", this.scanner.getPosition())
+        if (this.currentToken != ScannerToken.line) {
+          this.currentToken = this.scanner.nextToken() //skip was auch immer
+        }
+      }
+    }
+    if (this.currentToken == ScannerToken.rightParen) {
+      this.currentToken = this.scanner.nextToken() //skip ')'
+    } else {
+      this.errorManager.addError("')' erwartet", this.scanner.getPosition())
+      if (
+        this.currentToken != ScannerToken.line &&
+        this.currentToken != ScannerToken.arrow
+      ) {
+        this.currentToken = this.scanner.nextToken() //skip was auch immer
+      }
+    }
+    if (this.currentToken == ScannerToken.arrow) {
+      this.currentToken = this.scanner.nextToken() //skip '->'
+      restyp = this.parseType()
+      if (restyp.getType() == Type.array) //Platz für Rückgabeadresse
+      {
+        for (const p of parameterList) {
+          p.increaseOffset(1)
+        }
+      }
+    }
+    if (this.currentToken != ScannerToken.line) {
+      this.errorManager.addError(
+        'Zeilenwechsel erwartet',
+        this.scanner.getPosition()
+      )
+      this.skipToLine()
+    }
+    this.currentToken = this.scanner.nextToken() //skip '\n'
+
+    let currentOffset = -1
+    while (
+      this.currentToken == ScannerToken.variableToken ||
+      this.currentToken == ScannerToken.line
     ) // Variablenvereinbarungen
     {
-      if (this.aktToken == ScannerToken.var_token) {
-        let namen = this.NamenslisteAuswerten(lokaleBezeichner)
-        if (this.aktToken == ScannerToken.doppelpunkt) {
-          this.aktToken = this.scanner.NächstesToken() //Skip ':'
-          const typ = this.TypenangabeAuswerten()
-          for (const n of namen) {
-            lokaleBezeichner.set(
+      if (this.currentToken == ScannerToken.variableToken) {
+        let names = this.parseNameList(localIdentifiers)
+        if (this.currentToken == ScannerToken.colon) {
+          this.currentToken = this.scanner.nextToken() //Skip ':'
+          const type = this.parseType()
+          for (const n of names) {
+            localIdentifiers.set(
               n,
-              new BezeichnerFrame(n, Bezeichnerart.variable, typ, aktOffset)
+              new FrameIdentifier(
+                n,
+                IdentifierKind.variable,
+                type,
+                currentOffset
+              )
             )
-            aktOffset -= typ.SpeicherbedarfGeben()
+            currentOffset -= type.getMemoryRequirement()
           }
         } else {
-          this.fehler.addError(
+          this.errorManager.addError(
             'Typenbezeichner erwartet',
-            this.scanner.PositionGeben()
+            this.scanner.getPosition()
           )
-          this.SkipBisZeile()
+          this.skipToLine()
         }
-        this.aktToken = this.scanner.NächstesToken() //Skip '\n'
+        this.currentToken = this.scanner.nextToken() //Skip '\n'
       } else {
-        this.aktToken = this.scanner.NächstesToken()
+        this.currentToken = this.scanner.nextToken()
       }
     }
 
-    if (this.aktToken != ScannerToken.endemethoden_token) {
-      this.aktTiefe = 0
-      this.maxTiefe = 0
-      anweisungen = this.Block()
-      if (this.aktToken != ScannerToken.endemethoden_token) {
-        this.fehler.addError(
+    if (this.currentToken != ScannerToken.endMethodsToken) {
+      this.currentDepth = 0
+      this.maximumDepth = 0
+      instructions = this.parseBlock()
+      if (this.currentToken != ScannerToken.endMethodsToken) {
+        this.errorManager.addError(
           "'endemethode' erwartet",
-          this.scanner.PositionGeben()
+          this.scanner.getPosition()
         )
       }
-      this.aktToken = this.scanner.NächstesToken()
+      this.currentToken = this.scanner.nextToken()
     }
 
-    return new BezeichnerMethode(
-      methodenname,
-      -aktOffset + this.maxTiefe - 1,
+    return new MethodIdentifier(
+      methodName,
+      -currentOffset + this.maximumDepth - 1,
       restyp,
-      lokaleBezeichner,
-      parameterliste,
-      anweisungen
+      localIdentifiers,
+      parameterList,
+      instructions
     )
   }
 
@@ -6377,121 +6436,121 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L313|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4053|Original Javascript source code}
    */
-  Block(): Anweisung[] {
-    let anweisungen = []
-    while (!this.BlockendeTesten() && this.aktToken != ScannerToken.eof) {
-      if (this.aktToken == ScannerToken.bezeichner) {
-        const name = this.scanner.BezeichnerGeben()
-        this.aktToken = this.scanner.NächstesToken()
-        if (this.aktToken == ScannerToken.klammerauf) {
-          anweisungen.push(this.Prozeduraufruf(name))
+  parseBlock(): Statement[] {
+    let instructions = []
+    while (!this.isBlockEnd() && this.currentToken != ScannerToken.eof) {
+      if (this.currentToken == ScannerToken.identifiers) {
+        const name = this.scanner.getIdentifier()
+        this.currentToken = this.scanner.nextToken()
+        if (this.currentToken == ScannerToken.leftParen) {
+          instructions.push(this.ProcedureCall(name))
         } else {
-          anweisungen.push(this.Zuweisung(name))
+          instructions.push(this.parseAssignment(name))
         }
-      } else if (this.aktToken == ScannerToken.falls_token) {
-        anweisungen.push(this.BedingteAnweisung())
-      } else if (this.aktToken == ScannerToken.wiederhole_token) {
-        this.aktToken = this.scanner.NächstesToken()
-        if (this.aktToken == ScannerToken.solange_token) {
-          this.aktToken = this.scanner.NächstesToken()
-          anweisungen.push(this.WiederholungEingang())
+      } else if (this.currentToken == ScannerToken.ifToken) {
+        instructions.push(this.ConditionalStatement())
+      } else if (this.currentToken == ScannerToken.repeatToken) {
+        this.currentToken = this.scanner.nextToken()
+        if (this.currentToken == ScannerToken.whileToken) {
+          this.currentToken = this.scanner.nextToken()
+          instructions.push(this.WhileStatement())
         } else {
-          anweisungen.push(this.WiederholungEnde())
+          instructions.push(this.UntilStatement())
         }
-      } else if (this.aktToken == ScannerToken.zähle_token) {
-        anweisungen.push(this.WiederholungZaehl())
-      } else if (this.aktToken == ScannerToken.für_token) {
-        anweisungen.push(this.WiederholungAlle())
-      } else if (this.aktToken == ScannerToken.unterscheide_token) {
-        anweisungen.push(this.MehrfachAuswahl())
-      } else if (this.aktToken == ScannerToken.return_token) {
-        anweisungen.push(this.RückkehrAnweisung())
+      } else if (this.currentToken == ScannerToken.countToken) {
+        instructions.push(this.CountStatement())
+      } else if (this.currentToken == ScannerToken.forToken) {
+        instructions.push(this.ForAllStatement())
+      } else if (this.currentToken == ScannerToken.switchToken) {
+        instructions.push(this.MultipleChoiceStatement())
+      } else if (this.currentToken == ScannerToken.returnToken) {
+        instructions.push(this.ReturnStatement())
       }
-      if (this.aktToken == ScannerToken.zeile) {
-        this.aktToken = this.scanner.NächstesToken()
+      if (this.currentToken == ScannerToken.line) {
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.fehler.addError(
+        this.errorManager.addError(
           'Zeilenwechsel erwartet',
-          this.scanner.PositionGeben()
+          this.scanner.getPosition()
         )
-        this.SkipBisZeile()
-        this.aktToken = this.scanner.NächstesToken()
+        this.skipToLine()
+        this.currentToken = this.scanner.nextToken()
       }
     }
-    return anweisungen
+    return instructions
   }
 
   /**
    * Parses an assignment target and value into a statement node.
    *
-   * @param ergebnisName - Value supplied as ergebnisName.
+   * @param resultName - Value supplied as ergebnisName.
    *
    * @returns The parsed assignment statement.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L357|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4097|Original Javascript source code}
    */
-  Zuweisung(ergebnisName: string): Zuweisung {
+  parseAssignment(resultName: string): parseAssignment {
     let index = null
-    if (this.aktToken == ScannerToken.eckigeauf) {
-      this.aktToken = this.scanner.NächstesToken()
-      index = this.AusdruckOder()
-      if (this.aktToken == ScannerToken.eckigezu) {
-        this.aktToken = this.scanner.NächstesToken()
+    if (this.currentToken == ScannerToken.leftBracket) {
+      this.currentToken = this.scanner.nextToken()
+      index = this.parseOrExpression()
+      if (this.currentToken == ScannerToken.rightBracket) {
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.fehler.addError("']' erwartet", this.scanner.PositionGeben())
+        this.errorManager.addError("']' erwartet", this.scanner.getPosition())
       }
     }
-    if (this.aktToken == ScannerToken.zuweisung) {
-      this.aktToken = this.scanner.NächstesToken()
+    if (this.currentToken == ScannerToken.assignment) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.fehler.addError("'=' erwartet", this.scanner.PositionGeben())
-      if (this.aktToken == ScannerToken.gleich) //'=='
+      this.errorManager.addError("'=' erwartet", this.scanner.getPosition())
+      if (this.currentToken == ScannerToken.equal) //'=='
       {
-        this.aktToken = this.scanner.NächstesToken()
+        this.currentToken = this.scanner.nextToken()
       }
     }
-    const ziel = new BezeichnerAusdruck(
-      this.scanner.PositionGeben(),
-      ergebnisName,
+    const ziel = new IdentifierExpression(
+      this.scanner.getPosition(),
+      resultName,
       index
     )
-    ziel.IstZielSetzen()
-    const pos = this.scanner.PositionGeben()
-    const zeile = this.scanner.ZeileGeben()
-    const wert = this.AusdruckOder()
-    return new Zuweisung(pos, zeile, ziel, wert)
+    ziel.setTarget()
+    const position = this.scanner.getPosition()
+    const line = this.scanner.getLine()
+    const value = this.parseOrExpression()
+    return new parseAssignment(position, line, ziel, value)
   }
 
   /**
    * Parses a procedure call and its comma-separated argument expressions.
    *
-   * @param methodenName - Method or procedure name.
+   * @param methodName - Method or procedure name.
    *
    * @returns The parsed procedure call.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L386|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4132|Original Javascript source code}
    */
-  Prozeduraufruf(methodenName: string): ProzedurAufruf {
-    const pos = this.scanner.PositionGeben()
-    const zeile = this.scanner.ZeileGeben()
-    this.aktToken = this.scanner.NächstesToken() //Skip '('
+  ProcedureCall(methodName: string): ProcedureCall {
+    const position = this.scanner.getPosition()
+    const line = this.scanner.getLine()
+    this.currentToken = this.scanner.nextToken() //Skip '('
     let parameter = []
-    if (this.aktToken != ScannerToken.klammerzu) {
-      parameter.push(this.AusdruckOder())
-      while (this.aktToken == ScannerToken.komma) {
-        this.aktToken = this.scanner.NächstesToken() //Skip ','
-        parameter.push(this.AusdruckOder())
+    if (this.currentToken != ScannerToken.rightParen) {
+      parameter.push(this.parseOrExpression())
+      while (this.currentToken == ScannerToken.comma) {
+        this.currentToken = this.scanner.nextToken() //Skip ','
+        parameter.push(this.parseOrExpression())
       }
     }
-    if (this.aktToken != ScannerToken.klammerzu) {
-      this.fehler.addError("')' erwartet", this.scanner.PositionGeben())
-      this.SkipBisZeile()
+    if (this.currentToken != ScannerToken.rightParen) {
+      this.errorManager.addError("')' erwartet", this.scanner.getPosition())
+      this.skipToLine()
     } else {
-      this.aktToken = this.scanner.NächstesToken() //Skip ')'
+      this.currentToken = this.scanner.nextToken() //Skip ')'
     }
-    return new ProzedurAufruf(pos, zeile, methodenName, parameter)
+    return new ProcedureCall(position, line, methodName, parameter)
   }
 
   /**
@@ -6502,18 +6561,18 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L410|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4153|Original Javascript source code}
    */
-  AusdruckOder(): Ausdruck {
-    let vergleich = this.AusdruckUnd()
-    while (this.aktToken == ScannerToken.oder) {
-      this.aktToken = this.scanner.NächstesToken()
-      vergleich = new BinaerAusdruck(
-        this.scanner.PositionGeben(),
-        ScannerToken.oder,
-        vergleich,
-        this.AusdruckUnd()
+  parseOrExpression(): parseExpression {
+    let comparison = this.parseAndExpression()
+    while (this.currentToken == ScannerToken.or) {
+      this.currentToken = this.scanner.nextToken()
+      comparison = new BinaryExpression(
+        this.scanner.getPosition(),
+        ScannerToken.or,
+        comparison,
+        this.parseAndExpression()
       )
     }
-    return vergleich
+    return comparison
   }
 
   /**
@@ -6524,18 +6583,18 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L419|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4167|Original Javascript source code}
    */
-  AusdruckUnd(): Ausdruck {
-    let vergleich = this.AusdruckVergleich()
-    while (this.aktToken == ScannerToken.und) {
-      this.aktToken = this.scanner.NächstesToken()
-      vergleich = new BinaerAusdruck(
-        this.scanner.PositionGeben(),
-        ScannerToken.und,
-        vergleich,
-        this.AusdruckVergleich()
+  parseAndExpression(): parseExpression {
+    let comparison = this.parseComparisonExpression()
+    while (this.currentToken == ScannerToken.and) {
+      this.currentToken = this.scanner.nextToken()
+      comparison = new BinaryExpression(
+        this.scanner.getPosition(),
+        ScannerToken.and,
+        comparison,
+        this.parseComparisonExpression()
       )
     }
-    return vergleich
+    return comparison
   }
 
   /**
@@ -6546,19 +6605,24 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L428|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4181|Original Javascript source code}
    */
-  AusdruckVergleich(): Ausdruck {
-    let ausdruck1 = this.AusdruckStrich()
+  parseComparisonExpression(): parseExpression {
+    let leftExpression = this.parseAdditiveExpression()
     if (
-      this.aktToken >= ScannerToken.gleich &&
-      this.aktToken <= ScannerToken.größergleich
+      this.currentToken >= ScannerToken.equal &&
+      this.currentToken <= ScannerToken.greaterThanOrEqual
     ) {
-      const operator = this.aktToken
-      this.aktToken = this.scanner.NächstesToken()
-      const pos = this.scanner.PositionGeben()
-      const ausdruck2 = this.AusdruckStrich()
-      ausdruck1 = new BinaerAusdruck(pos, operator, ausdruck1, ausdruck2)
+      const operator = this.currentToken
+      this.currentToken = this.scanner.nextToken()
+      const position = this.scanner.getPosition()
+      const rightExpression = this.parseAdditiveExpression()
+      leftExpression = new BinaryExpression(
+        position,
+        operator,
+        leftExpression,
+        rightExpression
+      )
     }
-    return ausdruck1
+    return leftExpression
   }
 
   /**
@@ -6569,19 +6633,24 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L441|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4196|Original Javascript source code}
    */
-  AusdruckStrich(): Ausdruck {
-    let summand1 = this.AusdruckPunkt()
+  parseAdditiveExpression(): parseExpression {
+    let leftSummand = this.parseMultiplicativeExpression()
     while (
-      this.aktToken == ScannerToken.plus ||
-      this.aktToken == ScannerToken.minus
+      this.currentToken == ScannerToken.plus ||
+      this.currentToken == ScannerToken.minus
     ) {
-      const operator = this.aktToken
-      this.aktToken = this.scanner.NächstesToken()
-      const pos = this.scanner.PositionGeben()
-      const summand2 = this.AusdruckPunkt()
-      summand1 = new BinaerAusdruck(pos, operator, summand1, summand2)
+      const operator = this.currentToken
+      this.currentToken = this.scanner.nextToken()
+      const position = this.scanner.getPosition()
+      const rightSummand = this.parseMultiplicativeExpression()
+      leftSummand = new BinaryExpression(
+        position,
+        operator,
+        leftSummand,
+        rightSummand
+      )
     }
-    return summand1
+    return leftSummand
   }
 
   /**
@@ -6592,20 +6661,25 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L455|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4211|Original Javascript source code}
    */
-  AusdruckPunkt(): Ausdruck {
-    let faktor1 = this.Faktor()
+  parseMultiplicativeExpression(): parseExpression {
+    let leftFactor = this.parseFactor()
     while (
-      this.aktToken == ScannerToken.mal ||
-      this.aktToken == ScannerToken.geteilt ||
-      this.aktToken == ScannerToken.rest
+      this.currentToken == ScannerToken.multiply ||
+      this.currentToken == ScannerToken.divide ||
+      this.currentToken == ScannerToken.remainder
     ) {
-      const operator = this.aktToken
-      this.aktToken = this.scanner.NächstesToken()
-      const pos = this.scanner.PositionGeben()
-      const faktor2 = this.Faktor()
-      faktor1 = new BinaerAusdruck(pos, operator, faktor1, faktor2)
+      const operator = this.currentToken
+      this.currentToken = this.scanner.nextToken()
+      const position = this.scanner.getPosition()
+      const rightFactor = this.parseFactor()
+      leftFactor = new BinaryExpression(
+        position,
+        operator,
+        leftFactor,
+        rightFactor
+      )
     }
-    return faktor1
+    return leftFactor
   }
 
   /**
@@ -6617,104 +6691,100 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L469|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4227|Original Javascript source code}
    */
-  Faktor(): Ausdruck {
-    let ergebnis
-    if (this.aktToken == ScannerToken.bezeichner) {
-      const name = this.scanner.BezeichnerGeben()
-      this.aktToken = this.scanner.NächstesToken()
-      if (this.aktToken == ScannerToken.klammerauf) {
-        this.aktToken = this.scanner.NächstesToken() //Skip '('
+  parseFactor(): parseExpression {
+    let result
+    if (this.currentToken == ScannerToken.identifiers) {
+      const name = this.scanner.getIdentifier()
+      this.currentToken = this.scanner.nextToken()
+      if (this.currentToken == ScannerToken.leftParen) {
+        this.currentToken = this.scanner.nextToken() //Skip '('
         let parameter = []
-        if (this.aktToken != ScannerToken.klammerzu) {
-          parameter.push(this.AusdruckOder())
-          while (this.aktToken == ScannerToken.komma) {
-            this.aktToken = this.scanner.NächstesToken() //Skip ','
-            parameter.push(this.AusdruckOder())
+        if (this.currentToken != ScannerToken.rightParen) {
+          parameter.push(this.parseOrExpression())
+          while (this.currentToken == ScannerToken.comma) {
+            this.currentToken = this.scanner.nextToken() //Skip ','
+            parameter.push(this.parseOrExpression())
           }
         }
-        if (this.aktToken != ScannerToken.klammerzu) {
-          this.fehler.addError("')' erwartet", this.scanner.PositionGeben())
-          this.SkipBisZeile()
+        if (this.currentToken != ScannerToken.rightParen) {
+          this.errorManager.addError("')' erwartet", this.scanner.getPosition())
+          this.skipToLine()
         } else {
-          this.aktToken = this.scanner.NächstesToken() //Skip ')'
+          this.currentToken = this.scanner.nextToken() //Skip ')'
         }
-        ergebnis = new AufrufAusdruck(
-          this.scanner.PositionGeben(),
-          name,
-          parameter
-        )
+        result = new CallExpression(this.scanner.getPosition(), name, parameter)
       } else {
         let index = null
-        if (this.aktToken == ScannerToken.eckigeauf) {
-          this.aktToken = this.scanner.NächstesToken()
-          index = this.AusdruckOder()
-          if (this.aktToken == ScannerToken.eckigezu) {
-            this.aktToken = this.scanner.NächstesToken()
+        if (this.currentToken == ScannerToken.leftBracket) {
+          this.currentToken = this.scanner.nextToken()
+          index = this.parseOrExpression()
+          if (this.currentToken == ScannerToken.rightBracket) {
+            this.currentToken = this.scanner.nextToken()
           } else {
-            this.fehler.addError("']' erwartet", this.scanner.PositionGeben())
-            if (
-              !this.BlockendeTesten() &&
-              this.aktToken != ScannerToken.zeile
-            ) {
-              this.aktToken = this.scanner.NächstesToken() // Skip, um die Quelle abzuarbeiten.
+            this.errorManager.addError(
+              "']' erwartet",
+              this.scanner.getPosition()
+            )
+            if (!this.isBlockEnd() && this.currentToken != ScannerToken.line) {
+              this.currentToken = this.scanner.nextToken() // Skip, um die Quelle abzuarbeiten.
             }
           }
         }
-        ergebnis = new BezeichnerAusdruck(
-          this.scanner.PositionGeben(),
+        result = new IdentifierExpression(
+          this.scanner.getPosition(),
           name,
           index
         )
       }
-    } else if (this.aktToken == ScannerToken.zahl) {
-      ergebnis = new KonstantenAusdruck(
-        this.scanner.PositionGeben(),
-        this.scanner.ZahlGeben()
+    } else if (this.currentToken == ScannerToken.number) {
+      result = new ConstantExpression(
+        this.scanner.getPosition(),
+        this.scanner.getNumber()
       )
-      this.aktToken = this.scanner.NächstesToken()
-    } else if (this.aktToken == ScannerToken.klammerauf) {
-      this.aktToken = this.scanner.NächstesToken()
-      ergebnis = this.AusdruckOder()
-      if (this.aktToken == ScannerToken.klammerzu) {
-        this.aktToken = this.scanner.NächstesToken()
+      this.currentToken = this.scanner.nextToken()
+    } else if (this.currentToken == ScannerToken.leftParen) {
+      this.currentToken = this.scanner.nextToken()
+      result = this.parseOrExpression()
+      if (this.currentToken == ScannerToken.rightParen) {
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.fehler.addError("')' erwartet", this.scanner.PositionGeben())
-        if (!this.BlockendeTesten() && this.aktToken != ScannerToken.zeile) {
-          this.aktToken = this.scanner.NächstesToken() // Skip, um die Quelle abzuarbeiten.
+        this.errorManager.addError("')' erwartet", this.scanner.getPosition())
+        if (!this.isBlockEnd() && this.currentToken != ScannerToken.line) {
+          this.currentToken = this.scanner.nextToken() // Skip, um die Quelle abzuarbeiten.
         }
       }
-    } else if (this.aktToken == ScannerToken.nicht) {
-      this.aktToken = this.scanner.NächstesToken()
-      ergebnis = new UnaerAusdruck(
-        this.scanner.PositionGeben(),
-        ScannerToken.nicht,
-        this.Faktor()
+    } else if (this.currentToken == ScannerToken.not) {
+      this.currentToken = this.scanner.nextToken()
+      result = new UnaryExpression(
+        this.scanner.getPosition(),
+        ScannerToken.not,
+        this.parseFactor()
       )
-    } else if (this.aktToken == ScannerToken.plus) {
-      this.aktToken = this.scanner.NächstesToken()
-      ergebnis = new UnaerAusdruck(
-        this.scanner.PositionGeben(),
+    } else if (this.currentToken == ScannerToken.plus) {
+      this.currentToken = this.scanner.nextToken()
+      result = new UnaryExpression(
+        this.scanner.getPosition(),
         ScannerToken.plus,
-        this.Faktor()
+        this.parseFactor()
       )
-    } else if (this.aktToken == ScannerToken.minus) {
-      this.aktToken = this.scanner.NächstesToken()
-      ergebnis = new UnaerAusdruck(
-        this.scanner.PositionGeben(),
+    } else if (this.currentToken == ScannerToken.minus) {
+      this.currentToken = this.scanner.nextToken()
+      result = new UnaryExpression(
+        this.scanner.getPosition(),
         ScannerToken.minus,
-        this.Faktor()
+        this.parseFactor()
       )
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         "Bezeichner, Zahl 'nicht' oder '(' erwartet",
-        this.scanner.PositionGeben()
+        this.scanner.getPosition()
       )
-      ergebnis = new KonstantenAusdruck(this.scanner.PositionGeben(), 0)
-      if (!this.BlockendeTesten()) {
-        this.aktToken = this.scanner.NächstesToken() // Skip, um die Quelle abzuarbeiten.
+      result = new ConstantExpression(this.scanner.getPosition(), 0)
+      if (!this.isBlockEnd()) {
+        this.currentToken = this.scanner.nextToken() // Skip, um die Quelle abzuarbeiten.
       }
     }
-    return ergebnis
+    return result
   }
 
   /**
@@ -6725,70 +6795,76 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L545|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4336|Original Javascript source code}
    */
-  BedingteAnweisung(): Anweisung {
-    this.aktToken = this.scanner.NächstesToken() // Skip falls
-    const pos = this.scanner.PositionGeben()
-    const zeile = this.scanner.ZeileGeben()
-    const bedingungFalls = this.AusdruckOder()
-    if (this.aktToken == ScannerToken.dann_token) {
-      this.aktToken = this.scanner.NächstesToken()
+  ConditionalStatement(): Statement {
+    this.currentToken = this.scanner.nextToken() // Skip falls
+    const position = this.scanner.getPosition()
+    const line = this.scanner.getLine()
+    const ifCondition = this.parseOrExpression()
+    if (this.currentToken == ScannerToken.thenToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.fehler.addError("'dann' erwartet", this.scanner.PositionGeben())
+      this.errorManager.addError("'dann' erwartet", this.scanner.getPosition())
     }
-    if (this.aktToken == ScannerToken.zeile) {
-      this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
+    if (this.currentToken == ScannerToken.line) {
+      this.currentToken = this.scanner.nextToken() //Skip Zeilenwechsel
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         'Zeilenwechsel erwartet',
-        this.scanner.PositionGeben()
+        this.scanner.getPosition()
       )
     }
-    const anweisungenFalls = this.Block()
-    let anweisungenSonstFalls: Anweisung[][] = [[]]
-    let bedingungenSonstFalls: Ausdruck[] = []
-    while (this.aktToken == ScannerToken.sonstfalls_token) {
-      this.aktToken = this.scanner.NächstesToken() // Skip sonstfalls
-      bedingungenSonstFalls.push(this.AusdruckOder())
-      if (this.aktToken == ScannerToken.dann_token) {
-        this.aktToken = this.scanner.NächstesToken()
+    const ifInstructions = this.parseBlock()
+    let elseIfInstructions: Statement[][] = [[]]
+    let elseIfConditions: parseExpression[] = []
+    while (this.currentToken == ScannerToken.elseIfToken) {
+      this.currentToken = this.scanner.nextToken() // Skip sonstfalls
+      elseIfConditions.push(this.parseOrExpression())
+      if (this.currentToken == ScannerToken.thenToken) {
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.fehler.addError("'dann' erwartet", this.scanner.PositionGeben())
-      }
-      if (this.aktToken == ScannerToken.zeile) {
-        this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
-      } else {
-        this.fehler.addError(
-          'Zeilenwechsel erwartet',
-          this.scanner.PositionGeben()
+        this.errorManager.addError(
+          "'dann' erwartet",
+          this.scanner.getPosition()
         )
       }
-      anweisungenSonstFalls.push(this.Block())
-    }
-    let anweisungenSonst: Anweisung[] = []
-    if (this.aktToken == ScannerToken.sonst_token) {
-      this.aktToken = this.scanner.NächstesToken()
-      if (this.aktToken == ScannerToken.zeile) {
-        this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
+      if (this.currentToken == ScannerToken.line) {
+        this.currentToken = this.scanner.nextToken() //Skip Zeilenwechsel
       } else {
-        this.fehler.addError(
+        this.errorManager.addError(
           'Zeilenwechsel erwartet',
-          this.scanner.PositionGeben()
+          this.scanner.getPosition()
         )
       }
-      anweisungenSonst = this.Block()
+      elseIfInstructions.push(this.parseBlock())
     }
-    if (this.aktToken != ScannerToken.endefalls_token) {
-      this.fehler.addError("'endefalls' erwartet", this.scanner.PositionGeben())
+    let elseInstructions: Statement[] = []
+    if (this.currentToken == ScannerToken.elseToken) {
+      this.currentToken = this.scanner.nextToken()
+      if (this.currentToken == ScannerToken.line) {
+        this.currentToken = this.scanner.nextToken() //Skip Zeilenwechsel
+      } else {
+        this.errorManager.addError(
+          'Zeilenwechsel erwartet',
+          this.scanner.getPosition()
+        )
+      }
+      elseInstructions = this.parseBlock()
     }
-    this.aktToken = this.scanner.NächstesToken()
-    return new BedingteAnweisung(
-      pos,
-      zeile,
-      bedingungFalls,
-      anweisungenFalls,
-      bedingungenSonstFalls,
-      anweisungenSonstFalls,
-      anweisungenSonst
+    if (this.currentToken != ScannerToken.endIfToken) {
+      this.errorManager.addError(
+        "'endefalls' erwartet",
+        this.scanner.getPosition()
+      )
+    }
+    this.currentToken = this.scanner.nextToken()
+    return new ConditionalStatement(
+      position,
+      line,
+      ifCondition,
+      ifInstructions,
+      elseIfConditions,
+      elseIfInstructions,
+      elseInstructions
     )
   }
 
@@ -6800,116 +6876,119 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L604|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4412|Original Javascript source code}
    */
-  MehrfachAuswahl(): Anweisung {
+  MultipleChoiceStatement(): Statement {
     let label: number[][] = [[]]
-    let anweisungen: Anweisung[][] = [[]]
-    let anweisungenSonst: Anweisung[] = []
-    this.aktToken = this.scanner.NächstesToken() //Skip unterscheide
-    const pos = this.scanner.PositionGeben()
-    const zeile = this.scanner.ZeileGeben()
-    const selektor = this.AusdruckOder()
-    if (this.aktToken == ScannerToken.zeile) {
-      this.aktToken = this.scanner.NächstesToken() //Skip unterscheide
+    let instructions: Statement[][] = [[]]
+    let elseInstructions: Statement[] = []
+    this.currentToken = this.scanner.nextToken() //Skip unterscheide
+    const position = this.scanner.getPosition()
+    const line = this.scanner.getLine()
+    const selector = this.parseOrExpression()
+    if (this.currentToken == ScannerToken.line) {
+      this.currentToken = this.scanner.nextToken() //Skip unterscheide
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         'Zeilenwechsel erwartet',
-        this.scanner.PositionGeben()
+        this.scanner.getPosition()
       )
     }
-    while (this.aktToken == ScannerToken.fall_token) {
-      this.aktToken = this.scanner.NächstesToken() //Skip fall
-      let zahl = 0
-      if (this.aktToken == ScannerToken.zahl) {
-        zahl = this.scanner.ZahlGeben()
-        this.aktToken = this.scanner.NächstesToken()
+    while (this.currentToken == ScannerToken.caseToken) {
+      this.currentToken = this.scanner.nextToken() //Skip fall
+      let number = 0
+      if (this.currentToken == ScannerToken.number) {
+        number = this.scanner.getNumber()
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.fehler.addError('Zahl erwartet', this.scanner.PositionGeben())
+        this.errorManager.addError('Zahl erwartet', this.scanner.getPosition())
       }
       let ok = true
       for (const l of label) {
-        if (l.indexOf(zahl) != -1) {
-          this.fehler.addError(
+        if (l.indexOf(number) != -1) {
+          this.errorManager.addError(
             'Auswahlwert darf nicht doppelt vorkommen',
-            this.scanner.PositionGeben()
+            this.scanner.getPosition()
           )
           ok = false
         }
       }
       if (ok) {
         let neu = []
-        neu.push(zahl)
+        neu.push(number)
         label.push(neu)
       }
-      while (this.aktToken == ScannerToken.komma) {
-        this.aktToken = this.scanner.NächstesToken()
-        zahl = 0
-        if (this.aktToken == ScannerToken.zahl) {
-          zahl = this.scanner.ZahlGeben()
-          this.aktToken = this.scanner.NächstesToken()
+      while (this.currentToken == ScannerToken.comma) {
+        this.currentToken = this.scanner.nextToken()
+        number = 0
+        if (this.currentToken == ScannerToken.number) {
+          number = this.scanner.getNumber()
+          this.currentToken = this.scanner.nextToken()
         } else {
-          this.fehler.addError('Zahl erwartet', this.scanner.PositionGeben())
+          this.errorManager.addError(
+            'Zahl erwartet',
+            this.scanner.getPosition()
+          )
         }
         ok = true
         for (const l of label) {
-          if (l.indexOf(zahl) != -1) {
-            this.fehler.addError(
+          if (l.indexOf(number) != -1) {
+            this.errorManager.addError(
               'Auswahlwert darf nicht doppelt vorkommen',
-              this.scanner.PositionGeben()
+              this.scanner.getPosition()
             )
             ok = false
           }
         }
         if (ok) {
-          label[label.length - 1].push(zahl)
+          label[label.length - 1].push(number)
         }
       }
-      if (this.aktToken == ScannerToken.doppelpunkt) {
-        this.aktToken = this.scanner.NächstesToken()
+      if (this.currentToken == ScannerToken.colon) {
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.fehler.addError("':' erwartet", this.scanner.PositionGeben())
+        this.errorManager.addError("':' erwartet", this.scanner.getPosition())
       }
-      if (this.aktToken == ScannerToken.zeile) {
-        this.aktToken = this.scanner.NächstesToken() //Skip unterscheide
+      if (this.currentToken == ScannerToken.line) {
+        this.currentToken = this.scanner.nextToken() //Skip unterscheide
       } else {
-        this.fehler.addError(
+        this.errorManager.addError(
           'Zeilenwechsel erwartet',
-          this.scanner.PositionGeben()
+          this.scanner.getPosition()
         )
       }
-      anweisungen.push(this.Block())
+      instructions.push(this.parseBlock())
     }
-    if (this.aktToken == ScannerToken.sonst_token) {
-      this.aktToken = this.scanner.NächstesToken() //Skip sonst
-      if (this.aktToken == ScannerToken.doppelpunkt) {
-        this.aktToken = this.scanner.NächstesToken()
+    if (this.currentToken == ScannerToken.elseToken) {
+      this.currentToken = this.scanner.nextToken() //Skip sonst
+      if (this.currentToken == ScannerToken.colon) {
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.fehler.addError("':' erwartet", this.scanner.PositionGeben())
+        this.errorManager.addError("':' erwartet", this.scanner.getPosition())
       }
-      if (this.aktToken == ScannerToken.zeile) {
-        this.aktToken = this.scanner.NächstesToken() //Skip unterscheide
+      if (this.currentToken == ScannerToken.line) {
+        this.currentToken = this.scanner.nextToken() //Skip unterscheide
       } else {
-        this.fehler.addError(
+        this.errorManager.addError(
           'Zeilenwechsel erwartet',
-          this.scanner.PositionGeben()
+          this.scanner.getPosition()
         )
       }
-      anweisungenSonst = this.Block()
+      elseInstructions = this.parseBlock()
     }
-    if (this.aktToken == ScannerToken.endeunterscheide_token) {
-      this.aktToken = this.scanner.NächstesToken() //Skip endeunterscheide
+    if (this.currentToken == ScannerToken.endSwitchToken) {
+      this.currentToken = this.scanner.nextToken() //Skip endeunterscheide
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         "'endeunterscheide' erwartet",
-        this.scanner.PositionGeben()
+        this.scanner.getPosition()
       )
     }
-    return new MehrfachAuswahl(
-      pos,
-      zeile,
-      selektor,
+    return new MultipleChoiceStatement(
+      position,
+      line,
+      selector,
       label,
-      anweisungen,
-      anweisungenSonst
+      instructions,
+      elseInstructions
     )
   }
 
@@ -6921,28 +7000,28 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L706|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4537|Original Javascript source code}
    */
-  WiederholungEingang(): Anweisung {
-    const pos = this.scanner.PositionGeben()
-    const zeile = this.scanner.ZeileGeben()
-    const bedingung = this.AusdruckOder()
-    if (this.aktToken == ScannerToken.zeile) {
-      this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
+  WhileStatement(): Statement {
+    const position = this.scanner.getPosition()
+    const line = this.scanner.getLine()
+    const condition = this.parseOrExpression()
+    if (this.currentToken == ScannerToken.line) {
+      this.currentToken = this.scanner.nextToken() //Skip Zeilenwechsel
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         'Zeilenwechsel erwartet',
-        this.scanner.PositionGeben()
+        this.scanner.getPosition()
       )
     }
-    const anweisungen = this.Block()
-    if (this.aktToken != ScannerToken.endewiederhole_token) {
-      this.fehler.addError(
+    const instructions = this.parseBlock()
+    if (this.currentToken != ScannerToken.endRepeatToken) {
+      this.errorManager.addError(
         "'endewiederhole' erwartet",
-        this.scanner.PositionGeben()
+        this.scanner.getPosition()
       )
     } else {
-      this.aktToken = this.scanner.NächstesToken() //Skip 'endewiederhole'
+      this.currentToken = this.scanner.nextToken() //Skip 'endewiederhole'
     }
-    return new WiederholungEingang(pos, zeile, bedingung, anweisungen)
+    return new WhileStatement(position, line, condition, instructions)
   }
 
   /**
@@ -6953,17 +7032,17 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L726|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4561|Original Javascript source code}
    */
-  WiederholungEnde(): Anweisung {
-    const anweisungen = this.Block()
-    if (this.aktToken == ScannerToken.bis_token) {
-      this.aktToken = this.scanner.NächstesToken()
+  UntilStatement(): Statement {
+    const instructions = this.parseBlock()
+    if (this.currentToken == ScannerToken.untilToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.fehler.addError("'bis' erwartet", this.scanner.PositionGeben())
+      this.errorManager.addError("'bis' erwartet", this.scanner.getPosition())
     }
-    const pos = this.scanner.PositionGeben()
-    const zeile = this.scanner.ZeileGeben()
-    const bedingung = this.AusdruckOder()
-    return new WiederholungEnde(pos, zeile, bedingung, anweisungen)
+    const position = this.scanner.getPosition()
+    const line = this.scanner.getLine()
+    const condition = this.parseOrExpression()
+    return new UntilStatement(position, line, condition, instructions)
   }
 
   /**
@@ -6974,87 +7053,93 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L740|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4577|Original Javascript source code}
    */
-  WiederholungZaehl(): Anweisung {
-    let schritt
-    let zählerName
-    this.aktTiefe += 1
-    if (this.aktTiefe > this.maxTiefe) {
-      this.maxTiefe = this.aktTiefe
+  CountStatement(): Statement {
+    let step
+    let counterName
+    this.currentDepth += 1
+    if (this.currentDepth > this.maximumDepth) {
+      this.maximumDepth = this.currentDepth
     }
-    this.aktToken = this.scanner.NächstesToken() // Skip zähle
-    if (this.aktToken == ScannerToken.bezeichner) {
-      zählerName = this.scanner.BezeichnerGeben()
-      this.aktToken = this.scanner.NächstesToken()
+    this.currentToken = this.scanner.nextToken() // Skip zähle
+    if (this.currentToken == ScannerToken.identifiers) {
+      counterName = this.scanner.getIdentifier()
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.fehler.addError('Bezeichner erwartet', this.scanner.PositionGeben())
-      zählerName = 'dummy'
+      this.errorManager.addError(
+        'Bezeichner erwartet',
+        this.scanner.getPosition()
+      )
+      counterName = 'dummy'
     }
-    const pos = this.scanner.PositionGeben()
-    const zeile = this.scanner.ZeileGeben()
-    if (this.aktToken == ScannerToken.von_token) {
-      this.aktToken = this.scanner.NächstesToken()
+    const position = this.scanner.getPosition()
+    const line = this.scanner.getLine()
+    if (this.currentToken == ScannerToken.fromToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.fehler.addError("'von' erwartet", this.scanner.PositionGeben())
+      this.errorManager.addError("'von' erwartet", this.scanner.getPosition())
     }
-    const start = this.AusdruckOder()
-    if (this.aktToken == ScannerToken.bis_token) {
-      this.aktToken = this.scanner.NächstesToken()
+    const start = this.parseOrExpression()
+    if (this.currentToken == ScannerToken.untilToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.fehler.addError("'bis' erwartet", this.scanner.PositionGeben())
+      this.errorManager.addError("'bis' erwartet", this.scanner.getPosition())
     }
-    const ende = this.AusdruckOder()
-    if (this.aktToken == ScannerToken.schritt_token) {
-      this.aktToken = this.scanner.NächstesToken()
-      let negativ = false
-      if (this.aktToken == ScannerToken.plus) {
-        this.aktToken = this.scanner.NächstesToken()
-      } else if (this.aktToken == ScannerToken.minus) {
-        this.aktToken = this.scanner.NächstesToken()
-        negativ = true
+    const ende = this.parseOrExpression()
+    if (this.currentToken == ScannerToken.stepToken) {
+      this.currentToken = this.scanner.nextToken()
+      let negative = false
+      if (this.currentToken == ScannerToken.plus) {
+        this.currentToken = this.scanner.nextToken()
+      } else if (this.currentToken == ScannerToken.minus) {
+        this.currentToken = this.scanner.nextToken()
+        negative = true
       }
-      if (this.aktToken == ScannerToken.zahl) {
-        schritt = this.scanner.ZahlGeben()
-        this.aktToken = this.scanner.NächstesToken()
+      if (this.currentToken == ScannerToken.number) {
+        step = this.scanner.getNumber()
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.fehler.addError('Zahl erwartet', this.scanner.PositionGeben())
-        schritt = 1
+        this.errorManager.addError('Zahl erwartet', this.scanner.getPosition())
+        step = 1
       }
-      if (negativ) {
-        schritt = -schritt
+      if (negative) {
+        step = -step
       }
-      if (schritt == 0) {
-        this.fehler.addError(
+      if (step == 0) {
+        this.errorManager.addError(
           'Die Schrittweite darf nicht 0 sein',
-          this.scanner.PositionGeben()
+          this.scanner.getPosition()
         )
-        schritt = 1
+        step = 1
       }
     } else {
-      schritt = 1
+      step = 1
     }
-    if (this.aktToken == ScannerToken.zeile) {
-      this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
+    if (this.currentToken == ScannerToken.line) {
+      this.currentToken = this.scanner.nextToken() //Skip Zeilenwechsel
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         'Zeilenwechsel erwartet',
-        this.scanner.PositionGeben()
+        this.scanner.getPosition()
       )
     }
-    const anweisungen = this.Block()
-    if (this.aktToken == ScannerToken.endezähle_token) {
-      this.aktToken = this.scanner.NächstesToken()
+    const instructions = this.parseBlock()
+    if (this.currentToken == ScannerToken.endCountToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.fehler.addError("'endezähle' erwartet", this.scanner.PositionGeben())
+      this.errorManager.addError(
+        "'endezähle' erwartet",
+        this.scanner.getPosition()
+      )
     }
-    this.aktTiefe -= 1
-    return new WiederholungZaehler(
-      pos,
-      zeile,
-      zählerName,
+    this.currentDepth -= 1
+    return new CountStatement(
+      position,
+      line,
+      counterName,
       start,
       ende,
-      schritt,
-      anweisungen
+      step,
+      instructions
     )
   }
 
@@ -7066,48 +7151,54 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L820|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4676|Original Javascript source code}
    */
-  WiederholungAlle(): Anweisung {
-    let werteName
-    this.aktTiefe += 1
-    if (this.aktTiefe > this.maxTiefe) {
-      this.maxTiefe = this.aktTiefe
+  ForAllStatement(): Statement {
+    let valuesName
+    this.currentDepth += 1
+    if (this.currentDepth > this.maximumDepth) {
+      this.maximumDepth = this.currentDepth
     }
-    this.aktToken = this.scanner.NächstesToken() // Skip für
-    if (this.aktToken == ScannerToken.alle_token) {
-      this.aktToken = this.scanner.NächstesToken()
+    this.currentToken = this.scanner.nextToken() // Skip für
+    if (this.currentToken == ScannerToken.allToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.fehler.addError("'alle' erwartet", this.scanner.PositionGeben())
+      this.errorManager.addError("'alle' erwartet", this.scanner.getPosition())
     }
-    if (this.aktToken == ScannerToken.bezeichner) {
-      werteName = this.scanner.BezeichnerGeben()
-      this.aktToken = this.scanner.NächstesToken()
+    if (this.currentToken == ScannerToken.identifiers) {
+      valuesName = this.scanner.getIdentifier()
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.fehler.addError('Bezeichner erwartet', this.scanner.PositionGeben())
-      werteName = 'dummy'
+      this.errorManager.addError(
+        'Bezeichner erwartet',
+        this.scanner.getPosition()
+      )
+      valuesName = 'dummy'
     }
-    const pos = this.scanner.PositionGeben()
-    const zeile = this.scanner.ZeileGeben()
-    if (this.aktToken == ScannerToken.in_token) {
-      this.aktToken = this.scanner.NächstesToken()
+    const position = this.scanner.getPosition()
+    const line = this.scanner.getLine()
+    if (this.currentToken == ScannerToken.inToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.fehler.addError("'in' erwartet", this.scanner.PositionGeben())
+      this.errorManager.addError("'in' erwartet", this.scanner.getPosition())
     }
-    const werte = this.AusdruckOder()
-    if (this.aktToken == ScannerToken.zeile) {
-      this.aktToken = this.scanner.NächstesToken() //Skip Zeilenwechsel
+    const werte = this.parseOrExpression()
+    if (this.currentToken == ScannerToken.line) {
+      this.currentToken = this.scanner.nextToken() //Skip Zeilenwechsel
     } else {
-      this.fehler.addError(
+      this.errorManager.addError(
         'Zeilenwechsel erwartet',
-        this.scanner.PositionGeben()
+        this.scanner.getPosition()
       )
     }
-    const anweisungen = this.Block()
-    if (this.aktToken != ScannerToken.endefür_token) {
-      this.fehler.addError("'endefür' erwartet", this.scanner.PositionGeben())
+    const instructions = this.parseBlock()
+    if (this.currentToken != ScannerToken.endForToken) {
+      this.errorManager.addError(
+        "'endefür' erwartet",
+        this.scanner.getPosition()
+      )
     }
-    this.aktToken = this.scanner.NächstesToken()
-    this.aktTiefe -= 1
-    return new WiederholungAlle(pos, zeile, werteName, werte, anweisungen)
+    this.currentToken = this.scanner.nextToken()
+    this.currentDepth -= 1
+    return new ForAllStatement(position, line, valuesName, werte, instructions)
   }
 
   /**
@@ -7118,15 +7209,15 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L867|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4729|Original Javascript source code}
    */
-  RückkehrAnweisung(): RueckkehrAnweisung {
-    this.aktToken = this.scanner.NächstesToken() // Skip 'return'
-    const pos = this.scanner.PositionGeben()
-    const zeile = this.scanner.ZeileGeben()
-    let wert = null
-    if (this.aktToken != ScannerToken.zeile) {
-      wert = this.AusdruckOder()
+  ReturnStatement(): ReturnStatement {
+    this.currentToken = this.scanner.nextToken() // Skip 'return'
+    const position = this.scanner.getPosition()
+    const line = this.scanner.getLine()
+    let value = null
+    if (this.currentToken != ScannerToken.line) {
+      value = this.parseOrExpression()
     }
-    return new RueckkehrAnweisung(pos, zeile, wert)
+    return new ReturnStatement(position, line, value)
   }
 
   /**
@@ -7135,13 +7226,17 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L879|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4740|Original Javascript source code}
    */
-  VariableAusgeben(): void {
-    for (const bez of this.bezeichner.values()) {
-      if (bez.ArtGeben() == Bezeichnerart.variable) {
-        this.ausgabe.MarkeUndBefehlEintragen(bez.NamenGeben(), 'WORD', '0')
-        if (bez.TypGeben().SpeicherbedarfGeben() > 1) {
-          for (let i = 2; i <= bez.TypGeben().SpeicherbedarfGeben(); i += 1) {
-            this.ausgabe.BefehlEintragen('WORD', '0')
+  emitVariables(): void {
+    for (const identifier of this.identifiers.values()) {
+      if (identifier.getKind() == IdentifierKind.variable) {
+        this.output.addLabelAndInstruction(identifier.getName(), 'WORD', '0')
+        if (identifier.getType().getMemoryRequirement() > 1) {
+          for (
+            let i = 2;
+            i <= identifier.getType().getMemoryRequirement();
+            i += 1
+          ) {
+            this.output.addInstruction('WORD', '0')
           }
         }
       }
@@ -7154,69 +7249,69 @@ export class ParserErweitert extends ParserPseudo {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/PSEUDOCODE/ParserErweitert.java#L892|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L4753|Original Javascript source code}
    */
-  Pass2(): void {
+  secondPass(): void {
     let stack
-    this.ausgabe.BefehlEintragen('JMP', 'M$Start')
+    this.output.addInstruction('JMP', 'M$Start')
 
-    for (let bez of this.bezeichner.values()) {
-      if (bez instanceof BezeichnerMethode) {
-        const methode = bez
-        stack = new StackVerwaltung()
-        const lokaleLänge = methode.FramegrößeGeben()
-        const markeReturn = this.ausgabe.MarkennummerGeben()
-        RueckkehrAnweisung_aussprungMarke = markeReturn
-        RueckkehrAnweisung_resTyp = methode.TypGeben()
-        this.ausgabe.MarkeEintragen(methode.NamenGeben())
-        if (lokaleLänge > 0) {
-          this.ausgabe.BefehlEintragen('RSV', '$' + lokaleLänge)
-          stack.LokalenPlatzBelegen(lokaleLänge)
+    for (let identifier of this.identifiers.values()) {
+      if (identifier instanceof MethodIdentifier) {
+        const method = identifier
+        stack = new StackManager()
+        const localLength = method.getFrameSize()
+        const returnLabel = this.output.getLabelNumber()
+        returnStatementExitLabel = returnLabel
+        returnStatementResultType = method.getType()
+        this.output.addLabel(method.getName())
+        if (localLength > 0) {
+          this.output.addInstruction('RSV', '$' + localLength)
+          stack.allocateLocalStorage(localLength)
         }
 
-        this.aktTiefe = 0
-        for (let a of methode.AnweisungenGeben()) {
-          a.Abarbeiten(
-            this.ausgabe,
+        this.currentDepth = 0
+        for (let a of method.getInstructions()) {
+          a.execute(
+            this.output,
             stack,
-            this.bezeichner,
-            methode.LokaleVariableGeben(),
+            this.identifiers,
+            method.getLocalIdentifiers(),
             [],
-            this.fehler
+            this.errorManager
           )
         }
 
-        this.ausgabe.MarkeEintragen('M$' + markeReturn)
-        if (lokaleLänge > 0) {
-          this.ausgabe.BefehlEintragen('REL', '$' + lokaleLänge)
-          stack.Inkrementieren2(lokaleLänge)
+        this.output.addLabel('M$' + returnLabel)
+        if (localLength > 0) {
+          this.output.addInstruction('REL', '$' + localLength)
+          stack.incrementBy(localLength)
         }
-        this.ausgabe.BefehlEintragen('RTS', '')
+        this.output.addInstruction('RTS', '')
       }
     }
 
-    this.aktTiefe = 0
-    const markeReturn = this.ausgabe.MarkennummerGeben()
-    stack = new StackVerwaltung()
-    RueckkehrAnweisung_aussprungMarke = markeReturn
-    this.ausgabe.MarkeEintragen('M$Start')
-    if (this.maxTiefeProgramm > 0) {
-      this.ausgabe.BefehlEintragen('RSV', '$' + this.maxTiefeProgramm)
-      stack.LokalenPlatzBelegen(this.maxTiefeProgramm)
+    this.currentDepth = 0
+    const returnLabel = this.output.getLabelNumber()
+    stack = new StackManager()
+    returnStatementExitLabel = returnLabel
+    this.output.addLabel('M$Start')
+    if (this.maximumProgramDepth > 0) {
+      this.output.addInstruction('RSV', '$' + this.maximumProgramDepth)
+      stack.allocateLocalStorage(this.maximumProgramDepth)
     }
-    for (let a of this.anweisungenRumpf) {
-      a.Abarbeiten(
-        this.ausgabe,
+    for (let a of this.mainInstructions) {
+      a.execute(
+        this.output,
         stack,
-        this.bezeichner,
+        this.identifiers,
         new Map(),
         [],
-        this.fehler
+        this.errorManager
       )
     }
-    this.ausgabe.MarkeEintragen('M$' + markeReturn)
-    if (this.maxTiefeProgramm > 0) {
-      this.ausgabe.BefehlEintragen('REL', '$' + this.maxTiefeProgramm)
-      stack.Inkrementieren2(this.maxTiefeProgramm)
+    this.output.addLabel('M$' + returnLabel)
+    if (this.maximumProgramDepth > 0) {
+      this.output.addInstruction('REL', '$' + this.maximumProgramDepth)
+      stack.incrementBy(this.maximumProgramDepth)
     }
-    this.ausgabe.BefehlEintragen('HALT', '')
+    this.output.addInstruction('HALT', '')
   }
 }

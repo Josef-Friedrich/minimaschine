@@ -1,3 +1,5 @@
+default: test format lint
+
 install:
     npm install
 

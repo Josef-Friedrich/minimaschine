@@ -43,6 +43,7 @@ Use this skill when asked to add or complete JSDoc comments for TypeScript decla
    - Separate tag sections with blank lines when the file already uses that style.
    - Use backticks for literal booleans, `undefined`, values, and symbols.
    - Keep one parameter or return description per JSDoc tag.
+   - There should be an empty line before every block comment.
 
 5. **Use the attached example as a model**
    - Match the style demonstrated by `src/minimaschine/error-manager.ts`:

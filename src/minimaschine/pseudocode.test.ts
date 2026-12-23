@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
 import { ErrorManager } from './error-manager.js'
-import { ParserEinfach, ParserErweitert } from './pseudocode.js'
+import { PseudocodeParser, ExtendedPseudocodeParser } from './pseudocode.js'
 
 function parseEinfach(source: string): {
   assembler: string
   fehler: ErrorManager
 } {
   const fehler = new ErrorManager()
-  const assembler = new ParserEinfach(source, fehler).Parse()
+  const assembler = new PseudocodeParser(source, fehler).parse()
   return { assembler, fehler }
 }
 
@@ -17,7 +17,7 @@ function parseErweitert(source: string): {
   fehler: ErrorManager
 } {
   const fehler = new ErrorManager()
-  const assembler = new ParserErweitert(source, fehler).Parse()
+  const assembler = new ExtendedPseudocodeParser(source, fehler).parse()
   return { assembler, fehler }
 }
 

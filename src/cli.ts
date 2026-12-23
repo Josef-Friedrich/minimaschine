@@ -21,8 +21,8 @@ import {
   ParserErweitert as ExtendedMiniParser
 } from './minimaschine/minisprache.js'
 import {
-  ParserEinfach as PseudocodeParser,
-  ParserErweitert as ExtendedPseudocodeParser
+  PseudocodeParser,
+  ExtendedPseudocodeParser
 } from './minimaschine/pseudocode.js'
 
 function checkErrors(
@@ -69,7 +69,11 @@ export function runFile(
         : extended
           ? new ExtendedPseudocodeParser(source, errors)
           : new PseudocodeParser(source, errors)
-    assembly = parser.Parse()
+    if (extension === '.mis') {
+      assembly = (parser as MiniParser | ExtendedMiniParser).Parse()
+    } else {
+      assembly = (parser as PseudocodeParser | ExtendedPseudocodeParser).parse()
+    }
     checkErrors(errors, filePath, source)
   }
 
