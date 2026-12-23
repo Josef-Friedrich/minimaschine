@@ -8,6 +8,10 @@
 
 /**
  * Returns a required CPU control button or throws when it is missing.
+ *
+ * @param id - DOM identifier of the CPU control button.
+ *
+ * @returns The matching HTML button element.
  */
 function getButton(id: string): HTMLButtonElement {
   const button = document.getElementById(id)
@@ -24,19 +28,61 @@ function getButton(id: string): HTMLButtonElement {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L4|Original Javascript source code}
  */
 abstract class CpuBild {
+  /**
+   * Accumulator value displayed in the CPU view.
+   */
   declare ac: string
+  /**
+   * First instruction-register value.
+   */
   declare ir1: string
+  /**
+   * Second instruction-register value.
+   */
   declare ir2: string
+  /**
+   * Program-counter value.
+   */
   declare pc: string
+  /**
+   * Stack-pointer value.
+   */
   declare sp: string
+  /**
+   * Whether extended CPU memory and registers are displayed.
+   */
   declare erweitert: boolean
+  /**
+   * Program-memory addresses shown in the CPU view.
+   */
   declare progadr: string[]
+  /**
+   * Program-memory values shown in the CPU view.
+   */
   declare progmem: string[]
+  /**
+   * Data-memory addresses shown in the CPU view.
+   */
   declare dataadr: string[]
+  /**
+   * Data-memory values shown in the CPU view.
+   */
   declare datamem: string[]
+  /**
+   * Stack-memory addresses shown in the CPU view.
+   */
   declare stackadr: string[]
+  /**
+   * Stack-memory values shown in the CPU view.
+   */
   declare stackmem: string[]
+  /**
+   * Canvas element used to render the CPU view.
+   */
   declare myCanvas: HTMLCanvasElement
+  /**
+   * Two-dimensional drawing context for the CPU view.
+   */
   declare ctx: CanvasRenderingContext2D
 
   /**
@@ -80,6 +126,8 @@ abstract class CpuBild {
   /**
    * Shows a CPU runtime error in the webview.
    *
+   * @param text - Error message to display.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/CpuAnzeige2.java#L148|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L22|Original Javascript source code}
    */
@@ -90,6 +138,8 @@ abstract class CpuBild {
   /**
    * Changes the extended-mode display and redraws the CPU.
    *
+   * @param erweitert - Whether extended mode should be enabled.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L26|Original Javascript source code}
    */
   ErweitertSetzen(erweitert: boolean): void {
@@ -99,6 +149,8 @@ abstract class CpuBild {
 
   /**
    * Enables or disables the CPU execution controls.
+   *
+   * @param aktivieren - Whether CPU execution controls should be enabled.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/CpuAnzeige2.java#L153|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L31|Original Javascript source code}
@@ -117,36 +169,129 @@ abstract class CpuBild {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L38|Original Javascript source code}
  */
 export class CpuBildDetail extends CpuBild {
+  /**
+   * Accumulator value displayed in the detailed view.
+   */
   declare ac: string
+  /**
+   * First instruction-register value.
+   */
   declare ir1: string
+  /**
+   * Second instruction-register value.
+   */
   declare ir2: string
+  /**
+   * Program-counter value.
+   */
   declare pc: string
+  /**
+   * Stack-pointer value.
+   */
   declare sp: string
+  /**
+   * Whether extended CPU memory and registers are displayed.
+   */
   declare erweitert: boolean
+  /**
+   * Program-memory addresses shown in the detailed view.
+   */
   declare progadr: string[]
+  /**
+   * Program-memory values shown in the detailed view.
+   */
   declare progmem: string[]
+  /**
+   * Data-memory addresses shown in the detailed view.
+   */
   declare dataadr: string[]
+  /**
+   * Data-memory values shown in the detailed view.
+   */
   declare datamem: string[]
+  /**
+   * Stack-memory addresses shown in the detailed view.
+   */
   declare stackadr: string[]
+  /**
+   * Stack-memory values shown in the detailed view.
+   */
   declare stackmem: string[]
+  /**
+   * Canvas element used to render the detailed view.
+   */
   declare myCanvas: HTMLCanvasElement
+  /**
+   * Two-dimensional drawing context for the detailed view.
+   */
   declare ctx: CanvasRenderingContext2D
+  /**
+   * Width of the detailed CPU diagram.
+   */
   declare breiteCpu: number
+  /**
+   * Height of the detailed CPU diagram.
+   */
   declare höheCpu: number
+  /**
+   * Width of the detailed memory panel.
+   */
   declare breiteSpeicher: number
+  /**
+   * Height of the detailed memory panel.
+   */
   declare höheSpeicher: number
+  /**
+   * Width of individual boxes in the detailed view.
+   */
   declare breiteKasten: number
+  /**
+   * Height of individual boxes in the detailed view.
+   */
   declare höheKasten: number
+  /**
+   * Horizontal offsets used to draw the ALU diagram.
+   */
   declare xKoordinaten: number[]
+  /**
+   * Vertical offsets used to draw the ALU diagram.
+   */
   declare yKoordinaten: number[]
+  /**
+   * Value shown on the data bus.
+   */
   declare datenWert: string
+  /**
+   * Value shown on the address bus.
+   */
   declare adressWert: string
+  /**
+   * Value shown on the control bus.
+   */
   declare steuerWert: string
+  /**
+   * First ALU operand displayed in the detailed view.
+   */
   declare alu1: string
+  /**
+   * Second ALU operand displayed in the detailed view.
+   */
   declare alu2: string
+  /**
+   * Third ALU operand or result displayed in the detailed view.
+   */
   declare alu3: string
+  /**
+   * Status-register text displayed in the detailed view.
+   */
   declare sr: string
+  /**
+   * Name of the current micro-step.
+   */
   declare mikroschritt: string
+  /**
+   * Symbol for the current ALU operation.
+   */
   declare aluOp: string
   /**
    * Initializes the detailed CPU diagram's dimensions and display values.
@@ -177,6 +322,30 @@ export class CpuBildDetail extends CpuBild {
   // Hilfsmethoden CPU-Beobachter; eventuell woanders hin!
   /**
    * Receives a CPU observer update and converts flags to display text.
+   *
+   * @param datenWert - Value shown on the data bus.
+   * @param adressWert - Value shown on the address bus.
+   * @param alu1 - First ALU operand to display.
+   * @param alu2 - Second ALU operand to display.
+   * @param alu3 - Third ALU operand or result to display.
+   * @param ac - Accumulator value to display.
+   * @param sp - Stack-pointer value to display.
+   * @param eqflag - Whether the equal status flag is set.
+   * @param ltflag - Whether the less-than status flag is set.
+   * @param ovflag - Whether the overflow status flag is set.
+   * @param crflag - Whether the carry status flag is set.
+   * @param ir1 - First instruction-register value to display.
+   * @param ir2 - Second instruction-register value to display.
+   * @param pc - Program-counter value to display.
+   * @param progadr - Program-memory addresses to display.
+   * @param progmem - Program-memory values to display.
+   * @param dataadr - Data-memory addresses to display.
+   * @param datamem - Data-memory values to display.
+   * @param stackadr - Stack-memory addresses to display.
+   * @param stackmem - Stack-memory values to display.
+   * @param mikro - Name of the current micro-step.
+   * @param steuerbusanzeige - Control-bus activity label.
+   * @param aluOp - Symbol for the current ALU operation.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/CpuAnzeige2.java#L72|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L61|Original Javascript source code}
@@ -240,6 +409,28 @@ export class CpuBildDetail extends CpuBild {
 
   /**
    * Stores a machine snapshot and redraws the detailed CPU diagram.
+   *
+   * @param datenWert - Value shown on the data bus.
+   * @param adressWert - Value shown on the address bus.
+   * @param alu1 - First ALU operand to display.
+   * @param alu2 - Second ALU operand to display.
+   * @param alu3 - Third ALU operand or result to display.
+   * @param ac - Accumulator value to display.
+   * @param sr - Formatted status-register text to display.
+   * @param ir1 - First instruction-register value to display.
+   * @param ir2 - Second instruction-register value to display.
+   * @param pc - Program-counter value to display.
+   * @param sp - Stack-pointer value to display.
+   * @param progadr - Program-memory addresses to display.
+   * @param progmem - Program-memory values to display.
+   * @param dataadr - Data-memory addresses to display.
+   * @param datamem - Data-memory values to display.
+   * @param stackadr - Stack-memory addresses to display.
+   * @param stackmem - Stack-memory values to display.
+   * @param erweitert - Whether extended mode is enabled.
+   * @param mikro - Name of the current micro-step.
+   * @param steuerbusanzeige - Control-bus activity label.
+   * @param aluOp - Symbol for the current ALU operation.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/CpuBild.java#L68|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L118|Original Javascript source code}
@@ -707,23 +898,77 @@ export class CpuBildDetail extends CpuBild {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L568|Original Javascript source code}
  */
 export class CpuBildEinfach extends CpuBild {
+  /**
+   * Accumulator value displayed in the compact view.
+   */
   declare ac: string
+  /**
+   * First instruction-register value.
+   */
   declare ir1: string
+  /**
+   * Second instruction-register value.
+   */
   declare ir2: string
+  /**
+   * Program-counter value.
+   */
   declare pc: string
+  /**
+   * Stack-pointer value.
+   */
   declare sp: string
+  /**
+   * Whether extended CPU memory and registers are displayed.
+   */
   declare erweitert: boolean
+  /**
+   * Program-memory addresses shown in the compact view.
+   */
   declare progadr: string[]
+  /**
+   * Program-memory values shown in the compact view.
+   */
   declare progmem: string[]
+  /**
+   * Data-memory addresses shown in the compact view.
+   */
   declare dataadr: string[]
+  /**
+   * Data-memory values shown in the compact view.
+   */
   declare datamem: string[]
+  /**
+   * Stack-memory addresses shown in the compact view.
+   */
   declare stackadr: string[]
+  /**
+   * Stack-memory values shown in the compact view.
+   */
   declare stackmem: string[]
+  /**
+   * Canvas element used to render the compact view.
+   */
   declare myCanvas: HTMLCanvasElement
+  /**
+   * Two-dimensional drawing context for the compact view.
+   */
   declare ctx: CanvasRenderingContext2D
+  /**
+   * Equal-status flag marker.
+   */
   declare srz: string
+  /**
+   * Less-than status flag marker.
+   */
   declare srn: string
+  /**
+   * Overflow-status flag marker.
+   */
   declare srv: string
+  /**
+   * Carry-status flag marker.
+   */
   declare src: string
   /**
    * Initializes the compact view's status-flag display.
@@ -742,6 +987,30 @@ export class CpuBildEinfach extends CpuBild {
   // Hilfsmethoden CPU-Beobachter; eventuell woanders hin!
   /**
    * Receives a CPU observer update and forwards the values to the simple view.
+   *
+   * @param datenWert - Value reported on the data bus.
+   * @param adressWert - Value reported on the address bus.
+   * @param alu1 - First ALU operand reported by the observer.
+   * @param alu2 - Second ALU operand reported by the observer.
+   * @param alu3 - Third ALU operand or result reported by the observer.
+   * @param ac - Accumulator value to display.
+   * @param sp - Stack-pointer value to display.
+   * @param eqflag - Whether the equal status flag is set.
+   * @param ltflag - Whether the less-than status flag is set.
+   * @param ovflag - Whether the overflow status flag is set.
+   * @param crflag - Whether the carry status flag is set.
+   * @param ir1 - First instruction-register value to display.
+   * @param ir2 - Second instruction-register value to display.
+   * @param pc - Program-counter value to display.
+   * @param progadr - Program-memory addresses to display.
+   * @param progmem - Program-memory values to display.
+   * @param dataadr - Data-memory addresses to display.
+   * @param datamem - Data-memory values to display.
+   * @param stackadr - Stack-memory addresses to display.
+   * @param stackmem - Stack-memory values to display.
+   * @param mikro - Name of the current micro-step.
+   * @param steuerbusanzeige - Control-bus activity label.
+   * @param aluOp - Symbol for the current ALU operation.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/CpuAnzeige2.java#L72|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L578|Original Javascript source code}
@@ -801,6 +1070,32 @@ export class CpuBildEinfach extends CpuBild {
 
   /**
    * Stores a machine snapshot and redraws the compact CPU view.
+   *
+   * @param datenWert - Value reported on the data bus.
+   * @param adressWert - Value reported on the address bus.
+   * @param alu1 - First ALU operand reported by the observer.
+   * @param alu2 - Second ALU operand reported by the observer.
+   * @param alu3 - Third ALU operand or result reported by the observer.
+   * @param ac - Accumulator value to display.
+   * @param eqflag - Whether the equal status flag is set.
+   * @param ltflag - Whether the less-than status flag is set.
+   * @param ovflag - Whether the overflow status flag is set.
+   * @param crflag - Whether the carry status flag is set.
+   * @param ir1 - First instruction-register value to display.
+   * @param ir2 - Second instruction-register value to display.
+   * @param pc - Program-counter value to display.
+   * @param sp - Stack-pointer value to display.
+   * @param progadr - Program-memory addresses to display.
+   * @param progmem - Program-memory values to display.
+   * @param dataadr - Data-memory addresses to display.
+   * @param datamem - Data-memory values to display.
+   * @param stackadr - Stack-memory addresses to display.
+   * @param stackmem - Stack-memory values to display.
+   * @param erweitert - Whether extended mode is enabled.
+   * @param _mikro - Micro-step value reserved by the compact-view interface.
+   * @param _steuerbusanzeige - Control-bus value reserved by the compact-view
+   *   interface.
+   * @param _aluOp - ALU-operation value reserved by the compact-view interface.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/CpuBild.java#L68|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L631|Original Javascript source code}
@@ -940,6 +1235,8 @@ export class CpuBildEinfach extends CpuBild {
 
   /**
    * Updates controls and keeps the micro-step button disabled in this view.
+   *
+   * @param aktivieren - Whether CPU execution controls should be enabled.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/CpuAnzeige2.java#L153|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L758|Original Javascript source code}
