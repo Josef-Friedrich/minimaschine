@@ -35,7 +35,11 @@ export class ErrorManager {
   }
 
   /**
-   * Adds an error message and its one-based source location.
+   * Add an error message and its one-based source location.
+   *
+   * @param message - Error message to record.
+   * @param line - One-based source line number.
+   * @param position - Optional one-based source column or position.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/FehlerVerwaltung.java#L9|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/FehlerVerwaltung.js#L11|Original Javascript source code}
@@ -49,7 +53,9 @@ export class ErrorManager {
   }
 
   /**
-   * Reports whether at least one error has been recorded.
+   * Report whether at least one error has been recorded.
+   *
+   * @returns `true` if at least one error has been recorded; otherwise `false`.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/FehlerVerwaltung.java#L14|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/FehlerVerwaltung.js#L17|Original Javascript source code}
@@ -59,7 +65,9 @@ export class ErrorManager {
   }
 
   /**
-   * Returns the first recorded error message, if present.
+   * Return the first recorded error message, if present.
+   *
+   * @returns The first error message, or `undefined` if no error is recorded.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/FehlerVerwaltung.java#L18|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/FehlerVerwaltung.js#L21|Original Javascript source code}
@@ -69,7 +77,9 @@ export class ErrorManager {
   }
 
   /**
-   * Returns the source line of the first recorded error, if present.
+   * Return the source line of the first recorded error, if present.
+   *
+   * @returns The one-based source line, or `undefined` if no error is recorded.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/FehlerVerwaltung.js#L25|Original Javascript source code}
    */
@@ -78,7 +88,9 @@ export class ErrorManager {
   }
 
   /**
-   * Returns the source column of the first recorded error, if present.
+   * Return the source column of the first recorded error, if present.
+   *
+   * @returns The source position, or `undefined` if it was not recorded.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/FehlerVerwaltung.java#L22|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/FehlerVerwaltung.js#L29|Original Javascript source code}
