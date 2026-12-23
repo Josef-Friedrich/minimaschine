@@ -567,22 +567,14 @@ class StackManager {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/StackVerwaltung.java#L6|Original Java source code}
    */
-  decrement(): void /**
-   * Decrease the current stack offset..
-   *
-   * @param count - Number of stack positions to adjust.
-   */
+  decrement(): void
 
   /**
    * Decrease the current stack offset..
    *
    * @param count - Number of stack positions to adjust.
    */
-  decrement(count: number): void /**
-   * Decrease the current stack offset..
-   *
-   * @param count - Optional number of stack positions to adjust.
-   */
+  decrement(count: number): void
 
   /**
    * Decrease the current stack offset..
@@ -598,22 +590,14 @@ class StackManager {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/StackVerwaltung.java#L10|Original Java source code}
    */
-  increment(): void /**
-   * Increase the current stack offset..
-   *
-   * @param count - Number of stack positions to adjust.
-   */
+  increment(): void
 
   /**
    * Increase the current stack offset..
    *
    * @param count - Number of stack positions to adjust.
    */
-  increment(count: number): void /**
-   * Increase the current stack offset..
-   *
-   * @param count - Optional number of stack positions to adjust.
-   */
+  increment(count: number): void
 
   /**
    * Increase the current stack offset..
