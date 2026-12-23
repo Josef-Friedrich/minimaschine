@@ -118,8 +118,7 @@ export const documentedAssemblyInstructions: Record<
     operand: 'address',
     operandDe: 'adresse',
     description: 'Adds the value at the specified address to the accumulator.',
-    descriptionDe:
-      'Addiert den Wert von der angegebenen Adresse zum Akkumulator.',
+    descriptionDe: 'Addiert den Wert der angegebenen Adresse zum Akkumulator.',
     group: 'arithmetic'
   },
   sub: {
@@ -137,9 +136,9 @@ export const documentedAssemblyInstructions: Record<
     operand: 'address',
     operandDe: 'adresse',
     description:
-      'Multiplies the accumulator by the value at the specified address.',
+      'Multiplies the value at the specified address by the accumulator.',
     descriptionDe:
-      'Multipliziert den Wert von der angegebenen Adresse zum Akkumulator.',
+      'Multipliziert den Wert der angegebenen Adresse zum Akkumulator.',
     group: 'arithmetic'
   },
   div: {
@@ -169,7 +168,7 @@ export const documentedAssemblyInstructions: Record<
     description:
       'Divides the accumulator by the value at the specified address using unsigned arithmetic.',
     descriptionDe:
-      'Dividiert den Wert im Akkumulator durch den Wert der angegebenen Adresse vorzeichenlos.',
+      'Dividiert den Akkumulator durch den Wert an der angegebenen Adresse unter Verwendung vorzeichenloser Arithmetik.',
     group: 'arithmetic'
   },
   modu: {
@@ -179,7 +178,7 @@ export const documentedAssemblyInstructions: Record<
     description:
       'Divides the accumulator by the value at the specified address using unsigned arithmetic and stores the remainder in the accumulator.',
     descriptionDe:
-      'Dividiert den Wert im Akkumulator durch den Wert der angegebenen Adresse vorzeichenlos und speichert den Rest im Akkumulator.',
+      'Dividiert den Akkumulator durch den Wert an der angegebenen Adresse unter Verwendung vorzeichenloser Arithmetik und speichert den Rest im Akkumulator.',
     group: 'arithmetic'
   },
   mulh: {
@@ -199,7 +198,7 @@ export const documentedAssemblyInstructions: Record<
     description:
       'Multiplies the accumulator by the value at the specified address using unsigned arithmetic and stores the upper 16 bits in the accumulator.',
     descriptionDe:
-      'Multipliziert den Wert von der angegebenen Adresse zum Akkumulator vorzeichenlos und speichert die oberen 16 Bit im Akkumulator.',
+      'Multipliziert den Akkumulator mit dem Wert an der angegebenen Adresse unter Verwendung vorzeichenloser Arithmetik und speichert die oberen 16 Bit im Akkumulator.',
     group: 'arithmetic'
   },
   cmp: {
@@ -207,9 +206,9 @@ export const documentedAssemblyInstructions: Record<
     operand: 'address',
     operandDe: 'adresse',
     description:
-      'Compares the accumulator with the value at the specified address and sets the zero and negative flags accordingly.',
+      'Compares the value at the specified address with the accumulator and sets the `Z` and `N` flags accordingly. Unlike `SUB`, the accumulator remains unchanged.',
     descriptionDe:
-      'Vergleicht den Wert der angegebenen Adresse mit dem Akkumulator und setzt Null- und Negativflag entsprechend.',
+      'Vergleicht den Wert der angegebenen Adresse mit dem Akkumulator und setzt `Z`- und `N`-Flag entsprechend. Im Gegensatz zu `SUB` wird der Akkumulator nicht verändert.',
     group: 'arithmetic'
   },
   addi: {
@@ -232,7 +231,7 @@ export const documentedAssemblyInstructions: Record<
     name: 'MULI',
     operand: 'number',
     operandDe: 'zahl',
-    description: 'Multiplies the accumulator by the specified value.',
+    description: 'Multiplies the specified value into the accumulator.',
     descriptionDe: 'Multipliziert den angegebenen Wert zum Akkumulator.',
     group: 'arithmetic'
   },
@@ -240,7 +239,7 @@ export const documentedAssemblyInstructions: Record<
     name: 'DIVI',
     operand: 'number',
     operandDe: 'zahl',
-    description: 'Divides the accumulator by the specified value.',
+    description: 'Divides the value in the accumulator by the specified value.',
     descriptionDe:
       'Dividiert den Wert im Akkumulator durch den angegebenen Wert.',
     group: 'arithmetic'
@@ -262,7 +261,7 @@ export const documentedAssemblyInstructions: Record<
     description:
       'Divides the accumulator by the specified value using unsigned arithmetic.',
     descriptionDe:
-      'Dividiert den Wert im Akkumulator durch den angegebenen Wert vorzeichenlos.',
+      'Dividiert den Akkumulator durch den angegebenen Wert unter Verwendung vorzeichenloser Arithmetik.',
     group: 'arithmetic'
   },
   modui: {
@@ -272,7 +271,7 @@ export const documentedAssemblyInstructions: Record<
     description:
       'Divides the accumulator by the specified value using unsigned arithmetic and stores the remainder in the accumulator.',
     descriptionDe:
-      'Dividiert den Wert im Akkumulator durch den angegebenen Wert vorzeichenlos und speichert den Rest im Akkumulator.',
+      'Dividiert den Akkumulator durch den angegebenen Wert unter Verwendung vorzeichenloser Arithmetik und speichert den Rest im Akkumulator.',
     group: 'arithmetic'
   },
   mulhi: {
@@ -292,7 +291,7 @@ export const documentedAssemblyInstructions: Record<
     description:
       'Multiplies the accumulator by the specified value using unsigned arithmetic and stores the upper 16 bits in the accumulator.',
     descriptionDe:
-      'Multipliziert den angegebenen Wert zum Akkumulator vorzeichenlos und speicher die oberen 16 Bit im Akkumulator.',
+      'Multipliziert den Akkumulator mit dem angegebenen Wert unter Verwendung vorzeichenloser Arithmetik und speichert die oberen 16 Bit im Akkumulator.',
     group: 'arithmetic'
   },
   cmpi: {
@@ -300,9 +299,9 @@ export const documentedAssemblyInstructions: Record<
     operand: 'number',
     operandDe: 'zahl',
     description:
-      'Compares the accumulator with the specified value and sets the zero and negative flags accordingly.',
+      'Compares the specified value with the accumulator and sets the `Z` and `N` flags accordingly. Unlike `SUBI`, the accumulator is not modified.',
     descriptionDe:
-      'Vergleicht den angegebenen Wert mit dem Akkumulator und setzt Null- und Negativflag entsprechend.',
+      'Vergleicht den angegebenen Wert mit dem Akkumulator und setzt `Z`- und `N`-Flag entsprechend. Im Gegensatz zu `SUBI` wird der Akkumulator nicht verändert.',
     group: 'arithmetic'
   },
   and: {
@@ -310,9 +309,9 @@ export const documentedAssemblyInstructions: Record<
     operand: 'address',
     operandDe: 'adresse',
     description:
-      'Performs a bitwise AND of the accumulator and the value at the specified address.',
+      'Performs a bitwise `AND` of the accumulator and the value at the specified address.',
     descriptionDe:
-      'Bitweise logische Und-Verknüpfung des Werts der angegebenen Adresse mit dem Akkumulator.',
+      'Bitweise logische `UND`-Verknüpfung des Werts der angegebenen Adresse mit dem Akkumulator.',
     group: 'bitManipulation'
   },
   or: {
@@ -320,9 +319,9 @@ export const documentedAssemblyInstructions: Record<
     operand: 'address',
     operandDe: 'adresse',
     description:
-      'Performs a bitwise OR of the accumulator and the value at the specified address.',
+      'Performs a bitwise `OR` of the accumulator and the value at the specified address.',
     descriptionDe:
-      'Bitweise logische Oder-Verknüpfung des Werts der angegebenen Adresse mit dem Akkumulator.',
+      'Bitweise logische `OODER`-Verknüpfung des Werts der angegebenen Adresse mit dem Akkumulator.',
     group: 'bitManipulation'
   },
   xor: {
@@ -330,9 +329,9 @@ export const documentedAssemblyInstructions: Record<
     operand: 'address',
     operandDe: 'adresse',
     description:
-      'Performs a bitwise exclusive OR of the accumulator and the value at the specified address.',
+      'Performs a bitwise exclusive `OR` of the accumulator and the value at the specified address.',
     descriptionDe:
-      'Bitweise logische Exklusiv-Oder-Verknüpfung des Werts der angegebenen Adresse mit dem Akkumulator.',
+      'Bitweise logische Exklusiv-`ODER`-Verknüpfung des Werts der angegebenen Adresse mit dem Akkumulator.',
     group: 'bitManipulation'
   },
   not: {
@@ -376,9 +375,9 @@ export const documentedAssemblyInstructions: Record<
     operand: 'number',
     operandDe: 'zahl',
     description:
-      'Performs a bitwise AND of the accumulator and the specified number.',
+      'Bitwise logical `AND` operation of the specified number with the accumulator.',
     descriptionDe:
-      'Bitweise logische Und-Verknüpfung der angegebenen Zahl mit dem Akkumulator.',
+      'Bitweise logische `UND`-Verknüpfung der angegebenen Zahl mit dem Akkumulator.',
     group: 'bitManipulation'
   },
   ori: {
@@ -386,9 +385,9 @@ export const documentedAssemblyInstructions: Record<
     operand: 'number',
     operandDe: 'zahl',
     description:
-      'Performs a bitwise OR of the accumulator and the specified number.',
+      'Bitwise logical `OR` operation of the specified number with the accumulator.',
     descriptionDe:
-      'Bitweise logische Oder-Verknüpfung der angegebenen Zahl mit dem Akkumulator.',
+      'Bitweise logische `ODER`-Verknüpfung der angegebenen Zahl mit dem Akkumulator.',
     group: 'bitManipulation'
   },
   xori: {
