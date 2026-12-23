@@ -1,14 +1,151 @@
 #!/usr/bin/env node
 
+import { readFileSync } from 'node:fs'
+import { extname } from 'node:path'
+
 import { markdownTable } from 'markdown-table'
 import yargs from 'yargs'
 import { hideBin } from 'yargs/helpers'
 
+import { Parser as AssemblyParser, Scanner } from './minimaschine/assembly.js'
 import {
   documentedAssemblyInstructions,
   instructionGroups,
   instructions
 } from './minimaschine/cpu-constants.js'
+import { DetailedCpu } from './minimaschine/cpu.js'
+import { ErrorManager } from './minimaschine/error-manager.js'
+import { Memory } from './minimaschine/memory.js'
+import {
+  ParserEinfach as MiniParser,
+  ParserErweitert as ExtendedMiniParser
+} from './minimaschine/minisprache.js'
+import {
+  ParserEinfach as PseudocodeParser,
+  ParserErweitert as ExtendedPseudocodeParser
+} from './minimaschine/pseudocode.js'
+
+function checkErrors(
+  errors: ErrorManager,
+  label: string,
+  source?: string
+): void {
+  const error = errors.errors[0]
+  if (!error) {
+    return
+  }
+
+  let line = error.line
+  let column = error.position
+  if (source !== undefined && column !== undefined) {
+    const prefix = source.slice(0, Math.max(0, column - 1))
+    const lines = prefix.split('\n')
+    line = lines.length
+    column = lines[lines.length - 1].length + 1
+  }
+  const location = column === undefined ? `${line}` : `${line}:${column}`
+  throw new Error(`${label}:${location}: ${error.message}`)
+}
+
+export function runFile(
+  filePath: string,
+  microstep: boolean,
+  extended: boolean
+): void {
+  const extension = extname(filePath).toLowerCase()
+  if (!['.mia', '.mis', '.pseudo'].includes(extension)) {
+    throw new Error('Unterstützte Dateiendungen sind .mia, .mis und .pseudo.')
+  }
+
+  const source = readFileSync(filePath, 'utf8')
+  let assembly = source
+  if (extension !== '.mia') {
+    const errors = new ErrorManager()
+    const parser =
+      extension === '.mis'
+        ? extended
+          ? new ExtendedMiniParser(source, errors)
+          : new MiniParser(source, errors)
+        : extended
+          ? new ExtendedPseudocodeParser(source, errors)
+          : new PseudocodeParser(source, errors)
+    assembly = parser.Parse()
+    checkErrors(errors, filePath, source)
+  }
+
+  const memory = new Memory()
+  const errors = new ErrorManager()
+  new AssemblyParser(new Scanner(assembly), memory, errors, extended).parse()
+  checkErrors(
+    errors,
+    extension === '.mia' ? filePath : `${filePath} (generierter Assembler)`
+  )
+
+  const cpu = new DetailedCpu(memory)
+  cpu.setExtendedMode(extended)
+  let runtimeError: string | undefined
+  cpu.registerObserver({
+    onDisplayUpdate(
+      dataValue,
+      addressValue,
+      alu1,
+      alu2,
+      alu3,
+      ac,
+      sp,
+      eq,
+      lt,
+      ov,
+      cr,
+      mnemonic,
+      operand,
+      pc,
+      _programAddresses,
+      _programMemory,
+      _dataAddresses,
+      _dataMemory,
+      _stackAddresses,
+      _stackMemory,
+      microStep,
+      controlBus,
+      aluOp
+    ): void {
+      if (!microStep || (!microstep && microStep !== 'complete')) {
+        return
+      }
+
+      const state = `PC=${pc} Befehl=${mnemonic ?? ''}${operand ? ` ${operand}` : ''} AC=${ac} SP=${sp} EQ=${Number(eq)} LT=${Number(lt)} OV=${Number(ov)} CR=${Number(cr)}`
+      if (microstep) {
+        console.log(
+          `${microStep} ${state} Datenbus=${dataValue} Adressbus=${addressValue} Steuerbus=${controlBus} ALU=${alu1} ${aluOp} ${alu2} -> ${alu3}`
+        )
+      } else {
+        console.log(state)
+      }
+    },
+    setExecutionControlsEnabled(): void {},
+    reportError(text): void {
+      runtimeError ??= text
+    }
+  })
+  cpu.reset()
+
+  const endTime = Date.now() + cpu.executionTimeLimit * 1000
+  do {
+    cpu.step()
+    if (runtimeError) {
+      throw new Error(runtimeError)
+    }
+    if (cpu.opcode === instructions.ill) {
+      throw new Error('Illegaler Befehlscode')
+    }
+    if (cpu.opcode === instructions.halt) {
+      return
+    }
+  } while (Date.now() < endTime)
+
+  throw new Error('Programmabbruch wegen Zeitüberschreitung')
+}
 
 const args = hideBin(process.argv)
 const cli = yargs(args)
@@ -32,6 +169,35 @@ const cli = yargs(args)
     type: 'boolean',
     describe: 'Assemblerbefehle auf Englisch ausgeben'
   })
+  .command(
+    'run <file-path>',
+    'Programm ausführen',
+    (command) =>
+      command
+        .positional('file-path', {
+          type: 'string',
+          demandOption: true,
+          describe: 'Pfad zu einer .mia-, .mis- oder .pseudo-Datei'
+        })
+        .option('microstep', {
+          type: 'boolean',
+          default: false,
+          describe: 'Alle Mikroschritte ausgeben'
+        })
+        .option('extended', {
+          type: 'boolean',
+          default: false,
+          describe: 'Erweiterten Modus verwenden'
+        }),
+    ({ filePath, microstep, extended }) => {
+      try {
+        runFile(filePath, microstep, extended)
+      } catch (error: unknown) {
+        console.error(error instanceof Error ? error.message : String(error))
+        process.exitCode = 1
+      }
+    }
+  )
   .command(
     'help [topic]',
     'Hilfe, Maschinenbefehle oder Assemblerbefehle anzeigen',

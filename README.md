@@ -1050,6 +1050,9 @@ minimaschine help --markdown machine-instructions
 minimaschine help --json machine-instructions
 minimaschine help assembly-instructions
 minimaschine help assembly-instructions --en --json
+minimaschine run programm.mia
+minimaschine run programm.mis --microstep
+minimaschine run programm.pseudo --extended
 ```
 
 `npm pack` baut das Paket automatisch. `machine-instructions` gibt das Objekt der
@@ -1063,6 +1066,18 @@ aus. Mit `--json` (oder `-j`) erfolgt die Ausgabe als Array von Gruppen mit
 und `description`. Die Sprache ist standardmäßig Deutsch (`--de`), mit `--en`
 Englisch. Die Sprachoptionen können nicht kombiniert werden und gelten nur für
 `assembly-instructions`. `--markdown` (oder `-m`) ist ebenfalls zulässig.
+
+`run <file-path>` assembliert `.mia`-Dateien direkt und übersetzt `.mis`-Dateien
+(Minisprache) beziehungsweise `.pseudo`-Dateien zuerst in Assembler. Die
+Ausführung erfolgt mit der detaillierten CPU bis `HALT`, zum ersten Laufzeitfehler
+oder bis zur Zeitgrenze von fünf Sekunden. Standardmäßig wird der Zustand nach
+jedem Maschinenbefehl ausgegeben; `--microstep` zeigt stattdessen alle
+Mikroschritte mit Bus- und ALU-Werten. `--extended` aktiviert den erweiterten
+Modus für Übersetzer, Assembler und CPU. Ohne diese Option gilt der einfache
+Modus. Bei Datei-, Übersetzungs-, Assembler- und Laufzeitfehlern sowie bei
+Zeitüberschreitung gibt der Befehl einen Fehler auf stderr und einen Exit-Code
+ungleich null zurück. Die Zeitgrenze umfasst auch die Trace-Ausgabe und wird
+nach jedem Maschinenbefehl geprüft.
 
 Für die lokale Entwicklung lässt sich die Kommandozeile mit `npm run build` und
 anschließend `npm link` einbinden. Nach Änderungen an den Quellen muss

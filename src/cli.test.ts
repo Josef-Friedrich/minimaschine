@@ -1,8 +1,11 @@
 import { spawnSync } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { format } from 'node:util'
 
-import { describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import {
   documentedAssemblyInstructions,
@@ -40,6 +43,180 @@ describe('minimaschine CLI', (): void => {
     expect(result.status).toBe(0)
     expect(result.stdout).toBe(`${format(instructions)}\n`)
     expect(result.stderr).toBe('')
+  })
+
+  describe('minimaschine run', (): void => {
+    let directory: string
+
+    beforeAll((): void => {
+      directory = mkdtempSync(join(tmpdir(), 'minimaschine-cli-'))
+      const fixtures: Record<string, string> = {
+        'program.MIA':
+          'LOADI 7\nADDI 5\nSTORE wert\nLOAD wert\nHALT\nwert: WORD 0\n',
+        'program.mis': 'PROGRAM Demo; VAR a; BEGIN a := 7 + 5; END Demo.',
+        'program.pseudo':
+          'programm Demo\nvar a: GANZZAHL\na = 7 + 5\nendeprogramm\n',
+        'extended.mia': 'LOADI 7\nPUSH\nPOP\nHALT\n',
+        'extended.mis':
+          'PROGRAM Demo; VAR a; PROCEDURE Inc(x); BEGIN a := x + 1; END Inc; BEGIN Inc(7); END Demo.',
+        'extended.pseudo':
+          'programm Demo\nvar res: GANZZAHL\nmethode Wert(n: GANZZAHL) -> GANZZAHL\nreturn n + 1\nendemethode\nres = Wert(7)\nendeprogramm\n',
+        'invalid.mia': 'HALT\nQUATSCH\n',
+        'invalid.mis': 'PROGRAM Demo; BEGIN missing := 1; END Demo.',
+        'invalid.pseudo': 'programm Demo\nmissing = 1\nendeprogramm\n',
+        'division.mia': 'LOADI 7\nDIVI 0\nLOADI 42\nHALT\n',
+        'illegal.mia': 'WORD 255\nHALT\n',
+        'loop.mia': 'Start: JMP Start\n',
+        'program.txt': 'HALT\n'
+      }
+      for (const [name, source] of Object.entries(fixtures)) {
+        writeFileSync(join(directory, name), source)
+      }
+    })
+
+    afterAll((): void => {
+      rmSync(directory, { recursive: true, force: true })
+    })
+
+    it('executes assembly and prints one state per completed instruction', (): void => {
+      const result = runCli('run', join(directory, 'program.MIA'))
+      expect(result.status).toBe(0)
+      expect(result.stderr).toBe('')
+      const lines = result.stdout.trim().split('\n')
+      expect(lines).toHaveLength(5)
+      expect(lines[0]).toContain('Befehl=LOADI 7 AC=7')
+      expect(lines[1]).toContain('Befehl=ADDI 5 AC=12')
+      expect(lines[3]).toMatch(/Befehl=LOAD \d+ AC=12/)
+      expect(lines[4]).toContain('Befehl=HALT')
+      expect(result.stdout).not.toContain('fetch_operator')
+    })
+
+    it.each(['program.mis', 'program.pseudo'])(
+      'translates and executes %s',
+      (name): void => {
+        const result = runCli('run', join(directory, name))
+        expect(result.status).toBe(0)
+        expect(result.stderr).toBe('')
+        expect(result.stdout).toContain('AC=12')
+        expect(result.stdout).toContain('Befehl=HALT')
+      }
+    )
+
+    it('prints every microstep instead of only completed instructions', (): void => {
+      const result = runCli(
+        'run',
+        join(directory, 'program.MIA'),
+        '--microstep'
+      )
+      expect(result.status).toBe(0)
+      expect(result.stderr).toBe('')
+      const lines = result.stdout.trim().split('\n')
+      expect(
+        lines.filter((line) => line.startsWith('fetch_operator '))
+      ).toHaveLength(5)
+      expect(lines.filter((line) => line.startsWith('complete '))).toHaveLength(
+        5
+      )
+      expect(lines.length).toBeGreaterThan(5)
+      expect(result.stdout).toContain('decode ')
+      expect(result.stdout).toContain('Datenbus=')
+      expect(result.stdout).toContain('ALU=')
+      expect(lines.at(-1)).toContain('Befehl=HALT')
+    })
+
+    it.each([
+      ['extended.mia', 7],
+      ['extended.mis', 8],
+      ['extended.pseudo', 8]
+    ])(
+      'runs extended instructions and translations in %s',
+      (name, value): void => {
+        const result = runCli('run', join(directory, name), '--extended')
+        expect(result.status).toBe(0)
+        expect(result.stderr).toBe('')
+        expect(result.stdout).toContain('Befehl=HALT')
+        expect(result.stdout).toMatch(/Befehl=(PUSH|JSR)/)
+        expect(result.stdout).toContain(`AC=${value}`)
+      }
+    )
+
+    it.each(['extended.mia', 'extended.mis', 'extended.pseudo'])(
+      'rejects extended features in %s in the default mode',
+      (name): void => {
+        const result = runCli('run', join(directory, name))
+        expect(result.status).not.toBe(0)
+        expect(result.stdout).toBe('')
+        expect(result.stderr).not.toBe('')
+      }
+    )
+
+    it.each([
+      ['invalid.mia', 'Kein gültiger Befehl'],
+      ['invalid.mis', 'missing'],
+      ['invalid.pseudo', 'missing']
+    ])('reports errors without executing %s', (name, message): void => {
+      const result = runCli('run', join(directory, name))
+      expect(result.status).not.toBe(0)
+      expect(result.stdout).toBe('')
+      expect(result.stderr).toContain(message)
+      expect(result.stderr).toContain(name)
+      expect(result.stderr).toMatch(/:\d+:\d+:/)
+    })
+
+    it.each([
+      ['program.txt', 'Unterstützte Dateiendungen'],
+      ['missing.mia', 'ENOENT']
+    ])('reports invalid input %s', (name, message): void => {
+      const result = runCli('run', join(directory, name))
+      expect(result.status).not.toBe(0)
+      expect(result.stdout).toBe('')
+      expect(result.stderr).toContain(message)
+    })
+
+    it('stops after the first CPU runtime error', (): void => {
+      const result = runCli('run', join(directory, 'division.mia'))
+      expect(result.status).not.toBe(0)
+      expect(result.stderr).toContain('Division durch 0')
+      expect(result.stdout).toContain('Befehl=DIVI 0')
+      expect(result.stdout).not.toContain('Befehl=LOADI 42')
+      expect(result.stdout).not.toContain('Befehl=HALT')
+    })
+
+    it('reports illegal machine instructions', (): void => {
+      const result = runCli('run', join(directory, 'illegal.mia'))
+      expect(result.status).not.toBe(0)
+      expect(result.stderr).toContain('Illegaler Befehlscode')
+      expect(result.stdout).not.toContain('Befehl=HALT')
+    })
+
+    it('stops a nonterminating program at the execution time limit', (): void => {
+      const start = Date.now()
+      const result = spawnSync(
+        process.execPath,
+        [cliPath, 'run', join(directory, 'loop.mia')],
+        {
+          encoding: 'utf8',
+          stdio: ['ignore', 'ignore', 'pipe'],
+          timeout: 15000
+        }
+      )
+      expect(result.error).toBeUndefined()
+      expect(result.status).not.toBe(0)
+      expect(result.stderr).toContain(
+        'Programmabbruch wegen Zeitüberschreitung'
+      )
+      expect(Date.now() - start).toBeGreaterThanOrEqual(5000)
+    }, 20000)
+
+    it('requires a file path and confines execution options to run', (): void => {
+      expect(runCli('run').status).not.toBe(0)
+      expect(
+        runCli('help', 'machine-instructions', '--microstep').status
+      ).not.toBe(0)
+      expect(
+        runCli('help', 'machine-instructions', '--extended').status
+      ).not.toBe(0)
+    })
   })
 
   it.each(['--markdown', '-m'])(
