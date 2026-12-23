@@ -23,7 +23,7 @@
   "type": "module",
   "main": "./dist/src/extension.js",
   "scripts": {
-    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.host.json && tsc -p tsconfig.browser.json",
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.host.json && tsc -p tsconfig.browser.json && node -e \"const fs = require('node:fs'); const path = 'dist/src/cli.js'; fs.chmodSync(path, fs.statSync(path).mode | 0o111)\"",
     "build:test": "npm run build && tsc -p tsconfig.test.json",
     "prepack": "npm run build",
     "vscode:prepublish": "npm run build",
@@ -36,6 +36,7 @@
     "lint": "oxlint --fix ./src && npm run format"
   },
   "dependencies": {
+    "markdown-table": "^3.1.0",
     "yargs": "^17.7.2"
   },
   "devDependencies": {

@@ -1046,10 +1046,18 @@ Die Kommandozeile lässt sich aus einem npm-Paket installieren:
 npm pack
 npm install -g ./minimaschine-0.2.0.tgz
 minimaschine help machine-instructions
+minimaschine help --markdown machine-instructions
+minimaschine help --json machine-instructions
 ```
 
 `npm pack` baut das Paket automatisch. Der Befehl gibt das Objekt der
-Maschinenbefehle aus; `minimaschine --help` zeigt die verfügbare Hilfe.
+Maschinenbefehle aus. Mit `--markdown` (oder `-m`) wird es als Markdown-Tabelle,
+mit `--json` (oder `-j`) als JSON ausgegeben. Die Optionen können nicht
+kombiniert werden; `minimaschine --help` zeigt die verfügbare Hilfe.
+
+Für die lokale Entwicklung lässt sich die Kommandozeile mit `npm run build` und
+anschließend `npm link` einbinden. Nach Änderungen an den Quellen muss
+`npm run build` erneut ausgeführt werden.
 
 `npm run doc` erzeugt mit TypeDoc eine HTML-Dokumentation der
 TypeScript-Produktionsquellen in `docs/`. `just doc` öffnet sie anschließend
