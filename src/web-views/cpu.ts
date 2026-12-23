@@ -5,7 +5,10 @@
  * the detailed or simplified CPU visualization.
  */
 
-import { CpuBildDetail, CpuBildEinfach } from '../minimaschine/cpu-bilder.js'
+import {
+  DetailedCpuPicture,
+  SimpleCpuPicture
+} from '../minimaschine/cpu-bilder.js'
 
 /**
  * Declares the VS Code webview API exposed by the extension host.
@@ -19,7 +22,7 @@ type CpuState = {
   detailed: boolean
   extended: boolean
   seconds: number
-  display?: Parameters<CpuBildDetail['onDisplayUpdate']>
+  display?: Parameters<DetailedCpuPicture['onDisplayUpdate']>
   enabled: boolean
 }
 /**
@@ -39,8 +42,8 @@ function getCpuElement<T extends HTMLElement>(id: string): T {
 }
 
 const vscodeCpu = acquireVsCodeApi()
-const detailPicture = new CpuBildDetail()
-const simplePicture = new CpuBildEinfach()
+const detailPicture = new DetailedCpuPicture()
+const simplePicture = new SimpleCpuPicture()
 const detail = getCpuElement<HTMLInputElement>('detail')
 const extended = getCpuElement<HTMLInputElement>('extended')
 const limit = getCpuElement<HTMLInputElement>('limit')
@@ -75,11 +78,11 @@ window.addEventListener(
     extended.checked = state.extended
     limit.value = String(state.seconds)
     const picture = state.detailed ? detailPicture : simplePicture
-    picture.erweitert = state.extended
+    picture.extended = state.extended
     if (state.display) {
       picture.onDisplayUpdate(...state.display)
     } else {
-      picture.Zeichnen()
+      picture.draw()
     }
     picture.setExecutionControlsEnabled(state.enabled)
   }

@@ -1,7 +1,7 @@
 // oxlint-disable vitest/require-mock-type-parameters
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { CpuBildDetail, CpuBildEinfach } from './cpu-bilder.js'
+import { DetailedCpuPicture, SimpleCpuPicture } from './cpu-bilder.js'
 
 class FakeCanvas {
   width = 600
@@ -33,7 +33,7 @@ function createContext(): CanvasRenderingContext2D {
   } as unknown as CanvasRenderingContext2D
 }
 
-describe('CpuBildDetail', (): void => {
+describe('DetailedCpuPicture', (): void => {
   let canvas: FakeCanvas
   let context: CanvasRenderingContext2D
   let buttons: Record<string, FakeButton>
@@ -62,24 +62,24 @@ describe('CpuBildDetail', (): void => {
   })
 
   it('initializes the detailed view with empty CPU state', (): void => {
-    const picture = new CpuBildDetail()
+    const picture = new DetailedCpuPicture()
 
     expect(picture.ac).toBe('0')
     expect(picture.pc).toBe('0')
-    expect(picture.progadr).toEqual(['', '', '', ''])
-    expect(picture.erweitert).toBe(false)
+    expect(picture.programAddresses).toEqual(['', '', '', ''])
+    expect(picture.extended).toBe(false)
     expect(picture.alu1).toBe('0')
   })
 
   it('formats flags and stores a complete display update', (): void => {
-    const picture = new CpuBildDetail()
-    const redraw = vi.spyOn(picture, 'Zeichnen')
-    const progadr = ['0', '1']
-    const progmem = ['LOAD', 'HALT']
-    const dataadr = ['20']
-    const datamem = ['42']
-    const stackadr = ['-2']
-    const stackmem = ['7']
+    const picture = new DetailedCpuPicture()
+    const redraw = vi.spyOn(picture, 'draw')
+    const programAddresses = ['0', '1']
+    const programMemory = ['LOAD', 'HALT']
+    const dataAddresses = ['20']
+    const dataMemory = ['42']
+    const stackAddresses = ['-2']
+    const stackMemory = ['7']
 
     picture.onDisplayUpdate(
       'DATA',
@@ -96,49 +96,49 @@ describe('CpuBildDetail', (): void => {
       'IR1',
       'IR2',
       'PC',
-      progadr,
-      progmem,
-      dataadr,
-      datamem,
-      stackadr,
-      stackmem,
+      programAddresses,
+      programMemory,
+      dataAddresses,
+      dataMemory,
+      stackAddresses,
+      stackMemory,
       'MICRO',
       'CONTROL',
       'ADD'
     )
 
-    expect(picture.datenWert).toBe('DATA')
-    expect(picture.adressWert).toBe('ADDR')
+    expect(picture.dataValue).toBe('DATA')
+    expect(picture.addressValue).toBe('ADDR')
     expect(picture.ac).toBe('AC')
     expect(picture.sp).toBe('SP')
     expect(picture.sr).toBe('Z:* N:  V:* C: ')
     expect(picture.ir1).toBe('IR1')
     expect(picture.ir2).toBe('IR2')
     expect(picture.pc).toBe('PC')
-    expect(picture.progadr).toBe(progadr)
-    expect(picture.progmem).toBe(progmem)
-    expect(picture.dataadr).toBe(dataadr)
-    expect(picture.datamem).toBe(datamem)
-    expect(picture.stackadr).toBe(stackadr)
-    expect(picture.stackmem).toBe(stackmem)
-    expect(picture.mikroschritt).toBe('MICRO')
-    expect(picture.steuerWert).toBe('CONTROL')
+    expect(picture.programAddresses).toBe(programAddresses)
+    expect(picture.programMemory).toBe(programMemory)
+    expect(picture.dataAddresses).toBe(dataAddresses)
+    expect(picture.dataMemory).toBe(dataMemory)
+    expect(picture.stackAddresses).toBe(stackAddresses)
+    expect(picture.stackMemory).toBe(stackMemory)
+    expect(picture.microStep).toBe('MICRO')
+    expect(picture.controlValue).toBe('CONTROL')
     expect(picture.aluOp).toBe('ADD')
     expect(redraw).toHaveBeenCalledOnce()
   })
 
   it('changes extended mode and redraws', (): void => {
-    const picture = new CpuBildDetail()
-    const redraw = vi.spyOn(picture, 'Zeichnen')
+    const picture = new DetailedCpuPicture()
+    const redraw = vi.spyOn(picture, 'draw')
 
-    picture.ErweitertSetzen(true)
+    picture.setExtended(true)
 
-    expect(picture.erweitert).toBe(true)
+    expect(picture.extended).toBe(true)
     expect(redraw).toHaveBeenCalledOnce()
   })
 
   it('enables or disables all execution controls', (): void => {
-    const picture = new CpuBildDetail()
+    const picture = new DetailedCpuPicture()
 
     picture.setExecutionControlsEnabled(true)
     expect(buttons.cpuausführen.disabled).toBe(false)
@@ -152,7 +152,7 @@ describe('CpuBildDetail', (): void => {
   })
 
   it('reports an alert for runtime errors', (): void => {
-    const picture = new CpuBildDetail()
+    const picture = new DetailedCpuPicture()
 
     picture.reportError('CPU-Fehler')
 
@@ -160,7 +160,7 @@ describe('CpuBildDetail', (): void => {
   })
 })
 
-describe('CpuBildEinfach', (): void => {
+describe('SimpleCpuPicture', (): void => {
   let canvas: FakeCanvas
   let context: CanvasRenderingContext2D
   let buttons: Record<string, FakeButton>
@@ -188,24 +188,24 @@ describe('CpuBildEinfach', (): void => {
   })
 
   it('initializes the compact view with unmarked flags', (): void => {
-    const picture = new CpuBildEinfach()
+    const picture = new SimpleCpuPicture()
 
     expect(picture.ac).toBe('0')
-    expect(picture.srz).toBe(' ')
-    expect(picture.srn).toBe(' ')
-    expect(picture.srv).toBe(' ')
-    expect(picture.src).toBe(' ')
+    expect(picture.equalFlagMarker).toBe(' ')
+    expect(picture.lessThanFlagMarker).toBe(' ')
+    expect(picture.overflowFlagMarker).toBe(' ')
+    expect(picture.carryFlagMarker).toBe(' ')
   })
 
   it('stores register values and converts all flags to display markers', (): void => {
-    const picture = new CpuBildEinfach()
-    const redraw = vi.spyOn(picture, 'Zeichnen')
-    const progadr = ['0', '1']
-    const progmem = ['LOAD', 'HALT']
-    const dataadr = ['20']
-    const datamem = ['42']
-    const stackadr = ['-2']
-    const stackmem = ['7']
+    const picture = new SimpleCpuPicture()
+    const redraw = vi.spyOn(picture, 'draw')
+    const programAddresses = ['0', '1']
+    const programMemory = ['LOAD', 'HALT']
+    const dataAddresses = ['20']
+    const dataMemory = ['42']
+    const stackAddresses = ['-2']
+    const stackMemory = ['7']
 
     picture.onDisplayUpdate(
       'DATA',
@@ -222,12 +222,12 @@ describe('CpuBildEinfach', (): void => {
       'IR1',
       'IR2',
       'PC',
-      progadr,
-      progmem,
-      dataadr,
-      datamem,
-      stackadr,
-      stackmem,
+      programAddresses,
+      programMemory,
+      dataAddresses,
+      dataMemory,
+      stackAddresses,
+      stackMemory,
       'MICRO',
       'CONTROL',
       'ADD'
@@ -235,24 +235,24 @@ describe('CpuBildEinfach', (): void => {
 
     expect(picture.ac).toBe('AC')
     expect(picture.sp).toBe('SP')
-    expect(picture.srz).toBe('*')
-    expect(picture.srn).toBe(' ')
-    expect(picture.srv).toBe('*')
-    expect(picture.src).toBe(' ')
+    expect(picture.equalFlagMarker).toBe('*')
+    expect(picture.lessThanFlagMarker).toBe(' ')
+    expect(picture.overflowFlagMarker).toBe('*')
+    expect(picture.carryFlagMarker).toBe(' ')
     expect(picture.ir1).toBe('IR1')
     expect(picture.ir2).toBe('IR2')
     expect(picture.pc).toBe('PC')
-    expect(picture.progadr).toBe(progadr)
-    expect(picture.progmem).toBe(progmem)
-    expect(picture.dataadr).toBe(dataadr)
-    expect(picture.datamem).toBe(datamem)
-    expect(picture.stackadr).toBe(stackadr)
-    expect(picture.stackmem).toBe(stackmem)
+    expect(picture.programAddresses).toBe(programAddresses)
+    expect(picture.programMemory).toBe(programMemory)
+    expect(picture.dataAddresses).toBe(dataAddresses)
+    expect(picture.dataMemory).toBe(dataMemory)
+    expect(picture.stackAddresses).toBe(stackAddresses)
+    expect(picture.stackMemory).toBe(stackMemory)
     expect(redraw).toHaveBeenCalledOnce()
   })
 
   it('keeps the micro-step control disabled', (): void => {
-    const picture = new CpuBildEinfach()
+    const picture = new SimpleCpuPicture()
 
     picture.setExecutionControlsEnabled(true)
 
