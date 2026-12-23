@@ -20,6 +20,8 @@ Use this skill when asked to add or complete JSDoc comments for TypeScript decla
    - Describe behavior and observable results rather than restating implementation details.
 
 3. **Complete missing tags**
+   - At the beginning of every TypeScript file, insert a `@module` block comment that contains a summary of all the code in that file.
+   - Document all attributes, including private attributes.
    - Add `@param <name> - <description>` for every parameter, including optional parameters.
    - Mark optional parameters with wording such as `Optional ...` when this is useful.
    - Add `@returns <description>` to every non-`void` return value.

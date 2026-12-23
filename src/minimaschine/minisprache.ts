@@ -23,6 +23,10 @@ class AssemblerText {
   /**
    * Adds a label, instruction, and optional address to the assembler output.
    *
+   * @param marke - Optional assembler label.
+   * @param befehl - Assembly instruction or operation name.
+   * @param adresse - Optional assembler address.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AssemblerText.java#L6|Original Java source code}
    */
   BefehlEintragen(
@@ -58,6 +62,8 @@ class AssemblerText {
   /**
    * Returns the complete generated assembler text.
    *
+   * @returns The complete generated assembler text.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AssemblerText.java#L35|Original Java source code}
    */
   AssemblerGeben(): string {
@@ -74,11 +80,16 @@ abstract class Attribut {
   /**
    * Loads this expression attribute into the accumulator.
    *
+   * @param ausgabe - Assembler text collector.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Attribut.java#L4|Original Java source code}
    */
   abstract Laden(ausgabe: AssemblerText): void
   /**
    * Applies an operation and stores the result representation.
+   *
+   * @param ausgabe - Assembler text collector.
+   * @param befehl - Assembly instruction or operation name.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Attribut.java#L6|Original Java source code}
    */
@@ -94,12 +105,17 @@ class AttributGeladen extends Attribut {
   /**
    * The value is already loaded, so no loading instruction is needed.
    *
+   * @param _ausgabe - Value supplied for `_ausgabe`.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AttributGeladen.java#L5|Original Java source code}
    */
   Laden(_ausgabe: AssemblerText): void {}
 
   /**
    * Emits an accumulator operation for the loaded value.
+   *
+   * @param ausgabe - Assembler text collector.
+   * @param befehl - Assembly instruction or operation name.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AttributGeladen.java#L9|Original Java source code}
    */
@@ -117,6 +133,8 @@ class AttributKonstant extends Attribut {
   /**
    * Creates an integer constant attribute.
    *
+   * @param wert - Numeric value.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AttributKonstant.java#L6|Original Java source code}
    */
   constructor(private wert: number) {
@@ -126,6 +144,8 @@ class AttributKonstant extends Attribut {
   /**
    * Emits an immediate load instruction.
    *
+   * @param ausgabe - Assembler text collector.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AttributKonstant.java#L11|Original Java source code}
    */
   Laden(ausgabe: AssemblerText): void {
@@ -134,6 +154,9 @@ class AttributKonstant extends Attribut {
 
   /**
    * Emits an immediate form of the operation.
+   *
+   * @param ausgabe - Assembler text collector.
+   * @param befehl - Assembly instruction or operation name.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AttributKonstant.java#L16|Original Java source code}
    */
@@ -151,6 +174,8 @@ class AttributVariable extends Attribut {
   /**
    * Creates an attribute backed by a named variable.
    *
+   * @param name - Identifier name.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AttributVariable.java#L6|Original Java source code}
    */
   constructor(private name: string) {
@@ -160,6 +185,8 @@ class AttributVariable extends Attribut {
   /**
    * Loads the named variable into the accumulator.
    *
+   * @param ausgabe - Assembler text collector.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AttributVariable.java#L11|Original Java source code}
    */
   Laden(ausgabe: AssemblerText): void {
@@ -168,6 +195,9 @@ class AttributVariable extends Attribut {
 
   /**
    * Emits an operation using the named variable.
+   *
+   * @param ausgabe - Assembler text collector.
+   * @param befehl - Assembly instruction or operation name.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AttributVariable.java#L16|Original Java source code}
    */
@@ -185,12 +215,16 @@ class Bezeichner {
   /**
    * Creates an identifier with the given name.
    *
+   * @param name - Identifier name.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Bezeichner.java#L6|Original Java source code}
    */
   constructor(private name: string) {}
 
   /**
    * Returns the identifier name.
+   *
+   * @returns The identifier name.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Bezeichner.java#L10|Original Java source code}
    */
@@ -212,8 +246,27 @@ class Variable extends Bezeichner {
    */
   private länge: number
 
+  /**
+   * Create the initialized object.
+   *
+   * @param name - Identifier name.
+   */
   constructor(name: string)
+
+  /**
+   * Create the initialized object.
+   *
+   * @param name - Identifier name.
+   * @param länge - Optional array length.
+   */
   constructor(name: string, länge: number)
+
+  /**
+   * Create the initialized object.
+   *
+   * @param name - Identifier name.
+   * @param länge - Optional array length.
+   */
   constructor(name: string, länge = -1) {
     super(name)
     this.länge = länge
@@ -221,6 +274,8 @@ class Variable extends Bezeichner {
 
   /**
    * Returns whether this variable represents an array.
+   *
+   * @returns `true` if the value represents an array; otherwise `false`.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Variable.java#L16|Original Java source code}
    */
@@ -230,6 +285,8 @@ class Variable extends Bezeichner {
 
   /**
    * Returns the array length or `-1` for a scalar variable.
+   *
+   * @returns The array length, or `-1` for a scalar value.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Variable.java#L20|Original Java source code}
    */
@@ -244,8 +301,27 @@ class Variable extends Bezeichner {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/GlobaleVariable.java#L3|Original Java source code}
  */
 class GlobaleVariable extends Variable {
+  /**
+   * Create the initialized object.
+   *
+   * @param name - Identifier name.
+   */
   constructor(name: string)
+
+  /**
+   * Create the initialized object.
+   *
+   * @param name - Identifier name.
+   * @param länge - Optional array length.
+   */
   constructor(name: string, länge: number)
+
+  /**
+   * Create the initialized object.
+   *
+   * @param name - Identifier name.
+   * @param länge - Optional array length.
+   */
   constructor(name: string, länge?: number) {
     if (länge === undefined) {
       super(name)
@@ -268,8 +344,30 @@ class LokaleVariable extends Variable {
    */
   protected offset: number
 
+  /**
+   * Create the initialized object.
+   *
+   * @param name - Identifier name.
+   * @param offset - Stack offset.
+   */
   constructor(name: string, offset: number)
+
+  /**
+   * Create the initialized object.
+   *
+   * @param name - Identifier name.
+   * @param länge - Optional array length.
+   * @param offset - Stack offset.
+   */
   constructor(name: string, länge: number, offset: number)
+
+  /**
+   * Create the initialized object.
+   *
+   * @param name - Identifier name.
+   * @param zweiterWert - Scalar length or stack offset value.
+   * @param offset - Optional stack offset.
+   */
   constructor(name: string, zweiterWert: number, offset?: number) {
     if (offset === undefined) {
       super(name)
@@ -282,6 +380,8 @@ class LokaleVariable extends Variable {
 
   /**
    * Returns the variable's stack offset.
+   *
+   * @returns The current stack offset.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/LokaleVariable.java#L16|Original Java source code}
    */
@@ -303,8 +403,33 @@ class Parameter extends LokaleVariable {
    */
   private istVarParamter: boolean
 
+  /**
+   * Create the initialized object.
+   *
+   * @param name - Identifier name.
+   * @param istVarParamter - Whether the parameter is passed by variable
+   *   reference.
+   */
   constructor(name: string, istVarParamter: boolean)
+
+  /**
+   * Create the initialized object.
+   *
+   * @param name - Identifier name.
+   * @param länge - Optional array length.
+   * @param istVarParamter - Whether the parameter is passed by variable
+   *   reference.
+   */
   constructor(name: string, länge: number, istVarParamter: boolean)
+
+  /**
+   * Create the initialized object.
+   *
+   * @param name - Identifier name.
+   * @param längeOderVarParameter - Array length or variable-parameter flag.
+   * @param istVarParamter - Optional whether the parameter is passed by
+   *   variable reference.
+   */
   constructor(
     name: string,
     längeOderVarParameter: number | boolean,
@@ -322,6 +447,8 @@ class Parameter extends LokaleVariable {
   /**
    * Returns whether this parameter is a variable parameter.
    *
+   * @returns `true` if the parameter is passed by reference; otherwise `false`.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Parameter.java#L16|Original Java source code}
    */
   IstVarParam(): boolean {
@@ -330,6 +457,8 @@ class Parameter extends LokaleVariable {
 
   /**
    * Sets the parameter offset within the procedure frame.
+   *
+   * @param offset - Stack offset.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Parameter.java#L20|Original Java source code}
    */
@@ -358,6 +487,12 @@ class Prozedur extends Bezeichner {
    */
   private parameterLänge = 0
 
+  /**
+   * Create the initialized object.
+   *
+   * @param name - Identifier name.
+   * @param istFunktion - Whether the identifier represents a function.
+   */
   constructor(
     name: string,
     private istFunktion: boolean
@@ -368,6 +503,8 @@ class Prozedur extends Bezeichner {
   /**
    * Returns whether this identifier represents a function.
    *
+   * @returns `true` if the identifier represents a function; otherwise `false`.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Prozedur.java#L17|Original Java source code}
    */
   IstFunktion(): boolean {
@@ -376,6 +513,8 @@ class Prozedur extends Bezeichner {
 
   /**
    * Appends a formal parameter and updates its total storage length.
+   *
+   * @param parameter - Formal procedure or function parameter.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Prozedur.java#L21|Original Java source code}
    */
@@ -390,6 +529,8 @@ class Prozedur extends Bezeichner {
   /**
    * Returns the formal parameter list.
    *
+   * @returns The formal parameter list.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Prozedur.java#L26|Original Java source code}
    */
   ParameterGeben(): Parameter[] {
@@ -398,6 +539,8 @@ class Prozedur extends Bezeichner {
 
   /**
    * Returns the combined storage length of all parameters.
+   *
+   * @returns The combined storage length of all formal parameters.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Prozedur.java#L30|Original Java source code}
    */
@@ -424,8 +567,28 @@ class StackVerwaltung {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/StackVerwaltung.java#L6|Original Java source code}
    */
-  Dekrementieren(): void
-  Dekrementieren(anzahl: number): void
+  Dekrementieren(): void /**
+   * Decrease the current stack offset..
+   *
+   * @param anzahl - Number of stack positions to adjust.
+   */
+
+  /**
+   * Decrease the current stack offset..
+   *
+   * @param anzahl - Number of stack positions to adjust.
+   */
+  Dekrementieren(anzahl: number): void /**
+   * Decrease the current stack offset..
+   *
+   * @param anzahl - Optional number of stack positions to adjust.
+   */
+
+  /**
+   * Decrease the current stack offset..
+   *
+   * @param anzahl - Optional number of stack positions to adjust.
+   */
   Dekrementieren(anzahl = 1): void {
     this.offset -= anzahl
   }
@@ -435,14 +598,36 @@ class StackVerwaltung {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/StackVerwaltung.java#L10|Original Java source code}
    */
-  Inkrementieren(): void
-  Inkrementieren(anzahl: number): void
+  Inkrementieren(): void /**
+   * Increase the current stack offset..
+   *
+   * @param anzahl - Number of stack positions to adjust.
+   */
+
+  /**
+   * Increase the current stack offset..
+   *
+   * @param anzahl - Number of stack positions to adjust.
+   */
+  Inkrementieren(anzahl: number): void /**
+   * Increase the current stack offset..
+   *
+   * @param anzahl - Optional number of stack positions to adjust.
+   */
+
+  /**
+   * Increase the current stack offset..
+   *
+   * @param anzahl - Optional number of stack positions to adjust.
+   */
   Inkrementieren(anzahl = 1): void {
     this.offset += anzahl
   }
 
   /**
    * Returns the current stack offset.
+   *
+   * @returns The current stack offset.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/StackVerwaltung.java#L22|Original Java source code}
    */
@@ -452,6 +637,10 @@ class StackVerwaltung {
 
   /**
    * Allocates storage for a new variable and returns its negative offset.
+   *
+   * @param anzahl - Number of stack positions to adjust.
+   *
+   * @returns The resulting numeric value.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/StackVerwaltung.java#L26|Original Java source code}
    */
@@ -468,6 +657,12 @@ class StackVerwaltung {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Ablage.java#L3|Original Java source code}
  */
 abstract class Ablage {
+  /**
+   * Create the initialized object.
+   *
+   * @param stack - Stack offset manager.
+   * @param feldlänge - Array storage length.
+   */
   protected constructor(
     /**
      * Stack manager used to calculate stack-relative addresses.
@@ -487,6 +682,8 @@ abstract class Ablage {
   /**
    * Returns whether this storage location represents an array.
    *
+   * @returns `true` if the value represents an array; otherwise `false`.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Ablage.java#L12|Original Java source code}
    */
   IstFeld(): boolean {
@@ -495,6 +692,8 @@ abstract class Ablage {
 
   /**
    * Returns the array length or `-1` for a scalar value.
+   *
+   * @returns The array length, or `-1` for a scalar value.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Ablage.java#L16|Original Java source code}
    */
@@ -505,12 +704,17 @@ abstract class Ablage {
   /**
    * Loads this storage location into the accumulator.
    *
+   * @param ausgabe - Assembler text collector.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Ablage.java#L20|Original Java source code}
    */
   abstract Laden(ausgabe: AssemblerText): void
 
   /**
    * Applies an operation using this storage location.
+   *
+   * @param ausgabe - Assembler text collector.
+   * @param befehl - Assembly instruction or operation name.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Ablage.java#L22|Original Java source code}
    */
@@ -519,6 +723,9 @@ abstract class Ablage {
   /**
    * Loads or adds this storage location's address.
    *
+   * @param ausgabe - Assembler text collector.
+   * @param addieren - Whether to add the address instead of loading it.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Ablage.java#L24|Original Java source code}
    */
   abstract AdresseLaden(ausgabe: AssemblerText, addieren: boolean): void
@@ -526,12 +733,20 @@ abstract class Ablage {
   /**
    * Releases temporary storage associated with this location, if any.
    *
+   * @param _ausgabe - Value supplied for `_ausgabe`.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Ablage.java#L26|Original Java source code}
    */
   AblageFreigeben(_ausgabe: AssemblerText): void {}
 
   /**
    * Allocates temporary stack storage and returns its storage location.
+   *
+   * @param ausgabe - Assembler text collector.
+   * @param stack - Stack offset manager.
+   * @param indirekt - Whether indirect addressing is used.
+   *
+   * @returns The storage location representing the parsed value.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Ablage.java#L29|Original Java source code}
    */
@@ -546,6 +761,11 @@ abstract class Ablage {
 
   /**
    * Resolves the appropriate storage location for a variable.
+   *
+   * @param variable - Value supplied for `variable`.
+   * @param stack - Stack offset manager.
+   *
+   * @returns The storage location representing the parsed value.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Ablage.java#L34|Original Java source code}
    */
@@ -591,12 +811,17 @@ class AblageGeladen extends Ablage {
   /**
    * No load instruction is needed for an already loaded value.
    *
+   * @param _ausgabe - Value supplied for `_ausgabe`.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageGeladen.java#L9|Original Java source code}
    */
   Laden(_ausgabe: AssemblerText): void {}
 
   /**
    * Emits an accumulator operation for the loaded value.
+   *
+   * @param ausgabe - Assembler text collector.
+   * @param befehl - Assembly instruction or operation name.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageGeladen.java#L13|Original Java source code}
    */
@@ -606,6 +831,9 @@ class AblageGeladen extends Ablage {
 
   /**
    * Emits an address-load instruction for the accumulator representation.
+   *
+   * @param ausgabe - Assembler text collector.
+   * @param _addieren - Value supplied for `_addieren`.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageGeladen.java#L18|Original Java source code}
    */
@@ -622,6 +850,9 @@ class AblageGeladen extends Ablage {
 class AblageGlobal extends Ablage {
   /**
    * Creates a storage location for a globally named value.
+   *
+   * @param name - Identifier name.
+   * @param feldlänge - Array storage length.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageGlobal.java#L6|Original Java source code}
    */
@@ -640,6 +871,8 @@ class AblageGlobal extends Ablage {
   /**
    * Loads the global value into the accumulator.
    *
+   * @param ausgabe - Assembler text collector.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageGlobal.java#L12|Original Java source code}
    */
   Laden(ausgabe: AssemblerText): void {
@@ -649,6 +882,9 @@ class AblageGlobal extends Ablage {
   /**
    * Applies an operation using the global value.
    *
+   * @param ausgabe - Assembler text collector.
+   * @param befehl - Assembly instruction or operation name.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageGlobal.java#L17|Original Java source code}
    */
   Operation(ausgabe: AssemblerText, befehl: string): void {
@@ -657,6 +893,9 @@ class AblageGlobal extends Ablage {
 
   /**
    * Loads or adds the address of the global value.
+   *
+   * @param ausgabe - Assembler text collector.
+   * @param addieren - Whether to add the address instead of loading it.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageGlobal.java#L22|Original Java source code}
    */
@@ -674,6 +913,8 @@ class AblageKonstante extends Ablage {
   /**
    * Creates a constant storage location.
    *
+   * @param wert - Numeric value.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageKonstante.java#L6|Original Java source code}
    */
   constructor(private wert: number) {
@@ -682,6 +923,8 @@ class AblageKonstante extends Ablage {
 
   /**
    * Emits an immediate load instruction.
+   *
+   * @param ausgabe - Assembler text collector.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageKonstante.java#L12|Original Java source code}
    */
@@ -692,6 +935,9 @@ class AblageKonstante extends Ablage {
   /**
    * Emits an immediate form of the operation.
    *
+   * @param ausgabe - Assembler text collector.
+   * @param befehl - Assembly instruction or operation name.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageKonstante.java#L17|Original Java source code}
    */
   Operation(ausgabe: AssemblerText, befehl: string): void {
@@ -700,6 +946,9 @@ class AblageKonstante extends Ablage {
 
   /**
    * Constant values have no address that can be loaded.
+   *
+   * @param ausgabe - Assembler text collector.
+   * @param _addieren - Value supplied for `_addieren`.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageKonstante.java#L22|Original Java source code}
    */
@@ -717,6 +966,11 @@ class AblageStack extends Ablage {
   /**
    * Creates a stack-relative storage location.
    *
+   * @param stack - Stack offset manager.
+   * @param offset - Stack offset.
+   * @param indirekt - Whether indirect addressing is used.
+   * @param feldlänge - Array storage length.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageStack.java#L7|Original Java source code}
    */
   constructor(
@@ -731,6 +985,8 @@ class AblageStack extends Ablage {
   /**
    * Builds the address string relative to the stack pointer.
    *
+   * @returns The resulting string.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageStack.java#L13|Original Java source code}
    */
   private AdressteilGeben(): string {
@@ -744,6 +1000,8 @@ class AblageStack extends Ablage {
   /**
    * Loads the stack value into the accumulator.
    *
+   * @param ausgabe - Assembler text collector.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageStack.java#L18|Original Java source code}
    */
   Laden(ausgabe: AssemblerText): void {
@@ -753,6 +1011,9 @@ class AblageStack extends Ablage {
   /**
    * Applies an operation using the stack value.
    *
+   * @param ausgabe - Assembler text collector.
+   * @param befehl - Assembly instruction or operation name.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageStack.java#L23|Original Java source code}
    */
   Operation(ausgabe: AssemblerText, befehl: string): void {
@@ -761,6 +1022,9 @@ class AblageStack extends Ablage {
 
   /**
    * Loads or adds the stack address, respecting indirect addressing.
+   *
+   * @param ausgabe - Assembler text collector.
+   * @param addieren - Whether to add the address instead of loading it.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageStack.java#L28|Original Java source code}
    */
@@ -786,6 +1050,10 @@ class AblageStackHilf extends AblageStack {
   /**
    * Allocates temporary stack storage and creates its location.
    *
+   * @param stack - Stack offset manager.
+   * @param indirekt - Whether indirect addressing is used.
+   * @param feldlänge - Array storage length.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageStackHilf.java#L4|Original Java source code}
    */
   constructor(stack: StackVerwaltung, indirekt: boolean, feldlänge: number) {
@@ -794,6 +1062,8 @@ class AblageStackHilf extends AblageStack {
 
   /**
    * Releases temporary stack storage and restores the stack offset.
+   *
+   * @param ausgabe - Assembler text collector.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageStackHilf.java#L9|Original Java source code}
    */
@@ -845,10 +1115,15 @@ class TextToken {
     ['RETURN', 104]
   ])
 
+  /**
+   * Create the initialized object.
+   */
   private constructor() {}
 
   /**
    * Returns the shared token table instance.
+   *
+   * @returns The resulting `TextToken` value.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/TextToken.java#L29|Original Java source code}
    */
@@ -859,6 +1134,12 @@ class TextToken {
   /**
    * Checks whether a name is a keyword allowed in the active parser mode.
    *
+   * @param name - Identifier name.
+   * @param erweitert - Whether extended Mini language syntax is enabled.
+   *
+   * @returns `true` if the name is an allowed reserved keyword; otherwise
+   *   `false`.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/TextToken.java#L33|Original Java source code}
    */
   BezeichnerTesten(name: string, erweitert: boolean): boolean {
@@ -868,6 +1149,10 @@ class TextToken {
 
   /**
    * Returns the numeric value of a reserved keyword.
+   *
+   * @param name - Identifier name.
+   *
+   * @returns The resulting numeric value.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/TextToken.java#L37|Original Java source code}
    */
@@ -970,6 +1255,10 @@ class Scanner {
   /**
    * Creates a scanner and advances to the first source character.
    *
+   * @param quelle - Source text to parse.
+   * @param erweitert - Whether extended Mini language syntax is enabled.
+   * @param ausgabe - Assembler text collector.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java#L53|Original Java source code}
    */
   constructor(
@@ -999,6 +1288,8 @@ class Scanner {
 
   /**
    * Scans an identifier or reserved keyword.
+   *
+   * @returns The resulting numeric value.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java#L74|Original Java source code}
    */
@@ -1055,6 +1346,8 @@ class Scanner {
 
   /**
    * Scans and returns the next source token.
+   *
+   * @returns The resulting numeric value.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java#L112|Original Java source code}
    */
@@ -1173,6 +1466,8 @@ class Scanner {
   /**
    * Returns the identifier or keyword text of the current token.
    *
+   * @returns The current identifier or keyword text.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java#L221|Original Java source code}
    */
   BezeichnerGeben(): string {
@@ -1181,6 +1476,8 @@ class Scanner {
 
   /**
    * Returns the numeric value of the current number token.
+   *
+   * @returns The numeric value of the current number token.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java#L225|Original Java source code}
    */
@@ -1191,6 +1488,8 @@ class Scanner {
   /**
    * Returns the current source position.
    *
+   * @returns The current zero-based source position.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java#L229|Original Java source code}
    */
   PositionGeben(): number {
@@ -1199,6 +1498,8 @@ class Scanner {
 
   /**
    * Returns the current source line number.
+   *
+   * @returns The current one-based source line number.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java#L233|Original Java source code}
    */
@@ -1241,6 +1542,10 @@ abstract class Parser {
   /**
    * Initializes the scanner and reads the first token.
    *
+   * @param quelle - Source text to parse.
+   * @param fehler - Error manager used to record parser errors.
+   * @param erweitert - Whether extended Mini language syntax is enabled.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Parser.java#L12|Original Java source code}
    */
   constructor(
@@ -1255,12 +1560,16 @@ abstract class Parser {
   /**
    * Parses source text and returns generated assembler code.
    *
+   * @returns The resulting string.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Parser.java#L19|Original Java source code}
    */
   abstract Parse(): string
 
   /**
    * Reports a parser error at the scanner's current position.
+   *
+   * @param meldung - Value supplied for `meldung`.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/FehlerVerwaltung.java#L9|Original Java source code}
    */
@@ -1274,6 +1583,8 @@ abstract class Parser {
 
   /**
    * Returns whether the current token can terminate a block.
+   *
+   * @returns `true` if the requested condition is satisfied; otherwise `false`.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Parser.java#L21|Original Java source code}
    */
@@ -1337,6 +1648,9 @@ export class ParserEinfach extends Parser {
   /**
    * Creates a parser for the basic Mini language.
    *
+   * @param quelle - Source text to parse.
+   * @param fehler - Error manager used to record parser errors.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L12|Original Java source code}
    */
   constructor(quelle: string, fehler: ErrorManager) {
@@ -1345,6 +1659,8 @@ export class ParserEinfach extends Parser {
 
   /**
    * Parses the complete source and returns generated assembler text.
+   *
+   * @returns The resulting string.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L17|Original Java source code}
    */
@@ -1512,6 +1828,8 @@ export class ParserEinfach extends Parser {
   /**
    * Parses addition and subtraction expressions.
    *
+   * @returns The expression attribute representing the parsed value.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L151|Original Java source code}
    */
   private AusdruckStrich(): Attribut {
@@ -1570,6 +1888,8 @@ export class ParserEinfach extends Parser {
   /**
    * Parses multiplication, division, and remainder expressions.
    *
+   * @returns The expression attribute representing the parsed value.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L222|Original Java source code}
    */
   private AusdruckPunkt(): Attribut {
@@ -1615,6 +1935,8 @@ export class ParserEinfach extends Parser {
   /**
    * Parses an expression factor.
    *
+   * @returns The expression attribute representing the parsed value.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L269|Original Java source code}
    */
   private Faktor(): Attribut {
@@ -1652,6 +1974,8 @@ export class ParserEinfach extends Parser {
 
   /**
    * Parses a comparison and emits its conditional branch.
+   *
+   * @param marke - Optional assembler label.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L299|Original Java source code}
    */
@@ -1939,6 +2263,9 @@ export class ParserErweitert extends Parser {
   /**
    * Creates a parser for the extended Mini language.
    *
+   * @param quelle - Source text to parse.
+   * @param fehler - Error manager used to record parser errors.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L15|Original Java source code}
    */
   constructor(quelle: string, fehler: ErrorManager) {
@@ -1947,6 +2274,8 @@ export class ParserErweitert extends Parser {
 
   /**
    * Parses the complete source and returns generated assembler text.
+   *
+   * @returns The resulting string.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L23|Original Java source code}
    */
@@ -1958,6 +2287,10 @@ export class ParserErweitert extends Parser {
 
   /**
    * Finds an identifier in local or global scope.
+   *
+   * @param name - Identifier name.
+   *
+   * @returns The resolved identifier, or `null` if it was not found.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L29|Original Java source code}
    */
@@ -2054,6 +2387,8 @@ export class ParserErweitert extends Parser {
   /**
    * Parses a global or procedure-local variable declaration.
    *
+   * @param stack - Stack offset manager.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L109|Original Java source code}
    */
   private Variablenvereinbarung(stack: StackVerwaltung | null): void {
@@ -2128,6 +2463,11 @@ export class ParserErweitert extends Parser {
 
   /**
    * Parses one formal parameter and assigns its stack offset.
+   *
+   * @param prozedur - Procedure or function whose parameters or call is being
+   *   processed.
+   *
+   * @returns The resulting numeric value.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L169|Original Java source code}
    */
@@ -2348,6 +2688,9 @@ export class ParserErweitert extends Parser {
   /**
    * Parses and pushes actual procedure or function parameters.
    *
+   * @param prozedur - Procedure or function whose parameters or call is being
+   *   processed.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L368|Original Java source code}
    */
   private ParameterSetzen(prozedur: Prozedur): void {
@@ -2458,6 +2801,8 @@ export class ParserErweitert extends Parser {
   /**
    * Parses a procedure or function call.
    *
+   * @param bezeichner - Resolved identifier.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L451|Original Java source code}
    */
   private Prozeduraufruf(bezeichner: Bezeichner | null): void {
@@ -2496,6 +2841,8 @@ export class ParserErweitert extends Parser {
 
   /**
    * Parses an assignment to a scalar or array variable.
+   *
+   * @param bezeichner - Resolved identifier.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L483|Original Java source code}
    */
@@ -2588,6 +2935,8 @@ export class ParserErweitert extends Parser {
   /**
    * Parses addition and subtraction expressions.
    *
+   * @returns The storage location representing the parsed value.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L563|Original Java source code}
    */
   private AusdruckStrich(): Ablage {
@@ -2632,6 +2981,8 @@ export class ParserErweitert extends Parser {
   /**
    * Parses multiplication, division, and remainder expressions.
    *
+   * @returns The storage location representing the parsed value.
+   *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L612|Original Java source code}
    */
   private AusdruckPunkt(): Ablage {
@@ -2666,6 +3017,8 @@ export class ParserErweitert extends Parser {
 
   /**
    * Parses an expression factor.
+   *
+   * @returns The storage location representing the parsed value.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L643|Original Java source code}
    */
@@ -2735,6 +3088,8 @@ export class ParserErweitert extends Parser {
 
   /**
    * Parses a comparison and emits its conditional branch.
+   *
+   * @param marke - Optional assembler label.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L702|Original Java source code}
    */
