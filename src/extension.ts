@@ -82,7 +82,10 @@ type CommandHandler = (...args: unknown[]) => unknown
  * Starts the machine worker and registers the extension's commands and panels.
  */
 export function activate(context: vscode.ExtensionContext): void {
-  const worker = new Worker(new URL('./worker.js', import.meta.url))
+  // The extension host's inherited debug flags can suspend the worker on F5.
+  const worker = new Worker(new URL('./worker.js', import.meta.url), {
+    execArgv: []
+  })
   const pending = new Map<number, PendingRequest>()
   const panels = new Map<PanelKind, vscode.WebviewPanel>()
   const diagnostics =
