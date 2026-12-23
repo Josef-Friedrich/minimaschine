@@ -18,45 +18,45 @@ class AssemblerText {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AssemblerText.java#L4|Original Java source code}
    */
-  private ausgabe = ''
+  private output = ''
 
   /**
    * Adds a label, instruction, and optional address to the assembler output.
    *
-   * @param marke - Optional assembler label.
-   * @param befehl - Assembly instruction or operation name.
-   * @param adresse - Optional assembler address.
+   * @param label - Optional assembler label.
+   * @param instruction - Assembly instruction or operation name.
+   * @param address - Optional assembler address.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AssemblerText.java#L6|Original Java source code}
    */
-  BefehlEintragen(
-    marke: string | null,
-    befehl: string | null,
-    adresse: string | null
+  addInstruction(
+    label: string | null,
+    instruction: string | null,
+    address: string | null
   ): void {
-    let eingerückt = false
+    let indented = false
     let text: string
-    if (marke !== null) {
-      if (marke.startsWith('#')) {
-        text = marke
-        eingerückt = true
+    if (label !== null) {
+      if (label.startsWith('#')) {
+        text = label
+        indented = true
       } else {
-        text = `${marke}:`
+        text = `${label}:`
       }
     } else {
       text = ''
     }
 
-    if (!eingerückt) {
+    if (!indented) {
       text += '\t'
     }
-    if (befehl !== null) {
-      text += befehl
-      if (adresse !== null) {
-        text += `\t${adresse}`
+    if (instruction !== null) {
+      text += instruction
+      if (address !== null) {
+        text += `\t${address}`
       }
     }
-    this.ausgabe += `${text}\n`
+    this.output += `${text}\n`
   }
 
   /**
@@ -66,8 +66,8 @@ class AssemblerText {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AssemblerText.java#L35|Original Java source code}
    */
-  AssemblerGeben(): string {
-    return this.ausgabe
+  getAssemblerText(): string {
+    return this.output
   }
 }
 
@@ -76,24 +76,24 @@ class AssemblerText {
  *
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Attribut.java#L3|Original Java source code}
  */
-abstract class Attribut {
+abstract class Attribute {
   /**
    * Loads this expression attribute into the accumulator.
    *
-   * @param ausgabe - Assembler text collector.
+   * @param output - Assembler text collector.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Attribut.java#L4|Original Java source code}
    */
-  abstract Laden(ausgabe: AssemblerText): void
+  abstract load(output: AssemblerText): void
   /**
    * Applies an operation and stores the result representation.
    *
-   * @param ausgabe - Assembler text collector.
-   * @param befehl - Assembly instruction or operation name.
+   * @param output - Assembler text collector.
+   * @param instruction - Assembly instruction or operation name.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Attribut.java#L6|Original Java source code}
    */
-  abstract Operation(ausgabe: AssemblerText, befehl: string): void
+  abstract operate(output: AssemblerText, instruction: string): void
 }
 
 /**
@@ -101,7 +101,7 @@ abstract class Attribut {
  *
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AttributGeladen.java#L3|Original Java source code}
  */
-class AttributGeladen extends Attribut {
+class LoadedAttribute extends Attribute {
   /**
    * The value is already loaded, so no loading instruction is needed.
    *
@@ -109,18 +109,18 @@ class AttributGeladen extends Attribut {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AttributGeladen.java#L5|Original Java source code}
    */
-  Laden(_ausgabe: AssemblerText): void {}
+  load(_output: AssemblerText): void {}
 
   /**
    * Emits an accumulator operation for the loaded value.
    *
-   * @param ausgabe - Assembler text collector.
-   * @param befehl - Assembly instruction or operation name.
+   * @param output - Assembler text collector.
+   * @param instruction - Assembly instruction or operation name.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AttributGeladen.java#L9|Original Java source code}
    */
-  Operation(ausgabe: AssemblerText, befehl: string): void {
-    ausgabe.BefehlEintragen(null, `${befehl}ill`, null)
+  operate(output: AssemblerText, instruction: string): void {
+    output.addInstruction(null, `${instruction}ill`, null)
   }
 }
 
@@ -129,39 +129,39 @@ class AttributGeladen extends Attribut {
  *
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AttributKonstant.java#L3|Original Java source code}
  */
-class AttributKonstant extends Attribut {
+class ConstantAttribute extends Attribute {
   /**
    * Creates an integer constant attribute.
    *
-   * @param wert - Numeric value.
+   * @param value - Numeric value.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AttributKonstant.java#L6|Original Java source code}
    */
-  constructor(private wert: number) {
+  constructor(private value: number) {
     super()
   }
 
   /**
    * Emits an immediate load instruction.
    *
-   * @param ausgabe - Assembler text collector.
+   * @param output - Assembler text collector.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AttributKonstant.java#L11|Original Java source code}
    */
-  Laden(ausgabe: AssemblerText): void {
-    ausgabe.BefehlEintragen(null, 'LOADI', `${this.wert}`)
+  load(output: AssemblerText): void {
+    output.addInstruction(null, 'LOADI', `${this.value}`)
   }
 
   /**
    * Emits an immediate form of the operation.
    *
-   * @param ausgabe - Assembler text collector.
-   * @param befehl - Assembly instruction or operation name.
+   * @param output - Assembler text collector.
+   * @param instruction - Assembly instruction or operation name.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AttributKonstant.java#L16|Original Java source code}
    */
-  Operation(ausgabe: AssemblerText, befehl: string): void {
-    ausgabe.BefehlEintragen(null, `${befehl}I`, `${this.wert}`)
+  operate(output: AssemblerText, instruction: string): void {
+    output.addInstruction(null, `${instruction}I`, `${this.value}`)
   }
 }
 
@@ -170,7 +170,7 @@ class AttributKonstant extends Attribut {
  *
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AttributVariable.java#L3|Original Java source code}
  */
-class AttributVariable extends Attribut {
+class VariableAttribute extends Attribute {
   /**
    * Creates an attribute backed by a named variable.
    *
@@ -185,24 +185,24 @@ class AttributVariable extends Attribut {
   /**
    * Loads the named variable into the accumulator.
    *
-   * @param ausgabe - Assembler text collector.
+   * @param output - Assembler text collector.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AttributVariable.java#L11|Original Java source code}
    */
-  Laden(ausgabe: AssemblerText): void {
-    ausgabe.BefehlEintragen(null, 'LOAD', this.name)
+  load(output: AssemblerText): void {
+    output.addInstruction(null, 'LOAD', this.name)
   }
 
   /**
    * Emits an operation using the named variable.
    *
-   * @param ausgabe - Assembler text collector.
-   * @param befehl - Assembly instruction or operation name.
+   * @param output - Assembler text collector.
+   * @param instruction - Assembly instruction or operation name.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AttributVariable.java#L16|Original Java source code}
    */
-  Operation(ausgabe: AssemblerText, befehl: string): void {
-    ausgabe.BefehlEintragen(null, befehl, this.name)
+  operate(output: AssemblerText, instruction: string): void {
+    output.addInstruction(null, instruction, this.name)
   }
 }
 
@@ -211,7 +211,7 @@ class AttributVariable extends Attribut {
  *
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Bezeichner.java#L3|Original Java source code}
  */
-class Bezeichner {
+class Identifier {
   /**
    * Creates an identifier with the given name.
    *
@@ -228,7 +228,7 @@ class Bezeichner {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Bezeichner.java#L10|Original Java source code}
    */
-  NamenGeben(): string {
+  getName(): string {
     return this.name
   }
 }
@@ -238,13 +238,13 @@ class Bezeichner {
  *
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Variable.java#L3|Original Java source code}
  */
-class Variable extends Bezeichner {
+class Variable extends Identifier {
   /**
    * The field length, or `-1` for a scalar variable.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Variable.java#L4|Original Java source code}
    */
-  private länge: number
+  private length: number
 
   /**
    * Create the initialized object.
@@ -257,19 +257,19 @@ class Variable extends Bezeichner {
    * Create the initialized object.
    *
    * @param name - Identifier name.
-   * @param länge - Optional array length.
+   * @param length - Optional array length.
    */
-  constructor(name: string, länge: number)
+  constructor(name: string, length: number)
 
   /**
    * Create the initialized object.
    *
    * @param name - Identifier name.
-   * @param länge - Optional array length.
+   * @param length - Optional array length.
    */
-  constructor(name: string, länge = -1) {
+  constructor(name: string, length = -1) {
     super(name)
-    this.länge = länge
+    this.length = length
   }
 
   /**
@@ -279,8 +279,8 @@ class Variable extends Bezeichner {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Variable.java#L16|Original Java source code}
    */
-  IstFeld(): boolean {
-    return this.länge > -1
+  isField(): boolean {
+    return this.length > -1
   }
 
   /**
@@ -290,8 +290,8 @@ class Variable extends Bezeichner {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Variable.java#L20|Original Java source code}
    */
-  FeldlängeGeben(): number {
-    return this.länge
+  getFieldLength(): number {
+    return this.length
   }
 }
 
@@ -300,7 +300,7 @@ class Variable extends Bezeichner {
  *
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/GlobaleVariable.java#L3|Original Java source code}
  */
-class GlobaleVariable extends Variable {
+class GlobalVariable extends Variable {
   /**
    * Create the initialized object.
    *
@@ -312,21 +312,21 @@ class GlobaleVariable extends Variable {
    * Create the initialized object.
    *
    * @param name - Identifier name.
-   * @param länge - Optional array length.
+   * @param length - Optional array length.
    */
-  constructor(name: string, länge: number)
+  constructor(name: string, length: number)
 
   /**
    * Create the initialized object.
    *
    * @param name - Identifier name.
-   * @param länge - Optional array length.
+   * @param length - Optional array length.
    */
-  constructor(name: string, länge?: number) {
-    if (länge === undefined) {
+  constructor(name: string, length?: number) {
+    if (length === undefined) {
       super(name)
     } else {
-      super(name, länge)
+      super(name, length)
     }
   }
 }
@@ -336,7 +336,7 @@ class GlobaleVariable extends Variable {
  *
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/LokaleVariable.java#L3|Original Java source code}
  */
-class LokaleVariable extends Variable {
+class LocalVariable extends Variable {
   /**
    * Stack offset relative to the active procedure frame.
    *
@@ -356,24 +356,24 @@ class LokaleVariable extends Variable {
    * Create the initialized object.
    *
    * @param name - Identifier name.
-   * @param länge - Optional array length.
+   * @param length - Optional array length.
    * @param offset - Stack offset.
    */
-  constructor(name: string, länge: number, offset: number)
+  constructor(name: string, length: number, offset: number)
 
   /**
    * Create the initialized object.
    *
    * @param name - Identifier name.
-   * @param zweiterWert - Scalar length or stack offset value.
+   * @param secondValue - Scalar length or stack offset value.
    * @param offset - Optional stack offset.
    */
-  constructor(name: string, zweiterWert: number, offset?: number) {
+  constructor(name: string, secondValue: number, offset?: number) {
     if (offset === undefined) {
       super(name)
-      this.offset = zweiterWert
+      this.offset = secondValue
     } else {
-      super(name, zweiterWert)
+      super(name, secondValue)
       this.offset = offset
     }
   }
@@ -385,7 +385,7 @@ class LokaleVariable extends Variable {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/LokaleVariable.java#L16|Original Java source code}
    */
-  OffsetGeben(): number {
+  getOffset(): number {
     return this.offset
   }
 }
@@ -395,52 +395,52 @@ class LokaleVariable extends Variable {
  *
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Parameter.java#L3|Original Java source code}
  */
-class Parameter extends LokaleVariable {
+class Parameter extends LocalVariable {
   /**
    * Whether this parameter is passed by reference.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Parameter.java#L4|Original Java source code}
    */
-  private istVarParamter: boolean
+  private varParameter: boolean
 
   /**
    * Create the initialized object.
    *
    * @param name - Identifier name.
-   * @param istVarParamter - Whether the parameter is passed by variable
+   * @param isVarParameter - Whether the parameter is passed by variable
    *   reference.
    */
-  constructor(name: string, istVarParamter: boolean)
+  constructor(name: string, isVarParameter: boolean)
 
   /**
    * Create the initialized object.
    *
    * @param name - Identifier name.
-   * @param länge - Optional array length.
-   * @param istVarParamter - Whether the parameter is passed by variable
+   * @param length - Optional array length.
+   * @param isVarParameter - Whether the parameter is passed by variable
    *   reference.
    */
-  constructor(name: string, länge: number, istVarParamter: boolean)
+  constructor(name: string, length: number, isVarParameter: boolean)
 
   /**
    * Create the initialized object.
    *
    * @param name - Identifier name.
-   * @param längeOderVarParameter - Array length or variable-parameter flag.
-   * @param istVarParamter - Optional whether the parameter is passed by
+   * @param lengthOrVarParameter - Array length or variable-parameter flag.
+   * @param isVarParameter - Optional whether the parameter is passed by
    *   variable reference.
    */
   constructor(
     name: string,
-    längeOderVarParameter: number | boolean,
-    istVarParamter?: boolean
+    lengthOrVarParameter: number | boolean,
+    isVarParameter?: boolean
   ) {
-    if (typeof längeOderVarParameter === 'boolean') {
+    if (typeof lengthOrVarParameter === 'boolean') {
       super(name, 0)
-      this.istVarParamter = längeOderVarParameter
+      this.varParameter = lengthOrVarParameter
     } else {
-      super(name, längeOderVarParameter, 0)
-      this.istVarParamter = istVarParamter ?? false
+      super(name, lengthOrVarParameter, 0)
+      this.varParameter = isVarParameter ?? false
     }
   }
 
@@ -451,8 +451,8 @@ class Parameter extends LokaleVariable {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Parameter.java#L16|Original Java source code}
    */
-  IstVarParam(): boolean {
-    return this.istVarParamter
+  isVarParameter(): boolean {
+    return this.varParameter
   }
 
   /**
@@ -462,7 +462,7 @@ class Parameter extends LokaleVariable {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Parameter.java#L20|Original Java source code}
    */
-  OffsetSetzen(offset: number): void {
+  setOffset(offset: number): void {
     this.offset = offset
   }
 }
@@ -472,7 +472,7 @@ class Parameter extends LokaleVariable {
  *
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Prozedur.java#L5|Original Java source code}
  */
-class Prozedur extends Bezeichner {
+class Procedure extends Identifier {
   /**
    * Formal parameters of this procedure or function.
    *
@@ -485,17 +485,17 @@ class Prozedur extends Bezeichner {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Prozedur.java#L8|Original Java source code}
    */
-  private parameterLänge = 0
+  private parameterCount = 0
 
   /**
    * Create the initialized object.
    *
    * @param name - Identifier name.
-   * @param istFunktion - Whether the identifier represents a function.
+   * @param isFunction - Whether the identifier represents a function.
    */
   constructor(
     name: string,
-    private istFunktion: boolean
+    private functionFlag: boolean
   ) {
     super(name)
   }
@@ -507,8 +507,8 @@ class Prozedur extends Bezeichner {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Prozedur.java#L17|Original Java source code}
    */
-  IstFunktion(): boolean {
-    return this.istFunktion
+  isFunction(): boolean {
+    return this.functionFlag
   }
 
   /**
@@ -518,11 +518,11 @@ class Prozedur extends Bezeichner {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Prozedur.java#L21|Original Java source code}
    */
-  ParameterAnfügen(parameter: Parameter): void {
+  appendParameter(parameter: Parameter): void {
     this.parameter.push(parameter)
-    this.parameterLänge +=
-      !parameter.IstVarParam() && parameter.IstFeld()
-        ? parameter.FeldlängeGeben()
+    this.parameterCount +=
+      !parameter.isVarParameter() && parameter.isField()
+        ? parameter.getFieldLength()
         : 1
   }
 
@@ -533,7 +533,7 @@ class Prozedur extends Bezeichner {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Prozedur.java#L26|Original Java source code}
    */
-  ParameterGeben(): Parameter[] {
+  getParameters(): Parameter[] {
     return this.parameter
   }
 
@@ -544,8 +544,8 @@ class Prozedur extends Bezeichner {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Prozedur.java#L30|Original Java source code}
    */
-  ParameterLängeGeben(): number {
-    return this.parameterLänge
+  getParameterCount(): number {
+    return this.parameterCount
   }
 }
 
@@ -554,7 +554,7 @@ class Prozedur extends Bezeichner {
  *
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/StackVerwaltung.java#L3|Original Java source code}
  */
-class StackVerwaltung {
+class StackManager {
   /**
    * Current stack offset used by local and temporary allocations.
    *
@@ -567,30 +567,30 @@ class StackVerwaltung {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/StackVerwaltung.java#L6|Original Java source code}
    */
-  Dekrementieren(): void /**
+  decrement(): void /**
    * Decrease the current stack offset..
    *
-   * @param anzahl - Number of stack positions to adjust.
+   * @param count - Number of stack positions to adjust.
    */
 
   /**
    * Decrease the current stack offset..
    *
-   * @param anzahl - Number of stack positions to adjust.
+   * @param count - Number of stack positions to adjust.
    */
-  Dekrementieren(anzahl: number): void /**
+  decrement(count: number): void /**
    * Decrease the current stack offset..
    *
-   * @param anzahl - Optional number of stack positions to adjust.
+   * @param count - Optional number of stack positions to adjust.
    */
 
   /**
    * Decrease the current stack offset..
    *
-   * @param anzahl - Optional number of stack positions to adjust.
+   * @param count - Optional number of stack positions to adjust.
    */
-  Dekrementieren(anzahl = 1): void {
-    this.offset -= anzahl
+  decrement(count = 1): void {
+    this.offset -= count
   }
 
   /**
@@ -598,30 +598,30 @@ class StackVerwaltung {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/StackVerwaltung.java#L10|Original Java source code}
    */
-  Inkrementieren(): void /**
+  increment(): void /**
    * Increase the current stack offset..
    *
-   * @param anzahl - Number of stack positions to adjust.
+   * @param count - Number of stack positions to adjust.
    */
 
   /**
    * Increase the current stack offset..
    *
-   * @param anzahl - Number of stack positions to adjust.
+   * @param count - Number of stack positions to adjust.
    */
-  Inkrementieren(anzahl: number): void /**
+  increment(count: number): void /**
    * Increase the current stack offset..
    *
-   * @param anzahl - Optional number of stack positions to adjust.
+   * @param count - Optional number of stack positions to adjust.
    */
 
   /**
    * Increase the current stack offset..
    *
-   * @param anzahl - Optional number of stack positions to adjust.
+   * @param count - Optional number of stack positions to adjust.
    */
-  Inkrementieren(anzahl = 1): void {
-    this.offset += anzahl
+  increment(count = 1): void {
+    this.offset += count
   }
 
   /**
@@ -631,21 +631,21 @@ class StackVerwaltung {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/StackVerwaltung.java#L22|Original Java source code}
    */
-  OffsetGeben(): number {
+  getOffset(): number {
     return this.offset
   }
 
   /**
    * Allocates storage for a new variable and returns its negative offset.
    *
-   * @param anzahl - Number of stack positions to adjust.
+   * @param count - Number of stack positions to adjust.
    *
    * @returns The resulting numeric value.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/StackVerwaltung.java#L26|Original Java source code}
    */
-  OffsetFürNeueVariableGeben(anzahl: number): number {
-    this.offset -= anzahl
+  getOffsetForNewVariable(count: number): number {
+    this.offset -= count
     return this.offset
   }
 }
@@ -656,12 +656,12 @@ class StackVerwaltung {
  *
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Ablage.java#L3|Original Java source code}
  */
-abstract class Ablage {
+abstract class Storage {
   /**
    * Create the initialized object.
    *
    * @param stack - Stack offset manager.
-   * @param feldlänge - Array storage length.
+   * @param arrayLength - Array storage length.
    */
   protected constructor(
     /**
@@ -669,14 +669,14 @@ abstract class Ablage {
      *
      * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Ablage.java#L4|Original Java source code}
      */
-    protected stack: StackVerwaltung | null,
+    protected stack: StackManager | null,
 
     /**
      * Array length, or `-1` for a scalar value.
      *
      * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Ablage.java#L5|Original Java source code}
      */
-    protected feldlänge: number
+    protected arrayLength: number
   ) {}
 
   /**
@@ -686,8 +686,8 @@ abstract class Ablage {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Ablage.java#L12|Original Java source code}
    */
-  IstFeld(): boolean {
-    return this.feldlänge >= 0
+  isField(): boolean {
+    return this.arrayLength >= 0
   }
 
   /**
@@ -697,38 +697,38 @@ abstract class Ablage {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Ablage.java#L16|Original Java source code}
    */
-  FeldlängeGeben(): number {
-    return this.feldlänge
+  getFieldLength(): number {
+    return this.arrayLength
   }
 
   /**
    * Loads this storage location into the accumulator.
    *
-   * @param ausgabe - Assembler text collector.
+   * @param output - Assembler text collector.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Ablage.java#L20|Original Java source code}
    */
-  abstract Laden(ausgabe: AssemblerText): void
+  abstract load(output: AssemblerText): void
 
   /**
    * Applies an operation using this storage location.
    *
-   * @param ausgabe - Assembler text collector.
-   * @param befehl - Assembly instruction or operation name.
+   * @param output - Assembler text collector.
+   * @param instruction - Assembly instruction or operation name.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Ablage.java#L22|Original Java source code}
    */
-  abstract Operation(ausgabe: AssemblerText, befehl: string): void
+  abstract operate(output: AssemblerText, instruction: string): void
 
   /**
    * Loads or adds this storage location's address.
    *
-   * @param ausgabe - Assembler text collector.
-   * @param addieren - Whether to add the address instead of loading it.
+   * @param output - Assembler text collector.
+   * @param add - Whether to add the address instead of loading it.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Ablage.java#L24|Original Java source code}
    */
-  abstract AdresseLaden(ausgabe: AssemblerText, addieren: boolean): void
+  abstract loadAddress(output: AssemblerText, add: boolean): void
 
   /**
    * Releases temporary storage associated with this location, if any.
@@ -737,26 +737,26 @@ abstract class Ablage {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Ablage.java#L26|Original Java source code}
    */
-  AblageFreigeben(_ausgabe: AssemblerText): void {}
+  releaseStorage(_output: AssemblerText): void {}
 
   /**
    * Allocates temporary stack storage and returns its storage location.
    *
-   * @param ausgabe - Assembler text collector.
+   * @param output - Assembler text collector.
    * @param stack - Stack offset manager.
-   * @param indirekt - Whether indirect addressing is used.
+   * @param indirect - Whether indirect addressing is used.
    *
    * @returns The storage location representing the parsed value.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Ablage.java#L29|Original Java source code}
    */
-  static HilfsplatzAnlagen(
-    ausgabe: AssemblerText,
-    stack: StackVerwaltung,
-    indirekt: boolean
-  ): Ablage {
-    ausgabe.BefehlEintragen(null, 'PUSH', null)
-    return new AblageStackHilf(stack, indirekt, -1)
+  static allocateTemporary(
+    output: AssemblerText,
+    stack: StackManager,
+    indirect: boolean
+  ): Storage {
+    output.addInstruction(null, 'PUSH', null)
+    return new StackStorageHelper(stack, indirect, -1)
   }
 
   /**
@@ -769,27 +769,27 @@ abstract class Ablage {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Ablage.java#L34|Original Java source code}
    */
-  static AblageFürVariableGeben(
+  static getStorageForVariable(
     variable: Variable,
-    stack: StackVerwaltung
-  ): Ablage {
+    stack: StackManager
+  ): Storage {
     if (variable instanceof Parameter) {
-      return new AblageStack(
+      return new StackStorage(
         stack,
-        variable.OffsetGeben(),
-        variable.IstVarParam(),
-        variable.FeldlängeGeben()
+        variable.getOffset(),
+        variable.isVarParameter(),
+        variable.getFieldLength()
       )
     }
-    if (variable instanceof LokaleVariable) {
-      return new AblageStack(
+    if (variable instanceof LocalVariable) {
+      return new StackStorage(
         stack,
-        variable.OffsetGeben(),
+        variable.getOffset(),
         false,
-        variable.FeldlängeGeben()
+        variable.getFieldLength()
       )
     }
-    return new AblageGlobal(variable.NamenGeben(), variable.FeldlängeGeben())
+    return new GlobalStorage(variable.getName(), variable.getFieldLength())
   }
 }
 
@@ -798,7 +798,7 @@ abstract class Ablage {
  *
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageGeladen.java#L3|Original Java source code}
  */
-class AblageGeladen extends Ablage {
+class LoadedStorage extends Storage {
   /**
    * Creates a storage location for an already loaded accumulator value.
    *
@@ -815,30 +815,30 @@ class AblageGeladen extends Ablage {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageGeladen.java#L9|Original Java source code}
    */
-  Laden(_ausgabe: AssemblerText): void {}
+  load(_output: AssemblerText): void {}
 
   /**
    * Emits an accumulator operation for the loaded value.
    *
-   * @param ausgabe - Assembler text collector.
-   * @param befehl - Assembly instruction or operation name.
+   * @param output - Assembler text collector.
+   * @param instruction - Assembly instruction or operation name.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageGeladen.java#L13|Original Java source code}
    */
-  Operation(ausgabe: AssemblerText, befehl: string): void {
-    ausgabe.BefehlEintragen(null, `${befehl}ill`, null)
+  operate(output: AssemblerText, instruction: string): void {
+    output.addInstruction(null, `${instruction}ill`, null)
   }
 
   /**
    * Emits an address-load instruction for the accumulator representation.
    *
-   * @param ausgabe - Assembler text collector.
+   * @param output - Assembler text collector.
    * @param _addieren - Value supplied for `_addieren`.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageGeladen.java#L18|Original Java source code}
    */
-  AdresseLaden(ausgabe: AssemblerText, _addieren: boolean): void {
-    ausgabe.BefehlEintragen(null, 'ill', null)
+  loadAddress(output: AssemblerText, _add: boolean): void {
+    output.addInstruction(null, 'ill', null)
   }
 }
 
@@ -847,12 +847,12 @@ class AblageGeladen extends Ablage {
  *
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageGlobal.java#L3|Original Java source code}
  */
-class AblageGlobal extends Ablage {
+class GlobalStorage extends Storage {
   /**
    * Creates a storage location for a globally named value.
    *
    * @param name - Identifier name.
-   * @param feldlänge - Array storage length.
+   * @param arrayLength - Array storage length.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageGlobal.java#L6|Original Java source code}
    */
@@ -863,44 +863,44 @@ class AblageGlobal extends Ablage {
      * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageGlobal.java#L4|Original Java source code}
      */
     private name: string,
-    feldlänge: number
+    arrayLength: number
   ) {
-    super(null, feldlänge)
+    super(null, arrayLength)
   }
 
   /**
    * Loads the global value into the accumulator.
    *
-   * @param ausgabe - Assembler text collector.
+   * @param output - Assembler text collector.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageGlobal.java#L12|Original Java source code}
    */
-  Laden(ausgabe: AssemblerText): void {
-    ausgabe.BefehlEintragen(null, 'LOAD', this.name)
+  load(output: AssemblerText): void {
+    output.addInstruction(null, 'LOAD', this.name)
   }
 
   /**
    * Applies an operation using the global value.
    *
-   * @param ausgabe - Assembler text collector.
-   * @param befehl - Assembly instruction or operation name.
+   * @param output - Assembler text collector.
+   * @param instruction - Assembly instruction or operation name.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageGlobal.java#L17|Original Java source code}
    */
-  Operation(ausgabe: AssemblerText, befehl: string): void {
-    ausgabe.BefehlEintragen(null, befehl, this.name)
+  operate(output: AssemblerText, instruction: string): void {
+    output.addInstruction(null, instruction, this.name)
   }
 
   /**
    * Loads or adds the address of the global value.
    *
-   * @param ausgabe - Assembler text collector.
-   * @param addieren - Whether to add the address instead of loading it.
+   * @param output - Assembler text collector.
+   * @param add - Whether to add the address instead of loading it.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageGlobal.java#L22|Original Java source code}
    */
-  AdresseLaden(ausgabe: AssemblerText, addieren: boolean): void {
-    ausgabe.BefehlEintragen(null, addieren ? 'ADD' : 'LOAD', `$${this.name}`)
+  loadAddress(output: AssemblerText, add: boolean): void {
+    output.addInstruction(null, add ? 'ADD' : 'LOAD', `$${this.name}`)
   }
 }
 
@@ -909,51 +909,51 @@ class AblageGlobal extends Ablage {
  *
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageKonstante.java#L3|Original Java source code}
  */
-class AblageKonstante extends Ablage {
+class ConstantStorage extends Storage {
   /**
    * Creates a constant storage location.
    *
-   * @param wert - Numeric value.
+   * @param value - Numeric value.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageKonstante.java#L6|Original Java source code}
    */
-  constructor(private wert: number) {
+  constructor(private value: number) {
     super(null, -1)
   }
 
   /**
    * Emits an immediate load instruction.
    *
-   * @param ausgabe - Assembler text collector.
+   * @param output - Assembler text collector.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageKonstante.java#L12|Original Java source code}
    */
-  Laden(ausgabe: AssemblerText): void {
-    ausgabe.BefehlEintragen(null, 'LOADI', `${this.wert}`)
+  load(output: AssemblerText): void {
+    output.addInstruction(null, 'LOADI', `${this.value}`)
   }
 
   /**
    * Emits an immediate form of the operation.
    *
-   * @param ausgabe - Assembler text collector.
-   * @param befehl - Assembly instruction or operation name.
+   * @param output - Assembler text collector.
+   * @param instruction - Assembly instruction or operation name.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageKonstante.java#L17|Original Java source code}
    */
-  Operation(ausgabe: AssemblerText, befehl: string): void {
-    ausgabe.BefehlEintragen(null, `${befehl}I`, `${this.wert}`)
+  operate(output: AssemblerText, instruction: string): void {
+    output.addInstruction(null, `${instruction}I`, `${this.value}`)
   }
 
   /**
    * Constant values have no address that can be loaded.
    *
-   * @param ausgabe - Assembler text collector.
+   * @param output - Assembler text collector.
    * @param _addieren - Value supplied for `_addieren`.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageKonstante.java#L22|Original Java source code}
    */
-  AdresseLaden(ausgabe: AssemblerText, _addieren: boolean): void {
-    ausgabe.BefehlEintragen(null, 'ILL', '')
+  loadAddress(output: AssemblerText, _add: boolean): void {
+    output.addInstruction(null, 'ILL', '')
   }
 }
 
@@ -962,24 +962,24 @@ class AblageKonstante extends Ablage {
  *
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageStack.java#L3|Original Java source code}
  */
-class AblageStack extends Ablage {
+class StackStorage extends Storage {
   /**
    * Creates a stack-relative storage location.
    *
    * @param stack - Stack offset manager.
    * @param offset - Stack offset.
-   * @param indirekt - Whether indirect addressing is used.
-   * @param feldlänge - Array storage length.
+   * @param indirect - Whether indirect addressing is used.
+   * @param arrayLength - Array storage length.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageStack.java#L7|Original Java source code}
    */
   constructor(
-    stack: StackVerwaltung,
+    stack: StackManager,
     protected offset: number,
-    private indirekt: boolean,
-    feldlänge: number
+    private indirect: boolean,
+    arrayLength: number
   ) {
-    super(stack, feldlänge)
+    super(stack, arrayLength)
   }
 
   /**
@@ -989,54 +989,54 @@ class AblageStack extends Ablage {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageStack.java#L13|Original Java source code}
    */
-  private AdressteilGeben(): string {
+  private getAddressPart(): string {
     const stack = this.stack
     if (stack === null) {
       throw new Error('Stack-Verwaltung fehlt')
     }
-    return `${this.indirekt ? '@' : ''}${this.offset - stack.OffsetGeben()}(SP)`
+    return `${this.indirect ? '@' : ''}${this.offset - stack.getOffset()}(SP)`
   }
 
   /**
    * Loads the stack value into the accumulator.
    *
-   * @param ausgabe - Assembler text collector.
+   * @param output - Assembler text collector.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageStack.java#L18|Original Java source code}
    */
-  Laden(ausgabe: AssemblerText): void {
-    ausgabe.BefehlEintragen(null, 'LOAD', this.AdressteilGeben())
+  load(output: AssemblerText): void {
+    output.addInstruction(null, 'LOAD', this.getAddressPart())
   }
 
   /**
    * Applies an operation using the stack value.
    *
-   * @param ausgabe - Assembler text collector.
-   * @param befehl - Assembly instruction or operation name.
+   * @param output - Assembler text collector.
+   * @param instruction - Assembly instruction or operation name.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageStack.java#L23|Original Java source code}
    */
-  Operation(ausgabe: AssemblerText, befehl: string): void {
-    ausgabe.BefehlEintragen(null, befehl, this.AdressteilGeben())
+  operate(output: AssemblerText, instruction: string): void {
+    output.addInstruction(null, instruction, this.getAddressPart())
   }
 
   /**
    * Loads or adds the stack address, respecting indirect addressing.
    *
-   * @param ausgabe - Assembler text collector.
-   * @param addieren - Whether to add the address instead of loading it.
+   * @param output - Assembler text collector.
+   * @param add - Whether to add the address instead of loading it.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageStack.java#L28|Original Java source code}
    */
-  AdresseLaden(ausgabe: AssemblerText, addieren: boolean): void {
+  loadAddress(output: AssemblerText, add: boolean): void {
     const stack = this.stack
     if (stack === null) {
       throw new Error('Stack-Verwaltung fehlt')
     }
-    ausgabe.BefehlEintragen(
+    output.addInstruction(
       null,
-      addieren ? 'ADD' : 'LOAD',
-      `${this.indirekt ? '' : '$'}${this.offset - stack.OffsetGeben()}(SP)`
+      add ? 'ADD' : 'LOAD',
+      `${this.indirect ? '' : '$'}${this.offset - stack.getOffset()}(SP)`
     )
   }
 }
@@ -1046,34 +1046,34 @@ class AblageStack extends Ablage {
  *
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageStackHilf.java#L3|Original Java source code}
  */
-class AblageStackHilf extends AblageStack {
+class StackStorageHelper extends StackStorage {
   /**
    * Allocates temporary stack storage and creates its location.
    *
    * @param stack - Stack offset manager.
-   * @param indirekt - Whether indirect addressing is used.
-   * @param feldlänge - Array storage length.
+   * @param indirect - Whether indirect addressing is used.
+   * @param arrayLength - Array storage length.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageStackHilf.java#L4|Original Java source code}
    */
-  constructor(stack: StackVerwaltung, indirekt: boolean, feldlänge: number) {
-    super(stack, stack.OffsetFürNeueVariableGeben(1), indirekt, feldlänge)
+  constructor(stack: StackManager, indirect: boolean, arrayLength: number) {
+    super(stack, stack.getOffsetForNewVariable(1), indirect, arrayLength)
   }
 
   /**
    * Releases temporary stack storage and restores the stack offset.
    *
-   * @param ausgabe - Assembler text collector.
+   * @param output - Assembler text collector.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/AblageStackHilf.java#L9|Original Java source code}
    */
-  AblageFreigeben(ausgabe: AssemblerText): void {
-    ausgabe.BefehlEintragen(null, 'REL', '$1')
+  releaseStorage(output: AssemblerText): void {
+    output.addInstruction(null, 'REL', '$1')
     const stack = this.stack
     if (stack === null) {
       throw new Error('Stack-Verwaltung fehlt')
     }
-    stack.Inkrementieren()
+    stack.increment()
   }
 }
 
@@ -1088,14 +1088,14 @@ class TextToken {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/TextToken.java#L7|Original Java source code}
    */
-  private static dasObjekt = new TextToken()
+  private static theObject = new TextToken()
 
   /**
    * Maps reserved words to their numeric token values.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/TextToken.java#L6|Original Java source code}
    */
-  private tokentabelle = new Map<string, number>([
+  private tokenTable = new Map<string, number>([
     ['PROGRAM', 10],
     ['BEGIN', 11],
     ['END', 12],
@@ -1127,24 +1127,24 @@ class TextToken {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/TextToken.java#L29|Original Java source code}
    */
-  static TokenlisteGeben(): TextToken {
-    return TextToken.dasObjekt
+  static getTokenList(): TextToken {
+    return TextToken.theObject
   }
 
   /**
    * Checks whether a name is a keyword allowed in the active parser mode.
    *
    * @param name - Identifier name.
-   * @param erweitert - Whether extended Mini language syntax is enabled.
+   * @param extended - Whether extended Mini language syntax is enabled.
    *
    * @returns `true` if the name is an allowed reserved keyword; otherwise
    *   `false`.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/TextToken.java#L33|Original Java source code}
    */
-  BezeichnerTesten(name: string, erweitert: boolean): boolean {
-    const wert = this.tokentabelle.get(name)
-    return wert !== undefined && (erweitert || wert < 102)
+  isIdentifier(name: string, extended: boolean): boolean {
+    const value = this.tokenTable.get(name)
+    return value !== undefined && (extended || value < 102)
   }
 
   /**
@@ -1156,12 +1156,12 @@ class TextToken {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/TextToken.java#L37|Original Java source code}
    */
-  TokenwertGeben(name: string): number {
-    const wert = this.tokentabelle.get(name)
-    if (wert === undefined) {
+  getTokenValue(name: string): number {
+    const value = this.tokenTable.get(name)
+    if (value === undefined) {
       throw new Error(`Unbekanntes Schlüsselwort: ${name}`)
     }
-    return wert
+    return value
   }
 }
 
@@ -1177,59 +1177,59 @@ class Scanner {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java#L4|Original Java source code}
    */
   static readonly eof = 0
-  static readonly illegal = 1
-  static readonly bezeichner = 2
-  static readonly zahl = 3
-  static readonly program_token = 10
-  static readonly begin_token = 11
-  static readonly end_token = 12
-  static readonly var_token = 13
-  static readonly if_token = 14
-  static readonly then_token = 15
-  static readonly else_token = 16
-  static readonly while_token = 17
-  static readonly do_token = 18
-  static readonly repeat_token = 19
-  static readonly until_token = 20
-  static readonly for_token = 21
-  static readonly to_token = 22
-  static readonly by_token = 23
-  static readonly strichpunkt = 30
-  static readonly punkt = 31
-  static readonly komma = 32
-  static readonly zuweisung = 33
+  static readonly invalid = 1
+  static readonly identifier = 2
+  static readonly number = 3
+  static readonly programToken = 10
+  static readonly beginToken = 11
+  static readonly endToken = 12
+  static readonly varToken = 13
+  static readonly ifToken = 14
+  static readonly thenToken = 15
+  static readonly elseToken = 16
+  static readonly whileToken = 17
+  static readonly doToken = 18
+  static readonly repeatToken = 19
+  static readonly untilToken = 20
+  static readonly forToken = 21
+  static readonly toToken = 22
+  static readonly byToken = 23
+  static readonly semicolon = 30
+  static readonly dot = 31
+  static readonly comma = 32
+  static readonly assignment = 33
   static readonly plus = 34
   static readonly minus = 35
-  static readonly mal = 36
-  static readonly geteilt = 37
-  static readonly rest = 38
-  static readonly gleich = 39
-  static readonly ungleich = 40
-  static readonly kleiner = 41
-  static readonly kleinergleich = 42
-  static readonly größer = 43
-  static readonly größergleich = 44
-  static readonly klammerauf = 45
-  static readonly klammerzu = 46
-  static readonly eckigeauf = 100
-  static readonly eckigezu = 101
-  static readonly proc_token = 102
-  static readonly func_token = 103
-  static readonly return_token = 104
+  static readonly times = 36
+  static readonly divide = 37
+  static readonly remainder = 38
+  static readonly equal = 39
+  static readonly notEqual = 40
+  static readonly less = 41
+  static readonly lessOrEqual = 42
+  static readonly greater = 43
+  static readonly greaterOrEqual = 44
+  static readonly parenthesisOpen = 45
+  static readonly parenthesisClose = 46
+  static readonly squareBracketOpen = 100
+  static readonly squareBracketClose = 101
+  static readonly procedureToken = 102
+  static readonly functionToken = 103
+  static readonly returnToken = 104
 
   /**
    * Current character index in the source text.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java#L45|Original Java source code}
    */
-  private pos = 0
+  private position = 0
 
   /**
    * Current source line number.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java#L46|Original Java source code}
    */
-  private zeile = 1
+  private line = 1
 
   /**
    * Character currently being examined.
@@ -1243,7 +1243,7 @@ class Scanner {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java#L48|Original Java source code}
    */
-  private zahlenwert = 0
+  private numericValue = 0
 
   /**
    * Text of the most recently scanned identifier or keyword.
@@ -1255,18 +1255,18 @@ class Scanner {
   /**
    * Creates a scanner and advances to the first source character.
    *
-   * @param quelle - Source text to parse.
-   * @param erweitert - Whether extended Mini language syntax is enabled.
-   * @param ausgabe - Assembler text collector.
+   * @param source - Source text to parse.
+   * @param extended - Whether extended Mini language syntax is enabled.
+   * @param output - Assembler text collector.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java#L53|Original Java source code}
    */
   constructor(
-    private quelle: string,
-    private erweitert: boolean,
-    private ausgabe: AssemblerText
+    private source: string,
+    private extended: boolean,
+    private output: AssemblerText
   ) {
-    this.NächstesZeichen()
+    this.nextCharacter()
   }
 
   /**
@@ -1274,12 +1274,12 @@ class Scanner {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java#L62|Original Java source code}
    */
-  private NächstesZeichen(): void {
-    if (this.pos < this.quelle.length) {
-      this.ch = this.quelle[this.pos++]
+  private nextCharacter(): void {
+    if (this.position < this.source.length) {
+      this.ch = this.source[this.position++]
       if (this.ch === '\n') {
-        this.zeile++
-        this.ausgabe.BefehlEintragen(`#Zeile ${this.zeile}`, null, null)
+        this.line++
+        this.output.addInstruction(`#Zeile ${this.line}`, null, null)
       }
     } else {
       this.ch = '\0'
@@ -1293,9 +1293,9 @@ class Scanner {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java#L74|Original Java source code}
    */
-  private Bezeichner(): number {
-    const start = this.pos - 1
-    let länge = 0
+  private Identifier(): number {
+    const start = this.position - 1
+    let length = 0
     while (
       ('a' <= this.ch && this.ch <= 'z') ||
       ('A' <= this.ch && this.ch <= 'Z') ||
@@ -1303,14 +1303,14 @@ class Scanner {
       this.ch === '_' ||
       this.ch === '$'
     ) {
-      länge++
-      this.NächstesZeichen()
+      length++
+      this.nextCharacter()
     }
-    this.name = this.quelle.substring(start, start + länge)
-    const token = TextToken.TokenlisteGeben()
-    return token.BezeichnerTesten(this.name, this.erweitert)
-      ? token.TokenwertGeben(this.name)
-      : Scanner.bezeichner
+    this.name = this.source.substring(start, start + length)
+    const token = TextToken.getTokenList()
+    return token.isIdentifier(this.name, this.extended)
+      ? token.getTokenValue(this.name)
+      : Scanner.identifier
   }
 
   /**
@@ -1318,13 +1318,13 @@ class Scanner {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java#L90|Original Java source code}
    */
-  private Kommentar(): void {
+  private Comment(): void {
     while (this.ch !== '\0') {
-      this.NächstesZeichen()
+      this.nextCharacter()
       if ((this.ch as string) === '*') {
-        this.NächstesZeichen()
+        this.nextCharacter()
         if ((this.ch as string) === ')') {
-          this.NächstesZeichen()
+          this.nextCharacter()
           return
         }
       }
@@ -1337,10 +1337,10 @@ class Scanner {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java#L103|Original Java source code}
    */
   private Zahl(): void {
-    this.zahlenwert = 0
+    this.numericValue = 0
     while ('0' <= this.ch && this.ch <= '9') {
-      this.zahlenwert = this.zahlenwert * 10 + Number.parseInt(this.ch, 10)
-      this.NächstesZeichen()
+      this.numericValue = this.numericValue * 10 + Number.parseInt(this.ch, 10)
+      this.nextCharacter()
     }
   }
 
@@ -1351,106 +1351,106 @@ class Scanner {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java#L112|Original Java source code}
    */
-  NächstesToken(): number {
+  nextToken(): number {
     while (
       this.ch === ' ' ||
       this.ch === '\t' ||
       this.ch === '\r' ||
       this.ch === '\n'
     ) {
-      this.NächstesZeichen()
+      this.nextCharacter()
     }
     if (this.ch === '\0') {
-      this.NächstesZeichen()
+      this.nextCharacter()
       return Scanner.eof
     }
     if (this.ch === ';') {
-      this.NächstesZeichen()
-      return Scanner.strichpunkt
+      this.nextCharacter()
+      return Scanner.semicolon
     }
     if (this.ch === '.') {
-      this.NächstesZeichen()
-      return Scanner.punkt
+      this.nextCharacter()
+      return Scanner.dot
     }
     if (this.ch === ',') {
-      this.NächstesZeichen()
-      return Scanner.komma
+      this.nextCharacter()
+      return Scanner.comma
     }
     if (this.ch === ':') {
-      this.NächstesZeichen()
+      this.nextCharacter()
       if ((this.ch as string) === '=') {
-        this.NächstesZeichen()
-        return Scanner.zuweisung
+        this.nextCharacter()
+        return Scanner.assignment
       }
-      return Scanner.illegal
+      return Scanner.invalid
     }
     if (this.ch === '+') {
-      this.NächstesZeichen()
+      this.nextCharacter()
       return Scanner.plus
     }
     if (this.ch === '-') {
-      this.NächstesZeichen()
+      this.nextCharacter()
       return Scanner.minus
     }
     if (this.ch === '*') {
-      this.NächstesZeichen()
-      return Scanner.mal
+      this.nextCharacter()
+      return Scanner.times
     }
     if (this.ch === '/') {
-      this.NächstesZeichen()
-      return Scanner.geteilt
+      this.nextCharacter()
+      return Scanner.divide
     }
     if (this.ch === '%') {
-      this.NächstesZeichen()
-      return Scanner.rest
+      this.nextCharacter()
+      return Scanner.remainder
     }
     if ((this.ch as string) === '=') {
-      this.NächstesZeichen()
-      return Scanner.gleich
+      this.nextCharacter()
+      return Scanner.equal
     }
     if (this.ch === '<') {
-      this.NächstesZeichen()
+      this.nextCharacter()
       if ((this.ch as string) === '=') {
-        this.NächstesZeichen()
-        return Scanner.kleinergleich
+        this.nextCharacter()
+        return Scanner.lessOrEqual
       }
       if ((this.ch as string) === '>') {
-        this.NächstesZeichen()
-        return Scanner.ungleich
+        this.nextCharacter()
+        return Scanner.notEqual
       }
-      return Scanner.kleiner
+      return Scanner.less
     }
     if (this.ch === '>') {
-      this.NächstesZeichen()
+      this.nextCharacter()
       if ((this.ch as string) === '=') {
-        this.NächstesZeichen()
-        return Scanner.größergleich
+        this.nextCharacter()
+        return Scanner.greaterOrEqual
       }
-      return Scanner.größer
+      return Scanner.greater
     }
     if (this.ch === '(') {
-      this.NächstesZeichen()
+      this.nextCharacter()
       if ((this.ch as string) === '*') {
-        this.Kommentar()
-        return this.NächstesToken()
+        this.Comment()
+        return this.nextToken()
       }
-      return Scanner.klammerauf
+      return Scanner.parenthesisOpen
     }
     if (this.ch === ')') {
-      this.NächstesZeichen()
-      return Scanner.klammerzu
+      this.nextCharacter()
+      return Scanner.parenthesisClose
     }
     if (this.ch === '[') {
-      this.NächstesZeichen()
-      return this.erweitert ? Scanner.eckigeauf : Scanner.illegal
+      this.nextCharacter()
+      return this.extended ? Scanner.squareBracketOpen : Scanner.invalid
     }
     if (this.ch === ']') {
-      this.NächstesZeichen()
-      return this.erweitert ? Scanner.eckigezu : Scanner.illegal
+      this.nextCharacter()
+      return this.extended ? Scanner.squareBracketClose : Scanner.invalid
     }
     if ('0' <= this.ch && this.ch <= '9') {
       this.Zahl()
-      return Scanner.zahl
+      return Scanner.number
     }
     if (
       ('a' <= this.ch && this.ch <= 'z') ||
@@ -1458,9 +1458,9 @@ class Scanner {
       this.ch === '_' ||
       this.ch === '$'
     ) {
-      return this.Bezeichner()
+      return this.Identifier()
     }
-    return Scanner.illegal
+    return Scanner.invalid
   }
 
   /**
@@ -1470,7 +1470,7 @@ class Scanner {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java#L221|Original Java source code}
    */
-  BezeichnerGeben(): string {
+  getIdentifier(): string {
     return this.name
   }
 
@@ -1481,8 +1481,8 @@ class Scanner {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java#L225|Original Java source code}
    */
-  ZahlGeben(): number {
-    return this.zahlenwert
+  getNumber(): number {
+    return this.numericValue
   }
 
   /**
@@ -1492,8 +1492,8 @@ class Scanner {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java#L229|Original Java source code}
    */
-  PositionGeben(): number {
-    return this.pos
+  getPosition(): number {
+    return this.position
   }
 
   /**
@@ -1503,8 +1503,8 @@ class Scanner {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Scanner.java#L233|Original Java source code}
    */
-  ZeileGeben(): number {
-    return this.zeile
+  getLine(): number {
+    return this.line
   }
 }
 
@@ -1525,36 +1525,36 @@ abstract class Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Parser.java#L8|Original Java source code}
    */
-  protected aktToken: number
+  protected currentToken: number
   /**
    * Name declared for the parsed program.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Parser.java#L9|Original Java source code}
    */
-  protected programmname = ''
+  protected programName = ''
   /**
    * Assembler output collected during parsing.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Parser.java#L10|Original Java source code}
    */
-  protected ausgabe = new AssemblerText()
+  protected output = new AssemblerText()
 
   /**
    * Initializes the scanner and reads the first token.
    *
-   * @param quelle - Source text to parse.
-   * @param fehler - Error manager used to record parser errors.
-   * @param erweitert - Whether extended Mini language syntax is enabled.
+   * @param source - Source text to parse.
+   * @param errors - Error manager used to record parser errors.
+   * @param extended - Whether extended Mini language syntax is enabled.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Parser.java#L12|Original Java source code}
    */
   constructor(
-    quelle: string,
-    protected fehler: ErrorManager,
-    erweitert: boolean
+    source: string,
+    protected errors: ErrorManager,
+    extended: boolean
   ) {
-    this.scanner = new Scanner(quelle, erweitert, this.ausgabe)
-    this.aktToken = this.scanner.NächstesToken()
+    this.scanner = new Scanner(source, extended, this.output)
+    this.currentToken = this.scanner.nextToken()
   }
 
   /**
@@ -1564,20 +1564,20 @@ abstract class Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Parser.java#L19|Original Java source code}
    */
-  abstract Parse(): string
+  abstract parse(): string
 
   /**
    * Reports a parser error at the scanner's current position.
    *
-   * @param meldung - Value supplied for `meldung`.
+   * @param message - Value supplied for `meldung`.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/FehlerVerwaltung.java#L9|Original Java source code}
    */
-  protected FehlerEintragen(meldung: string): void {
-    this.fehler.addError(
-      meldung,
-      this.scanner.ZeileGeben(),
-      this.scanner.PositionGeben()
+  protected addError(message: string): void {
+    this.errors.addError(
+      message,
+      this.scanner.getLine(),
+      this.scanner.getPosition()
     )
   }
 
@@ -1588,11 +1588,11 @@ abstract class Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Parser.java#L21|Original Java source code}
    */
-  protected BlockendeTesten(): boolean {
+  protected checkBlockEnd(): boolean {
     return (
-      this.aktToken === Scanner.end_token ||
-      this.aktToken === Scanner.else_token ||
-      this.aktToken === Scanner.until_token
+      this.currentToken === Scanner.endToken ||
+      this.currentToken === Scanner.elseToken ||
+      this.currentToken === Scanner.untilToken
     )
   }
 
@@ -1601,12 +1601,12 @@ abstract class Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Parser.java#L25|Original Java source code}
    */
-  protected SkipBisStrichpunkt(): void {
+  protected skipToSemicolon(): void {
     while (
-      this.aktToken !== Scanner.strichpunkt &&
-      this.aktToken !== Scanner.eof
+      this.currentToken !== Scanner.semicolon &&
+      this.currentToken !== Scanner.eof
     ) {
-      this.aktToken = this.scanner.NächstesToken()
+      this.currentToken = this.scanner.nextToken()
     }
   }
 }
@@ -1616,7 +1616,7 @@ abstract class Parser {
  *
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L6|Original Java source code}
  */
-export class ParserEinfach extends Parser {
+export class SimpleParser extends Parser {
   /**
    * Names of variables declared in the simple program.
    *
@@ -1629,32 +1629,32 @@ export class ParserEinfach extends Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L8|Original Java source code}
    */
-  private akthilfsplatz = 0
+  private currentHelperPosition = 0
 
   /**
    * Maximum number of temporary variables required.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L9|Original Java source code}
    */
-  private maxhilfsplatz = 0
+  private maxHelperPosition = 0
 
   /**
    * Counter used to generate unique assembly labels.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L10|Original Java source code}
    */
-  private markenNummer = 0
+  private labelNumber = 0
 
   /**
    * Creates a parser for the basic Mini language.
    *
-   * @param quelle - Source text to parse.
-   * @param fehler - Error manager used to record parser errors.
+   * @param source - Source text to parse.
+   * @param errors - Error manager used to record parser errors.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L12|Original Java source code}
    */
-  constructor(quelle: string, fehler: ErrorManager) {
-    super(quelle, fehler, false)
+  constructor(source: string, errors: ErrorManager) {
+    super(source, errors, false)
   }
 
   /**
@@ -1664,10 +1664,10 @@ export class ParserEinfach extends Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L17|Original Java source code}
    */
-  Parse(): string {
+  parse(): string {
     this.Program()
-    this.VariableAusgeben()
-    return this.ausgabe.AssemblerGeben()
+    this.outputVariable()
+    return this.output.getAssemblerText()
   }
 
   /**
@@ -1676,56 +1676,56 @@ export class ParserEinfach extends Parser {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L23|Original Java source code}
    */
   private Program(): void {
-    if (this.aktToken === Scanner.program_token) {
-      this.aktToken = this.scanner.NächstesToken()
-      if (this.aktToken === Scanner.bezeichner) {
-        this.programmname = this.scanner.BezeichnerGeben()
-        this.aktToken = this.scanner.NächstesToken()
+    if (this.currentToken === Scanner.programToken) {
+      this.currentToken = this.scanner.nextToken()
+      if (this.currentToken === Scanner.identifier) {
+        this.programName = this.scanner.getIdentifier()
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.FehlerEintragen('Bezeichner erwartet')
+        this.addError('Bezeichner erwartet')
       }
 
-      if (this.aktToken === Scanner.strichpunkt) {
-        this.aktToken = this.scanner.NächstesToken()
+      if (this.currentToken === Scanner.semicolon) {
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.FehlerEintragen("';' erwartet")
+        this.addError("';' erwartet")
       }
 
-      if (this.aktToken === Scanner.var_token) {
-        this.Variablenvereinbarung()
+      if (this.currentToken === Scanner.varToken) {
+        this.VariableDeclaration()
       }
 
-      if (this.aktToken === Scanner.begin_token) {
-        this.aktToken = this.scanner.NächstesToken()
+      if (this.currentToken === Scanner.beginToken) {
+        this.currentToken = this.scanner.nextToken()
         this.Block()
-        if (this.aktToken === Scanner.end_token) {
-          this.aktToken = this.scanner.NächstesToken()
-          if (this.aktToken === Scanner.bezeichner) {
-            if (this.programmname !== this.scanner.BezeichnerGeben()) {
-              this.FehlerEintragen('Programmname erwartet')
+        if (this.currentToken === Scanner.endToken) {
+          this.currentToken = this.scanner.nextToken()
+          if (this.currentToken === Scanner.identifier) {
+            if (this.programName !== this.scanner.getIdentifier()) {
+              this.addError('Programmname erwartet')
             }
-            this.aktToken = this.scanner.NächstesToken()
-            if (this.aktToken === Scanner.punkt) {
-              this.aktToken = this.scanner.NächstesToken()
-              if (this.aktToken !== Scanner.eof) {
-                this.FehlerEintragen('Unzulässige Zeichen am Programmende')
+            this.currentToken = this.scanner.nextToken()
+            if (this.currentToken === Scanner.dot) {
+              this.currentToken = this.scanner.nextToken()
+              if (this.currentToken !== Scanner.eof) {
+                this.addError('Unzulässige Zeichen am Programmende')
               }
             } else {
-              this.FehlerEintragen("'.' erwartet")
+              this.addError("'.' erwartet")
             }
           } else {
-            this.FehlerEintragen('Bezeichner erwartet')
+            this.addError('Bezeichner erwartet')
           }
         } else {
-          this.FehlerEintragen("'END' erwartet")
+          this.addError("'END' erwartet")
         }
       } else {
-        this.FehlerEintragen("'BEGIN' erwartet")
+        this.addError("'BEGIN' erwartet")
       }
     } else {
-      this.FehlerEintragen("'PROGRAM' erwartet")
+      this.addError("'PROGRAM' erwartet")
     }
-    this.ausgabe.BefehlEintragen(null, 'HOLD', null)
+    this.output.addInstruction(null, 'HOLD', null)
   }
 
   /**
@@ -1733,34 +1733,34 @@ export class ParserEinfach extends Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L78|Original Java source code}
    */
-  private Variablenvereinbarung(): void {
-    this.aktToken = this.scanner.NächstesToken()
-    if (this.aktToken !== Scanner.bezeichner) {
-      this.FehlerEintragen('Bezeichner erwartet')
-      this.SkipBisStrichpunkt()
-      this.aktToken = this.scanner.NächstesToken()
+  private VariableDeclaration(): void {
+    this.currentToken = this.scanner.nextToken()
+    if (this.currentToken !== Scanner.identifier) {
+      this.addError('Bezeichner erwartet')
+      this.skipToSemicolon()
+      this.currentToken = this.scanner.nextToken()
       return
     }
 
     do {
-      const name = this.scanner.BezeichnerGeben()
+      const name = this.scanner.getIdentifier()
       if (this.variable.has(name)) {
-        this.FehlerEintragen('Bezeichner schon vereinbart')
+        this.addError('Bezeichner schon vereinbart')
       } else {
         this.variable.add(name)
       }
-      this.aktToken = this.scanner.NächstesToken()
-      if (this.aktToken === Scanner.komma) {
-        this.aktToken = this.scanner.NächstesToken()
+      this.currentToken = this.scanner.nextToken()
+      if (this.currentToken === Scanner.comma) {
+        this.currentToken = this.scanner.nextToken()
       }
-    } while (this.aktToken === Scanner.bezeichner)
+    } while (this.currentToken === Scanner.identifier)
 
-    if (this.aktToken === Scanner.strichpunkt) {
-      this.aktToken = this.scanner.NächstesToken()
+    if (this.currentToken === Scanner.semicolon) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.FehlerEintragen("';' erwartet")
-      this.SkipBisStrichpunkt()
-      this.aktToken = this.scanner.NächstesToken()
+      this.addError("';' erwartet")
+      this.skipToSemicolon()
+      this.currentToken = this.scanner.nextToken()
     }
   }
 
@@ -1770,31 +1770,31 @@ export class ParserEinfach extends Parser {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L109|Original Java source code}
    */
   private Block(): void {
-    while (!this.BlockendeTesten() && this.aktToken !== Scanner.eof) {
-      if (this.aktToken === Scanner.bezeichner) {
-        this.Zuweisung()
-      } else if (this.aktToken === Scanner.if_token) {
-        this.BedingteAnweisung()
-      } else if (this.aktToken === Scanner.while_token) {
-        this.WiederholungEingang()
-      } else if (this.aktToken === Scanner.for_token) {
-        this.WiederholungZaehl()
-      } else if (this.aktToken === Scanner.repeat_token) {
-        this.WiederholungEnde()
+    while (!this.checkBlockEnd() && this.currentToken !== Scanner.eof) {
+      if (this.currentToken === Scanner.identifier) {
+        this.Assignment()
+      } else if (this.currentToken === Scanner.ifToken) {
+        this.ConditionalStatement()
+      } else if (this.currentToken === Scanner.whileToken) {
+        this.RepeatStart()
+      } else if (this.currentToken === Scanner.forToken) {
+        this.CountingLoop()
+      } else if (this.currentToken === Scanner.repeatToken) {
+        this.RepeatEnd()
       }
 
-      if (this.aktToken === Scanner.strichpunkt) {
-        this.aktToken = this.scanner.NächstesToken()
-      } else if (!this.BlockendeTesten()) {
-        this.FehlerEintragen("';' erwartet")
+      if (this.currentToken === Scanner.semicolon) {
+        this.currentToken = this.scanner.nextToken()
+      } else if (!this.checkBlockEnd()) {
+        this.addError("';' erwartet")
         if (
-          this.aktToken !== Scanner.bezeichner &&
-          this.aktToken !== Scanner.if_token &&
-          this.aktToken !== Scanner.while_token &&
-          this.aktToken !== Scanner.for_token &&
-          this.aktToken !== Scanner.repeat_token
+          this.currentToken !== Scanner.identifier &&
+          this.currentToken !== Scanner.ifToken &&
+          this.currentToken !== Scanner.whileToken &&
+          this.currentToken !== Scanner.forToken &&
+          this.currentToken !== Scanner.repeatToken
         ) {
-          this.aktToken = this.scanner.NächstesToken()
+          this.currentToken = this.scanner.nextToken()
         }
       }
     }
@@ -1805,24 +1805,24 @@ export class ParserEinfach extends Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L134|Original Java source code}
    */
-  private Zuweisung(): void {
-    const name = this.scanner.BezeichnerGeben()
-    this.aktToken = this.scanner.NächstesToken()
-    if (this.aktToken === Scanner.zuweisung) {
-      this.aktToken = this.scanner.NächstesToken()
+  private Assignment(): void {
+    const name = this.scanner.getIdentifier()
+    this.currentToken = this.scanner.nextToken()
+    if (this.currentToken === Scanner.assignment) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.FehlerEintragen("':=' erwartet")
+      this.addError("':=' erwartet")
       if (
-        this.aktToken === Scanner.gleich ||
-        this.aktToken !== Scanner.illegal
+        this.currentToken === Scanner.equal ||
+        this.currentToken !== Scanner.invalid
       ) {
-        this.aktToken = this.scanner.NächstesToken()
+        this.currentToken = this.scanner.nextToken()
       }
     }
 
-    const attribut = this.AusdruckStrich()
-    attribut.Laden(this.ausgabe)
-    this.ausgabe.BefehlEintragen(null, 'STORE', name)
+    const attribute = this.AdditiveExpression()
+    attribute.load(this.output)
+    this.output.addInstruction(null, 'STORE', name)
   }
 
   /**
@@ -1832,57 +1832,81 @@ export class ParserEinfach extends Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L151|Original Java source code}
    */
-  private AusdruckStrich(): Attribut {
-    let negativ = false
-    if (this.aktToken === Scanner.plus) {
-      this.aktToken = this.scanner.NächstesToken()
-    } else if (this.aktToken === Scanner.minus) {
-      this.aktToken = this.scanner.NächstesToken()
-      negativ = true
+  private AdditiveExpression(): Attribute {
+    let negative = false
+    if (this.currentToken === Scanner.plus) {
+      this.currentToken = this.scanner.nextToken()
+    } else if (this.currentToken === Scanner.minus) {
+      this.currentToken = this.scanner.nextToken()
+      negative = true
     }
 
-    let attribut = this.AusdruckPunkt()
-    if (negativ) {
-      let freigeben = 0
-      if (attribut instanceof AttributGeladen) {
-        this.akthilfsplatz++
-        this.maxhilfsplatz = Math.max(this.akthilfsplatz, this.maxhilfsplatz)
-        this.ausgabe.BefehlEintragen(null, 'STORE', `hi$${this.akthilfsplatz}`)
-        attribut = new AttributVariable(`hi$${this.akthilfsplatz}`)
-        freigeben = 1
+    let attribute = this.MultiplicativeExpression()
+    if (negative) {
+      let release = 0
+      if (attribute instanceof LoadedAttribute) {
+        this.currentHelperPosition++
+        this.maxHelperPosition = Math.max(
+          this.currentHelperPosition,
+          this.maxHelperPosition
+        )
+        this.output.addInstruction(
+          null,
+          'STORE',
+          `hi$${this.currentHelperPosition}`
+        )
+        attribute = new VariableAttribute(`hi$${this.currentHelperPosition}`)
+        release = 1
       }
-      this.ausgabe.BefehlEintragen(null, 'LOADI', '0')
-      attribut.Operation(this.ausgabe, 'SUB')
-      attribut = new AttributGeladen()
-      this.akthilfsplatz -= freigeben
+      this.output.addInstruction(null, 'LOADI', '0')
+      attribute.operate(this.output, 'SUB')
+      attribute = new LoadedAttribute()
+      this.currentHelperPosition -= release
     }
 
-    while (this.aktToken === Scanner.plus || this.aktToken === Scanner.minus) {
-      const befehl = this.aktToken === Scanner.plus ? 'ADD' : 'SUB'
-      let freigeben = 0
-      if (attribut instanceof AttributGeladen) {
-        this.akthilfsplatz++
-        this.maxhilfsplatz = Math.max(this.akthilfsplatz, this.maxhilfsplatz)
-        this.ausgabe.BefehlEintragen(null, 'STORE', `hi$${this.akthilfsplatz}`)
-        attribut = new AttributVariable(`hi$${this.akthilfsplatz}`)
-        freigeben = 1
+    while (
+      this.currentToken === Scanner.plus ||
+      this.currentToken === Scanner.minus
+    ) {
+      const instruction = this.currentToken === Scanner.plus ? 'ADD' : 'SUB'
+      let release = 0
+      if (attribute instanceof LoadedAttribute) {
+        this.currentHelperPosition++
+        this.maxHelperPosition = Math.max(
+          this.currentHelperPosition,
+          this.maxHelperPosition
+        )
+        this.output.addInstruction(
+          null,
+          'STORE',
+          `hi$${this.currentHelperPosition}`
+        )
+        attribute = new VariableAttribute(`hi$${this.currentHelperPosition}`)
+        release = 1
       }
 
-      this.aktToken = this.scanner.NächstesToken()
-      let rechts = this.AusdruckPunkt()
-      if (rechts instanceof AttributGeladen) {
-        this.akthilfsplatz++
-        this.maxhilfsplatz = Math.max(this.akthilfsplatz, this.maxhilfsplatz)
-        this.ausgabe.BefehlEintragen(null, 'STORE', `hi$${this.akthilfsplatz}`)
-        rechts = new AttributVariable(`hi$${this.akthilfsplatz}`)
-        freigeben++
+      this.currentToken = this.scanner.nextToken()
+      let right = this.MultiplicativeExpression()
+      if (right instanceof LoadedAttribute) {
+        this.currentHelperPosition++
+        this.maxHelperPosition = Math.max(
+          this.currentHelperPosition,
+          this.maxHelperPosition
+        )
+        this.output.addInstruction(
+          null,
+          'STORE',
+          `hi$${this.currentHelperPosition}`
+        )
+        right = new VariableAttribute(`hi$${this.currentHelperPosition}`)
+        release++
       }
-      attribut.Laden(this.ausgabe)
-      rechts.Operation(this.ausgabe, befehl)
-      attribut = new AttributGeladen()
-      this.akthilfsplatz -= freigeben
+      attribute.load(this.output)
+      right.operate(this.output, instruction)
+      attribute = new LoadedAttribute()
+      this.currentHelperPosition -= release
     }
-    return attribut
+    return attribute
   }
 
   /**
@@ -1892,44 +1916,58 @@ export class ParserEinfach extends Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L222|Original Java source code}
    */
-  private AusdruckPunkt(): Attribut {
-    let attribut = this.Faktor()
+  private MultiplicativeExpression(): Attribute {
+    let attribute = this.Factor()
     while (
-      this.aktToken === Scanner.mal ||
-      this.aktToken === Scanner.geteilt ||
-      this.aktToken === Scanner.rest
+      this.currentToken === Scanner.times ||
+      this.currentToken === Scanner.divide ||
+      this.currentToken === Scanner.remainder
     ) {
-      const befehl =
-        this.aktToken === Scanner.mal
+      const instruction =
+        this.currentToken === Scanner.times
           ? 'MUL'
-          : this.aktToken === Scanner.geteilt
+          : this.currentToken === Scanner.divide
             ? 'DIV'
             : 'MOD'
-      let freigeben = 0
-      if (attribut instanceof AttributGeladen) {
-        this.akthilfsplatz++
-        this.maxhilfsplatz = Math.max(this.akthilfsplatz, this.maxhilfsplatz)
-        this.ausgabe.BefehlEintragen(null, 'STORE', `hi$${this.akthilfsplatz}`)
-        attribut = new AttributVariable(`hi$${this.akthilfsplatz}`)
-        freigeben = 1
+      let release = 0
+      if (attribute instanceof LoadedAttribute) {
+        this.currentHelperPosition++
+        this.maxHelperPosition = Math.max(
+          this.currentHelperPosition,
+          this.maxHelperPosition
+        )
+        this.output.addInstruction(
+          null,
+          'STORE',
+          `hi$${this.currentHelperPosition}`
+        )
+        attribute = new VariableAttribute(`hi$${this.currentHelperPosition}`)
+        release = 1
       }
 
-      this.aktToken = this.scanner.NächstesToken()
-      let rechts = this.Faktor()
-      if (rechts instanceof AttributGeladen) {
-        this.akthilfsplatz++
-        this.maxhilfsplatz = Math.max(this.akthilfsplatz, this.maxhilfsplatz)
-        this.ausgabe.BefehlEintragen(null, 'STORE', `hi$${this.akthilfsplatz}`)
-        rechts = new AttributVariable(`hi$${this.akthilfsplatz}`)
-        freigeben++
+      this.currentToken = this.scanner.nextToken()
+      let right = this.Factor()
+      if (right instanceof LoadedAttribute) {
+        this.currentHelperPosition++
+        this.maxHelperPosition = Math.max(
+          this.currentHelperPosition,
+          this.maxHelperPosition
+        )
+        this.output.addInstruction(
+          null,
+          'STORE',
+          `hi$${this.currentHelperPosition}`
+        )
+        right = new VariableAttribute(`hi$${this.currentHelperPosition}`)
+        release++
       }
 
-      attribut.Laden(this.ausgabe)
-      rechts.Operation(this.ausgabe, befehl)
-      attribut = new AttributGeladen()
-      this.akthilfsplatz -= freigeben
+      attribute.load(this.output)
+      right.operate(this.output, instruction)
+      attribute = new LoadedAttribute()
+      this.currentHelperPosition -= release
     }
-    return attribut
+    return attribute
   }
 
   /**
@@ -1939,86 +1977,100 @@ export class ParserEinfach extends Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L269|Original Java source code}
    */
-  private Faktor(): Attribut {
-    if (this.aktToken === Scanner.bezeichner) {
-      const attribut = new AttributVariable(this.scanner.BezeichnerGeben())
-      this.aktToken = this.scanner.NächstesToken()
-      return attribut
+  private Factor(): Attribute {
+    if (this.currentToken === Scanner.identifier) {
+      const attribute = new VariableAttribute(this.scanner.getIdentifier())
+      this.currentToken = this.scanner.nextToken()
+      return attribute
     }
-    if (this.aktToken === Scanner.zahl) {
-      const attribut = new AttributKonstant(this.scanner.ZahlGeben())
-      this.aktToken = this.scanner.NächstesToken()
-      return attribut
+    if (this.currentToken === Scanner.number) {
+      const attribute = new ConstantAttribute(this.scanner.getNumber())
+      this.currentToken = this.scanner.nextToken()
+      return attribute
     }
-    if (this.aktToken === Scanner.klammerauf) {
-      this.aktToken = this.scanner.NächstesToken()
-      const attribut = this.AusdruckStrich()
-      if (this.aktToken === Scanner.klammerzu) {
-        this.aktToken = this.scanner.NächstesToken()
+    if (this.currentToken === Scanner.parenthesisOpen) {
+      this.currentToken = this.scanner.nextToken()
+      const attribute = this.AdditiveExpression()
+      if (this.currentToken === Scanner.parenthesisClose) {
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.FehlerEintragen("')' erwartet")
-        if (!this.BlockendeTesten() && this.aktToken !== Scanner.strichpunkt) {
-          this.aktToken = this.scanner.NächstesToken()
+        this.addError("')' erwartet")
+        if (!this.checkBlockEnd() && this.currentToken !== Scanner.semicolon) {
+          this.currentToken = this.scanner.nextToken()
         }
       }
-      return attribut
+      return attribute
     }
 
-    this.FehlerEintragen("Bezeichner, Zahl oder '(' erwartet")
-    const attribut = new AttributKonstant(0)
-    if (!this.BlockendeTesten()) {
-      this.aktToken = this.scanner.NächstesToken()
+    this.addError("Bezeichner, Zahl oder '(' erwartet")
+    const attribute = new ConstantAttribute(0)
+    if (!this.checkBlockEnd()) {
+      this.currentToken = this.scanner.nextToken()
     }
-    return attribut
+    return attribute
   }
 
   /**
    * Parses a comparison and emits its conditional branch.
    *
-   * @param marke - Optional assembler label.
+   * @param label - Optional assembler label.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L299|Original Java source code}
    */
-  private Bedingung(marke: number): void {
-    let attribut = this.AusdruckStrich()
-    let sprung = ''
-    if (this.aktToken === Scanner.gleich) {
-      sprung = 'JMPNZ'
-    } else if (this.aktToken === Scanner.ungleich) {
-      sprung = 'JMPZ'
-    } else if (this.aktToken === Scanner.kleiner) {
-      sprung = 'JMPNN'
-    } else if (this.aktToken === Scanner.kleinergleich) {
-      sprung = 'JMPP'
-    } else if (this.aktToken === Scanner.größer) {
-      sprung = 'JMPNP'
-    } else if (this.aktToken === Scanner.größergleich) {
-      sprung = 'JMPN'
+  private Condition(label: number): void {
+    let attribute = this.AdditiveExpression()
+    let jump = ''
+    if (this.currentToken === Scanner.equal) {
+      jump = 'JMPNZ'
+    } else if (this.currentToken === Scanner.notEqual) {
+      jump = 'JMPZ'
+    } else if (this.currentToken === Scanner.less) {
+      jump = 'JMPNN'
+    } else if (this.currentToken === Scanner.lessOrEqual) {
+      jump = 'JMPP'
+    } else if (this.currentToken === Scanner.greater) {
+      jump = 'JMPNP'
+    } else if (this.currentToken === Scanner.greaterOrEqual) {
+      jump = 'JMPN'
     } else {
-      this.FehlerEintragen("'=', '<>', '>', '>=', '<' oder '<=' erwartet")
+      this.addError("'=', '<>', '>', '>=', '<' oder '<=' erwartet")
     }
 
-    let freigeben = 0
-    if (attribut instanceof AttributGeladen) {
-      this.akthilfsplatz++
-      this.maxhilfsplatz = Math.max(this.akthilfsplatz, this.maxhilfsplatz)
-      this.ausgabe.BefehlEintragen(null, 'STORE', `hi$${this.akthilfsplatz}`)
-      attribut = new AttributVariable(`hi$${this.akthilfsplatz}`)
-      freigeben = 1
+    let release = 0
+    if (attribute instanceof LoadedAttribute) {
+      this.currentHelperPosition++
+      this.maxHelperPosition = Math.max(
+        this.currentHelperPosition,
+        this.maxHelperPosition
+      )
+      this.output.addInstruction(
+        null,
+        'STORE',
+        `hi$${this.currentHelperPosition}`
+      )
+      attribute = new VariableAttribute(`hi$${this.currentHelperPosition}`)
+      release = 1
     }
-    this.aktToken = this.scanner.NächstesToken()
-    let rechts = this.AusdruckStrich()
-    if (rechts instanceof AttributGeladen) {
-      this.akthilfsplatz++
-      this.maxhilfsplatz = Math.max(this.akthilfsplatz, this.maxhilfsplatz)
-      this.ausgabe.BefehlEintragen(null, 'STORE', `hi$${this.akthilfsplatz}`)
-      rechts = new AttributVariable(`hi$${this.akthilfsplatz}`)
-      freigeben++
+    this.currentToken = this.scanner.nextToken()
+    let right = this.AdditiveExpression()
+    if (right instanceof LoadedAttribute) {
+      this.currentHelperPosition++
+      this.maxHelperPosition = Math.max(
+        this.currentHelperPosition,
+        this.maxHelperPosition
+      )
+      this.output.addInstruction(
+        null,
+        'STORE',
+        `hi$${this.currentHelperPosition}`
+      )
+      right = new VariableAttribute(`hi$${this.currentHelperPosition}`)
+      release++
     }
-    attribut.Laden(this.ausgabe)
-    rechts.Operation(this.ausgabe, 'CMP')
-    this.akthilfsplatz -= freigeben
-    this.ausgabe.BefehlEintragen(null, sprung, `M$${marke}`)
+    attribute.load(this.output)
+    right.operate(this.output, 'CMP')
+    this.currentHelperPosition -= release
+    this.output.addInstruction(null, jump, `M$${label}`)
   }
 
   /**
@@ -2026,30 +2078,30 @@ export class ParserEinfach extends Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L349|Original Java source code}
    */
-  private BedingteAnweisung(): void {
-    const marke1 = ++this.markenNummer
-    const marke2 = ++this.markenNummer
-    this.aktToken = this.scanner.NächstesToken()
-    this.Bedingung(marke1)
-    if (this.aktToken === Scanner.then_token) {
-      this.aktToken = this.scanner.NächstesToken()
+  private ConditionalStatement(): void {
+    const label1 = ++this.labelNumber
+    const label2 = ++this.labelNumber
+    this.currentToken = this.scanner.nextToken()
+    this.Condition(label1)
+    if (this.currentToken === Scanner.thenToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.FehlerEintragen("'THEN' erwartet")
+      this.addError("'THEN' erwartet")
     }
     this.Block()
-    if (this.aktToken === Scanner.else_token) {
-      this.aktToken = this.scanner.NächstesToken()
-      this.ausgabe.BefehlEintragen(null, 'JMP', `M$${marke2}`)
-      this.ausgabe.BefehlEintragen(`M$${marke1}`, null, null)
+    if (this.currentToken === Scanner.elseToken) {
+      this.currentToken = this.scanner.nextToken()
+      this.output.addInstruction(null, 'JMP', `M$${label2}`)
+      this.output.addInstruction(`M$${label1}`, null, null)
       this.Block()
-      this.ausgabe.BefehlEintragen(`M$${marke2}`, null, null)
+      this.output.addInstruction(`M$${label2}`, null, null)
     } else {
-      this.ausgabe.BefehlEintragen(`M$${marke1}`, null, null)
+      this.output.addInstruction(`M$${label1}`, null, null)
     }
-    if (this.aktToken === Scanner.end_token) {
-      this.aktToken = this.scanner.NächstesToken()
+    if (this.currentToken === Scanner.endToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.FehlerEintragen("'END' erwartet")
+      this.addError("'END' erwartet")
     }
   }
 
@@ -2058,24 +2110,24 @@ export class ParserEinfach extends Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L378|Original Java source code}
    */
-  private WiederholungEingang(): void {
-    const marke1 = ++this.markenNummer
-    const marke2 = ++this.markenNummer
-    this.ausgabe.BefehlEintragen(`M$${marke1}`, null, null)
-    this.aktToken = this.scanner.NächstesToken()
-    this.Bedingung(marke2)
-    if (this.aktToken === Scanner.do_token) {
-      this.aktToken = this.scanner.NächstesToken()
+  private RepeatStart(): void {
+    const label1 = ++this.labelNumber
+    const label2 = ++this.labelNumber
+    this.output.addInstruction(`M$${label1}`, null, null)
+    this.currentToken = this.scanner.nextToken()
+    this.Condition(label2)
+    if (this.currentToken === Scanner.doToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.FehlerEintragen("'DO' erwartet")
+      this.addError("'DO' erwartet")
     }
     this.Block()
-    this.ausgabe.BefehlEintragen(null, 'JMP', `M$${marke1}`)
-    this.ausgabe.BefehlEintragen(`M$${marke2}`, null, null)
-    if (this.aktToken === Scanner.end_token) {
-      this.aktToken = this.scanner.NächstesToken()
+    this.output.addInstruction(null, 'JMP', `M$${label1}`)
+    this.output.addInstruction(`M$${label2}`, null, null)
+    if (this.currentToken === Scanner.endToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.FehlerEintragen("'END' erwartet")
+      this.addError("'END' erwartet")
     }
   }
 
@@ -2084,17 +2136,17 @@ export class ParserEinfach extends Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L400|Original Java source code}
    */
-  private WiederholungEnde(): void {
-    const marke = ++this.markenNummer
-    this.ausgabe.BefehlEintragen(`M$${marke}`, null, null)
-    this.aktToken = this.scanner.NächstesToken()
+  private RepeatEnd(): void {
+    const label = ++this.labelNumber
+    this.output.addInstruction(`M$${label}`, null, null)
+    this.currentToken = this.scanner.nextToken()
     this.Block()
-    if (this.aktToken === Scanner.until_token) {
-      this.aktToken = this.scanner.NächstesToken()
+    if (this.currentToken === Scanner.untilToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.FehlerEintragen("'UNTIL' erwartet")
+      this.addError("'UNTIL' erwartet")
     }
-    this.Bedingung(marke)
+    this.Condition(label)
   }
 
   /**
@@ -2102,98 +2154,97 @@ export class ParserEinfach extends Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L414|Original Java source code}
    */
-  private WiederholungZaehl(): void {
-    const marke1 = ++this.markenNummer
-    const marke2 = ++this.markenNummer
-    this.akthilfsplatz++
-    this.maxhilfsplatz = Math.max(this.akthilfsplatz, this.maxhilfsplatz)
-    const hilfsname = `hi$${this.akthilfsplatz}`
-    this.aktToken = this.scanner.NächstesToken()
+  private CountingLoop(): void {
+    const label1 = ++this.labelNumber
+    const label2 = ++this.labelNumber
+    this.currentHelperPosition++
+    this.maxHelperPosition = Math.max(
+      this.currentHelperPosition,
+      this.maxHelperPosition
+    )
+    const helperName = `hi$${this.currentHelperPosition}`
+    this.currentToken = this.scanner.nextToken()
     let name: string
-    if (this.aktToken === Scanner.bezeichner) {
-      name = this.scanner.BezeichnerGeben()
-      this.aktToken = this.scanner.NächstesToken()
+    if (this.currentToken === Scanner.identifier) {
+      name = this.scanner.getIdentifier()
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.FehlerEintragen('Bezeichner erwartet')
+      this.addError('Bezeichner erwartet')
       name = 'dummy'
     }
-    if (this.aktToken === Scanner.zuweisung) {
-      this.aktToken = this.scanner.NächstesToken()
+    if (this.currentToken === Scanner.assignment) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.FehlerEintragen("':=' erwartet")
+      this.addError("':=' erwartet")
       if (
-        this.aktToken === Scanner.gleich ||
-        this.aktToken !== Scanner.illegal
+        this.currentToken === Scanner.equal ||
+        this.currentToken !== Scanner.invalid
       ) {
-        this.aktToken = this.scanner.NächstesToken()
+        this.currentToken = this.scanner.nextToken()
       }
     }
-    let attribut = this.AusdruckStrich()
-    attribut.Laden(this.ausgabe)
-    this.ausgabe.BefehlEintragen(null, 'STORE', name)
-    if (this.aktToken === Scanner.to_token) {
-      this.aktToken = this.scanner.NächstesToken()
+    let attribute = this.AdditiveExpression()
+    attribute.load(this.output)
+    this.output.addInstruction(null, 'STORE', name)
+    if (this.currentToken === Scanner.toToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.FehlerEintragen("'TO' erwartet")
+      this.addError("'TO' erwartet")
     }
-    attribut = this.AusdruckStrich()
-    attribut.Laden(this.ausgabe)
-    this.ausgabe.BefehlEintragen(null, 'STORE', hilfsname)
+    attribute = this.AdditiveExpression()
+    attribute.load(this.output)
+    this.output.addInstruction(null, 'STORE', helperName)
 
-    let schrittweite: number
-    if (this.aktToken === Scanner.by_token) {
-      this.aktToken = this.scanner.NächstesToken()
-      let negativ = false
-      if (this.aktToken === Scanner.plus) {
-        this.aktToken = this.scanner.NächstesToken()
-      } else if (this.aktToken === Scanner.minus) {
-        this.aktToken = this.scanner.NächstesToken()
-        negativ = true
+    let step: number
+    if (this.currentToken === Scanner.byToken) {
+      this.currentToken = this.scanner.nextToken()
+      let negative = false
+      if (this.currentToken === Scanner.plus) {
+        this.currentToken = this.scanner.nextToken()
+      } else if (this.currentToken === Scanner.minus) {
+        this.currentToken = this.scanner.nextToken()
+        negative = true
       }
-      if (this.aktToken === Scanner.zahl) {
-        schrittweite = this.scanner.ZahlGeben()
-        this.aktToken = this.scanner.NächstesToken()
+      if (this.currentToken === Scanner.number) {
+        step = this.scanner.getNumber()
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.FehlerEintragen('Zahl erwartet')
-        schrittweite = 1
+        this.addError('Zahl erwartet')
+        step = 1
       }
-      if (negativ) {
-        schrittweite = -schrittweite
+      if (negative) {
+        step = -step
       }
-      if (schrittweite === 0) {
-        this.FehlerEintragen('Die Schrittweite darf nicht 0 sein')
-        schrittweite = 1
+      if (step === 0) {
+        this.addError('Die Schrittweite darf nicht 0 sein')
+        step = 1
       }
     } else {
-      schrittweite = 1
+      step = 1
     }
-    if (this.aktToken === Scanner.do_token) {
-      this.aktToken = this.scanner.NächstesToken()
+    if (this.currentToken === Scanner.doToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.FehlerEintragen("'DO' erwartet")
+      this.addError("'DO' erwartet")
     }
 
-    this.ausgabe.BefehlEintragen(`M$${marke1}`, null, null)
-    this.ausgabe.BefehlEintragen(null, 'LOAD', name)
-    this.ausgabe.BefehlEintragen(null, 'CMP', hilfsname)
-    this.ausgabe.BefehlEintragen(
-      null,
-      schrittweite > 0 ? 'JMPP' : 'JMPN',
-      `M$${marke2}`
-    )
+    this.output.addInstruction(`M$${label1}`, null, null)
+    this.output.addInstruction(null, 'LOAD', name)
+    this.output.addInstruction(null, 'CMP', helperName)
+    this.output.addInstruction(null, step > 0 ? 'JMPP' : 'JMPN', `M$${label2}`)
     this.Block()
-    this.ausgabe.BefehlEintragen(null, 'LOAD', name)
-    this.ausgabe.BefehlEintragen(null, 'ADDI', `${schrittweite}`)
-    this.ausgabe.BefehlEintragen(null, 'JMPV', `M$${marke2}`)
-    this.ausgabe.BefehlEintragen(null, 'STORE', name)
-    this.ausgabe.BefehlEintragen(null, 'JMP', `M$${marke1}`)
-    this.ausgabe.BefehlEintragen(`M$${marke2}`, null, null)
-    if (this.aktToken === Scanner.end_token) {
-      this.aktToken = this.scanner.NächstesToken()
+    this.output.addInstruction(null, 'LOAD', name)
+    this.output.addInstruction(null, 'ADDI', `${step}`)
+    this.output.addInstruction(null, 'JMPV', `M$${label2}`)
+    this.output.addInstruction(null, 'STORE', name)
+    this.output.addInstruction(null, 'JMP', `M$${label1}`)
+    this.output.addInstruction(`M$${label2}`, null, null)
+    if (this.currentToken === Scanner.endToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.FehlerEintragen("'END' erwartet")
+      this.addError("'END' erwartet")
     }
-    this.akthilfsplatz--
+    this.currentHelperPosition--
   }
 
   /**
@@ -2201,12 +2252,12 @@ export class ParserEinfach extends Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserEinfach.java#L516|Original Java source code}
    */
-  private VariableAusgeben(): void {
+  private outputVariable(): void {
     for (const variable of this.variable) {
-      this.ausgabe.BefehlEintragen(variable, 'WORD', '0')
+      this.output.addInstruction(variable, 'WORD', '0')
     }
-    for (let nummer = 1; nummer <= this.maxhilfsplatz; nummer++) {
-      this.ausgabe.BefehlEintragen(`hi$${nummer}`, 'WORD', '0')
+    for (let number = 1; number <= this.maxHelperPosition; number++) {
+      this.output.addInstruction(`hi$${number}`, 'WORD', '0')
     }
   }
 }
@@ -2217,59 +2268,59 @@ export class ParserEinfach extends Parser {
  *
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L7|Original Java source code}
  */
-export class ParserErweitert extends Parser {
+export class ExtendedParser extends Parser {
   /**
    * Globally declared identifiers, including variables and procedures.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L8|Original Java source code}
    */
-  private globaleBezeichner = new Map<string, Bezeichner>()
+  private globalIdentifiers = new Map<string, Identifier>()
 
   /**
    * Identifiers declared in the current procedure scope.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L9|Original Java source code}
    */
-  private lokaleBezeichner = new Map<string, Bezeichner>()
+  private localIdentifiers = new Map<string, Identifier>()
 
   /**
    * Stack manager for the current procedure scope.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L10|Original Java source code}
    */
-  private stack = new StackVerwaltung()
+  private stack = new StackManager()
 
   /**
    * Counter used to generate unique assembly labels.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L11|Original Java source code}
    */
-  private markenNummer = 0
+  private labelNumber = 0
 
   /**
    * Name of the procedure currently being parsed.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L12|Original Java source code}
    */
-  private prozedurname: string | null = null
+  private procedureName: string | null = null
 
   /**
    * Whether the current procedure declaration is a function.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L13|Original Java source code}
    */
-  private istFunktion = false
+  private isFunction = false
 
   /**
    * Creates a parser for the extended Mini language.
    *
-   * @param quelle - Source text to parse.
-   * @param fehler - Error manager used to record parser errors.
+   * @param source - Source text to parse.
+   * @param errors - Error manager used to record parser errors.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L15|Original Java source code}
    */
-  constructor(quelle: string, fehler: ErrorManager) {
-    super(quelle, fehler, true)
+  constructor(source: string, errors: ErrorManager) {
+    super(source, errors, true)
   }
 
   /**
@@ -2279,10 +2330,10 @@ export class ParserErweitert extends Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L23|Original Java source code}
    */
-  Parse(): string {
+  parse(): string {
     this.Program()
-    this.VariableAusgeben()
-    return this.ausgabe.AssemblerGeben()
+    this.outputVariable()
+    return this.output.getAssemblerText()
   }
 
   /**
@@ -2294,16 +2345,16 @@ export class ParserErweitert extends Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L29|Original Java source code}
    */
-  private BezeichnerSuchen(name: string): Bezeichner | null {
-    const lokal = this.lokaleBezeichner.get(name)
-    if (lokal !== undefined) {
-      return lokal
+  private findIdentifier(name: string): Identifier | null {
+    const local = this.localIdentifiers.get(name)
+    if (local !== undefined) {
+      return local
     }
-    const global = this.globaleBezeichner.get(name)
+    const global = this.globalIdentifiers.get(name)
     if (global !== undefined) {
       return global
     }
-    this.FehlerEintragen(`Bezeichner nicht gefunden: ${name}`)
+    this.addError(`Bezeichner nicht gefunden: ${name}`)
     return null
   }
 
@@ -2313,75 +2364,71 @@ export class ParserErweitert extends Parser {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L42|Original Java source code}
    */
   private Program(): void {
-    let prozedurVorhanden = false
-    if (this.aktToken === Scanner.program_token) {
-      this.aktToken = this.scanner.NächstesToken()
-      if (this.aktToken === Scanner.bezeichner) {
-        this.programmname = this.scanner.BezeichnerGeben()
-        this.aktToken = this.scanner.NächstesToken()
+    let procedureExists = false
+    if (this.currentToken === Scanner.programToken) {
+      this.currentToken = this.scanner.nextToken()
+      if (this.currentToken === Scanner.identifier) {
+        this.programName = this.scanner.getIdentifier()
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.FehlerEintragen('Bezeichner erwartet')
+        this.addError('Bezeichner erwartet')
       }
 
-      if (this.aktToken === Scanner.strichpunkt) {
-        this.aktToken = this.scanner.NächstesToken()
+      if (this.currentToken === Scanner.semicolon) {
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.FehlerEintragen("';' erwartet")
+        this.addError("';' erwartet")
       }
 
-      while (this.aktToken === Scanner.var_token) {
-        this.Variablenvereinbarung(null)
+      while (this.currentToken === Scanner.varToken) {
+        this.VariableDeclaration(null)
       }
 
       while (
-        this.aktToken === Scanner.func_token ||
-        this.aktToken === Scanner.proc_token
+        this.currentToken === Scanner.functionToken ||
+        this.currentToken === Scanner.procedureToken
       ) {
-        if (!prozedurVorhanden) {
-          prozedurVorhanden = true
-          this.ausgabe.BefehlEintragen(
-            null,
-            'JMP',
-            `${this.programmname}$Start`
-          )
+        if (!procedureExists) {
+          procedureExists = true
+          this.output.addInstruction(null, 'JMP', `${this.programName}$Start`)
         }
-        this.Prozedurvereinbarung()
+        this.ProcedureDeclaration()
       }
-      if (prozedurVorhanden) {
-        this.ausgabe.BefehlEintragen(`${this.programmname}$Start`, null, null)
+      if (procedureExists) {
+        this.output.addInstruction(`${this.programName}$Start`, null, null)
       }
 
-      if (this.aktToken === Scanner.begin_token) {
-        this.aktToken = this.scanner.NächstesToken()
+      if (this.currentToken === Scanner.beginToken) {
+        this.currentToken = this.scanner.nextToken()
         this.Block()
-        if (this.aktToken === Scanner.end_token) {
-          this.aktToken = this.scanner.NächstesToken()
-          if (this.aktToken === Scanner.bezeichner) {
-            if (this.programmname !== this.scanner.BezeichnerGeben()) {
-              this.FehlerEintragen('Programmname erwartet')
+        if (this.currentToken === Scanner.endToken) {
+          this.currentToken = this.scanner.nextToken()
+          if (this.currentToken === Scanner.identifier) {
+            if (this.programName !== this.scanner.getIdentifier()) {
+              this.addError('Programmname erwartet')
             }
-            this.aktToken = this.scanner.NächstesToken()
-            if (this.aktToken === Scanner.punkt) {
-              this.aktToken = this.scanner.NächstesToken()
-              if (this.aktToken !== Scanner.eof) {
-                this.FehlerEintragen('Unzulässige Zeichen am Programmende')
+            this.currentToken = this.scanner.nextToken()
+            if (this.currentToken === Scanner.dot) {
+              this.currentToken = this.scanner.nextToken()
+              if (this.currentToken !== Scanner.eof) {
+                this.addError('Unzulässige Zeichen am Programmende')
               }
             } else {
-              this.FehlerEintragen("'.' erwartet")
+              this.addError("'.' erwartet")
             }
           } else {
-            this.FehlerEintragen('Bezeichner erwartet')
+            this.addError('Bezeichner erwartet')
           }
         } else {
-          this.FehlerEintragen("'END' erwartet")
+          this.addError("'END' erwartet")
         }
       } else {
-        this.FehlerEintragen("'BEGIN' erwartet")
+        this.addError("'BEGIN' erwartet")
       }
     } else {
-      this.FehlerEintragen("'PROGRAM' erwartet")
+      this.addError("'PROGRAM' erwartet")
     }
-    this.ausgabe.BefehlEintragen(`${this.programmname}$Ende`, 'HOLD', null)
+    this.output.addInstruction(`${this.programName}$Ende`, 'HOLD', null)
   }
 
   /**
@@ -2391,138 +2438,138 @@ export class ParserErweitert extends Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L109|Original Java source code}
    */
-  private Variablenvereinbarung(stack: StackVerwaltung | null): void {
-    this.aktToken = this.scanner.NächstesToken()
-    if (this.aktToken !== Scanner.bezeichner) {
-      this.FehlerEintragen('Bezeichner erwartet')
-      this.SkipBisStrichpunkt()
-      this.aktToken = this.scanner.NächstesToken()
+  private VariableDeclaration(stack: StackManager | null): void {
+    this.currentToken = this.scanner.nextToken()
+    if (this.currentToken !== Scanner.identifier) {
+      this.addError('Bezeichner erwartet')
+      this.skipToSemicolon()
+      this.currentToken = this.scanner.nextToken()
       return
     }
 
     do {
-      const name = this.scanner.BezeichnerGeben()
+      const name = this.scanner.getIdentifier()
       if (
-        (stack === null && this.globaleBezeichner.has(name)) ||
-        (stack !== null && this.lokaleBezeichner.has(name))
+        (stack === null && this.globalIdentifiers.has(name)) ||
+        (stack !== null && this.localIdentifiers.has(name))
       ) {
-        this.FehlerEintragen('Bezeichner schon vereinbart')
+        this.addError('Bezeichner schon vereinbart')
       }
-      this.aktToken = this.scanner.NächstesToken()
-      if (this.aktToken === Scanner.eckigeauf) {
-        this.aktToken = this.scanner.NächstesToken()
-        if (this.aktToken === Scanner.zahl) {
-          let länge = this.scanner.ZahlGeben()
-          if (länge <= 0) {
-            this.FehlerEintragen('Feldlänge muss größer 0 sein.')
-            länge = 1
+      this.currentToken = this.scanner.nextToken()
+      if (this.currentToken === Scanner.squareBracketOpen) {
+        this.currentToken = this.scanner.nextToken()
+        if (this.currentToken === Scanner.number) {
+          let length = this.scanner.getNumber()
+          if (length <= 0) {
+            this.addError('Feldlänge muss größer 0 sein.')
+            length = 1
           }
           if (stack === null) {
-            this.globaleBezeichner.set(name, new GlobaleVariable(name, länge))
+            this.globalIdentifiers.set(name, new GlobalVariable(name, length))
           } else {
-            this.lokaleBezeichner.set(
+            this.localIdentifiers.set(
               name,
-              new LokaleVariable(
+              new LocalVariable(
                 name,
-                länge,
-                stack.OffsetFürNeueVariableGeben(länge)
+                length,
+                stack.getOffsetForNewVariable(length)
               )
             )
           }
-          this.aktToken = this.scanner.NächstesToken()
+          this.currentToken = this.scanner.nextToken()
         } else {
-          this.FehlerEintragen('Zahl erwartet')
+          this.addError('Zahl erwartet')
         }
-        if (this.aktToken === Scanner.eckigezu) {
-          this.aktToken = this.scanner.NächstesToken()
+        if (this.currentToken === Scanner.squareBracketClose) {
+          this.currentToken = this.scanner.nextToken()
         } else {
-          this.FehlerEintragen('] erwartet')
+          this.addError('] erwartet')
         }
       } else if (stack === null) {
-        this.globaleBezeichner.set(name, new GlobaleVariable(name))
+        this.globalIdentifiers.set(name, new GlobalVariable(name))
       } else {
-        this.lokaleBezeichner.set(
+        this.localIdentifiers.set(
           name,
-          new LokaleVariable(name, stack.OffsetFürNeueVariableGeben(1))
+          new LocalVariable(name, stack.getOffsetForNewVariable(1))
         )
       }
 
-      if (this.aktToken === Scanner.komma) {
-        this.aktToken = this.scanner.NächstesToken()
+      if (this.currentToken === Scanner.comma) {
+        this.currentToken = this.scanner.nextToken()
       }
-    } while (this.aktToken === Scanner.bezeichner)
+    } while (this.currentToken === Scanner.identifier)
 
-    if (this.aktToken === Scanner.strichpunkt) {
-      this.aktToken = this.scanner.NächstesToken()
+    if (this.currentToken === Scanner.semicolon) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.FehlerEintragen("';' erwartet")
-      this.SkipBisStrichpunkt()
-      this.aktToken = this.scanner.NächstesToken()
+      this.addError("';' erwartet")
+      this.skipToSemicolon()
+      this.currentToken = this.scanner.nextToken()
     }
   }
 
   /**
    * Parses one formal parameter and assigns its stack offset.
    *
-   * @param prozedur - Procedure or function whose parameters or call is being
+   * @param procedure - Procedure or function whose parameters or call is being
    *   processed.
    *
    * @returns The resulting numeric value.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L169|Original Java source code}
    */
-  private ParamterVereinbarung(prozedur: Prozedur): number {
-    let istVarParamter = false
-    if (this.aktToken === Scanner.var_token) {
-      istVarParamter = true
-      this.aktToken = this.scanner.NächstesToken()
+  private ParameterDeclaration(procedure: Procedure): number {
+    let isVarParameter = false
+    if (this.currentToken === Scanner.varToken) {
+      isVarParameter = true
+      this.currentToken = this.scanner.nextToken()
     }
 
     let parameter: Parameter
-    if (this.aktToken !== Scanner.bezeichner) {
-      this.FehlerEintragen('Bezeichner erwartet')
-      this.aktToken = this.scanner.NächstesToken()
-      parameter = new Parameter('Dummy', istVarParamter)
+    if (this.currentToken !== Scanner.identifier) {
+      this.addError('Bezeichner erwartet')
+      this.currentToken = this.scanner.nextToken()
+      parameter = new Parameter('Dummy', isVarParameter)
     } else {
-      const name = this.scanner.BezeichnerGeben()
-      this.aktToken = this.scanner.NächstesToken()
-      if (this.aktToken === Scanner.eckigeauf) {
-        this.aktToken = this.scanner.NächstesToken()
-        let länge: number
-        if (this.aktToken === Scanner.zahl) {
-          länge = this.scanner.ZahlGeben()
-          if (länge <= 0) {
-            this.FehlerEintragen('Feldlänge muss größer 0 sein.')
-            länge = 1
+      const name = this.scanner.getIdentifier()
+      this.currentToken = this.scanner.nextToken()
+      if (this.currentToken === Scanner.squareBracketOpen) {
+        this.currentToken = this.scanner.nextToken()
+        let length: number
+        if (this.currentToken === Scanner.number) {
+          length = this.scanner.getNumber()
+          if (length <= 0) {
+            this.addError('Feldlänge muss größer 0 sein.')
+            length = 1
           }
-          this.aktToken = this.scanner.NächstesToken()
+          this.currentToken = this.scanner.nextToken()
         } else {
-          this.FehlerEintragen('Zahl erwartet')
-          länge = 1
+          this.addError('Zahl erwartet')
+          length = 1
         }
-        if (this.aktToken === Scanner.eckigezu) {
-          this.aktToken = this.scanner.NächstesToken()
+        if (this.currentToken === Scanner.squareBracketClose) {
+          this.currentToken = this.scanner.nextToken()
         } else {
-          this.FehlerEintragen('] erwartet')
+          this.addError('] erwartet')
         }
-        parameter = new Parameter(name, länge, istVarParamter)
+        parameter = new Parameter(name, length, isVarParameter)
       } else {
-        parameter = new Parameter(name, istVarParamter)
+        parameter = new Parameter(name, isVarParameter)
       }
     }
 
-    prozedur.ParameterAnfügen(parameter)
-    if (this.aktToken === Scanner.komma) {
-      this.aktToken = this.scanner.NächstesToken()
-      const offset = this.ParamterVereinbarung(prozedur)
-      parameter.OffsetSetzen(offset + 1)
-      return !istVarParamter && parameter.IstFeld()
-        ? offset + parameter.FeldlängeGeben()
+    procedure.appendParameter(parameter)
+    if (this.currentToken === Scanner.comma) {
+      this.currentToken = this.scanner.nextToken()
+      const offset = this.ParameterDeclaration(procedure)
+      parameter.setOffset(offset + 1)
+      return !isVarParameter && parameter.isField()
+        ? offset + parameter.getFieldLength()
         : offset + 1
     }
-    parameter.OffsetSetzen(1)
-    return !istVarParamter && parameter.IstFeld()
-      ? parameter.FeldlängeGeben()
+    parameter.setOffset(1)
+    return !isVarParameter && parameter.isField()
+      ? parameter.getFieldLength()
       : 1
   }
 
@@ -2531,96 +2578,96 @@ export class ParserErweitert extends Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L224|Original Java source code}
    */
-  private Prozedurvereinbarung(): void {
-    const alterStack = this.stack
-    this.stack = new StackVerwaltung()
-    this.istFunktion = this.aktToken === Scanner.func_token
-    this.aktToken = this.scanner.NächstesToken()
-    if (this.aktToken === Scanner.bezeichner) {
-      this.prozedurname = this.scanner.BezeichnerGeben()
-      this.aktToken = this.scanner.NächstesToken()
+  private ProcedureDeclaration(): void {
+    const oldStack = this.stack
+    this.stack = new StackManager()
+    this.isFunction = this.currentToken === Scanner.functionToken
+    this.currentToken = this.scanner.nextToken()
+    if (this.currentToken === Scanner.identifier) {
+      this.procedureName = this.scanner.getIdentifier()
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.FehlerEintragen('Bezeichner erwartet')
-      this.prozedurname = 'Dummy'
+      this.addError('Bezeichner erwartet')
+      this.procedureName = 'Dummy'
     }
 
-    if (this.globaleBezeichner.has(this.prozedurname)) {
-      this.FehlerEintragen('Bezeichner schon vereinbart')
+    if (this.globalIdentifiers.has(this.procedureName)) {
+      this.addError('Bezeichner schon vereinbart')
     }
-    const prozedur = new Prozedur(this.prozedurname, this.istFunktion)
-    this.globaleBezeichner.set(this.prozedurname, prozedur)
-    if (this.aktToken === Scanner.klammerauf) {
-      this.aktToken = this.scanner.NächstesToken()
-      if (this.aktToken !== Scanner.klammerzu) {
-        this.ParamterVereinbarung(prozedur)
+    const procedure = new Procedure(this.procedureName, this.isFunction)
+    this.globalIdentifiers.set(this.procedureName, procedure)
+    if (this.currentToken === Scanner.parenthesisOpen) {
+      this.currentToken = this.scanner.nextToken()
+      if (this.currentToken !== Scanner.parenthesisClose) {
+        this.ParameterDeclaration(procedure)
       }
-      if (this.aktToken === Scanner.klammerzu) {
-        this.aktToken = this.scanner.NächstesToken()
+      if (this.currentToken === Scanner.parenthesisClose) {
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.FehlerEintragen("')' erwartet")
-        this.SkipBisStrichpunkt()
+        this.addError("')' erwartet")
+        this.skipToSemicolon()
       }
     } else {
-      this.FehlerEintragen("'(' erwartet")
+      this.addError("'(' erwartet")
     }
 
-    if (this.aktToken === Scanner.strichpunkt) {
-      this.aktToken = this.scanner.NächstesToken()
+    if (this.currentToken === Scanner.semicolon) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.FehlerEintragen("';' erwartet")
+      this.addError("';' erwartet")
     }
-    for (const parameter of prozedur.ParameterGeben()) {
-      this.lokaleBezeichner.set(parameter.NamenGeben(), parameter)
+    for (const parameter of procedure.getParameters()) {
+      this.localIdentifiers.set(parameter.getName(), parameter)
     }
-    while (this.aktToken === Scanner.var_token) {
-      this.Variablenvereinbarung(this.stack)
+    while (this.currentToken === Scanner.varToken) {
+      this.VariableDeclaration(this.stack)
     }
 
-    const lokaleLänge = -this.stack.OffsetGeben()
-    if (lokaleLänge > 0) {
-      this.ausgabe.BefehlEintragen(this.prozedurname, 'RSV', `$${lokaleLänge}`)
+    const localLength = -this.stack.getOffset()
+    if (localLength > 0) {
+      this.output.addInstruction(this.procedureName, 'RSV', `$${localLength}`)
     } else {
-      this.ausgabe.BefehlEintragen(this.prozedurname, null, null)
+      this.output.addInstruction(this.procedureName, null, null)
     }
 
-    if (this.aktToken === Scanner.begin_token) {
-      this.aktToken = this.scanner.NächstesToken()
+    if (this.currentToken === Scanner.beginToken) {
+      this.currentToken = this.scanner.nextToken()
       this.Block()
-      if (this.aktToken === Scanner.end_token) {
-        this.aktToken = this.scanner.NächstesToken()
-        if (this.aktToken === Scanner.bezeichner) {
-          if (this.prozedurname !== this.scanner.BezeichnerGeben()) {
-            this.FehlerEintragen('Prozedurname erwartet')
+      if (this.currentToken === Scanner.endToken) {
+        this.currentToken = this.scanner.nextToken()
+        if (this.currentToken === Scanner.identifier) {
+          if (this.procedureName !== this.scanner.getIdentifier()) {
+            this.addError('Prozedurname erwartet')
           }
-          this.aktToken = this.scanner.NächstesToken()
-          if (this.aktToken === Scanner.strichpunkt) {
-            this.aktToken = this.scanner.NächstesToken()
+          this.currentToken = this.scanner.nextToken()
+          if (this.currentToken === Scanner.semicolon) {
+            this.currentToken = this.scanner.nextToken()
           } else {
-            this.FehlerEintragen("';' erwartet")
+            this.addError("';' erwartet")
           }
         } else {
-          this.FehlerEintragen('Bezeichner erwartet')
+          this.addError('Bezeichner erwartet')
         }
       } else {
-        this.FehlerEintragen("'END' erwartet")
+        this.addError("'END' erwartet")
       }
     } else {
-      this.FehlerEintragen("'BEGIN' erwartet")
+      this.addError("'BEGIN' erwartet")
     }
 
-    if (lokaleLänge > 0) {
-      this.ausgabe.BefehlEintragen(
-        `${this.prozedurname}$Ende`,
+    if (localLength > 0) {
+      this.output.addInstruction(
+        `${this.procedureName}$Ende`,
         'REL',
-        `$${lokaleLänge}`
+        `$${localLength}`
       )
-      this.ausgabe.BefehlEintragen(null, 'RTS', null)
+      this.output.addInstruction(null, 'RTS', null)
     } else {
-      this.ausgabe.BefehlEintragen(`${this.prozedurname}$Ende`, 'RTS', null)
+      this.output.addInstruction(`${this.procedureName}$Ende`, 'RTS', null)
     }
-    this.stack = alterStack
-    this.lokaleBezeichner.clear()
-    this.prozedurname = null
+    this.stack = oldStack
+    this.localIdentifiers.clear()
+    this.procedureName = null
   }
 
   /**
@@ -2629,57 +2676,57 @@ export class ParserErweitert extends Parser {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L318|Original Java source code}
    */
   private Block(): void {
-    while (!this.BlockendeTesten() && this.aktToken !== Scanner.eof) {
-      if (this.aktToken === Scanner.bezeichner) {
-        const bezeichner = this.BezeichnerSuchen(this.scanner.BezeichnerGeben())
-        this.aktToken = this.scanner.NächstesToken()
-        if (this.aktToken === Scanner.klammerauf) {
-          this.aktToken = this.scanner.NächstesToken()
-          this.Prozeduraufruf(bezeichner)
+    while (!this.checkBlockEnd() && this.currentToken !== Scanner.eof) {
+      if (this.currentToken === Scanner.identifier) {
+        const identifier = this.findIdentifier(this.scanner.getIdentifier())
+        this.currentToken = this.scanner.nextToken()
+        if (this.currentToken === Scanner.parenthesisOpen) {
+          this.currentToken = this.scanner.nextToken()
+          this.ProcedureCall(identifier)
         } else {
-          this.Zuweisung(bezeichner)
+          this.Assignment(identifier)
         }
-      } else if (this.aktToken === Scanner.if_token) {
-        this.BedingteAnweisung()
-      } else if (this.aktToken === Scanner.while_token) {
-        this.WiederholungEingang()
-      } else if (this.aktToken === Scanner.for_token) {
-        this.WiederholungZaehl()
-      } else if (this.aktToken === Scanner.repeat_token) {
-        this.WiederholungEnde()
-      } else if (this.aktToken === Scanner.return_token) {
-        this.aktToken = this.scanner.NächstesToken()
-        if (this.istFunktion) {
-          if (this.aktToken === Scanner.strichpunkt) {
-            this.FehlerEintragen('Funktionsergebnis erwartet')
+      } else if (this.currentToken === Scanner.ifToken) {
+        this.ConditionalStatement()
+      } else if (this.currentToken === Scanner.whileToken) {
+        this.RepeatStart()
+      } else if (this.currentToken === Scanner.forToken) {
+        this.CountingLoop()
+      } else if (this.currentToken === Scanner.repeatToken) {
+        this.RepeatEnd()
+      } else if (this.currentToken === Scanner.returnToken) {
+        this.currentToken = this.scanner.nextToken()
+        if (this.isFunction) {
+          if (this.currentToken === Scanner.semicolon) {
+            this.addError('Funktionsergebnis erwartet')
           } else {
-            const ablage = this.AusdruckStrich()
-            ablage.Laden(this.ausgabe)
+            const storage = this.AdditiveExpression()
+            storage.load(this.output)
           }
-        } else if (this.aktToken !== Scanner.strichpunkt) {
-          this.FehlerEintragen('Ausdruck nach RETURN nicht erlaubt')
+        } else if (this.currentToken !== Scanner.semicolon) {
+          this.addError('Ausdruck nach RETURN nicht erlaubt')
         }
-        this.ausgabe.BefehlEintragen(
+        this.output.addInstruction(
           null,
           'JMP',
-          this.prozedurname === null
-            ? `${this.programmname}$Ende`
-            : `${this.prozedurname}$Ende`
+          this.procedureName === null
+            ? `${this.programName}$Ende`
+            : `${this.procedureName}$Ende`
         )
       }
 
-      if (this.aktToken === Scanner.strichpunkt) {
-        this.aktToken = this.scanner.NächstesToken()
-      } else if (!this.BlockendeTesten()) {
-        this.FehlerEintragen("';' erwartet")
+      if (this.currentToken === Scanner.semicolon) {
+        this.currentToken = this.scanner.nextToken()
+      } else if (!this.checkBlockEnd()) {
+        this.addError("';' erwartet")
         if (
-          this.aktToken !== Scanner.bezeichner &&
-          this.aktToken !== Scanner.if_token &&
-          this.aktToken !== Scanner.while_token &&
-          this.aktToken !== Scanner.for_token &&
-          this.aktToken !== Scanner.repeat_token
+          this.currentToken !== Scanner.identifier &&
+          this.currentToken !== Scanner.ifToken &&
+          this.currentToken !== Scanner.whileToken &&
+          this.currentToken !== Scanner.forToken &&
+          this.currentToken !== Scanner.repeatToken
         ) {
-          this.aktToken = this.scanner.NächstesToken()
+          this.currentToken = this.scanner.nextToken()
         }
       }
     }
@@ -2688,247 +2735,247 @@ export class ParserErweitert extends Parser {
   /**
    * Parses and pushes actual procedure or function parameters.
    *
-   * @param prozedur - Procedure or function whose parameters or call is being
+   * @param procedure - Procedure or function whose parameters or call is being
    *   processed.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L368|Original Java source code}
    */
-  private ParameterSetzen(prozedur: Prozedur): void {
-    const parameter = prozedur.ParameterGeben()
+  private setParameters(procedure: Procedure): void {
+    const parameter = procedure.getParameters()
     let parameterIndex = 0
-    let aktuellerParameter = parameter[parameterIndex]
+    let currentParameter = parameter[parameterIndex]
 
     while (true) {
-      if (aktuellerParameter === undefined) {
-        this.FehlerEintragen('Mehr aktuelle als formale Paramter')
+      if (currentParameter === undefined) {
+        this.addError('Mehr aktuelle als formale Paramter')
       }
 
-      const bezeichner =
-        this.aktToken === Scanner.bezeichner
-          ? this.BezeichnerSuchen(this.scanner.BezeichnerGeben())
+      const identifier =
+        this.currentToken === Scanner.identifier
+          ? this.findIdentifier(this.scanner.getIdentifier())
           : null
-      let ablage = this.AusdruckStrich()
-      if (aktuellerParameter?.IstVarParam()) {
+      let storage = this.AdditiveExpression()
+      if (currentParameter?.isVarParameter()) {
         if (
-          !(ablage instanceof AblageGlobal) &&
-          !(ablage instanceof AblageStack)
+          !(storage instanceof GlobalStorage) &&
+          !(storage instanceof StackStorage)
         ) {
-          this.FehlerEintragen('Variable erwartet')
-        } else if (aktuellerParameter.IstFeld() && !ablage.IstFeld()) {
-          this.FehlerEintragen('Feld erwartet')
-        } else if (!aktuellerParameter.IstFeld() && ablage.IstFeld()) {
-          this.FehlerEintragen('Einfachen Wert erwartet')
+          this.addError('Variable erwartet')
+        } else if (currentParameter.isField() && !storage.isField()) {
+          this.addError('Feld erwartet')
+        } else if (!currentParameter.isField() && storage.isField()) {
+          this.addError('Einfachen Wert erwartet')
         } else if (
-          aktuellerParameter.IstFeld() &&
-          ablage.IstFeld() &&
-          bezeichner instanceof Variable &&
-          aktuellerParameter.FeldlängeGeben() !== bezeichner.FeldlängeGeben()
+          currentParameter.isField() &&
+          storage.isField() &&
+          identifier instanceof Variable &&
+          currentParameter.getFieldLength() !== identifier.getFieldLength()
         ) {
-          this.FehlerEintragen('Felder haben unterschiedliche Längen')
+          this.addError('Felder haben unterschiedliche Längen')
         }
-        ablage.AdresseLaden(this.ausgabe, false)
-        this.ausgabe.BefehlEintragen(null, 'PUSH', null)
-        this.stack.Dekrementieren()
-      } else if (aktuellerParameter?.IstFeld()) {
-        if (!ablage.IstFeld()) {
-          this.FehlerEintragen('Einfachen Wert erwartet')
+        storage.loadAddress(this.output, false)
+        this.output.addInstruction(null, 'PUSH', null)
+        this.stack.decrement()
+      } else if (currentParameter?.isField()) {
+        if (!storage.isField()) {
+          this.addError('Einfachen Wert erwartet')
         } else if (
-          bezeichner instanceof Variable &&
-          aktuellerParameter.FeldlängeGeben() !== bezeichner.FeldlängeGeben()
+          identifier instanceof Variable &&
+          currentParameter.getFieldLength() !== identifier.getFieldLength()
         ) {
-          this.FehlerEintragen('Felder haben unterschiedliche Längen')
+          this.addError('Felder haben unterschiedliche Längen')
         }
 
-        this.ausgabe.BefehlEintragen(
+        this.output.addInstruction(
           null,
           'RSV',
-          `$${aktuellerParameter.FeldlängeGeben()}`
+          `$${currentParameter.getFieldLength()}`
         )
-        this.stack.Dekrementieren(aktuellerParameter.FeldlängeGeben())
-        this.ausgabe.BefehlEintragen(null, 'LOAD', '$0(SP)')
-        this.ausgabe.BefehlEintragen(null, 'PUSH', null)
-        new AblageStackHilf(
+        this.stack.decrement(currentParameter.getFieldLength())
+        this.output.addInstruction(null, 'LOAD', '$0(SP)')
+        this.output.addInstruction(null, 'PUSH', null)
+        new StackStorageHelper(
           this.stack,
           true,
-          aktuellerParameter.FeldlängeGeben()
+          currentParameter.getFieldLength()
         )
-        ablage.AdresseLaden(this.ausgabe, false)
-        this.ausgabe.BefehlEintragen(null, 'PUSH', null)
-        new AblageStackHilf(
+        storage.loadAddress(this.output, false)
+        this.output.addInstruction(null, 'PUSH', null)
+        new StackStorageHelper(
           this.stack,
           true,
-          aktuellerParameter.FeldlängeGeben()
+          currentParameter.getFieldLength()
         )
         for (
           let index = 0;
-          index < aktuellerParameter.FeldlängeGeben();
+          index < currentParameter.getFieldLength();
           index++
         ) {
-          this.ausgabe.BefehlEintragen(null, 'LOAD', '@0(SP)')
-          this.ausgabe.BefehlEintragen(null, 'STORE', '@1(SP)')
-          if (index !== aktuellerParameter.FeldlängeGeben() - 1) {
-            this.ausgabe.BefehlEintragen(null, 'LOAD', '1(SP)')
-            this.ausgabe.BefehlEintragen(null, 'ADDI', '1')
-            this.ausgabe.BefehlEintragen(null, 'STORE', '1(SP)')
-            this.ausgabe.BefehlEintragen(null, 'LOAD', '0(SP)')
-            this.ausgabe.BefehlEintragen(null, 'ADDI', '1')
-            this.ausgabe.BefehlEintragen(null, 'STORE', '0(SP)')
+          this.output.addInstruction(null, 'LOAD', '@0(SP)')
+          this.output.addInstruction(null, 'STORE', '@1(SP)')
+          if (index !== currentParameter.getFieldLength() - 1) {
+            this.output.addInstruction(null, 'LOAD', '1(SP)')
+            this.output.addInstruction(null, 'ADDI', '1')
+            this.output.addInstruction(null, 'STORE', '1(SP)')
+            this.output.addInstruction(null, 'LOAD', '0(SP)')
+            this.output.addInstruction(null, 'ADDI', '1')
+            this.output.addInstruction(null, 'STORE', '0(SP)')
           }
         }
-        this.ausgabe.BefehlEintragen(null, 'REL', '$2')
-        this.stack.Inkrementieren(2)
+        this.output.addInstruction(null, 'REL', '$2')
+        this.stack.increment(2)
       } else {
-        if (ablage.IstFeld()) {
-          this.FehlerEintragen('Einfachen Wert erwartet')
+        if (storage.isField()) {
+          this.addError('Einfachen Wert erwartet')
         }
-        ablage.Laden(this.ausgabe)
-        this.ausgabe.BefehlEintragen(null, 'PUSH', null)
-        this.stack.Dekrementieren()
+        storage.load(this.output)
+        this.output.addInstruction(null, 'PUSH', null)
+        this.stack.decrement()
       }
 
-      if (this.aktToken !== Scanner.komma) {
+      if (this.currentToken !== Scanner.comma) {
         if (parameterIndex < parameter.length - 1) {
-          this.FehlerEintragen('Mehr formale als aktuelle Paramter')
+          this.addError('Mehr formale als aktuelle Paramter')
         }
         return
       }
-      this.aktToken = this.scanner.NächstesToken()
+      this.currentToken = this.scanner.nextToken()
       parameterIndex++
-      aktuellerParameter = parameter[parameterIndex]
+      currentParameter = parameter[parameterIndex]
     }
   }
 
   /**
    * Parses a procedure or function call.
    *
-   * @param bezeichner - Resolved identifier.
+   * @param identifier - Resolved identifier.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L451|Original Java source code}
    */
-  private Prozeduraufruf(bezeichner: Bezeichner | null): void {
-    let prozedur: Prozedur
-    if (bezeichner === null) {
-      this.FehlerEintragen('Unbekannte Variable')
-      prozedur = new Prozedur('Dummy', false)
-    } else if (!(bezeichner instanceof Prozedur)) {
-      this.FehlerEintragen('Prozedur / Funktion erwartet')
-      prozedur = new Prozedur('Dummy', false)
+  private ProcedureCall(identifier: Identifier | null): void {
+    let procedure: Procedure
+    if (identifier === null) {
+      this.addError('Unbekannte Variable')
+      procedure = new Procedure('Dummy', false)
+    } else if (!(identifier instanceof Procedure)) {
+      this.addError('Prozedur / Funktion erwartet')
+      procedure = new Procedure('Dummy', false)
     } else {
-      prozedur = bezeichner
+      procedure = identifier
     }
 
-    if (this.aktToken === Scanner.klammerzu) {
-      if (prozedur.ParameterGeben().length !== 0) {
-        this.FehlerEintragen('Parameter erwartet')
+    if (this.currentToken === Scanner.parenthesisClose) {
+      if (procedure.getParameters().length !== 0) {
+        this.addError('Parameter erwartet')
       }
-      this.aktToken = this.scanner.NächstesToken()
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.ParameterSetzen(prozedur)
-      if (this.aktToken === Scanner.klammerzu) {
-        this.aktToken = this.scanner.NächstesToken()
+      this.setParameters(procedure)
+      if (this.currentToken === Scanner.parenthesisClose) {
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.FehlerEintragen("')' erwartet")
+        this.addError("')' erwartet")
       }
     }
 
-    this.ausgabe.BefehlEintragen(null, 'JSR', prozedur.NamenGeben())
-    const parameterLänge = prozedur.ParameterLängeGeben()
-    if (parameterLänge !== 0) {
-      this.ausgabe.BefehlEintragen(null, 'REL', `$${parameterLänge}`)
-      this.stack.Inkrementieren(parameterLänge)
+    this.output.addInstruction(null, 'JSR', procedure.getName())
+    const parameterCount = procedure.getParameterCount()
+    if (parameterCount !== 0) {
+      this.output.addInstruction(null, 'REL', `$${parameterCount}`)
+      this.stack.increment(parameterCount)
     }
   }
 
   /**
    * Parses an assignment to a scalar or array variable.
    *
-   * @param bezeichner - Resolved identifier.
+   * @param identifier - Resolved identifier.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L483|Original Java source code}
    */
-  private Zuweisung(bezeichner: Bezeichner | null): void {
+  private Assignment(identifier: Identifier | null): void {
     let variable: Variable
-    if (bezeichner === null) {
-      this.FehlerEintragen('Unbekannte Variable')
-      variable = new GlobaleVariable(
+    if (identifier === null) {
+      this.addError('Unbekannte Variable')
+      variable = new GlobalVariable(
         'Dummy',
-        this.aktToken === Scanner.eckigeauf ? 1 : -1
+        this.currentToken === Scanner.squareBracketOpen ? 1 : -1
       )
-    } else if (!(bezeichner instanceof Variable)) {
-      this.FehlerEintragen('Variable erwartet')
-      variable = new GlobaleVariable(
+    } else if (!(identifier instanceof Variable)) {
+      this.addError('Variable erwartet')
+      variable = new GlobalVariable(
         'Dummy',
-        this.aktToken === Scanner.eckigeauf ? 1 : -1
+        this.currentToken === Scanner.squareBracketOpen ? 1 : -1
       )
     } else {
-      variable = bezeichner
+      variable = identifier
     }
 
-    let feldIndex = false
-    let ziel = Ablage.AblageFürVariableGeben(variable, this.stack)
-    if (this.aktToken === Scanner.eckigeauf) {
-      feldIndex = true
-      if (!variable.IstFeld()) {
-        this.FehlerEintragen('Feldbezeichner erwartet')
+    let arrayIndex = false
+    let target = Storage.getStorageForVariable(variable, this.stack)
+    if (this.currentToken === Scanner.squareBracketOpen) {
+      arrayIndex = true
+      if (!variable.isField()) {
+        this.addError('Feldbezeichner erwartet')
       }
-      this.aktToken = this.scanner.NächstesToken()
-      const index = this.AusdruckStrich()
-      index.Laden(this.ausgabe)
-      index.AblageFreigeben(this.ausgabe)
-      ziel.AdresseLaden(this.ausgabe, true)
-      ziel = Ablage.HilfsplatzAnlagen(this.ausgabe, this.stack, true)
-      if (this.aktToken === Scanner.eckigezu) {
-        this.aktToken = this.scanner.NächstesToken()
+      this.currentToken = this.scanner.nextToken()
+      const index = this.AdditiveExpression()
+      index.load(this.output)
+      index.releaseStorage(this.output)
+      target.loadAddress(this.output, true)
+      target = Storage.allocateTemporary(this.output, this.stack, true)
+      if (this.currentToken === Scanner.squareBracketClose) {
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.FehlerEintragen("']' erwartet")
+        this.addError("']' erwartet")
       }
     }
 
-    if (this.aktToken === Scanner.zuweisung) {
-      this.aktToken = this.scanner.NächstesToken()
+    if (this.currentToken === Scanner.assignment) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.FehlerEintragen("':=' erwartet")
+      this.addError("':=' erwartet")
       if (
-        this.aktToken === Scanner.gleich ||
-        this.aktToken !== Scanner.illegal
+        this.currentToken === Scanner.equal ||
+        this.currentToken !== Scanner.invalid
       ) {
-        this.aktToken = this.scanner.NächstesToken()
+        this.currentToken = this.scanner.nextToken()
       }
     }
 
-    let wert = this.AusdruckStrich()
-    if (!feldIndex && variable.IstFeld()) {
-      if (!wert.IstFeld()) {
-        this.FehlerEintragen('Feld erwartet')
-      } else if (variable.FeldlängeGeben() !== wert.FeldlängeGeben()) {
-        this.FehlerEintragen('Felder müssen gleiche Länge haben')
+    let value = this.AdditiveExpression()
+    if (!arrayIndex && variable.isField()) {
+      if (!value.isField()) {
+        this.addError('Feld erwartet')
+      } else if (variable.getFieldLength() !== value.getFieldLength()) {
+        this.addError('Felder müssen gleiche Länge haben')
       }
-      wert.AdresseLaden(this.ausgabe, false)
-      wert = Ablage.HilfsplatzAnlagen(this.ausgabe, this.stack, true)
-      ziel.AdresseLaden(this.ausgabe, false)
-      ziel = Ablage.HilfsplatzAnlagen(this.ausgabe, this.stack, true)
-      for (let index = 0; index < variable.FeldlängeGeben(); index++) {
-        this.ausgabe.BefehlEintragen(null, 'LOAD', '@1(SP)')
-        this.ausgabe.BefehlEintragen(null, 'STORE', '@0(SP)')
-        if (index !== variable.FeldlängeGeben() - 1) {
-          this.ausgabe.BefehlEintragen(null, 'LOAD', '1(SP)')
-          this.ausgabe.BefehlEintragen(null, 'ADDI', '1')
-          this.ausgabe.BefehlEintragen(null, 'STORE', '1(SP)')
-          this.ausgabe.BefehlEintragen(null, 'LOAD', '0(SP)')
-          this.ausgabe.BefehlEintragen(null, 'ADDI', '1')
-          this.ausgabe.BefehlEintragen(null, 'STORE', '0(SP)')
+      value.loadAddress(this.output, false)
+      value = Storage.allocateTemporary(this.output, this.stack, true)
+      target.loadAddress(this.output, false)
+      target = Storage.allocateTemporary(this.output, this.stack, true)
+      for (let index = 0; index < variable.getFieldLength(); index++) {
+        this.output.addInstruction(null, 'LOAD', '@1(SP)')
+        this.output.addInstruction(null, 'STORE', '@0(SP)')
+        if (index !== variable.getFieldLength() - 1) {
+          this.output.addInstruction(null, 'LOAD', '1(SP)')
+          this.output.addInstruction(null, 'ADDI', '1')
+          this.output.addInstruction(null, 'STORE', '1(SP)')
+          this.output.addInstruction(null, 'LOAD', '0(SP)')
+          this.output.addInstruction(null, 'ADDI', '1')
+          this.output.addInstruction(null, 'STORE', '0(SP)')
         }
       }
-      this.ausgabe.BefehlEintragen(null, 'REL', '$2')
-      this.stack.Inkrementieren(2)
+      this.output.addInstruction(null, 'REL', '$2')
+      this.stack.increment(2)
     } else {
-      if (wert.IstFeld()) {
-        this.FehlerEintragen('einfachen Wert erwartet')
+      if (value.isField()) {
+        this.addError('einfachen Wert erwartet')
       }
-      wert.Laden(this.ausgabe)
-      wert.AblageFreigeben(this.ausgabe)
-      ziel.Operation(this.ausgabe, 'STORE')
-      ziel.AblageFreigeben(this.ausgabe)
+      value.load(this.output)
+      value.releaseStorage(this.output)
+      target.operate(this.output, 'STORE')
+      target.releaseStorage(this.output)
     }
   }
 
@@ -2939,43 +2986,46 @@ export class ParserErweitert extends Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L563|Original Java source code}
    */
-  private AusdruckStrich(): Ablage {
-    let negativ = false
-    if (this.aktToken === Scanner.plus) {
-      this.aktToken = this.scanner.NächstesToken()
-    } else if (this.aktToken === Scanner.minus) {
-      this.aktToken = this.scanner.NächstesToken()
-      negativ = true
+  private AdditiveExpression(): Storage {
+    let negative = false
+    if (this.currentToken === Scanner.plus) {
+      this.currentToken = this.scanner.nextToken()
+    } else if (this.currentToken === Scanner.minus) {
+      this.currentToken = this.scanner.nextToken()
+      negative = true
     }
 
-    let links = this.AusdruckPunkt()
-    if (negativ) {
-      if (links instanceof AblageGeladen) {
-        links = Ablage.HilfsplatzAnlagen(this.ausgabe, this.stack, false)
+    let left = this.MultiplicativeExpression()
+    if (negative) {
+      if (left instanceof LoadedStorage) {
+        left = Storage.allocateTemporary(this.output, this.stack, false)
       }
-      this.ausgabe.BefehlEintragen(null, 'LOADI', '0')
-      links.Operation(this.ausgabe, 'SUB')
-      links.AblageFreigeben(this.ausgabe)
-      links = new AblageGeladen()
+      this.output.addInstruction(null, 'LOADI', '0')
+      left.operate(this.output, 'SUB')
+      left.releaseStorage(this.output)
+      left = new LoadedStorage()
     }
 
-    while (this.aktToken === Scanner.plus || this.aktToken === Scanner.minus) {
-      const befehl = this.aktToken === Scanner.plus ? 'ADD' : 'SUB'
-      if (links instanceof AblageGeladen) {
-        links = Ablage.HilfsplatzAnlagen(this.ausgabe, this.stack, false)
+    while (
+      this.currentToken === Scanner.plus ||
+      this.currentToken === Scanner.minus
+    ) {
+      const instruction = this.currentToken === Scanner.plus ? 'ADD' : 'SUB'
+      if (left instanceof LoadedStorage) {
+        left = Storage.allocateTemporary(this.output, this.stack, false)
       }
-      this.aktToken = this.scanner.NächstesToken()
-      let rechts = this.AusdruckPunkt()
-      if (rechts instanceof AblageGeladen) {
-        rechts = Ablage.HilfsplatzAnlagen(this.ausgabe, this.stack, false)
+      this.currentToken = this.scanner.nextToken()
+      let right = this.MultiplicativeExpression()
+      if (right instanceof LoadedStorage) {
+        right = Storage.allocateTemporary(this.output, this.stack, false)
       }
-      links.Laden(this.ausgabe)
-      rechts.Operation(this.ausgabe, befehl)
-      rechts.AblageFreigeben(this.ausgabe)
-      links.AblageFreigeben(this.ausgabe)
-      links = new AblageGeladen()
+      left.load(this.output)
+      right.operate(this.output, instruction)
+      right.releaseStorage(this.output)
+      left.releaseStorage(this.output)
+      left = new LoadedStorage()
     }
-    return links
+    return left
   }
 
   /**
@@ -2985,34 +3035,34 @@ export class ParserErweitert extends Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L612|Original Java source code}
    */
-  private AusdruckPunkt(): Ablage {
-    let links = this.Faktor()
+  private MultiplicativeExpression(): Storage {
+    let left = this.Factor()
     while (
-      this.aktToken === Scanner.mal ||
-      this.aktToken === Scanner.geteilt ||
-      this.aktToken === Scanner.rest
+      this.currentToken === Scanner.times ||
+      this.currentToken === Scanner.divide ||
+      this.currentToken === Scanner.remainder
     ) {
-      const befehl =
-        this.aktToken === Scanner.mal
+      const instruction =
+        this.currentToken === Scanner.times
           ? 'MUL'
-          : this.aktToken === Scanner.geteilt
+          : this.currentToken === Scanner.divide
             ? 'DIV'
             : 'MOD'
-      if (links instanceof AblageGeladen) {
-        links = Ablage.HilfsplatzAnlagen(this.ausgabe, this.stack, false)
+      if (left instanceof LoadedStorage) {
+        left = Storage.allocateTemporary(this.output, this.stack, false)
       }
-      this.aktToken = this.scanner.NächstesToken()
-      let rechts = this.Faktor()
-      if (rechts instanceof AblageGeladen) {
-        rechts = Ablage.HilfsplatzAnlagen(this.ausgabe, this.stack, false)
+      this.currentToken = this.scanner.nextToken()
+      let right = this.Factor()
+      if (right instanceof LoadedStorage) {
+        right = Storage.allocateTemporary(this.output, this.stack, false)
       }
-      links.Laden(this.ausgabe)
-      rechts.Operation(this.ausgabe, befehl)
-      rechts.AblageFreigeben(this.ausgabe)
-      links.AblageFreigeben(this.ausgabe)
-      links = new AblageGeladen()
+      left.load(this.output)
+      right.operate(this.output, instruction)
+      right.releaseStorage(this.output)
+      left.releaseStorage(this.output)
+      left = new LoadedStorage()
     }
-    return links
+    return left
   }
 
   /**
@@ -3022,109 +3072,109 @@ export class ParserErweitert extends Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L643|Original Java source code}
    */
-  private Faktor(): Ablage {
-    if (this.aktToken === Scanner.bezeichner) {
-      const bezeichner = this.BezeichnerSuchen(this.scanner.BezeichnerGeben())
-      this.aktToken = this.scanner.NächstesToken()
-      if (this.aktToken === Scanner.klammerauf) {
-        this.aktToken = this.scanner.NächstesToken()
-        this.Prozeduraufruf(bezeichner)
-        return new AblageGeladen()
+  private Factor(): Storage {
+    if (this.currentToken === Scanner.identifier) {
+      const identifier = this.findIdentifier(this.scanner.getIdentifier())
+      this.currentToken = this.scanner.nextToken()
+      if (this.currentToken === Scanner.parenthesisOpen) {
+        this.currentToken = this.scanner.nextToken()
+        this.ProcedureCall(identifier)
+        return new LoadedStorage()
       }
       let variable: Variable
-      if (!(bezeichner instanceof Variable)) {
-        this.FehlerEintragen('Variablenbezeichner erwartet')
-        variable = new GlobaleVariable(
+      if (!(identifier instanceof Variable)) {
+        this.addError('Variablenbezeichner erwartet')
+        variable = new GlobalVariable(
           'Dummy',
-          this.aktToken === Scanner.eckigeauf ? 1 : -1
+          this.currentToken === Scanner.squareBracketOpen ? 1 : -1
         )
       } else {
-        variable = bezeichner
+        variable = identifier
       }
-      let ablage = Ablage.AblageFürVariableGeben(variable, this.stack)
-      if (this.aktToken === Scanner.eckigeauf) {
-        if (!variable.IstFeld()) {
-          this.FehlerEintragen('Feldbezeichner erwartet')
+      let storage = Storage.getStorageForVariable(variable, this.stack)
+      if (this.currentToken === Scanner.squareBracketOpen) {
+        if (!variable.isField()) {
+          this.addError('Feldbezeichner erwartet')
         }
-        this.aktToken = this.scanner.NächstesToken()
-        const index = this.AusdruckStrich()
-        index.Laden(this.ausgabe)
-        index.AblageFreigeben(this.ausgabe)
-        ablage.AdresseLaden(this.ausgabe, true)
-        ablage = Ablage.HilfsplatzAnlagen(this.ausgabe, this.stack, true)
-        if (this.aktToken === Scanner.eckigezu) {
-          this.aktToken = this.scanner.NächstesToken()
+        this.currentToken = this.scanner.nextToken()
+        const index = this.AdditiveExpression()
+        index.load(this.output)
+        index.releaseStorage(this.output)
+        storage.loadAddress(this.output, true)
+        storage = Storage.allocateTemporary(this.output, this.stack, true)
+        if (this.currentToken === Scanner.squareBracketClose) {
+          this.currentToken = this.scanner.nextToken()
         } else {
-          this.FehlerEintragen("']' erwartet")
+          this.addError("']' erwartet")
         }
       }
-      return ablage
+      return storage
     }
-    if (this.aktToken === Scanner.zahl) {
-      const ablage = new AblageKonstante(this.scanner.ZahlGeben())
-      this.aktToken = this.scanner.NächstesToken()
-      return ablage
+    if (this.currentToken === Scanner.number) {
+      const storage = new ConstantStorage(this.scanner.getNumber())
+      this.currentToken = this.scanner.nextToken()
+      return storage
     }
-    if (this.aktToken === Scanner.klammerauf) {
-      this.aktToken = this.scanner.NächstesToken()
-      const ablage = this.AusdruckStrich()
-      if (this.aktToken === Scanner.klammerzu) {
-        this.aktToken = this.scanner.NächstesToken()
+    if (this.currentToken === Scanner.parenthesisOpen) {
+      this.currentToken = this.scanner.nextToken()
+      const storage = this.AdditiveExpression()
+      if (this.currentToken === Scanner.parenthesisClose) {
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.FehlerEintragen("')' erwartet")
-        if (!this.BlockendeTesten() && this.aktToken !== Scanner.strichpunkt) {
-          this.aktToken = this.scanner.NächstesToken()
+        this.addError("')' erwartet")
+        if (!this.checkBlockEnd() && this.currentToken !== Scanner.semicolon) {
+          this.currentToken = this.scanner.nextToken()
         }
       }
-      return ablage
+      return storage
     }
-    this.FehlerEintragen("Bezeichner, Zahl oder '(' erwartet")
-    const ablage = new AblageKonstante(0)
-    if (!this.BlockendeTesten()) {
-      this.aktToken = this.scanner.NächstesToken()
+    this.addError("Bezeichner, Zahl oder '(' erwartet")
+    const storage = new ConstantStorage(0)
+    if (!this.checkBlockEnd()) {
+      this.currentToken = this.scanner.nextToken()
     }
-    return ablage
+    return storage
   }
 
   /**
    * Parses a comparison and emits its conditional branch.
    *
-   * @param marke - Optional assembler label.
+   * @param label - Optional assembler label.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L702|Original Java source code}
    */
-  private Bedingung(marke: number): void {
-    let links = this.AusdruckStrich()
-    let sprung = ''
-    if (this.aktToken === Scanner.gleich) {
-      sprung = 'JMPNZ'
-    } else if (this.aktToken === Scanner.ungleich) {
-      sprung = 'JMPZ'
-    } else if (this.aktToken === Scanner.kleiner) {
-      sprung = 'JMPNN'
-    } else if (this.aktToken === Scanner.kleinergleich) {
-      sprung = 'JMPP'
-    } else if (this.aktToken === Scanner.größer) {
-      sprung = 'JMPNP'
-    } else if (this.aktToken === Scanner.größergleich) {
-      sprung = 'JMPN'
+  private Condition(label: number): void {
+    let left = this.AdditiveExpression()
+    let jump = ''
+    if (this.currentToken === Scanner.equal) {
+      jump = 'JMPNZ'
+    } else if (this.currentToken === Scanner.notEqual) {
+      jump = 'JMPZ'
+    } else if (this.currentToken === Scanner.less) {
+      jump = 'JMPNN'
+    } else if (this.currentToken === Scanner.lessOrEqual) {
+      jump = 'JMPP'
+    } else if (this.currentToken === Scanner.greater) {
+      jump = 'JMPNP'
+    } else if (this.currentToken === Scanner.greaterOrEqual) {
+      jump = 'JMPN'
     } else {
-      this.FehlerEintragen("'=', '<>', '>', '>=', '<' oder '<=' erwartet")
+      this.addError("'=', '<>', '>', '>=', '<' oder '<=' erwartet")
     }
 
-    if (links instanceof AblageGeladen) {
-      links = Ablage.HilfsplatzAnlagen(this.ausgabe, this.stack, false)
+    if (left instanceof LoadedStorage) {
+      left = Storage.allocateTemporary(this.output, this.stack, false)
     }
-    this.aktToken = this.scanner.NächstesToken()
-    let rechts = this.AusdruckStrich()
-    if (rechts instanceof AblageGeladen) {
-      rechts = Ablage.HilfsplatzAnlagen(this.ausgabe, this.stack, false)
+    this.currentToken = this.scanner.nextToken()
+    let right = this.AdditiveExpression()
+    if (right instanceof LoadedStorage) {
+      right = Storage.allocateTemporary(this.output, this.stack, false)
     }
-    links.Laden(this.ausgabe)
-    rechts.Operation(this.ausgabe, 'CMP')
-    rechts.AblageFreigeben(this.ausgabe)
-    links.AblageFreigeben(this.ausgabe)
-    this.ausgabe.BefehlEintragen(null, sprung, `M$${marke}`)
+    left.load(this.output)
+    right.operate(this.output, 'CMP')
+    right.releaseStorage(this.output)
+    left.releaseStorage(this.output)
+    this.output.addInstruction(null, jump, `M$${label}`)
   }
 
   /**
@@ -3132,30 +3182,30 @@ export class ParserErweitert extends Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L738|Original Java source code}
    */
-  private BedingteAnweisung(): void {
-    const marke1 = ++this.markenNummer
-    const marke2 = ++this.markenNummer
-    this.aktToken = this.scanner.NächstesToken()
-    this.Bedingung(marke1)
-    if (this.aktToken === Scanner.then_token) {
-      this.aktToken = this.scanner.NächstesToken()
+  private ConditionalStatement(): void {
+    const label1 = ++this.labelNumber
+    const label2 = ++this.labelNumber
+    this.currentToken = this.scanner.nextToken()
+    this.Condition(label1)
+    if (this.currentToken === Scanner.thenToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.FehlerEintragen("'THEN' erwartet")
+      this.addError("'THEN' erwartet")
     }
     this.Block()
-    if (this.aktToken === Scanner.else_token) {
-      this.aktToken = this.scanner.NächstesToken()
-      this.ausgabe.BefehlEintragen(null, 'JMP', `M$${marke2}`)
-      this.ausgabe.BefehlEintragen(`M$${marke1}`, null, null)
+    if (this.currentToken === Scanner.elseToken) {
+      this.currentToken = this.scanner.nextToken()
+      this.output.addInstruction(null, 'JMP', `M$${label2}`)
+      this.output.addInstruction(`M$${label1}`, null, null)
       this.Block()
-      this.ausgabe.BefehlEintragen(`M$${marke2}`, null, null)
+      this.output.addInstruction(`M$${label2}`, null, null)
     } else {
-      this.ausgabe.BefehlEintragen(`M$${marke1}`, null, null)
+      this.output.addInstruction(`M$${label1}`, null, null)
     }
-    if (this.aktToken === Scanner.end_token) {
-      this.aktToken = this.scanner.NächstesToken()
+    if (this.currentToken === Scanner.endToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.FehlerEintragen("'END' erwartet")
+      this.addError("'END' erwartet")
     }
   }
 
@@ -3164,24 +3214,24 @@ export class ParserErweitert extends Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L767|Original Java source code}
    */
-  private WiederholungEingang(): void {
-    const marke1 = ++this.markenNummer
-    const marke2 = ++this.markenNummer
-    this.ausgabe.BefehlEintragen(`M$${marke1}`, null, null)
-    this.aktToken = this.scanner.NächstesToken()
-    this.Bedingung(marke2)
-    if (this.aktToken === Scanner.do_token) {
-      this.aktToken = this.scanner.NächstesToken()
+  private RepeatStart(): void {
+    const label1 = ++this.labelNumber
+    const label2 = ++this.labelNumber
+    this.output.addInstruction(`M$${label1}`, null, null)
+    this.currentToken = this.scanner.nextToken()
+    this.Condition(label2)
+    if (this.currentToken === Scanner.doToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.FehlerEintragen("'DO' erwartet")
+      this.addError("'DO' erwartet")
     }
     this.Block()
-    this.ausgabe.BefehlEintragen(null, 'JMP', `M$${marke1}`)
-    this.ausgabe.BefehlEintragen(`M$${marke2}`, null, null)
-    if (this.aktToken === Scanner.end_token) {
-      this.aktToken = this.scanner.NächstesToken()
+    this.output.addInstruction(null, 'JMP', `M$${label1}`)
+    this.output.addInstruction(`M$${label2}`, null, null)
+    if (this.currentToken === Scanner.endToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.FehlerEintragen("'END' erwartet")
+      this.addError("'END' erwartet")
     }
   }
 
@@ -3190,17 +3240,17 @@ export class ParserErweitert extends Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L789|Original Java source code}
    */
-  private WiederholungEnde(): void {
-    const marke = ++this.markenNummer
-    this.ausgabe.BefehlEintragen(`M$${marke}`, null, null)
-    this.aktToken = this.scanner.NächstesToken()
+  private RepeatEnd(): void {
+    const label = ++this.labelNumber
+    this.output.addInstruction(`M$${label}`, null, null)
+    this.currentToken = this.scanner.nextToken()
     this.Block()
-    if (this.aktToken === Scanner.until_token) {
-      this.aktToken = this.scanner.NächstesToken()
+    if (this.currentToken === Scanner.untilToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.FehlerEintragen("'UNTIL' erwartet")
+      this.addError("'UNTIL' erwartet")
     }
-    this.Bedingung(marke)
+    this.Condition(label)
   }
 
   /**
@@ -3208,105 +3258,101 @@ export class ParserErweitert extends Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L803|Original Java source code}
    */
-  private WiederholungZaehl(): void {
-    const marke1 = ++this.markenNummer
-    const marke2 = ++this.markenNummer
-    this.aktToken = this.scanner.NächstesToken()
+  private CountingLoop(): void {
+    const label1 = ++this.labelNumber
+    const label2 = ++this.labelNumber
+    this.currentToken = this.scanner.nextToken()
     let variable: Variable
-    if (this.aktToken === Scanner.bezeichner) {
-      const bezeichner = this.BezeichnerSuchen(this.scanner.BezeichnerGeben())
-      if (bezeichner === null) {
-        this.FehlerEintragen('Unbekannte Variable')
-        variable = new GlobaleVariable('Dummy')
-      } else if (!(bezeichner instanceof Variable)) {
-        this.FehlerEintragen('Variable erwartet')
-        variable = new GlobaleVariable('Dummy')
+    if (this.currentToken === Scanner.identifier) {
+      const identifier = this.findIdentifier(this.scanner.getIdentifier())
+      if (identifier === null) {
+        this.addError('Unbekannte Variable')
+        variable = new GlobalVariable('Dummy')
+      } else if (!(identifier instanceof Variable)) {
+        this.addError('Variable erwartet')
+        variable = new GlobalVariable('Dummy')
       } else {
-        variable = bezeichner
+        variable = identifier
       }
-      this.aktToken = this.scanner.NächstesToken()
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.FehlerEintragen('Bezeichner erwartet')
-      variable = new GlobaleVariable('Dummy')
+      this.addError('Bezeichner erwartet')
+      variable = new GlobalVariable('Dummy')
     }
-    const ablage = Ablage.AblageFürVariableGeben(variable, this.stack)
-    if (this.aktToken === Scanner.zuweisung) {
-      this.aktToken = this.scanner.NächstesToken()
+    const storage = Storage.getStorageForVariable(variable, this.stack)
+    if (this.currentToken === Scanner.assignment) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.FehlerEintragen("':=' erwartet")
+      this.addError("':=' erwartet")
       if (
-        this.aktToken === Scanner.gleich ||
-        this.aktToken === Scanner.illegal
+        this.currentToken === Scanner.equal ||
+        this.currentToken === Scanner.invalid
       ) {
-        this.aktToken = this.scanner.NächstesToken()
+        this.currentToken = this.scanner.nextToken()
       }
     }
-    let wert = this.AusdruckStrich()
-    wert.Laden(this.ausgabe)
-    ablage.Operation(this.ausgabe, 'STORE')
-    if (this.aktToken === Scanner.to_token) {
-      this.aktToken = this.scanner.NächstesToken()
+    let value = this.AdditiveExpression()
+    value.load(this.output)
+    storage.operate(this.output, 'STORE')
+    if (this.currentToken === Scanner.toToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.FehlerEintragen("'TO' erwartet")
+      this.addError("'TO' erwartet")
     }
-    wert = this.AusdruckStrich()
-    wert.Laden(this.ausgabe)
-    const grenze = Ablage.HilfsplatzAnlagen(this.ausgabe, this.stack, false)
+    value = this.AdditiveExpression()
+    value.load(this.output)
+    const limit = Storage.allocateTemporary(this.output, this.stack, false)
 
-    let schrittweite: number
-    if (this.aktToken === Scanner.by_token) {
-      this.aktToken = this.scanner.NächstesToken()
-      let negativ = false
-      if (this.aktToken === Scanner.plus) {
-        this.aktToken = this.scanner.NächstesToken()
-      } else if (this.aktToken === Scanner.minus) {
-        this.aktToken = this.scanner.NächstesToken()
-        negativ = true
+    let step: number
+    if (this.currentToken === Scanner.byToken) {
+      this.currentToken = this.scanner.nextToken()
+      let negative = false
+      if (this.currentToken === Scanner.plus) {
+        this.currentToken = this.scanner.nextToken()
+      } else if (this.currentToken === Scanner.minus) {
+        this.currentToken = this.scanner.nextToken()
+        negative = true
       }
-      if (this.aktToken === Scanner.zahl) {
-        schrittweite = this.scanner.ZahlGeben()
-        this.aktToken = this.scanner.NächstesToken()
+      if (this.currentToken === Scanner.number) {
+        step = this.scanner.getNumber()
+        this.currentToken = this.scanner.nextToken()
       } else {
-        this.FehlerEintragen('Zahl erwartet')
-        schrittweite = 1
+        this.addError('Zahl erwartet')
+        step = 1
       }
-      if (negativ) {
-        schrittweite = -schrittweite
+      if (negative) {
+        step = -step
       }
-      if (schrittweite === 0) {
-        this.FehlerEintragen('Die Schrittweite darf nicht 0 sein')
-        schrittweite = 1
+      if (step === 0) {
+        this.addError('Die Schrittweite darf nicht 0 sein')
+        step = 1
       }
     } else {
-      schrittweite = 1
+      step = 1
     }
-    if (this.aktToken === Scanner.do_token) {
-      this.aktToken = this.scanner.NächstesToken()
+    if (this.currentToken === Scanner.doToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.FehlerEintragen("'DO' erwartet")
+      this.addError("'DO' erwartet")
     }
 
-    this.ausgabe.BefehlEintragen(`M$${marke1}`, null, null)
-    ablage.Laden(this.ausgabe)
-    grenze.Operation(this.ausgabe, 'CMP')
-    this.ausgabe.BefehlEintragen(
-      null,
-      schrittweite > 0 ? 'JMPP' : 'JMPN',
-      `M$${marke2}`
-    )
+    this.output.addInstruction(`M$${label1}`, null, null)
+    storage.load(this.output)
+    limit.operate(this.output, 'CMP')
+    this.output.addInstruction(null, step > 0 ? 'JMPP' : 'JMPN', `M$${label2}`)
     this.Block()
-    ablage.Laden(this.ausgabe)
-    this.ausgabe.BefehlEintragen(null, 'ADDI', `${schrittweite}`)
-    this.ausgabe.BefehlEintragen(null, 'JMPV', `M$${marke2}`)
-    ablage.Operation(this.ausgabe, 'STORE')
-    this.ausgabe.BefehlEintragen(null, 'JMP', `M$${marke1}`)
-    this.ausgabe.BefehlEintragen(`M$${marke2}`, null, null)
-    if (this.aktToken === Scanner.end_token) {
-      this.aktToken = this.scanner.NächstesToken()
+    storage.load(this.output)
+    this.output.addInstruction(null, 'ADDI', `${step}`)
+    this.output.addInstruction(null, 'JMPV', `M$${label2}`)
+    storage.operate(this.output, 'STORE')
+    this.output.addInstruction(null, 'JMP', `M$${label1}`)
+    this.output.addInstruction(`M$${label2}`, null, null)
+    if (this.currentToken === Scanner.endToken) {
+      this.currentToken = this.scanner.nextToken()
     } else {
-      this.FehlerEintragen("'END' erwartet")
+      this.addError("'END' erwartet")
     }
-    grenze.AblageFreigeben(this.ausgabe)
+    limit.releaseStorage(this.output)
   }
 
   /**
@@ -3314,12 +3360,12 @@ export class ParserErweitert extends Parser {
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/ParserErweitert.java#L908|Original Java source code}
    */
-  private VariableAusgeben(): void {
-    for (const bezeichner of this.globaleBezeichner.values()) {
-      if (bezeichner instanceof GlobaleVariable) {
-        this.ausgabe.BefehlEintragen(bezeichner.NamenGeben(), 'WORD', '0')
-        for (let index = 2; index <= bezeichner.FeldlängeGeben(); index++) {
-          this.ausgabe.BefehlEintragen(null, 'WORD', '0')
+  private outputVariable(): void {
+    for (const identifier of this.globalIdentifiers.values()) {
+      if (identifier instanceof GlobalVariable) {
+        this.output.addInstruction(identifier.getName(), 'WORD', '0')
+        for (let index = 2; index <= identifier.getFieldLength(); index++) {
+          this.output.addInstruction(null, 'WORD', '0')
         }
       }
     }

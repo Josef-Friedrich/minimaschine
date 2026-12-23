@@ -943,13 +943,13 @@ export abstract class Cpu {
 		String asm;
 		if (erweitert)
 		{
-			asm = new MODEL.MINISPRACHE.ParserErweitert(text, fehler).Parse();     //V2.0
+			asm = new MODEL.MINISPRACHE.ExtendedParser(text, fehler).parse();     //V2.0
 		}
 		else
 		{
 			if (text.startsWith("PROGRAM"))
 			{
-				asm = new MODEL.MINISPRACHE.ParserEinfach(text, fehler).Parse();
+				asm = new MODEL.MINISPRACHE.SimpleParser(text, fehler).parse();
 			}
 			else
 			{

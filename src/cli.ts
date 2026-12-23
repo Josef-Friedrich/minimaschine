@@ -17,8 +17,8 @@ import { DetailedCpu } from './minimaschine/cpu.js'
 import { ErrorManager } from './minimaschine/error-manager.js'
 import { Memory } from './minimaschine/memory.js'
 import {
-  ParserEinfach as MiniParser,
-  ParserErweitert as ExtendedMiniParser
+  SimpleParser as MiniParser,
+  ExtendedParser as ExtendedMiniParser
 } from './minimaschine/minisprache.js'
 import {
   PseudocodeParser,
@@ -70,7 +70,7 @@ export function runFile(
           ? new ExtendedPseudocodeParser(source, errors)
           : new PseudocodeParser(source, errors)
     if (extension === '.mis') {
-      assembly = (parser as MiniParser | ExtendedMiniParser).Parse()
+      assembly = (parser as MiniParser | ExtendedMiniParser).parse()
     } else {
       assembly = (parser as PseudocodeParser | ExtendedPseudocodeParser).parse()
     }
