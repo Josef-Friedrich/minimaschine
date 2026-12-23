@@ -26,74 +26,92 @@ export class Scanner {
    * Numeric code for the end-of-input token.
    */
   declare eof: number
+
   /**
    * Numeric code for an illegal or unrecognized character.
    */
   declare illegal: number
+
   /**
    * Numeric code for an identifier token.
    */
   declare identifier: number
+
   /**
    * Numeric code for a number token.
    */
   declare number: number
+
   /**
    * Numeric code for a colon token.
    */
   declare colon: number
+
   /**
    * Numeric code for a line-break token.
    */
   declare lineBreak: number
+
   /**
    * Numeric code for a plus token.
    */
   declare plus: number
+
   /**
    * Numeric code for a minus token.
    */
   declare minus: number
+
   /**
    * Numeric code for a dollar-sign token.
    */
   declare dollarSign: number
+
   /**
    * Numeric code for an opening-parenthesis token.
    */
   declare openParen: number
+
   /**
    * Numeric code for a closing-parenthesis token.
    */
   declare closeParen: number
+
   /**
    * Numeric code for an at-sign token.
    */
   declare at: number
+
   /**
    * Assembly source text being scanned.
    */
   declare source: string
+
   /**
    * Absolute zero-based position of the next character.
    */
   declare position: number
+
   /**
    * Absolute source position at the start of the current line.
    */
   declare lineStart: number
+
   /**
    * One-based line number of the current source position.
    */
   declare line: number
+
   /**
    * Character at the scanner's current source position.
    */
   declare currentCharacter: string
+
   /**
    * Numeric value of the most recently scanned number.
    */
   declare numberValue: number
+
   /**
    * Text of the most recently scanned identifier.
    */
@@ -379,34 +397,42 @@ export class Parser {
    * Scanner that supplies tokens and source positions.
    */
   declare scanner: Scanner
+
   /**
    * Memory that receives assembled machine code.
    */
   declare memory: Memory
+
   /**
    * Error manager that records parser diagnostics.
    */
   declare errors: ErrorManager
+
   /**
    * Whether extended instructions and addressing modes are enabled.
    */
   declare extended: boolean
+
   /**
    * Program counter for the next memory word to assemble.
    */
   declare programCounter: number
+
   /**
    * Mapping from label names to their memory addresses.
    */
   declare labels: Map<string, number>
+
   /**
    * Pending label references keyed by the address to patch.
    */
   declare fixups: Map<number, string>
+
   /**
    * Token currently being parsed.
    */
   declare currentToken: number
+
   /**
    * Address operand for the instruction currently being assembled.
    */
@@ -520,8 +546,8 @@ export class Parser {
           }
           opcode = foundOpcode
           addressingMode = addressingModes.none
-          if (opcode < 0) // Datenablagebefehl
-          {
+          // Data storage command `WORD`
+          if (opcode < 0) {
             sign = 1
             if (this.currentToken == this.scanner.minus) {
               sign = -1
@@ -557,8 +583,8 @@ export class Parser {
                 this.scanner.getPositionInLine()
               )
             }
-          } else if (opcode >= 300) // Immediate-Alternativen
-          {
+            // Immediate alternatives
+          } else if (opcode >= 300) {
             address = 0
             addressingMode = addressingModes.immediate
             opcode -= 300
