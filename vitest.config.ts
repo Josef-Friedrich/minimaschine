@@ -1,4 +1,14 @@
+import { mkdtempSync, rmSync } from 'node:fs'
+import * as os from 'node:os'
+import * as path from 'node:path'
+
+import vscode from 'vitest-plugin-vscode'
 import { defineConfig } from 'vitest/config'
+
+const profile = mkdtempSync(path.join(os.tmpdir(), 'minimaschine-vscode-test-'))
+process.once('exit', (): void => {
+  rmSync(profile, { recursive: true, force: true })
+})
 
 export default defineConfig({
   test: {
@@ -8,6 +18,29 @@ export default defineConfig({
           name: 'unit',
           include: ['src/**/*.test.ts'],
           exclude: ['src/**/*.integration.test.ts']
+        }
+      },
+      {
+        plugins: [
+          vscode({
+            reuseMachineInstall: true,
+            launchArgs: [
+              `--user-data-dir=${path.join(profile, 'user-data')}`,
+              `--extensions-dir=${path.join(profile, 'extensions')}`,
+              '--disable-extensions',
+              '--remote-debugging-port=0'
+            ],
+            extensionTestsEnv: {
+              MINIMASCHINE_TEST_PROFILE: profile
+            }
+          })
+        ],
+        test: {
+          name: 'integration',
+          include: ['src/extension.integration.test.ts'],
+          maxWorkers: 1,
+          testTimeout: 120_000,
+          hookTimeout: 120_000
         }
       }
     ]
