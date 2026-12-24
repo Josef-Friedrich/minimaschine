@@ -20,4 +20,3 @@ jobs:
           cache: npm
       - run: npm ci
       - run: xvfb-run -a npm test
-      - run: xvfb-run -a npm run test:integration-ng

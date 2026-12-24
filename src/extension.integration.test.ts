@@ -1,60 +1,121 @@
 import * as fs from 'node:fs/promises'
+import { createRequire } from 'node:module'
 import * as os from 'node:os'
 import * as path from 'node:path'
-import { Writable } from 'node:stream'
-import { fileURLToPath } from 'node:url'
 
-import { runTests } from '@vscode/test-electron'
-import { expect, it } from 'vitest'
-import type * as vscodeTypes from 'vscode'
+import { afterEach, beforeAll, beforeEach, expect, it } from 'vitest'
+import * as vscode from 'vscode'
 
-let vscode: typeof import('vscode')
+let dir: string
+let filename: string
+let extensionVscode: typeof import('vscode')
+const original = 'programm Test\nvar x: GANZZAHL\nx = 1\nendeprogramm\n'
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const testCaseEnvironmentVariable = 'MINIMASCHINE_INTEGRATION_CASE'
-const silentOutput = new Writable({
-  write(_chunk, _encoding, callback): void {
-    callback()
+async function resetEditors(): Promise<void> {
+  for (const document of vscode.workspace.textDocuments) {
+    if (document.isDirty) {
+      await vscode.window.showTextDocument(document)
+      await vscode.commands.executeCommand(
+        'workbench.action.revertAndCloseActiveEditor'
+      )
+    }
+  }
+  const tabs = vscode.window.tabGroups.all.flatMap(
+    (group): readonly vscode.Tab[] => group.tabs
+  )
+  if (tabs.length) {
+    expect(await vscode.window.tabGroups.close(tabs)).toBe(true)
+  }
+  await vscode.commands.executeCommand('vscode.setEditorLayout', {
+    orientation: 0,
+    groups: [{}]
+  })
+}
+
+beforeAll(async (): Promise<void> => {
+  const extension = vscode.extensions.getExtension(
+    'JosefFriedrich.minimaschine'
+  )
+  if (!extension) {
+    throw new Error('Minimaschine-Erweiterung nicht gefunden')
+  }
+  // VS Code supplies a separate API instance to the plugin's test worker.
+  extensionVscode = createRequire(
+    path.join(extension.extensionPath, 'dist', 'src', 'extension.js')
+  )('vscode') as typeof import('vscode')
+  await extension.activate()
+})
+
+beforeEach(async (): Promise<void> => {
+  await resetEditors()
+  dir = await fs.mkdtemp(path.join(os.tmpdir(), 'minimaschine-test-ng-'))
+  filename = path.join(dir, 'test.mia')
+  await fs.writeFile(filename, original)
+})
+
+afterEach(async (): Promise<void> => {
+  try {
+    await resetEditors()
+  } finally {
+    if (dir) {
+      await fs.rm(dir, { recursive: true, force: true })
+      dir = ''
+    }
   }
 })
-async function runNewSourceSuite(dir: string): Promise<void> {
+
+async function replace(
+  document: vscode.TextDocument,
+  text: string
+): Promise<void> {
+  const edit = new vscode.WorkspaceEdit()
+  const end = document.positionAt(document.getText().length)
+  edit.replace(
+    document.uri,
+    new vscode.Range(new vscode.Position(0, 0), end),
+    text
+  )
+  expect(await vscode.workspace.applyEdit(edit)).toBe(true)
+}
+
+it('creates assembler and pseudocode files in the workspace', async (): Promise<void> => {
   const inputDescriptor = Object.getOwnPropertyDescriptor(
-    vscode.window,
+    extensionVscode.window,
     'showInputBox'
   )
   const errorDescriptor = Object.getOwnPropertyDescriptor(
-    vscode.window,
+    extensionVscode.window,
     'showErrorMessage'
   )
   const foldersDescriptor = Object.getOwnPropertyDescriptor(
-    vscode.workspace,
+    extensionVscode.workspace,
     'workspaceFolders'
   )
   let input: string | undefined
-  let folders: readonly vscodeTypes.WorkspaceFolder[] | undefined = [
+  let folders: readonly vscode.WorkspaceFolder[] | undefined = [
     { uri: vscode.Uri.file(dir), name: 'Test', index: 0 }
   ]
   const errors: string[] = []
-  Object.defineProperty(vscode.window, 'showInputBox', {
+  Object.defineProperty(extensionVscode.window, 'showInputBox', {
     configurable: true,
     value: async (
-      options: vscodeTypes.InputBoxOptions
+      options: vscode.InputBoxOptions
     ): Promise<string | undefined> => {
       expect(options.validateInput?.('')).toBeTruthy()
       expect(options.validateInput?.('..')).toBeTruthy()
       return input
     }
   })
-  Object.defineProperty(vscode.window, 'showErrorMessage', {
+  Object.defineProperty(extensionVscode.window, 'showErrorMessage', {
     configurable: true,
     value: async (message: string): Promise<undefined> => {
       errors.push(message)
       return undefined
     }
   })
-  Object.defineProperty(vscode.workspace, 'workspaceFolders', {
+  Object.defineProperty(extensionVscode.workspace, 'workspaceFolders', {
     configurable: true,
-    get: (): readonly vscodeTypes.WorkspaceFolder[] | undefined => folders
+    get: (): readonly vscode.WorkspaceFolder[] | undefined => folders
   })
   const createdDir = path.join(dir, 'new-files')
   try {
@@ -118,9 +179,9 @@ async function runNewSourceSuite(dir: string): Promise<void> {
     expect(errors).toHaveLength(0)
   } finally {
     for (const [object, key, descriptor] of [
-      [vscode.window, 'showInputBox', inputDescriptor],
-      [vscode.window, 'showErrorMessage', errorDescriptor],
-      [vscode.workspace, 'workspaceFolders', foldersDescriptor]
+      [extensionVscode.window, 'showInputBox', inputDescriptor],
+      [extensionVscode.window, 'showErrorMessage', errorDescriptor],
+      [extensionVscode.workspace, 'workspaceFolders', foldersDescriptor]
     ] as const) {
       if (descriptor) {
         Object.defineProperty(object, key, descriptor)
@@ -128,29 +189,66 @@ async function runNewSourceSuite(dir: string): Promise<void> {
         Reflect.deleteProperty(object, key)
       }
     }
-    await fs.rm(createdDir, { recursive: true, force: true })
   }
-}
+})
 
-async function replace(
-  document: vscodeTypes.TextDocument,
-  text: string
-): Promise<void> {
-  const edit = new vscode.WorkspaceEdit()
-  const end = document.positionAt(document.getText().length)
-  edit.replace(
-    document.uri,
-    new vscode.Range(new vscode.Position(0, 0), end),
-    text
+async function runTranslationSuite(
+  scenario: 'create' | 'decline-overwrite' | 'confirm-overwrite'
+): Promise<string> {
+  const pseudoFilename = path.join(dir, 'algo.pseudo')
+  const assemblerFilename = path.join(dir, 'algo.mia')
+  const source = 'programm Test\nvar x: GANZZAHL\nx = 7\nendeprogramm\n'
+  await fs.writeFile(pseudoFilename, source)
+  const document = await vscode.workspace.openTextDocument(pseudoFilename)
+  await vscode.window.showTextDocument(document)
+
+  await vscode.commands.executeCommand('minimaschine.translate')
+  if (scenario === 'create') {
+    return fs.readFile(assemblerFilename, 'utf8')
+  }
+  expect(await fs.readFile(assemblerFilename, 'utf8')).toMatch(/LOADI\s+7/)
+
+  await replace(document, source.replace('x = 7', 'x = 9'))
+  const warningDescriptor = Object.getOwnPropertyDescriptor(
+    extensionVscode.window,
+    'showWarningMessage'
   )
-  expect(await vscode.workspace.applyEdit(edit)).toBe(true)
+  Object.defineProperty(extensionVscode.window, 'showWarningMessage', {
+    configurable: true,
+    value: async (): Promise<string | undefined> =>
+      scenario === 'confirm-overwrite' ? 'Überschreiben' : undefined
+  })
+  try {
+    await vscode.commands.executeCommand('minimaschine.translate')
+  } finally {
+    if (warningDescriptor) {
+      Object.defineProperty(
+        extensionVscode.window,
+        'showWarningMessage',
+        warningDescriptor
+      )
+    } else {
+      Reflect.deleteProperty(extensionVscode.window, 'showWarningMessage')
+    }
+  }
+  return fs.readFile(assemblerFilename, 'utf8')
 }
 
-async function runEditorSuite(
-  document: vscodeTypes.TextDocument,
-  filename: string,
-  original: string
-): Promise<void> {
+it('translates pseudocode into a new assembler file', async (): Promise<void> => {
+  expect(await runTranslationSuite('create')).toMatch(/LOADI\s+7/)
+})
+
+it('keeps the existing assembler file when overwrite is declined', async (): Promise<void> => {
+  expect(await runTranslationSuite('decline-overwrite')).toMatch(/LOADI\s+7/)
+})
+
+it('replaces the assembler file after overwrite is confirmed', async (): Promise<void> => {
+  expect(await runTranslationSuite('confirm-overwrite')).toMatch(/LOADI\s+9/)
+})
+
+it('shows generated assembler for unsaved pseudocode changes', async (): Promise<void> => {
+  const document = await vscode.workspace.openTextDocument(filename)
+  await vscode.window.showTextDocument(document)
   await replace(document, original.replace('x = 1', 'x = 7'))
   expect(document.isDirty).toBe(true)
   await vscode.commands.executeCommand('minimaschine.showAssembler')
@@ -167,48 +265,21 @@ async function runEditorSuite(
     'workbench.action.revertAndCloseActiveEditor'
   )
   await vscode.window.showTextDocument(document)
-}
+})
 
-async function runAssemblerErrorSuite(
-  document: vscodeTypes.TextDocument
-): Promise<void> {
-  await replace(document, 'HALT\nQUATSCH\n')
-  for (const command of [
-    'minimaschine.assemble',
-    'minimaschine.assembleKeep'
-  ]) {
-    await vscode.commands.executeCommand(command)
-    const diagnostics = vscode.languages.getDiagnostics(document.uri)
-    expect(diagnostics[0]?.range.start.line).toBe(1)
-    expect(
-      vscode.window.tabGroups.all
-        .flatMap((group): readonly vscodeTypes.Tab[] => group.tabs)
-        .filter(
-          (tab): boolean =>
-            tab.label === 'Minimaschine: CPU' ||
-            tab.label === 'Minimaschine: Speicher'
-        )
-    ).toHaveLength(0)
-  }
-}
-
-async function runAssemblerAndWebviewSuite(
-  document: vscodeTypes.TextDocument
-): Promise<void> {
-  const panelTabs = (): vscodeTypes.Tab[] =>
+it('opens and reuses CPU and memory views across layout changes', async (): Promise<void> => {
+  const document = await vscode.workspace.openTextDocument(filename)
+  await vscode.window.showTextDocument(document)
+  const panelTabs = (): vscode.Tab[] =>
     vscode.window.tabGroups.all
-      .flatMap(
-        (group: vscodeTypes.TabGroup): readonly vscodeTypes.Tab[] => group.tabs
-      )
+      .flatMap((group): readonly vscode.Tab[] => group.tabs)
       .filter(
-        (tab: vscodeTypes.Tab): boolean =>
+        (tab): boolean =>
           tab.label === 'Minimaschine: CPU' ||
           tab.label === 'Minimaschine: Speicher'
       )
-  const getPanel = (label: string): vscodeTypes.Tab => {
-    const matches = panelTabs().filter(
-      (tab: vscodeTypes.Tab): boolean => tab.label === label
-    )
+  const getPanel = (label: string): vscode.Tab => {
+    const matches = panelTabs().filter((tab): boolean => tab.label === label)
     expect(matches).toHaveLength(1)
     const tab = matches[0]
     if (!tab) {
@@ -216,11 +287,9 @@ async function runAssemblerAndWebviewSuite(
     }
     return tab
   }
-  const waitForPanel = async (label: string): Promise<vscodeTypes.Tab> => {
+  const waitForPanel = async (label: string): Promise<vscode.Tab> => {
     for (let attempt = 0; attempt < 40; attempt++) {
-      if (
-        panelTabs().some((tab: vscodeTypes.Tab): boolean => tab.label === label)
-      ) {
+      if (panelTabs().some((tab): boolean => tab.label === label)) {
         return getPanel(label)
       }
       await new Promise<void>((resolve): void => {
@@ -231,8 +300,8 @@ async function runAssemblerAndWebviewSuite(
   }
   const resetLayout = async (): Promise<void> => {
     const tabs = panelTabs()
-    if (tabs.length) {
-      expect(await vscode.window.tabGroups.close(tabs, true)).toBe(true)
+    if (tabs.length && !(await vscode.window.tabGroups.close(tabs, true))) {
+      throw new Error('Maschinenansichten konnten nicht geschlossen werden')
     }
     await vscode.commands.executeCommand('vscode.setEditorLayout', {
       orientation: 0,
@@ -339,10 +408,7 @@ async function runAssemblerAndWebviewSuite(
     orientation: 0,
     groups: [{}, {}]
   })
-  await fs.writeFile(
-    path.join(path.dirname(document.uri.fsPath), 'algo.mia'),
-    ''
-  )
+  await fs.writeFile(path.join(dir, 'algo.mia'), '')
   const otherDocument = await vscode.workspace.openTextDocument(
     vscode.Uri.joinPath(document.uri, '..', 'algo.mia')
   )
@@ -360,158 +426,27 @@ async function runAssemblerAndWebviewSuite(
     vscode.ViewColumn.Three
   )
   expect(otherEditor.viewColumn).toBe(vscode.ViewColumn.Four)
-}
+})
 
-async function runTranslationSuite(
-  dir: string,
-  scenario: 'create' | 'decline-overwrite' | 'confirm-overwrite'
-): Promise<void> {
-  const pseudoFilename = path.join(dir, 'algo.pseudo')
-  const assemblerFilename = path.join(dir, 'algo.mia')
-  const original = 'programm Test\nvar x: GANZZAHL\nx = 7\nendeprogramm\n'
-  await fs.writeFile(pseudoFilename, original)
-  const document = await vscode.workspace.openTextDocument(pseudoFilename)
+it('reports invalid assembly without opening machine views', async (): Promise<void> => {
+  const document = await vscode.workspace.openTextDocument(filename)
   await vscode.window.showTextDocument(document)
-
-  await vscode.commands.executeCommand('minimaschine.translate')
-  expect(await fs.readFile(assemblerFilename, 'utf8')).toMatch(/LOADI\s+7/)
-
-  if (scenario === 'create') {
-    return
+  await replace(document, 'HALT\nQUATSCH\n')
+  for (const command of [
+    'minimaschine.assemble',
+    'minimaschine.assembleKeep'
+  ]) {
+    await vscode.commands.executeCommand(command)
+    const diagnostics = vscode.languages.getDiagnostics(document.uri)
+    expect(diagnostics[0]?.range.start.line).toBe(1)
+    expect(
+      vscode.window.tabGroups.all
+        .flatMap((group): readonly vscode.Tab[] => group.tabs)
+        .filter(
+          (tab): boolean =>
+            tab.label === 'Minimaschine: CPU' ||
+            tab.label === 'Minimaschine: Speicher'
+        )
+    ).toHaveLength(0)
   }
-
-  await replace(document, original.replace('x = 7', 'x = 9'))
-  const warningDescriptor = Object.getOwnPropertyDescriptor(
-    vscode.window,
-    'showWarningMessage'
-  )
-  Object.defineProperty(vscode.window, 'showWarningMessage', {
-    configurable: true,
-    value: async (): Promise<string | undefined> =>
-      scenario === 'confirm-overwrite' ? 'Überschreiben' : undefined
-  })
-  try {
-    await vscode.commands.executeCommand('minimaschine.translate')
-  } finally {
-    if (warningDescriptor) {
-      Object.defineProperty(
-        vscode.window,
-        'showWarningMessage',
-        warningDescriptor
-      )
-    } else {
-      Reflect.deleteProperty(vscode.window, 'showWarningMessage')
-    }
-  }
-  expect(await fs.readFile(assemblerFilename, 'utf8')).toMatch(
-    scenario === 'confirm-overwrite' ? /LOADI\s+9/ : /LOADI\s+7/
-  )
-}
-
-type IntegrationCase = {
-  id: string
-  description: string
-  run: (dir: string, filename: string, original: string) => Promise<void>
-}
-
-const integrationCases: IntegrationCase[] = [
-  {
-    id: 'new-sources',
-    description: 'creates assembler and pseudocode files in the workspace',
-    run: async (dir): Promise<void> => runNewSourceSuite(dir)
-  },
-  {
-    id: 'translation-create',
-    description: 'translates pseudocode into a new assembler file',
-    run: async (dir): Promise<void> => runTranslationSuite(dir, 'create')
-  },
-  {
-    id: 'translation-decline-overwrite',
-    description: 'keeps the existing assembler file when overwrite is declined',
-    run: async (dir): Promise<void> =>
-      runTranslationSuite(dir, 'decline-overwrite')
-  },
-  {
-    id: 'translation-confirm-overwrite',
-    description: 'replaces the assembler file after overwrite is confirmed',
-    run: async (dir): Promise<void> =>
-      runTranslationSuite(dir, 'confirm-overwrite')
-  },
-  {
-    id: 'dirty-editor',
-    description: 'shows generated assembler for unsaved pseudocode changes',
-    run: async (dir, filename, original): Promise<void> => {
-      const document = await vscode.workspace.openTextDocument(filename)
-      await vscode.window.showTextDocument(document)
-      await runEditorSuite(document, filename, original)
-      await vscode.commands.executeCommand(
-        'workbench.action.revertAndCloseActiveEditor'
-      )
-    }
-  },
-  {
-    id: 'assembler-and-webviews',
-    description: 'opens and reuses CPU and memory views across layout changes',
-    run: async (dir, filename): Promise<void> => {
-      const document = await vscode.workspace.openTextDocument(filename)
-      await vscode.window.showTextDocument(document)
-      await runAssemblerAndWebviewSuite(document)
-    }
-  },
-  {
-    id: 'assembler-errors',
-    description: 'reports invalid assembly without opening machine views',
-    run: async (dir, filename): Promise<void> => {
-      const document = await vscode.workspace.openTextDocument(filename)
-      await vscode.window.showTextDocument(document)
-      await runAssemblerErrorSuite(document)
-    }
-  }
-]
-
-// Vitest and the VS Code host load this module in different processes.
-// oxlint-disable-next-line vitest/no-conditional-tests
-if (!process.env[testCaseEnvironmentVariable]) {
-  it.each(integrationCases)(
-    '$description',
-    async (testCase): Promise<void> => {
-      expect(
-        await runTests({
-          extensionDevelopmentPath: root,
-          stdout: silentOutput,
-          stderr: silentOutput,
-          extensionTestsPath: path.join(
-            root,
-            '.test-dist/src/extension.integration.test.js'
-          ),
-          extensionTestsEnv: {
-            [testCaseEnvironmentVariable]: testCase.id
-          }
-        })
-      ).toBe(0)
-    },
-    120_000
-  )
-}
-
-export async function run(): Promise<void> {
-  vscode = await import('vscode')
-  const testCaseId = process.env[testCaseEnvironmentVariable]
-  const testCase = integrationCases.find(
-    (candidate): boolean => candidate.id === testCaseId
-  )
-  if (!testCase) {
-    throw new Error(`Unknown integration test case: ${testCaseId}`)
-  }
-
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'minimaschine-test-'))
-  const filename = path.join(dir, 'test.mia')
-  const original = 'programm Test\nvar x: GANZZAHL\nx = 1\nendeprogramm\n'
-  await fs.writeFile(filename, original)
-  try {
-    await testCase.run(dir, filename, original)
-  } finally {
-    await fs.rm(dir, { recursive: true, force: true })
-  }
-  console.log(`VS Code integration case passed: ${testCase.description}`)
-}
+})
