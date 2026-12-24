@@ -10,7 +10,7 @@ import * as vscode from 'vscode'
 let dir: string
 let filename: string
 let extensionVscode: typeof import('vscode')
-let cpuBrowser: Browser | undefined
+let webviewBrowser: Browser | undefined
 const original = 'programm Test\nvar x: GANZZAHL\nx = 1\nendeprogramm\n'
 
 async function resetEditors(): Promise<void> {
@@ -58,9 +58,9 @@ beforeEach(async (): Promise<void> => {
 afterEach(async (): Promise<void> => {
   try {
     try {
-      await cpuBrowser?.close()
+      await webviewBrowser?.close()
     } finally {
-      cpuBrowser = undefined
+      webviewBrowser = undefined
       await resetEditors()
     }
   } finally {
@@ -509,11 +509,7 @@ async function clickCpu(
   return waitForCpuState(frame, previous?.count ?? 0, matches)
 }
 
-async function openCpu(): Promise<Frame> {
-  const document = await vscode.workspace.openTextDocument(filename)
-  await vscode.window.showTextDocument(document)
-  await replace(document, 'LOADI 7\nSTORE 20\nHALT\n')
-  await vscode.commands.executeCommand('minimaschine.assemble')
+async function findWebview(selector: string): Promise<Frame> {
   const profile = process.env.MINIMASCHINE_TEST_PROFILE
   if (!profile) {
     throw new Error('VS-Code-Testprofil fehlt')
@@ -524,19 +520,19 @@ async function openCpu(): Promise<Frame> {
       'utf8'
     )
   ).split('\n')
-  cpuBrowser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`)
-  let cpuFrame: Frame | undefined
+  webviewBrowser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`)
+  let webviewFrame: Frame | undefined
   await expect
     .poll(
       async (): Promise<boolean> => {
-        if (!cpuBrowser) {
+        if (!webviewBrowser) {
           throw new Error('VS-Code-Testbrowser fehlt')
         }
-        for (const context of cpuBrowser.contexts()) {
+        for (const context of webviewBrowser.contexts()) {
           for (const page of context.pages()) {
             for (const frame of page.frames()) {
-              if (await frame.locator('#detail').count()) {
-                cpuFrame = frame
+              if (await frame.locator(selector).count()) {
+                webviewFrame = frame
                 return true
               }
             }
@@ -547,9 +543,18 @@ async function openCpu(): Promise<Frame> {
       { timeout: 20_000 }
     )
     .toBe(true)
-  if (!cpuFrame) {
-    throw new Error('CPU-Webview nicht gefunden')
+  if (!webviewFrame) {
+    throw new Error(`Webview nicht gefunden: ${selector}`)
   }
+  return webviewFrame
+}
+
+async function openCpu(): Promise<Frame> {
+  const document = await vscode.workspace.openTextDocument(filename)
+  await vscode.window.showTextDocument(document)
+  await replace(document, 'LOADI 7\nSTORE 20\nHALT\n')
+  await vscode.commands.executeCommand('minimaschine.assemble')
+  const cpuFrame = await findWebview('#detail')
   await cpuFrame.evaluate((): void => {
     window.addEventListener('message', (event: MessageEvent): void => {
       if (event.data?.type !== 'state') {
@@ -584,6 +589,59 @@ async function openCpu(): Promise<Frame> {
   }
   return cpuFrame
 }
+
+it('displays memory in every selected format', async (): Promise<void> => {
+  const document = await vscode.workspace.openTextDocument(filename)
+  await vscode.window.showTextDocument(document)
+  await replace(document, 'LOADI -1\nHALT\n')
+  await vscode.commands.executeCommand('minimaschine.assemble')
+  const frame = await findWebview('#format')
+  const format = frame.locator('#format')
+  const row = frame.locator('.memory-row').first()
+  await expect.poll((): Promise<number> => row.locator('span').count()).toBe(11)
+  const previousFormat = await format.inputValue()
+  await frame.evaluate((): void => {
+    window.addEventListener('message', (event: MessageEvent): void => {
+      if (event.data?.type === 'state') {
+        Reflect.set(
+          window,
+          '__minimaschineMemoryFormat',
+          event.data.state.format
+        )
+      }
+    })
+  })
+
+  const cells = async (): Promise<string[]> =>
+    row.locator('span').allTextContents()
+  try {
+    for (const [label, expected] of [
+      ['Zahl mit Vorzeichen', ['0', '532', '-1', '99', '0']],
+      ['Zahl ohne Vorzeichen', ['0', '532', '65535', '99', '0']],
+      ['Zahl hexadezimal', ['0', '0214', 'ffff', '0063', '0000']],
+      ['Opcodes anzeigen', ['0', 'LOADI', '65535', 'HALT', '0']],
+      ['Zahl mit Vorzeichen', ['0', '532', '-1', '99', '0']]
+    ] as const) {
+      await format.selectOption({ label })
+      await expect
+        .poll(async (): Promise<string[]> => (await cells()).slice(0, 5))
+        .toEqual(expected)
+      expect(await format.locator('option:checked').textContent()).toBe(label)
+    }
+  } finally {
+    await frame.evaluate((): boolean =>
+      Reflect.deleteProperty(window, '__minimaschineMemoryFormat')
+    )
+    await format.selectOption(previousFormat)
+    await expect
+      .poll((): Promise<number | undefined> =>
+        frame.evaluate((): number | undefined =>
+          Reflect.get(window, '__minimaschineMemoryFormat')
+        )
+      )
+      .toBe(Number(previousFormat))
+  }
+})
 
 it('executes individual CPU and micro steps by clicking', async (): Promise<void> => {
   const frame = await openCpu()
