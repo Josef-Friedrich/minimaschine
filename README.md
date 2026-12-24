@@ -1036,7 +1036,11 @@ die TypeScript-Quellen außer den Testdateien und Testhelfern als ES-Module nach
 Vitest aus; `npm run test:unit` und `npm run test:integration` führen die
 jeweiligen Testgruppen separat aus. Die Integrationstests verwenden
 `vitest-plugin-vscode`, starten einen VS-Code-Erweiterungs-Host und benötigen
-gegebenenfalls eine grafische Umgebung.
+eine grafische Umgebung (unter Linux beispielsweise Xvfb). Die Webview-Tests verwenden ein
+isoliertes VS-Code-Profil und öffnen während des Testlaufs eine lokale
+Chromium-Debugging-Schnittstelle, auf die auch andere lokale Benutzer zugreifen
+können. Sie sollten daher nicht auf nicht vertrauenswürdigen gemeinsam genutzten
+Systemen ausgeführt werden.
 Die Testquellen liegen neben dem getesteten Code in `src/`; der Einstiegspunkt
 für den Erweiterungshost wird nach `.test-dist/` kompiliert.
 `npm run check` prüft auch die Tests auf Typfehler.

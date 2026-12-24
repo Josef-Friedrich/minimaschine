@@ -3,12 +3,14 @@ import { createRequire } from 'node:module'
 import * as os from 'node:os'
 import * as path from 'node:path'
 
+import { chromium, type Browser, type Frame } from 'playwright-core'
 import { afterEach, beforeAll, beforeEach, expect, it } from 'vitest'
 import * as vscode from 'vscode'
 
 let dir: string
 let filename: string
 let extensionVscode: typeof import('vscode')
+let cpuBrowser: Browser | undefined
 const original = 'programm Test\nvar x: GANZZAHL\nx = 1\nendeprogramm\n'
 
 async function resetEditors(): Promise<void> {
@@ -55,7 +57,12 @@ beforeEach(async (): Promise<void> => {
 
 afterEach(async (): Promise<void> => {
   try {
-    await resetEditors()
+    try {
+      await cpuBrowser?.close()
+    } finally {
+      cpuBrowser = undefined
+      await resetEditors()
+    }
   } finally {
     if (dir) {
       await fs.rm(dir, { recursive: true, force: true })
@@ -448,5 +455,261 @@ it('reports invalid assembly without opening machine views', async (): Promise<v
             tab.label === 'Minimaschine: Speicher'
         )
     ).toHaveLength(0)
+  }
+})
+
+type CpuSnapshot = {
+  count: number
+  detailed: boolean
+  extended: boolean
+  seconds: number
+  enabled: boolean
+  memory20: number
+  display?: (string | number | boolean | string[])[]
+}
+
+async function cpuState(frame: Frame): Promise<CpuSnapshot | undefined> {
+  return frame.evaluate((): CpuSnapshot | undefined =>
+    Reflect.get(window, '__minimaschineTestState')
+  )
+}
+
+async function waitForCpuState(
+  frame: Frame,
+  previousCount: number,
+  matches: (state: CpuSnapshot) => boolean
+): Promise<CpuSnapshot> {
+  let result: CpuSnapshot | undefined
+  await expect
+    .poll(
+      async (): Promise<boolean> => {
+        const state = await cpuState(frame)
+        if (state && state.count > previousCount && matches(state)) {
+          result = state
+          return true
+        }
+        return false
+      },
+      { timeout: 10_000 }
+    )
+    .toBe(true)
+  if (!result) {
+    throw new Error('CPU-Zustand wurde nicht aktualisiert')
+  }
+  return result
+}
+
+async function clickCpu(
+  frame: Frame,
+  selector: string,
+  matches: (state: CpuSnapshot) => boolean
+): Promise<CpuSnapshot> {
+  const previous = await cpuState(frame)
+  await frame.locator(selector).click()
+  return waitForCpuState(frame, previous?.count ?? 0, matches)
+}
+
+async function openCpu(): Promise<Frame> {
+  const document = await vscode.workspace.openTextDocument(filename)
+  await vscode.window.showTextDocument(document)
+  await replace(document, 'LOADI 7\nSTORE 20\nHALT\n')
+  await vscode.commands.executeCommand('minimaschine.assemble')
+  const profile = process.env.MINIMASCHINE_TEST_PROFILE
+  if (!profile) {
+    throw new Error('VS-Code-Testprofil fehlt')
+  }
+  const [port] = (
+    await fs.readFile(
+      path.join(profile, 'user-data', 'DevToolsActivePort'),
+      'utf8'
+    )
+  ).split('\n')
+  cpuBrowser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`)
+  let cpuFrame: Frame | undefined
+  await expect
+    .poll(
+      async (): Promise<boolean> => {
+        if (!cpuBrowser) {
+          throw new Error('VS-Code-Testbrowser fehlt')
+        }
+        for (const context of cpuBrowser.contexts()) {
+          for (const page of context.pages()) {
+            for (const frame of page.frames()) {
+              if (await frame.locator('#detail').count()) {
+                cpuFrame = frame
+                return true
+              }
+            }
+          }
+        }
+        return false
+      },
+      { timeout: 20_000 }
+    )
+    .toBe(true)
+  if (!cpuFrame) {
+    throw new Error('CPU-Webview nicht gefunden')
+  }
+  await cpuFrame.evaluate((): void => {
+    window.addEventListener('message', (event: MessageEvent): void => {
+      if (event.data?.type !== 'state') {
+        return
+      }
+      const state = event.data.state
+      const previous: CpuSnapshot | undefined = Reflect.get(
+        window,
+        '__minimaschineTestState'
+      )
+      Reflect.set(window, '__minimaschineTestState', {
+        count: (previous?.count ?? 0) + 1,
+        detailed: state.detailed,
+        extended: state.extended,
+        seconds: state.seconds,
+        enabled: state.enabled,
+        memory20: state.memory[20],
+        display: state.display
+      })
+    })
+  })
+  await clickCpu(
+    cpuFrame,
+    '[data-action="reset"]',
+    (state): boolean => state.enabled
+  )
+  if (!(await cpuFrame.locator('#detail').isChecked())) {
+    await clickCpu(cpuFrame, '#detail', (state): boolean => state.detailed)
+  }
+  if (await cpuFrame.locator('#extended').isChecked()) {
+    await clickCpu(cpuFrame, '#extended', (state): boolean => !state.extended)
+  }
+  return cpuFrame
+}
+
+it('executes individual CPU and micro steps by clicking', async (): Promise<void> => {
+  const frame = await openCpu()
+  const micro = await clickCpu(frame, '#cpumikro', (state): boolean =>
+    Boolean(state.display?.[20])
+  )
+  expect(micro.enabled).toBe(true)
+
+  await clickCpu(
+    frame,
+    '[data-action="reset"]',
+    (state): boolean => state.display?.[13] === '0'
+  )
+  const step = await clickCpu(
+    frame,
+    '#cpuschritt',
+    (state): boolean => state.display?.[5] === '7'
+  )
+  expect(step.memory20).toBe(0)
+  await clickCpu(frame, '#cpuschritt', (state): boolean => state.memory20 === 7)
+  await clickCpu(
+    frame,
+    '[data-action="reset"]',
+    (state): boolean => state.display?.[5] === '0'
+  )
+})
+
+it('runs a program and resets the halted CPU by clicking', async (): Promise<void> => {
+  const frame = await openCpu()
+  expect((await cpuState(frame))?.memory20).toBe(0)
+  const run = await clickCpu(
+    frame,
+    '[data-action="run"]',
+    (state): boolean => !state.enabled
+  )
+  expect(run.memory20).toBe(7)
+  for (const selector of ['#cpuausführen', '#cpuschritt', '#cpumikro']) {
+    expect(await frame.locator(selector).isDisabled()).toBe(true)
+  }
+  await clickCpu(
+    frame,
+    '[data-action="reset"]',
+    (state): boolean => state.enabled && state.display?.[5] === '0'
+  )
+  expect(await frame.locator('#cpuschritt').isEnabled()).toBe(true)
+})
+
+it('switches CPU display modes by clicking the checkboxes', async (): Promise<void> => {
+  const frame = await openCpu()
+  const canvas = frame.locator('#cpubild')
+  const image = (): Promise<string> =>
+    canvas.evaluate((element): string =>
+      (element as HTMLCanvasElement).toDataURL()
+    )
+  const detailed = await image()
+  await clickCpu(frame, '#detail', (state): boolean => !state.detailed)
+  expect(await frame.locator('#detail').isChecked()).toBe(false)
+  expect(await frame.locator('#cpumikro').isDisabled()).toBe(true)
+  const simple = await image()
+  expect(simple).not.toBe(detailed)
+
+  await clickCpu(frame, '#extended', (state): boolean => state.extended)
+  expect(await frame.locator('#extended').isChecked()).toBe(true)
+  expect(await image()).not.toBe(simple)
+  await clickCpu(frame, '#extended', (state): boolean => !state.extended)
+  expect(await frame.locator('#extended').isChecked()).toBe(false)
+  await clickCpu(frame, '#detail', (state): boolean => state.detailed)
+  expect(await frame.locator('#detail').isChecked()).toBe(true)
+  expect(await frame.locator('#cpumikro').isEnabled()).toBe(true)
+})
+
+it('sets the execution limit and reports an invalid value', async (): Promise<void> => {
+  const frame = await openCpu()
+  const initial = await cpuState(frame)
+  if (!initial) {
+    throw new Error('CPU-Anfangszustand fehlt')
+  }
+  const descriptor = Object.getOwnPropertyDescriptor(
+    extensionVscode.window,
+    'showErrorMessage'
+  )
+  const errors: string[] = []
+  Object.defineProperty(extensionVscode.window, 'showErrorMessage', {
+    configurable: true,
+    value: async (message: string): Promise<undefined> => {
+      errors.push(message)
+      return undefined
+    }
+  })
+  try {
+    await frame.locator('#limit').fill('0.125')
+    await clickCpu(
+      frame,
+      '#setLimit',
+      (state): boolean => state.seconds === 0.125
+    )
+    expect(await frame.locator('#limit').inputValue()).toBe('0.125')
+    await frame.locator('#limit').fill('0')
+    await clickCpu(
+      frame,
+      '#setLimit',
+      (state): boolean => state.seconds === 0.125
+    )
+    await expect
+      .poll((): string | undefined => errors[0])
+      .toMatch(/Abbruchschranke muss positiv sein/)
+    expect(await frame.locator('#limit').inputValue()).toBe('0.125')
+    expect(errors).toHaveLength(1)
+  } finally {
+    try {
+      await frame.locator('#limit').fill(String(initial.seconds))
+      await clickCpu(
+        frame,
+        '#setLimit',
+        (state): boolean => state.seconds === initial.seconds
+      )
+    } finally {
+      if (descriptor) {
+        Object.defineProperty(
+          extensionVscode.window,
+          'showErrorMessage',
+          descriptor
+        )
+      } else {
+        Reflect.deleteProperty(extensionVscode.window, 'showErrorMessage')
+      }
+    }
   }
 })
