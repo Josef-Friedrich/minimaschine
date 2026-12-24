@@ -31,6 +31,7 @@
     "test": "npm run build:test && vitest run",
     "test:unit": "npm run build:test && vitest run --project unit",
     "test:integration": "npm run build:test && vitest run --project integration",
+    "test:integration-ng": "npm run build && vitest run --config vitest.integration-ng.ts",
     "check": "npm run build && tsc -p tsconfig.test.json --noEmit",
     "format": "oxfmt --write .",
     "lint": "oxlint --fix ./src && npm run format"
@@ -50,7 +51,8 @@
     "typedoc": "^0.28.20",
     "typedoc-plugin-missing-exports": "^4.1.4",
     "typescript": "^5.9.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "vitest-plugin-vscode": "^1.0.0"
   },
   "overrides": {
     "@vscode/vsce": {

@@ -1034,10 +1034,16 @@ Die Erweiterung benötigt VS Code ab Version 1.101. `npm run build` kompiliert
 die TypeScript-Quellen außer den Testdateien und Testhelfern als ES-Module nach
 `dist/` und bereinigt dieses Verzeichnis zuvor. `npm test` führt alle Tests mit Vitest aus;
 `npm run test:unit` und `npm run test:integration` führen die jeweiligen
-Testgruppen separat aus. Die Integrationstests starten einen VS-Code-Erweiterungs-
-Host und benötigen eine grafische Umgebung. Die Testquellen liegen neben dem
-getesteten Code in `src/`; der Einstiegspunkt für den Erweiterungshost wird nach
-`.test-dist/` kompiliert. `npm run check` prüft auch die Tests auf Typfehler.
+Testgruppen separat aus. `npm run test:integration-ng` führt zusätzlich eine
+alternative Integrationstestsuite mit `vitest-plugin-vscode` aus; sie ist nicht
+in `npm test` enthalten. Im Vitest Test Explorer ist sie als Projekt
+`integration-ng` sichtbar. Vor dem Ausführen dort muss `npm run build` die
+Erweiterung bauen; nach Änderungen am Erweiterungscode ist der Build zu
+wiederholen. Die Integrationstests starten einen VS-Code-Erweiterungs-
+Host und benötigen gegebenenfalls eine grafische Umgebung. Die Testquellen liegen
+neben dem getesteten Code in `src/`; bei den bisherigen Integrationstests wird der
+Einstiegspunkt für den Erweiterungshost nach `.test-dist/` kompiliert.
+`npm run check` prüft auch die Tests auf Typfehler.
 Das VSIX wird über `vscode:prepublish` vor dem Paketieren gebaut.
 
 Die Kommandozeile lässt sich aus einem npm-Paket installieren:

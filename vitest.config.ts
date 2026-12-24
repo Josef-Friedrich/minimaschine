@@ -1,5 +1,7 @@
 import { defineConfig } from 'vitest/config'
 
+import integrationNg from './vitest.integration-ng.js'
+
 export default defineConfig({
   test: {
     projects: [
@@ -15,7 +17,8 @@ export default defineConfig({
           name: 'integration',
           include: ['src/**/*.integration.test.ts']
         }
-      }
+      },
+      ...(process.env.VITEST_VSCODE ? [integrationNg] : [])
     ]
   }
 })
