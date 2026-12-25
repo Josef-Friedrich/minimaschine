@@ -19,6 +19,18 @@ doc:
     npm run doc
     xdg-open ./docs/index.html
 
+vsce_package:
+    npm run vsce_package
+
+vsce_publish:
+    npm run vsce_publish
+
+npm_package:
+    npm run npm_package
+
+npm_publish:
+    npm run npm_publish
+
 lint:
     npm run lint
 
