@@ -80,6 +80,16 @@
         "extensions": [
           ".mis"
         ]
+      },
+      {
+        "id": "minimaschine-pseudocode",
+        "aliases": [
+          "Pseudocode",
+          "Minimaschine Pseudocode"
+        ],
+        "extensions": [
+          ".pseudo"
+        ]
       }
     ],
     "grammars": [
@@ -92,6 +102,11 @@
         "language": "minimaschine-minilanguage",
         "scopeName": "source.minimaschine-minilanguage",
         "path": "./syntaxes/minilanguage.tmLanguage.json"
+      },
+      {
+        "language": "minimaschine-pseudocode",
+        "scopeName": "source.minimaschine-pseudocode",
+        "path": "./syntaxes/pseudocode.tmLanguage.json"
       }
     ],
     "commands": [
@@ -149,7 +164,7 @@
         },
         {
           "command": "minimaschine.translate",
-          "when": "resourceExtname =~ /\\.pseudo$/i",
+          "when": "resourceExtname =~ /\\.pseudo$/i && editorLangId == minimaschine-pseudocode",
           "group": "navigation@1"
         },
         {
@@ -162,7 +177,8 @@
   },
   "activationEvents": [
     "onLanguage:minimaschine",
-    "onLanguage:minimaschine-minilanguage"
+    "onLanguage:minimaschine-minilanguage",
+    "onLanguage:minimaschine-pseudocode"
   ],
   "engines": {
     "vscode": "^1.101.0"

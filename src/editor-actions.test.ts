@@ -4,10 +4,14 @@ import { describe, expect, it } from 'vitest'
 
 type Command = { command: string; icon?: string }
 type MenuItem = { command: string; when?: string; group?: string }
+type Language = { id: string; extensions: string[] }
+type Grammar = { language: string; scopeName: string; path: string }
 type Manifest = {
   contributes: {
     commands: Command[]
     menus: { 'editor/title': MenuItem[] }
+    languages: Language[]
+    grammars: Grammar[]
   }
 }
 
@@ -21,6 +25,20 @@ const manifest: Manifest = JSON.parse(
 )
 
 describe('Editor actions', (): void => {
+  it('registers a TextMate grammar for pseudocode files', (): void => {
+    expect(manifest.contributes.languages).toContainEqual(
+      expect.objectContaining({
+        id: 'minimaschine-pseudocode',
+        extensions: ['.pseudo']
+      })
+    )
+    expect(manifest.contributes.grammars).toContainEqual({
+      language: 'minimaschine-pseudocode',
+      scopeName: 'source.minimaschine-pseudocode',
+      path: './syntaxes/pseudocode.tmLanguage.json'
+    })
+  })
+
   it('offers the appropriate commands only for their respective file type', (): void => {
     const items = manifest.contributes.menus['editor/title'].filter((item) =>
       actionCommands.includes(item.command)
@@ -38,7 +56,7 @@ describe('Editor actions', (): void => {
       },
       {
         command: 'minimaschine.translate',
-        when: 'resourceExtname =~ /\\.pseudo$/i',
+        when: 'resourceExtname =~ /\\.pseudo$/i && editorLangId == minimaschine-pseudocode',
         group: 'navigation@1'
       },
       {

@@ -1,0 +1,83 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "scopeName": "source.minimaschine-pseudocode",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#keywords" },
+    { "include": "#types" },
+    { "include": "#constants" },
+    { "include": "#numbers" },
+    { "include": "#operators" },
+    { "include": "#identifiers" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.minimaschine-pseudocode",
+          "match": "//.*$"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.minimaschine-pseudocode",
+          "match": "(?<![A-Za-zÄÖÜäöüß_])(?:programm|endeprogramm|var|attribut|falls|dann|sonstfalls|sonst|endefalls|wiederhole|solange|bis|endewiederhole|zähle|von|schritt|endezähle|für|alle|jedes|in|endefür|unterscheide|fall|endeunterscheide|und|oder|nicht|methode|endemethode|return)(?![A-Za-zÄÖÜäöüß0-9_$])"
+        }
+      ]
+    },
+    "types": {
+      "patterns": [
+        {
+          "name": "storage.type.minimaschine-pseudocode",
+          "match": "(?<![A-Za-zÄÖÜäöüß_])(?:GANZZAHL|WAHRHEITSWERT|FELD)(?![A-Za-zÄÖÜäöüß0-9_$])"
+        }
+      ]
+    },
+    "constants": {
+      "patterns": [
+        {
+          "name": "constant.language.boolean.minimaschine-pseudocode",
+          "match": "(?<![A-Za-zÄÖÜäöüß_])(?:WAHR|FALSCH)(?![A-Za-zÄÖÜäöüß0-9_$])"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.integer.minimaschine-pseudocode",
+          "match": "\\b[0-9]+\\b"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.comparison.minimaschine-pseudocode",
+          "match": "==|!=|<>|<=|>=|<|>"
+        },
+        {
+          "name": "keyword.operator.assignment.minimaschine-pseudocode",
+          "match": "="
+        },
+        {
+          "name": "keyword.operator.arithmetic.minimaschine-pseudocode",
+          "match": "->|[+*/%-]"
+        },
+        {
+          "name": "punctuation.separator.minimaschine-pseudocode",
+          "match": "[:.,\\[\\]()]"
+        }
+      ]
+    },
+    "identifiers": {
+      "patterns": [
+        {
+          "name": "variable.other.minimaschine-pseudocode",
+          "match": "[A-Za-zÄÖÜäöüß_][A-Za-zÄÖÜäöüß0-9_$]*"
+        }
+      ]
+    }
+  }
+}

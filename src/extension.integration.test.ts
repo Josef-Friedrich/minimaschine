@@ -151,6 +151,9 @@ it('creates assembler, Minisprache, and pseudocode files in the workspace', asyn
     const pseudo = path.join(createdDir, 'algorithm.txt.pseudo')
     expect(await fs.readFile(pseudo, 'utf8')).toBe('')
     expect(vscode.window.activeTextEditor?.document.uri.fsPath).toBe(pseudo)
+    expect(vscode.window.activeTextEditor?.document.languageId).toBe(
+      'minimaschine-pseudocode'
+    )
 
     input = path.join(createdDir, 'existing.MIA')
     await fs.writeFile(input, 'HALT\n')
