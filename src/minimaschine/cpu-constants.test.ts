@@ -95,39 +95,32 @@ describe('documented assembly instructions', (): void => {
       expect(assemblerInstructions.hasMnemonic(instruction.name)).toBe(true)
       expect(instruction.description.trim()).not.toBe('')
       expect(instruction.descriptionDe.trim()).not.toBe('')
-      expect(instruction.operandDe).toBe(
-        instruction.operand === 'address'
-          ? 'adresse'
-          : instruction.operand === 'number'
-            ? 'zahl'
-            : undefined
-      )
     }
   })
 
   it.each([
-    ['load', 'address'],
-    ['loadi', 'number'],
-    ['add', 'address'],
-    ['addi', 'number'],
-    ['not', undefined],
-    ['shra', 'address'],
-    ['shrai', 'number'],
-    ['jmpp', 'address'],
-    ['jgt', 'address'],
-    ['jhi', 'address'],
-    ['halt', undefined],
-    ['hold', undefined],
-    ['loadc', undefined],
-    ['jsr', 'address'],
-    ['call', 'address'],
-    ['rsv', 'number'],
-    ['rel', 'number'],
-    ['rts', undefined],
-    ['return', undefined],
-    ['push', undefined],
-    ['pop', undefined],
-    ['word', 'number']
+    ['load', 'ADDRESS'],
+    ['loadi', 'IMMEDIATE'],
+    ['add', 'ADDRESS'],
+    ['addi', 'IMMEDIATE'],
+    ['not', 'NONE'],
+    ['shra', 'ADDRESS'],
+    ['shrai', 'IMMEDIATE'],
+    ['jmpp', 'ADDRESS'],
+    ['jgt', 'ADDRESS'],
+    ['jhi', 'ADDRESS'],
+    ['halt', 'NONE'],
+    ['hold', 'NONE'],
+    ['loadc', 'NONE'],
+    ['jsr', 'ADDRESS'],
+    ['call', 'ADDRESS'],
+    ['rsv', 'IMMEDIATE'],
+    ['rel', 'IMMEDIATE'],
+    ['rts', 'NONE'],
+    ['return', 'NONE'],
+    ['push', 'NONE'],
+    ['pop', 'NONE'],
+    ['word', 'IMMEDIATE']
   ])('documents the operand for %s', (name, operand): void => {
     expect(documentedAssemblyInstructions[name].operand).toBe(operand)
   })

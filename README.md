@@ -155,7 +155,7 @@ Speicher (siehe
 [2.6](https://schule.awiedemann.de/manualmini/bedienung.html#lab6))
 repräsentieren. Gegebenenfalls wird auch bereits ein Dateifenster geöffnet. -->
 
-### 2.3 Die Menüzeile
+<!-- ### 2.3 Die Menüzeile
 
 Die Menüs variieren je nach ausgewähltem Fenster. Fester Bestandteil aller
 Menüzeilen sind:
@@ -175,7 +175,7 @@ Menüzeilen sind:
 Der Menüpunkt Beenden ist abhängig vom Betriebssystem im Menü Minimaschine
 (macOS) oder im Menü Ablage (andere Betriebssysteme).
 
-Die fensterspezifischen Menüeinträge werden dort besprochen.
+Die fensterspezifischen Menüeinträge werden dort besprochen. -->
 
 ### 2.4 Das detaillierte CPU-Fenster
 

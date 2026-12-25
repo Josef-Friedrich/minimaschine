@@ -8,12 +8,27 @@ import { format } from 'node:util'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import {
+  type OperandType,
   documentedAssemblyInstructions,
   instructionGroups,
   instructions
 } from './minimaschine/cpu-constants.js'
 
 const cliPath = fileURLToPath(new URL('../dist/cli.js', import.meta.url))
+
+function operandName(
+  operand: OperandType,
+  language: 'en' | 'de'
+): string | undefined {
+  if (language === 'de') {
+    if (operand === 'ADDRESS') return 'adresse'
+    if (operand === 'IMMEDIATE') return 'zahl'
+  } else {
+    if (operand === 'ADDRESS') return 'address'
+    if (operand === 'IMMEDIATE') return 'number'
+  }
+  return undefined
+}
 
 function runCli(...args: string[]) {
   const result = spawnSync(process.execPath, [cliPath, ...args], {
@@ -285,9 +300,10 @@ describe('minimaschine CLI', (): void => {
           Object.values(documentedAssemblyInstructions)
             .filter((instruction) => instruction.group === id)
             .map((instruction) => {
-              const operand = english
-                ? instruction.operand
-                : instruction.operandDe
+              const operand = operandName(
+                instruction.operand,
+                english ? 'en' : 'de'
+              )
               return [
                 `\`${instruction.name}${operand ? ` ${operand}` : ''}\``,
                 english ? instruction.description : instruction.descriptionDe
@@ -315,9 +331,10 @@ describe('minimaschine CLI', (): void => {
           instructions: Object.values(documentedAssemblyInstructions)
             .filter((instruction) => instruction.group === id)
             .map((instruction) => {
-              const operand = english
-                ? instruction.operand
-                : instruction.operandDe
+              const operand = operandName(
+                instruction.operand,
+                english ? 'en' : 'de'
+              )
               return {
                 name: instruction.name,
                 ...(operand && { operand }),

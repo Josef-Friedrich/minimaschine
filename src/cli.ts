@@ -9,6 +9,7 @@ import { hideBin } from 'yargs/helpers'
 
 import { Parser as AssemblyParser, Scanner } from './minimaschine/assembly.js'
 import {
+  type OperandType,
   documentedAssemblyInstructions,
   instructionGroups,
   instructions
@@ -24,6 +25,20 @@ import {
   PseudocodeParser,
   ExtendedPseudocodeParser
 } from './minimaschine/pseudocode.js'
+
+function operandName(
+  operand: OperandType,
+  language: 'en' | 'de'
+): string | undefined {
+  if (language === 'de') {
+    if (operand === 'ADDRESS') return 'adresse'
+    if (operand === 'IMMEDIATE') return 'zahl'
+  } else {
+    if (operand === 'ADDRESS') return 'address'
+    if (operand === 'IMMEDIATE') return 'number'
+  }
+  return undefined
+}
 
 function checkErrors(
   errors: ErrorManager,
@@ -230,7 +245,7 @@ const cli = yargs(args)
             .filter((instruction) => instruction.group === id)
             .map((instruction) => ({
               name: instruction.name,
-              operand: en ? instruction.operand : instruction.operandDe,
+              operand: operandName(instruction.operand, en ? 'en' : 'de'),
               description: en
                 ? instruction.description
                 : instruction.descriptionDe
@@ -244,10 +259,13 @@ const cli = yargs(args)
             ? ['Instruction', 'Description']
             : ['Befehl', 'Bedeutung']
           const sections = groups.map((group) => {
-            const rows = group.instructions.map((instruction) => [
-              `\`${instruction.name}${instruction.operand ? ` ${instruction.operand}` : ''}\``,
-              instruction.description
-            ])
+            const rows = group.instructions.map((instruction) => {
+              const operand = instruction.operand
+              return [
+                `\`${instruction.name}${operand ? ` ${operand}` : ''}\``,
+                instruction.description
+              ]
+            })
             return `#### ${group.name}\n\n${markdownTable([headers, ...rows])}`
           })
           console.log(sections.join('\n\n'))
