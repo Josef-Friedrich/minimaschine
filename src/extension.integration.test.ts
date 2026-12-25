@@ -704,6 +704,59 @@ it('executes individual CPU and micro steps by clicking', async (): Promise<void
   )
 })
 
+it('executes CPU actions through command-palette commands', async (): Promise<void> => {
+  const frame = await openCpu()
+
+  let previous = (await cpuState(frame))?.count ?? 0
+  await vscode.commands.executeCommand('minimaschine.micro')
+  await waitForCpuState(
+    frame,
+    previous,
+    (state): boolean => Boolean(state.display?.[20])
+  )
+
+  previous = (await cpuState(frame))?.count ?? 0
+  await vscode.commands.executeCommand('minimaschine.reset')
+  await waitForCpuState(
+    frame,
+    previous,
+    (state): boolean => state.display?.[5] === '0'
+  )
+
+  previous = (await cpuState(frame))?.count ?? 0
+  await vscode.commands.executeCommand('minimaschine.step')
+  await waitForCpuState(
+    frame,
+    previous,
+    (state): boolean => state.display?.[5] === '7'
+  )
+
+  previous = (await cpuState(frame))?.count ?? 0
+  await vscode.commands.executeCommand('minimaschine.reset')
+  await waitForCpuState(
+    frame,
+    previous,
+    (state): boolean => state.display?.[5] === '0'
+  )
+
+  previous = (await cpuState(frame))?.count ?? 0
+  await vscode.commands.executeCommand('minimaschine.run')
+  const run = await waitForCpuState(
+    frame,
+    previous,
+    (state): boolean => !state.enabled
+  )
+  expect(run.memory20).toBe(7)
+
+  previous = (await cpuState(frame))?.count ?? 0
+  await vscode.commands.executeCommand('minimaschine.reset')
+  await waitForCpuState(
+    frame,
+    previous,
+    (state): boolean => state.enabled
+  )
+})
+
 it('runs a program and resets the halted CPU by clicking', async (): Promise<void> => {
   const frame = await openCpu()
   expect((await cpuState(frame))?.memory20).toBe(0)

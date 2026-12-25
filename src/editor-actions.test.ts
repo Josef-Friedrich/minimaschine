@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 
 import { describe, expect, it } from 'vitest'
 
-type Command = { command: string; icon?: string }
+type Command = { command: string; title?: string; icon?: string }
 type MenuItem = { command: string; when?: string; group?: string }
 type Language = { id: string; extensions: string[] }
 type Grammar = { language: string; scopeName: string; path: string }
@@ -20,11 +20,30 @@ const actionCommands = [
   'minimaschine.assembleKeep',
   'minimaschine.translate'
 ]
+const cpuCommands = [
+  ['minimaschine.run', 'Minimaschine: Ausführen (CPU)'],
+  ['minimaschine.step', 'Minimaschine: Schritt ausführen (CPU)'],
+  ['minimaschine.micro', 'Minimaschine: Mikroschritt ausführen (CPU)'],
+  ['minimaschine.reset', 'Minimaschine: zurücksetzen (CPU)']
+]
 const manifest: Manifest = JSON.parse(
   readFileSync(new URL('../package.json', import.meta.url), 'utf8')
 )
 
 describe('Editor actions', (): void => {
+  it('offers the CPU commands with the requested titles', (): void => {
+    expect(
+      manifest.contributes.commands
+        .filter((command): boolean =>
+          cpuCommands.some(([id]) => id === command.command)
+        )
+        .map((command): [string, string] => [
+          command.command,
+          command.title ?? ''
+        ])
+    ).toEqual(cpuCommands)
+  })
+
   it('registers a TextMate grammar for pseudocode files', (): void => {
     expect(manifest.contributes.languages).toContainEqual(
       expect.objectContaining({

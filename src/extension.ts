@@ -336,6 +336,18 @@ export function activate(context: vscode.ExtensionContext): void {
   register('newPseudocode', (): Promise<void> => newSourceFile('.pseudo'))
   register('cpu', (): void => open('cpu'))
   register('memory', (): void => open('memory'))
+  for (const command of ['run', 'step', 'micro', 'reset'] as const) {
+    register(command, async (): Promise<void> => {
+      try {
+        const result = await send({ type: command })
+        if (result.runtimeError) {
+          report(new Error(result.runtimeError))
+        }
+      } catch (error: unknown) {
+        report(error)
+      }
+    })
+  }
   let openingViews: Promise<void> | undefined
   async function openMachineViews(editor: vscode.TextEditor): Promise<void> {
     if (openingViews) {

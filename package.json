@@ -127,6 +127,22 @@
         "title": "Minimaschine: CPU-Darstellung öffnen"
       },
       {
+        "command": "minimaschine.run",
+        "title": "Minimaschine: Ausführen (CPU)"
+      },
+      {
+        "command": "minimaschine.step",
+        "title": "Minimaschine: Schritt ausführen (CPU)"
+      },
+      {
+        "command": "minimaschine.micro",
+        "title": "Minimaschine: Mikroschritt ausführen (CPU)"
+      },
+      {
+        "command": "minimaschine.reset",
+        "title": "Minimaschine: zurücksetzen (CPU)"
+      },
+      {
         "command": "minimaschine.memory",
         "title": "Minimaschine: Speicheranzeige öffnen"
       },
