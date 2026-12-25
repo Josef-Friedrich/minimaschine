@@ -20,8 +20,23 @@
   "bin": {
     "minimaschine": "./dist/cli.js"
   },
+  "files": [
+    "dist/cli.js",
+    "dist/index.js",
+    "dist/index.d.ts",
+    "dist/minimaschine",
+    "README.md",
+    "LICENSE"
+  ],
   "type": "module",
   "main": "./dist/extension.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "scripts": {
     "build": "shx rm -rf dist && tsc -p tsconfig.host.json && tsc -p tsconfig.browser.json && shx chmod +x dist/cli.js",
     "build:test": "npm run build && tsc -p tsconfig.test.json",

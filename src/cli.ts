@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
-import { readFileSync } from 'node:fs'
-import { extname } from 'node:path'
+import { readFileSync, realpathSync } from 'node:fs'
+import { extname, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 import { markdownTable } from 'markdown-table'
 import yargs from 'yargs'
@@ -304,8 +305,13 @@ const cli = yargs(args)
   .help()
   .strict()
 
-if (args.length === 0) {
-  cli.showHelp('log')
-} else {
-  cli.parse()
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(realpathSync(resolve(process.argv[1]))).href
+) {
+  if (args.length === 0) {
+    cli.showHelp('log')
+  } else {
+    cli.parse()
+  }
 }

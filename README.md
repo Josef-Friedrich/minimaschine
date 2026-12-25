@@ -1049,11 +1049,16 @@ für den Erweiterungshost wird nach `.test-dist/` kompiliert.
 `npm run check` prüft auch die Tests auf Typfehler.
 Das VSIX wird über `vscode:prepublish` vor dem Paketieren gebaut.
 
-Die Kommandozeile lässt sich aus einem npm-Paket installieren:
+Das Paket ist über npm als Bibliothek und Kommandozeilenwerkzeug verfügbar:
 
 ```sh
-npm pack
-npm install -g ./minimaschine-0.2.0.tgz
+npm install minimaschine
+```
+
+Für die globale Installation des Kommandozeilenwerkzeugs:
+
+```sh
+npm install --global minimaschine
 minimaschine help machine-instructions
 minimaschine help --markdown machine-instructions
 minimaschine help --json machine-instructions
@@ -1064,10 +1069,30 @@ minimaschine run programm.mis --microstep
 minimaschine run programm.pseudo --extended
 ```
 
-`npm pack` baut das Paket automatisch. `machine-instructions` gibt das Objekt der
-Maschinenbefehle aus. Mit `--markdown` (oder `-m`) wird es als Markdown-Tabelle,
-mit `--json` (oder `-j`) als JSON ausgegeben. Die Optionen können nicht
-kombiniert werden; `minimaschine --help` zeigt die verfügbare Hilfe.
+Als Bibliothek lassen sich die Parser, die Maschine und ihre Datenstrukturen
+direkt aus JavaScript oder TypeScript verwenden:
+
+```js
+import { ErrorManager, Memory, Parser, Scanner } from 'minimaschine'
+
+const memory = new Memory()
+const errors = new ErrorManager()
+new Parser(new Scanner('LOADI 42\nHALT'), memory, errors, false).parse()
+
+if (errors.hasErrors()) {
+  throw new Error(errors.getErrorMessage())
+}
+```
+
+`npm pack` baut das Paket lokal zum Prüfen automatisch. `machine-instructions`
+gibt das Objekt der Maschinenbefehle aus. Mit `--markdown` (oder `-m`) wird es
+als Markdown-Tabelle, mit `--json` (oder `-j`) als JSON ausgegeben. Die Optionen
+können nicht kombiniert werden; `minimaschine --help` zeigt die verfügbare
+Hilfe.
+
+Ein passender Release-Tag `vX.Y.Z` veröffentlicht das Paket über GitHub Actions
+auch auf npm. Dafür muss auf npmjs.com unter **Trusted Publisher** dieses
+Repository und der Workflow `publish.yml` eingetragen sein.
 
 `assembly-instructions` gibt die Assemblerbefehle gruppiert als Markdown-Tabellen
 aus. Mit `--json` (oder `-j`) erfolgt die Ausgabe als Array von Gruppen mit

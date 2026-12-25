@@ -1,5 +1,5 @@
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -35,6 +35,26 @@ describe('minimaschine CLI', (): void => {
       expect(result.error).toBeUndefined()
       expect(result.status).toBe(0)
       expect(result.stdout).toContain('help [topic]')
+    }
+  )
+
+  it.skipIf(process.platform === 'win32')(
+    'runs the built CLI through an npm-style symlink',
+    (): void => {
+      const directory = mkdtempSync(join(tmpdir(), 'minimaschine-cli-bin-'))
+      const commandPath = join(directory, 'minimaschine')
+      try {
+        symlinkSync(cliPath, commandPath)
+        const result = spawnSync(commandPath, ['--help'], {
+          encoding: 'utf8'
+        })
+
+        expect(result.error).toBeUndefined()
+        expect(result.status).toBe(0)
+        expect(result.stdout).toContain('help [topic]')
+      } finally {
+        rmSync(directory, { recursive: true, force: true })
+      }
     }
   )
 
