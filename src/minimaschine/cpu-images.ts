@@ -32,54 +32,67 @@ abstract class CpuPicture {
    * Accumulator value displayed in the CPU view.
    */
   declare ac: string
+
   /**
    * First instruction-register value.
    */
   declare ir1: string
+
   /**
    * Second instruction-register value.
    */
   declare ir2: string
+
   /**
    * Program-counter value.
    */
   declare pc: string
+
   /**
    * Stack-pointer value.
    */
   declare sp: string
+
   /**
    * Whether extended CPU memory and registers are displayed.
    */
   declare extended: boolean
+
   /**
    * Program-memory addresses shown in the CPU view.
    */
   declare programAddresses: string[]
+
   /**
    * Program-memory values shown in the CPU view.
    */
   declare programMemory: string[]
+
   /**
    * Data-memory addresses shown in the CPU view.
    */
   declare dataAddresses: string[]
+
   /**
    * Data-memory values shown in the CPU view.
    */
   declare dataMemory: string[]
+
   /**
    * Stack-memory addresses shown in the CPU view.
    */
   declare stackAddresses: string[]
+
   /**
    * Stack-memory values shown in the CPU view.
    */
   declare stackMemory: string[]
+
   /**
    * Canvas element used to render the CPU view.
    */
   declare canvas: HTMLCanvasElement
+
   /**
    * Two-dimensional drawing context for the CPU view.
    */
@@ -173,126 +186,157 @@ export class DetailedCpuPicture extends CpuPicture {
    * Accumulator value displayed in the detailed view.
    */
   declare ac: string
+
   /**
    * First instruction-register value.
    */
   declare ir1: string
+
   /**
    * Second instruction-register value.
    */
   declare ir2: string
+
   /**
    * Program-counter value.
    */
   declare pc: string
+
   /**
    * Stack-pointer value.
    */
   declare sp: string
+
   /**
    * Whether extended CPU memory and registers are displayed.
    */
   declare extended: boolean
+
   /**
    * Program-memory addresses shown in the detailed view.
    */
   declare programAddresses: string[]
+
   /**
    * Program-memory values shown in the detailed view.
    */
   declare programMemory: string[]
+
   /**
    * Data-memory addresses shown in the detailed view.
    */
   declare dataAddresses: string[]
+
   /**
    * Data-memory values shown in the detailed view.
    */
   declare dataMemory: string[]
+
   /**
    * Stack-memory addresses shown in the detailed view.
    */
   declare stackAddresses: string[]
+
   /**
    * Stack-memory values shown in the detailed view.
    */
   declare stackMemory: string[]
+
   /**
    * Canvas element used to render the detailed view.
    */
   declare canvas: HTMLCanvasElement
+
   /**
    * Two-dimensional drawing context for the detailed view.
    */
   declare ctx: CanvasRenderingContext2D
+
   /**
    * Width of the detailed CPU diagram.
    */
   declare cpuWidth: number
+
   /**
    * Height of the detailed CPU diagram.
    */
   declare cpuHeight: number
+
   /**
    * Width of the detailed memory panel.
    */
   declare memoryWidth: number
+
   /**
    * Height of the detailed memory panel.
    */
   declare memoryHeight: number
+
   /**
    * Width of individual boxes in the detailed view.
    */
   declare boxWidth: number
+
   /**
    * Height of individual boxes in the detailed view.
    */
   declare boxHeight: number
+
   /**
    * Horizontal offsets used to draw the ALU diagram.
    */
   declare xCoordinates: number[]
+
   /**
    * Vertical offsets used to draw the ALU diagram.
    */
   declare yCoordinates: number[]
+
   /**
    * Value shown on the data bus.
    */
   declare dataValue: string
+
   /**
    * Value shown on the address bus.
    */
   declare addressValue: string
+
   /**
    * Value shown on the control bus.
    */
   declare controlValue: string
+
   /**
    * First ALU operand displayed in the detailed view.
    */
   declare alu1: string
+
   /**
    * Second ALU operand displayed in the detailed view.
    */
   declare alu2: string
+
   /**
    * Third ALU operand or result displayed in the detailed view.
    */
   declare alu3: string
+
   /**
    * Status-register text displayed in the detailed view.
    */
   declare sr: string
+
   /**
    * Name of the current micro-step.
    */
   declare microStep: string
+
   /**
    * Symbol for the current ALU operation.
    */
   declare aluOp: string
+
   /**
    * Initializes the detailed CPU diagram's dimensions and display values.
    *
@@ -320,6 +364,7 @@ export class DetailedCpuPicture extends CpuPicture {
   }
 
   // Hilfsmethoden CPU-Beobachter; eventuell woanders hin!
+
   /**
    * Receives a CPU observer update and converts flags to display text.
    *
@@ -909,74 +954,92 @@ export class SimpleCpuPicture extends CpuPicture {
    * Accumulator value displayed in the compact view.
    */
   declare ac: string
+
   /**
    * First instruction-register value.
    */
   declare ir1: string
+
   /**
    * Second instruction-register value.
    */
   declare ir2: string
+
   /**
    * Program-counter value.
    */
   declare pc: string
+
   /**
    * Stack-pointer value.
    */
   declare sp: string
+
   /**
    * Whether extended CPU memory and registers are displayed.
    */
   declare extended: boolean
+
   /**
    * Program-memory addresses shown in the compact view.
    */
   declare programAddresses: string[]
+
   /**
    * Program-memory values shown in the compact view.
    */
   declare programMemory: string[]
+
   /**
    * Data-memory addresses shown in the compact view.
    */
   declare dataAddresses: string[]
+
   /**
    * Data-memory values shown in the compact view.
    */
   declare dataMemory: string[]
+
   /**
    * Stack-memory addresses shown in the compact view.
    */
   declare stackAddresses: string[]
+
   /**
    * Stack-memory values shown in the compact view.
    */
   declare stackMemory: string[]
+
   /**
    * Canvas element used to render the compact view.
    */
   declare canvas: HTMLCanvasElement
+
   /**
    * Two-dimensional drawing context for the compact view.
    */
   declare ctx: CanvasRenderingContext2D
+
   /**
    * Equal-status flag marker.
    */
   declare equalFlagMarker: string
+
   /**
    * Less-than status flag marker.
    */
   declare lessThanFlagMarker: string
+
   /**
    * Overflow-status flag marker.
    */
   declare overflowFlagMarker: string
+
   /**
    * Carry-status flag marker.
    */
   declare carryFlagMarker: string
+
   /**
    * Initializes the compact view's status-flag display.
    *
@@ -992,6 +1055,7 @@ export class SimpleCpuPicture extends CpuPicture {
   }
 
   // Hilfsmethoden CPU-Beobachter; eventuell woanders hin!
+
   /**
    * Receives a CPU observer update and forwards the values to the simple view.
    *

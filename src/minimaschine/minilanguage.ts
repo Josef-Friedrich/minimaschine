@@ -85,6 +85,7 @@ abstract class Attribute {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Attribut.java#L4|Original Java source code}
    */
   abstract load(output: AssemblerText): void
+
   /**
    * Applies an operation and stores the result representation.
    *
@@ -1504,18 +1505,21 @@ abstract class Parser {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Parser.java#L6|Original Java source code}
    */
   protected scanner: Scanner
+
   /**
    * Token currently being parsed.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Parser.java#L8|Original Java source code}
    */
   protected currentToken: number
+
   /**
    * Name declared for the parsed program.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MINISPRACHE/Parser.java#L9|Original Java source code}
    */
   protected programName = ''
+
   /**
    * Assembler output collected during parsing.
    *

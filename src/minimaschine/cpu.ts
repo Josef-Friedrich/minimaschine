@@ -79,6 +79,7 @@ interface CpuObserver {
     controlBusDisplay: string,
     aluOp: string
   ): void
+
   /**
    * Enables or disables the controls associated with CPU execution.
    *
@@ -88,6 +89,7 @@ interface CpuObserver {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L31|Original Javascript source code}
    */
   setExecutionControlsEnabled(value: boolean): void
+
   /**
    * Receives a runtime error produced by the CPU.
    *

@@ -25,6 +25,7 @@ type CpuState = {
   display?: Parameters<DetailedCpuPicture['onDisplayUpdate']>
   enabled: boolean
 }
+
 /**
  * State update sent from the extension host to the CPU webview.
  */

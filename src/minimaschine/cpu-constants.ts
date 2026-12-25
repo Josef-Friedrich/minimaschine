@@ -915,6 +915,7 @@ export class AssemblerInstructions {
   declare private instructions: Map<string, number>
 
   declare private reversed: Map<number, string>
+
   /**
    * Builds the instruction lookup tables, including supported aliases.
    *

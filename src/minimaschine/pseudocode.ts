@@ -213,10 +213,12 @@ class StackManager {
    * Current stack-relative offset for generated frame accesses.
    */
   declare offset: number
+
   /**
    * Number of words reserved for local variables.
    */
   declare localLength: number
+
   /**
    * Starts with no allocated stack storage.
    *
@@ -350,6 +352,7 @@ abstract class TypeDescription {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L145|Original Javascript source code}
    */
   abstract getType(): number
+
   /**
    * Returns the number of machine words required by this type.
    *
@@ -359,6 +362,7 @@ abstract class TypeDescription {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Pseudocode.js#L147|Original Javascript source code}
    */
   abstract getMemoryRequirement(): number
+
   /**
    * Reports whether this type has the same category and shape as another.
    *
@@ -475,10 +479,12 @@ class ArrayType extends TypeDescription {
    * Number of elements in the array.
    */
   declare anzahl: number
+
   /**
    * Source-language type of every array element.
    */
   declare elementTyp: TypeDescription
+
   /**
    * Creates an array type with the specified length and element type.
    *
@@ -609,6 +615,7 @@ abstract class Attribute {
    * Output accumulator used when code is generated for this value.
    */
   declare t: CodeStorage
+
   /**
    * Source-language type represented by this attribute.
    */
@@ -746,6 +753,7 @@ class ConstantAttribute extends Attribute {
    * Compile-time numeric value represented by this attribute.
    */
   declare value: number
+
   /**
    * Creates a descriptor for a compile-time constant.
    *
@@ -894,10 +902,12 @@ class StackAttribute extends Attribute {
    * Absolute stack-frame offset of the referenced value.
    */
   declare offset: number
+
   /**
    * Whether memory indirection through the stack address is used.
    */
   declare indirect: boolean
+
   /**
    * Stack manager used to convert absolute offsets to current operands.
    */
@@ -995,10 +1005,12 @@ class ConditionAttribute extends Attribute {
    * Pending branch positions that execute when the condition is true.
    */
   declare wahr: number[]
+
   /**
    * Pending branch positions that execute when the condition is false.
    */
   declare falsch: number[]
+
   /**
    * Code position recorded for the first unresolved jump branch.
    */
@@ -1200,14 +1212,17 @@ class Identifier {
    * Source name of the declared identifier.
    */
   declare name: string
+
   /**
    * Category of the identifier, such as constant, variable, type, or method.
    */
   declare art: number
+
   /**
    * Declared source-language type of the identifier.
    */
   declare type: TypeDescription
+
   /**
    * Creates an identifier with its category and declared type.
    *
@@ -1370,14 +1385,17 @@ class MethodIdentifier extends Identifier {
    * Number of words reserved for the method frame.
    */
   declare length: number
+
   /**
    * Local identifier table keyed by source name.
    */
   declare identifiers: Map<string, FrameIdentifier>
+
   /**
    * Formal parameters in declaration order.
    */
   declare parameterList: FrameIdentifier[]
+
   /**
    * Parsed statements in the method body.
    */
@@ -1532,26 +1550,32 @@ class PseudocodeScanner {
    * Complete pseudocode source being scanned.
    */
   declare source: string
+
   /**
    * Zero-based index of the next character in the source.
    */
   declare position: number
+
   /**
    * One-based source line currently being scanned.
    */
   declare lineNumber: number
+
   /**
    * Whether extended pseudocode syntax and keywords are enabled.
    */
   declare extended: boolean
+
   /**
    * Current character read from the source.
    */
   declare ch: string
+
   /**
    * Numeric value of the most recently scanned integer token.
    */
   declare numericValue: number
+
   /**
    * Text of the most recently scanned identifier or keyword.
    */
@@ -1831,6 +1855,7 @@ class TextToken {
    * Lookup table mapping reserved pseudocode words to scanner tokens.
    */
   declare tokenTable: Map<string, number>
+
   /**
    * Builds the reserved-word lookup table for pseudocode tokens.
    *
@@ -1921,22 +1946,27 @@ class PseudocodeParserBase {
    * Accumulator for generated labels, instructions, and operands.
    */
   declare output: CodeStorage
+
   /**
    * Scanner that supplies tokens and source positions.
    */
   declare scanner: PseudocodeScanner
+
   /**
    * Error collector used for diagnostics.
    */
   declare errorManager: ErrorManager
+
   /**
    * Scanner token currently being parsed.
    */
   declare currentToken: number
+
   /**
    * Name declared in the `programm` header.
    */
   declare programName: string
+
   /**
    * Table of types and declared global identifiers.
    */
@@ -3342,6 +3372,7 @@ export class PseudocodeParser extends PseudocodeParserBase {
 
     this.output.setAddressPart(maximumLabelIndex, '' + maximumLabel)
     this.output.setAddressPart(minimumLabelIndex, '' + minimumLabel)
+
     /* Tabelle aufbauen */
     this.output.addLabel('M$' + tableLabel)
     if (minimumLabel <= maximumLabel) // Es gibt mindestens 1 fall-Statement
@@ -3852,10 +3883,12 @@ class CallExpression extends parseExpression {
    * Name of the function or method to call.
    */
   declare methodName: string
+
   /**
    * Argument expressions passed to the call.
    */
   declare parameter: parseExpression[]
+
   /**
    * Creates an expression node for a call and its argument expressions.
    *
@@ -4088,10 +4121,12 @@ class IdentifierExpression extends parseExpression {
    * Source name of the referenced identifier.
    */
   declare identifiers: string
+
   /**
    * Optional expression selecting an array element.
    */
   declare index: parseExpression | null
+
   /**
    * Whether this reference is the target of an assignment.
    */
@@ -4298,10 +4333,12 @@ class BinaryExpression extends parseExpression {
    * Scanner token identifying the binary operator.
    */
   declare operator: number
+
   /**
    * Expression on the left-hand side of the operator.
    */
   declare linkerOperand: parseExpression
+
   /**
    * Expression on the right-hand side of the operator.
    */
@@ -4635,6 +4672,7 @@ class UnaryExpression extends parseExpression {
    * Scanner token identifying the unary operator.
    */
   declare operator: number
+
   /**
    * Expression to which the unary operator applies.
    */
@@ -4739,6 +4777,7 @@ class Statement {
    * One-based source position at which this statement starts.
    */
   declare sourcePosition: number
+
   /**
    * One-based source line used in generated line comments.
    */
@@ -4794,18 +4833,22 @@ class ConditionalStatement extends Statement {
    * Boolean expression of the initial `falls` branch.
    */
   declare ifCondition: parseExpression
+
   /**
    * Statements executed by the initial `falls` branch.
    */
   declare ifInstructions: Statement[]
+
   /**
    * Boolean expressions for each `sonstfalls` branch.
    */
   declare elseIfConditions: parseExpression[]
+
   /**
    * Statement lists associated with each `sonstfalls` branch.
    */
   declare elseIfInstructions: Statement[][]
+
   /**
    * Statements executed by the optional `sonst` branch.
    */
@@ -4936,14 +4979,17 @@ class MultipleChoiceStatement extends Statement {
    * Integer expression whose value selects a case.
    */
   declare selector: parseExpression
+
   /**
    * Integer values grouped for each case branch.
    */
   declare label: number[][]
+
   /**
    * Statement lists associated with each group of case values.
    */
   declare instructions: Statement[][]
+
   /**
    * Statements executed when no case label matches.
    */
@@ -5090,6 +5136,7 @@ class ProcedureCall extends Statement {
    * Name of the procedure to invoke.
    */
   declare methodName: string
+
   /**
    * Argument expressions passed to the procedure.
    */
@@ -5389,14 +5436,17 @@ class ForAllStatement extends Statement {
    * Name assigned to the current array element during the loop.
    */
   declare valuesName: string
+
   /**
    * Expression that evaluates to the array being iterated.
    */
   declare werte: parseExpression
+
   /**
    * Statements executed once for every array element.
    */
   declare instructions: Statement[]
+
   /**
    * Creates a loop that iterates over a named array.
    *
@@ -5516,6 +5566,7 @@ class WhileStatement extends Statement {
    * Boolean expression checked before every loop iteration.
    */
   declare condition: parseExpression
+
   /**
    * Statements executed while the condition remains true.
    */
@@ -5599,6 +5650,7 @@ class UntilStatement extends Statement {
    * Boolean expression checked after every loop iteration.
    */
   declare condition: parseExpression
+
   /**
    * Statements executed before the condition is checked.
    */
@@ -5681,18 +5733,22 @@ class CountStatement extends Statement {
    * Name of the loop variable used in the generated frame.
    */
   declare counterName: string
+
   /**
    * Expression defining the counter's initial value.
    */
   declare startValue: parseExpression
+
   /**
    * Expression defining the counter's final bound.
    */
   declare endValue: parseExpression
+
   /**
    * Increment applied to the counter after each iteration.
    */
   declare schrittweite: number
+
   /**
    * Statements executed for each counter value.
    */
@@ -5823,6 +5879,7 @@ class parseAssignment extends Statement {
    * Variable or array-element reference receiving the value.
    */
   declare ziel: IdentifierExpression
+
   /**
    * Expression whose value is assigned to the target.
    */
@@ -5977,14 +6034,17 @@ export class ExtendedPseudocodeParser extends PseudocodeParserBase {
    * Nesting depth of the construct currently being parsed.
    */
   declare currentDepth: number
+
   /**
    * Maximum depth reached by nested helper constructs.
    */
   declare maximumDepth: number
+
   /**
    * Maximum nesting depth reserved for the complete program.
    */
   declare maximumProgramDepth: number
+
   /**
    * Top-level statements compiled by the first pass.
    */

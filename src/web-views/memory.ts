@@ -13,10 +13,12 @@ export {}
 declare function acquireVsCodeApi(): { postMessage(message: unknown): void }
 
 const vscodeMemory = acquireVsCodeApi()
+
 /**
  * Memory contents and formatting data received from the extension host.
  */
 type MemoryState = { memory: number[]; format: number; opcodes: string[] }
+
 /**
  * State update sent from the extension host to the memory webview.
  */
@@ -70,6 +72,7 @@ function valueAt(address: number): string {
       return String(value)
   }
 }
+
 /**
  * Renders only the visible portion of memory to keep scrolling responsive.
  */
