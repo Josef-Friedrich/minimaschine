@@ -596,6 +596,11 @@ it('displays memory in every selected format', async (): Promise<void> => {
   await replace(document, 'LOADI -1\nHALT\n')
   await vscode.commands.executeCommand('minimaschine.assemble')
   const frame = await findWebview('#format')
+  await expect
+    .poll((): Promise<string> =>
+      frame.locator('body').evaluate((body) => getComputedStyle(body).padding)
+    )
+    .toBe('0px 12px 12px')
   const format = frame.locator('#format')
   const row = frame.locator('.memory-row').first()
   await expect.poll((): Promise<number> => row.locator('span').count()).toBe(11)

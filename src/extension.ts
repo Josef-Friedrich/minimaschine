@@ -179,7 +179,7 @@ export function activate(context: vscode.ExtensionContext): void {
    * Builds the secure HTML document for a CPU or memory webview.
    */
   function html(webview: vscode.Webview, kind: PanelKind): string {
-    const css = resource(webview, 'src', 'web-views', 'style.css')
+    const css = resource(webview, 'media', 'style.css')
     const script = resource(webview, 'dist', 'src', 'web-views', `${kind}.js`)
     const nonce = randomBytes(16).toString('base64')
     const content =
@@ -234,6 +234,7 @@ export function activate(context: vscode.ExtensionContext): void {
       {
         enableScripts: true,
         localResourceRoots: [
+          vscode.Uri.joinPath(context.extensionUri, 'media'),
           vscode.Uri.joinPath(context.extensionUri, 'src', 'web-views'),
           vscode.Uri.joinPath(context.extensionUri, 'dist', 'src', 'web-views'),
           vscode.Uri.joinPath(
