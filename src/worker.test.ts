@@ -5,7 +5,12 @@ import { afterEach, describe, expect, it } from 'vitest'
 type WorkerRequest =
   | { type: 'state' }
   | { type: 'assemble'; source: string; keep: boolean }
-  | { type: 'translate'; source: string; showOnly: boolean }
+  | {
+      type: 'translate'
+      source: string
+      showOnly: boolean
+      language?: 'minilanguage' | 'pseudocode'
+    }
   | { type: 'run' | 'step' | 'micro' | 'reset' }
   | { type: 'detail' | 'extended'; value: boolean }
   | { type: 'format'; value: number }
@@ -107,6 +112,48 @@ describe('Machine process', (): void => {
       const result = await send({ type: 'run' })
       expect(result.state.memory[6]).toBe(7)
       expect(result.state.enabled).toBe(false)
+    })
+
+    it('translates simple and extended Minisprache programs', async (): Promise<void> => {
+      const send = machine()
+      const source = 'PROGRAM Demo;\nVAR a;\nBEGIN\na := 7;\nEND Demo.'
+      const preview = await send({
+        type: 'translate',
+        source,
+        showOnly: true,
+        language: 'minilanguage'
+      })
+      expect(preview.error).toBeUndefined()
+      expect(preview.text).toMatch(/LOADI\s+7/)
+      expect(preview.state.memory[100]).toBe(0)
+      const invalid = await send({
+        type: 'translate',
+        source: 'PROGRAM Demo;\nVAR a;\nBEGIN\na := ;\nEND Demo.',
+        showOnly: true,
+        language: 'minilanguage'
+      })
+      expect(invalid.error?.line).toBe(4)
+      expect(invalid.error?.message).toMatch(/erwartet/)
+      expect(Number.isInteger(invalid.error?.column)).toBe(true)
+
+      const loaded = await send({
+        type: 'translate',
+        source,
+        showOnly: false,
+        language: 'minilanguage'
+      })
+      expect(loaded.error).toBeUndefined()
+      expect((await send({ type: 'run' })).state.memory[6]).toBe(7)
+
+      await send({ type: 'extended', value: true })
+      const extended = await send({
+        type: 'translate',
+        source: 'PROGRAM Demo;\nVAR a[2];\nBEGIN\na[0] := 9;\nEND Demo.',
+        showOnly: true,
+        language: 'minilanguage'
+      })
+      expect(extended.error).toBeUndefined()
+      expect(extended.text).toMatch(/LOADI\s+9/)
     })
 
     it('reports invalid input with line and column numbers', async (): Promise<void> => {

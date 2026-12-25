@@ -13,6 +13,10 @@ import { Cpu, DetailedCpu, SimpleCpu, microSteps } from './minimaschine/cpu.js'
 import { ErrorManager } from './minimaschine/error-manager.js'
 import { sharedMemory } from './minimaschine/memory.js'
 import {
+  SimpleParser as SimpleMiniLanguageParser,
+  ExtendedParser as ExtendedMiniLanguageParser
+} from './minimaschine/minilanguage.js'
+import {
   PseudocodeParser,
   ExtendedPseudocodeParser
 } from './minimaschine/pseudocode.js'
@@ -23,7 +27,13 @@ import {
 type WorkerRequest =
   | { id: number; type: 'state' }
   | { id: number; type: 'assemble'; source: string; keep: boolean }
-  | { id: number; type: 'translate'; source: string; showOnly: boolean }
+  | {
+      id: number
+      type: 'translate'
+      source: string
+      showOnly: boolean
+      language?: 'minilanguage' | 'pseudocode'
+    }
   | { id: number; type: 'run' | 'step' | 'micro' | 'reset' }
   | { id: number; type: 'detail' | 'extended'; value: boolean }
   | { id: number; type: 'format'; value: number }
@@ -144,17 +154,25 @@ function assemble(
 }
 
 /**
- * Translates pseudocode and converts parser positions to source coordinates.
+ * Translates a high-level source language and maps parser positions to source
+ * coordinates.
  */
-function translate(sourceText: string): {
+function translate(
+  sourceText: string,
+  language: 'minilanguage' | 'pseudocode' = 'pseudocode'
+): {
   text: string
   error: MachineError | undefined
 } {
   const errors = new ErrorManager()
-  const parser = extended
-    ? new ExtendedPseudocodeParser(sourceText, errors)
-    : new PseudocodeParser(sourceText, errors)
-  const text = parser.parse()
+  const text =
+    language === 'minilanguage'
+      ? extended
+        ? new ExtendedMiniLanguageParser(sourceText, errors).parse()
+        : new SimpleMiniLanguageParser(sourceText, errors).parse()
+      : extended
+        ? new ExtendedPseudocodeParser(sourceText, errors).parse()
+        : new PseudocodeParser(sourceText, errors).parse()
   const error = failure(errors, false, true)
   if (error) {
     const position = error.column ?? error.line
@@ -202,7 +220,7 @@ function handle(message: WorkerRequest): WorkerResult {
       result.error = assemble(message.source, !message.keep)
       break
     case 'translate': {
-      result = translate(message.source)
+      result = translate(message.source, message.language)
       if (!result.error && !message.showOnly) {
         if (result.text === undefined) {
           throw new Error('Übersetzung lieferte keinen Text')

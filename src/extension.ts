@@ -285,7 +285,9 @@ export function activate(context: vscode.ExtensionContext): void {
       vscode.commands.registerCommand(`minimaschine.${command}`, fn)
     )
   }
-  async function newSourceFile(extension: '.mia' | '.pseudo'): Promise<void> {
+  async function newSourceFile(
+    extension: '.mia' | '.mis' | '.pseudo'
+  ): Promise<void> {
     try {
       const input = await vscode.window.showInputBox({
         prompt: `Dateipfad für die neue ${extension}-Datei`,
@@ -332,6 +334,7 @@ export function activate(context: vscode.ExtensionContext): void {
     }
   }
   register('newAssembler', (): Promise<void> => newSourceFile('.mia'))
+  register('newMiniLanguage', (): Promise<void> => newSourceFile('.mis'))
   register('newPseudocode', (): Promise<void> => newSourceFile('.pseudo'))
   register('cpu', (): void => open('cpu'))
   register('memory', (): void => open('memory'))
@@ -404,12 +407,12 @@ export function activate(context: vscode.ExtensionContext): void {
   }
   register('translate', async (): Promise<void> => {
     const editor = vscode.window.activeTextEditor
-    if (
-      !editor ||
-      !editor.document.uri.path.toLowerCase().endsWith('.pseudo')
-    ) {
+    const extension = editor
+      ? path.extname(editor.document.uri.path).toLowerCase()
+      : undefined
+    if (!editor || (extension !== '.mis' && extension !== '.pseudo')) {
       vscode.window.showErrorMessage(
-        'Minimaschine: Bitte eine .pseudo-Datei im Editor öffnen und aktivieren.'
+        'Minimaschine: Bitte eine .mis- oder .pseudo-Datei im Editor öffnen und aktivieren.'
       )
       return
     }
@@ -419,7 +422,8 @@ export function activate(context: vscode.ExtensionContext): void {
       const result = await send({
         type: 'translate',
         showOnly: true,
-        source: document.getText()
+        source: document.getText(),
+        language: extension === '.mis' ? 'minilanguage' : 'pseudocode'
       })
       if (result.error) {
         reportMachineError(editor, result.error)
@@ -431,7 +435,7 @@ export function activate(context: vscode.ExtensionContext): void {
       const sourceName = document.uri.path.slice(
         document.uri.path.lastIndexOf('/') + 1
       )
-      const outputName = `${sourceName.replace(/\.pseudo$/i, '')}.mia`
+      const outputName = `${sourceName.replace(/\.(?:mis|pseudo)$/i, '')}.mia`
       const outputUri = vscode.Uri.joinPath(document.uri, '..', outputName)
       let outputExists = false
       try {

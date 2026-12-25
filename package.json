@@ -70,6 +70,16 @@
         "extensions": [
           ".mia"
         ]
+      },
+      {
+        "id": "minimaschine-minilanguage",
+        "aliases": [
+          "Minisprache",
+          "Minimaschine Minisprache"
+        ],
+        "extensions": [
+          ".mis"
+        ]
       }
     ],
     "grammars": [
@@ -77,12 +87,21 @@
         "language": "minimaschine",
         "scopeName": "source.minimaschine",
         "path": "./syntaxes/minimaschine.tmLanguage.json"
+      },
+      {
+        "language": "minimaschine-minilanguage",
+        "scopeName": "source.minimaschine-minilanguage",
+        "path": "./syntaxes/minilanguage.tmLanguage.json"
       }
     ],
     "commands": [
       {
         "command": "minimaschine.newAssembler",
         "title": "Minimaschine: neue Assembler-Datei"
+      },
+      {
+        "command": "minimaschine.newMiniLanguage",
+        "title": "Minimaschine: neue Minisprache-Datei"
       },
       {
         "command": "minimaschine.newPseudocode",
@@ -132,12 +151,18 @@
           "command": "minimaschine.translate",
           "when": "resourceExtname =~ /\\.pseudo$/i",
           "group": "navigation@1"
+        },
+        {
+          "command": "minimaschine.translate",
+          "when": "resourceExtname =~ /\\.mis$/i && editorLangId == minimaschine-minilanguage",
+          "group": "navigation@1"
         }
       ]
     }
   },
   "activationEvents": [
-    "onLanguage:minimaschine"
+    "onLanguage:minimaschine",
+    "onLanguage:minimaschine-minilanguage"
   ],
   "engines": {
     "vscode": "^1.101.0"

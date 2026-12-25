@@ -1,0 +1,54 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "scopeName": "source.minimaschine-minilanguage",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#keywords" },
+    { "include": "#numbers" },
+    { "include": "#operators" },
+    { "include": "#identifiers" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.block.minimaschine-minilanguage",
+          "begin": "\\(\\*",
+          "end": "\\*\\)"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.minimaschine-minilanguage",
+          "match": "(?i:\\b(?:PROGRAM|VAR|BEGIN|END|IF|THEN|ELSE|WHILE|DO|REPEAT|UNTIL|FOR|TO|BY|PROCEDURE|FUNCTION|ARRAY|OF)\\b)"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.integer.minimaschine-minilanguage",
+          "match": "\\b[0-9]+\\b"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.minimaschine-minilanguage",
+          "match": ":=|<=|>=|<>|[=<>+*/%,-]"
+        }
+      ]
+    },
+    "identifiers": {
+      "patterns": [
+        {
+          "name": "variable.other.minimaschine-minilanguage",
+          "match": "[A-Za-zÄÖÜäöüß_][A-Za-zÄÖÜäöüß0-9_$]*"
+        }
+      ]
+    }
+  }
+}

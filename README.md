@@ -6,30 +6,33 @@ eingeben: `@id:JosefFriedrich.minimaschine`
 # Minimaschine für Visual Studio Code
 
 Die Erweiterung führt die Minimaschine lokal in VS Code aus. Der VS-Code-Editor
-ersetzt den Editor der Website; Quelltexte werden als `.mia`-Dateien bearbeitet.
-Assemblerbefehle werden nach Befehlsgruppen hervorgehoben; die Farben richten
-sich nach dem aktiven VS-Code-Theme.
+ersetzt den Editor der Website; Assembler-, Minisprache- und Pseudocodequellen
+werden in `.mia`-, `.mis`- beziehungsweise `.pseudo`-Dateien bearbeitet.
+Assemblerbefehle und Minisprache-Schlüsselwörter werden hervorgehoben; die
+Farben richten sich nach dem aktiven VS-Code-Theme.
 
 ## Verwendung
 
-Eine `.mia`- oder `.pseudo`-Datei im Editor öffnen und einen Befehl über die
-Befehlspalette oder die Symbole in der Editor-Titelleiste ausführen. Für
-`.mia`-Dateien stehen dort die beiden Assemblierbefehle zur Verfügung, für
-`.pseudo`-Dateien der Übersetzungsbefehl. Der aktuelle Editorinhalt
+Eine `.mia`-, `.mis`- oder `.pseudo`-Datei im Editor öffnen und einen Befehl
+über die Befehlspalette oder die Symbole in der Editor-Titelleiste ausführen.
+Für `.mia`-Dateien stehen dort die beiden Assemblierbefehle zur Verfügung, für
+`.mis`- und `.pseudo`-Dateien der Übersetzungsbefehl. Der aktuelle Editorinhalt
 einschließlich ungespeicherter Änderungen wird verwendet.
 
-- **Minimaschine: neue Assembler-Datei** und **Minimaschine: neue
-  Pseudocode-Datei** legen eine Datei unter dem eingegebenen Pfad an und öffnen
-  sie. Die passende Endung `.mia` beziehungsweise `.pseudo` wird bei Bedarf
-  angehängt, fehlende Ordner werden erstellt. Bereits vorhandene Dateien werden
-  ohne Überschreiben geöffnet. Relative Pfade beziehen sich auf den ersten
-  Arbeitsordner; ohne Arbeitsordner ist ein absoluter Pfad erforderlich.
+- **Minimaschine: neue Assembler-Datei**, **Minimaschine: neue Minisprache-Datei**
+  und **Minimaschine: neue Pseudocode-Datei** legen eine Datei unter dem
+  eingegebenen Pfad an und öffnen sie. Die passende Endung `.mia`, `.mis`
+  beziehungsweise `.pseudo` wird bei Bedarf angehängt, fehlende Ordner werden
+  erstellt. Bereits vorhandene Dateien werden ohne Überschreiben geöffnet.
+  Relative Pfade beziehen sich auf den ersten Arbeitsordner; ohne Arbeitsordner
+  ist ein absoluter Pfad erforderlich.
 - **Minimaschine: Assemblieren** löscht den Speicher, assembliert den Text und
   setzt die CPU zurück.
 - **Minimaschine: Assemblieren und Speicher behalten** assembliert ohne
   vorheriges Löschen und setzt die CPU zurück.
-- **Minimaschine: Übersetzen** übersetzt Pseudocode in eine gleichnamige
-  `.mia`-Datei. Vor dem Überschreiben einer vorhandenen Datei wird nachgefragt.
+- **Minimaschine: Übersetzen** übersetzt Pseudocode oder Minisprache in eine
+  gleichnamige `.mia`-Datei. Vor dem Überschreiben einer vorhandenen Datei wird
+  nachgefragt.
 - **Minimaschine: Assemblertext anzeigen** öffnet den aus Pseudocode erzeugten
   Assemblertext in einem neuen ungespeicherten Dokument, ohne die Maschine zu
   verändern.

@@ -85,7 +85,7 @@ async function replace(
   expect(await vscode.workspace.applyEdit(edit)).toBe(true)
 }
 
-it('creates assembler and pseudocode files in the workspace', async (): Promise<void> => {
+it('creates assembler, Minisprache, and pseudocode files in the workspace', async (): Promise<void> => {
   const inputDescriptor = Object.getOwnPropertyDescriptor(
     extensionVscode.window,
     'showInputBox'
@@ -133,6 +133,17 @@ it('creates assembler and pseudocode files in the workspace', async (): Promise<
     expect(vscode.window.activeTextEditor?.document.uri.fsPath).toBe(assembler)
     expect(vscode.window.activeTextEditor?.document.languageId).toBe(
       'minimaschine'
+    )
+
+    input = path.join('new-files', 'nested', 'program')
+    await vscode.commands.executeCommand('minimaschine.newMiniLanguage')
+    const minilanguage = path.join(createdDir, 'nested', 'program.mis')
+    expect(await fs.readFile(minilanguage, 'utf8')).toBe('')
+    expect(vscode.window.activeTextEditor?.document.uri.fsPath).toBe(
+      minilanguage
+    )
+    expect(vscode.window.activeTextEditor?.document.languageId).toBe(
+      'minimaschine-minilanguage'
     )
 
     input = path.join(createdDir, 'algorithm.txt')
@@ -251,6 +262,22 @@ it('keeps the existing assembler file when overwrite is declined', async (): Pro
 
 it('replaces the assembler file after overwrite is confirmed', async (): Promise<void> => {
   expect(await runTranslationSuite('confirm-overwrite')).toMatch(/LOADI\s+9/)
+})
+
+it('translates Minisprache into a sibling assembler file', async (): Promise<void> => {
+  const minilanguageFilename = path.join(dir, 'programm.mis')
+  const assemblerFilename = path.join(dir, 'programm.mia')
+  await fs.writeFile(
+    minilanguageFilename,
+    'PROGRAM Demo;\nVAR a;\nBEGIN\na := 7;\nEND Demo.'
+  )
+  const document = await vscode.workspace.openTextDocument(minilanguageFilename)
+  await vscode.window.showTextDocument(document)
+  expect(document.languageId).toBe('minimaschine-minilanguage')
+
+  await vscode.commands.executeCommand('minimaschine.translate')
+
+  expect(await fs.readFile(assemblerFilename, 'utf8')).toMatch(/LOADI\s+7/)
 })
 
 it('shows generated assembler for unsaved pseudocode changes', async (): Promise<void> => {
