@@ -40,6 +40,11 @@ describe('Editor actions', (): void => {
         command: 'minimaschine.translate',
         when: 'resourceExtname =~ /\\.pseudo$/i',
         group: 'navigation@1'
+      },
+      {
+        command: 'minimaschine.translate',
+        when: 'resourceExtname =~ /\\.mis$/i && editorLangId == minimaschine-minilanguage',
+        group: 'navigation@1'
       }
     ])
   })

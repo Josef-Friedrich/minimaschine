@@ -185,7 +185,6 @@ export function activate(context: vscode.ExtensionContext): void {
     const content =
       kind === 'cpu'
         ? `
-      <h1>CPU-Darstellung</h1>
       <canvas id="cpubild" width="600" height="400" aria-label="CPU-Darstellung"></canvas>
       <div class="controls">
         <button id="cpuausführen" data-action="run">Ausführen</button>
@@ -198,7 +197,6 @@ export function activate(context: vscode.ExtensionContext): void {
       <div class="controls"><label>Abbruchschranke in s <input id="limit" type="number" min="0.001" step="any" value="5"></label>
       <button id="setLimit">Setzen</button></div>`
         : `
-      <h1>Speicheranzeige</h1>
       <label>Darstellung <select id="format">
         <option value="0">Zahl mit Vorzeichen</option><option value="1">Zahl ohne Vorzeichen</option>
         <option value="2">Zahl hexadezimal</option><option value="3">Opcodes anzeigen</option>
