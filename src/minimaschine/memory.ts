@@ -59,6 +59,54 @@ export class Memory {
   }
 
   /**
+   * Normalize a machine memory address to the range `0` to `65,535`.
+   *
+   * @param address - Integer address to normalize.
+   *
+   * @returns The normalized address.
+   *
+   * @throws {Error} If the address is not an integer or is outside the
+   *   addressable range after negative-address normalization.
+   */
+  private normalizeAddress(address: number): number {
+    if (!Number.isInteger(address)) {
+      throw new Error('Address must be an integer')
+    }
+
+    if (address < 0) {
+      address += 65536
+    }
+
+    if (address < 0 || address > 65535) {
+      throw new Error('Address is outside of the allowed range from 0-65535')
+    }
+    return address
+  }
+
+  /**
+   * Normalize a signed or unsigned 16-bit memory value.
+   *
+   * @param value - Integer value to normalize.
+   *
+   * @returns The signed 16-bit representation of the value.
+   *
+   * @throws {Error} If the value is not an integer or is outside the signed or
+   *   unsigned 16-bit range.
+   */
+  private normalizeValue(value: number): number {
+    if (!Number.isInteger(value)) {
+      throw new Error('Value must be an integer')
+    }
+    if (value < -32768 || value > 65535) {
+      throw new Error('Value is outside the allowed range from -32768 to 65535')
+    }
+    if (value > 32767) {
+      return value - 65536
+    }
+    return value
+  }
+
+  /**
    * Registers an observer for memory change notifications.
    *
    * @param observer - Observer to register.
@@ -76,7 +124,7 @@ export class Memory {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Speicher.java#L31|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Speicher.js#L16|Original Javascript source code}
    */
-  notifyObservers(): void {
+  private notifyObservers(): void {
     for (const observer of this.observers) {
       observer.onMemoryChanged(this.changedAddress)
     }
@@ -102,30 +150,94 @@ export class Memory {
   /**
    * Writes a signed or unsigned 16-bit value to the given address.
    *
-   * @param address - Address at which to write the word.
+   * @param address - Address at which to write the word. Negative addresses are
+   *   shifted by `65,536`, so `-1` addresses the final memory word.
    * @param value - Signed or unsigned 16-bit value to write.
+   *
+   * @throws {Error} If the address is not an integer or is outside the
+   *   addressable range after negative-address normalization.
+   * @throws {Error} If the value is not an integer or is outside the signed or
+   *   unsigned 16-bit range.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Speicher.java#L47|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Speicher.js#L31|Original Javascript source code}
    */
   setWord(address: number, value: number): void {
-    if (value > 32767) {
-      value -= 65536
-    }
-    if (address < 0) {
-      address += 65536
-    }
+    address = this.normalizeAddress(address)
+    value = this.normalizeValue(value)
     this.memory[address] = value
     this.changedAddress = address
     this.notifyObservers()
   }
 
   /**
-   * Reads a memory word as an unsigned 16-bit value.
+   * Writes multiple memory words without partially applying invalid input.
    *
-   * @param address - Address from which to read the word.
+   * @param words - Map of memory addresses to signed or unsigned 16-bit values.
    *
-   * @returns The word as an unsigned value from 0 to 65,535.
+   * @throws {Error} If any address or value is invalid.
+   */
+  setWords(words: Record<number, number>): void {
+    const normalizedWords: Array<[number, number]> = []
+
+    for (const [addressText, value] of Object.entries(words)) {
+      if (addressText.trim() === '') {
+        throw new Error('Address must be an integer')
+      }
+      const address = this.normalizeAddress(Number(addressText))
+      normalizedWords.push([address, this.normalizeValue(value)])
+    }
+
+    for (const [address, value] of normalizedWords) {
+      this.setWord(address, value)
+    }
+  }
+
+  /**
+   * Reads a memory word as a signed 16-bit value from `-32,768` to `32,767`.
+   *
+   * @param address - Address from which to read the word. Negative addresses
+   *   are shifted by `65,536`, so `-1` addresses the final memory word.
+   *
+   * @returns The word as a signed value from `-32,768` to `32,767`.
+   *
+   * @throws {Error} If the address is not an integer or is outside the
+   *   addressable range after negative-address normalization.
+   *
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Speicher.java#L70|Original Java source code}
+   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Speicher.js#L51|Original Javascript source code}
+   */
+  getSignedWord(address: number): number {
+    address = this.normalizeAddress(address)
+    return this.memory[address]
+  }
+
+  /**
+   * Reads multiple memory words as signed 16-bit values.
+   *
+   * @param addresses - Addresses from which to read the words. Negative
+   * addresses are shifted by `65,536`, so `-1` addresses the final memory word.
+   *
+   * @returns The words as signed values from `-32,768` to `32,767`, in the
+   * same order as the addresses.
+   *
+   * @throws {Error} If any address is not an integer or is outside the
+   * addressable range after negative-address normalization.
+   */
+  getSignedWords(addresses: number[]): number[] {
+    return addresses.map((address) => this.getSignedWord(address))
+  }
+
+  /**
+   * Reads a memory word as an unsigned 16-bit value from `0` to `65,535`.
+   *
+   * @param address - Address from which to read the word. Negative addresses
+   *   are shifted by `65,536`, so `-1` addresses the final memory word.
+   *
+   * @returns The word as an unsigned value from `0` to `65,535`.
+   *
+   * @throws {Error} If the address is not an integer or is outside the
+   *   addressable range after negative-address normalization.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Speicher.java#L61|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Speicher.js#L43|Original Javascript source code}
@@ -139,20 +251,19 @@ export class Memory {
   }
 
   /**
-   * Reads a memory word as a signed 16-bit value.
+   * Reads multiple memory words as unsigned 16-bit values.
    *
-   * @param address - Address from which to read the word.
+   * @param addresses - Addresses from which to read the words. Negative
+   * addresses are shifted by `65,536`, so `-1` addresses the final memory word.
    *
-   * @returns The word as a signed value from -32,768 to 32,767.
+   * @returns The words as unsigned values from `0` to `65,535`, in the same
+   * order as the addresses.
    *
-   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Speicher.java#L70|Original Java source code}
-   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Speicher.js#L51|Original Javascript source code}
+   * @throws {Error} If any address is not an integer or is outside the
+   * addressable range after negative-address normalization.
    */
-  getSignedWord(address: number): number {
-    if (address < 0) {
-      address += 65536
-    }
-    return this.memory[address]
+  getUnsignedWords(addresses: number[]): number[] {
+    return addresses.map((address) => this.getUnsignedWord(address))
   }
 
   /**
