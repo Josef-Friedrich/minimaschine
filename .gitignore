@@ -4,3 +4,4 @@ docs/
 .test-dist/
 *.vsix
 .vscode-test/
+*.tgz

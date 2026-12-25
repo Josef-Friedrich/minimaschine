@@ -20,3 +20,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: xvfb-run -a npm test
+      - run: npx --no-install vsce package --out "$RUNNER_TEMP/extension.vsix"

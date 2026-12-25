@@ -20,14 +20,6 @@
   "bin": {
     "minimaschine": "dist/cli.js"
   },
-  "files": [
-    "dist/cli.js",
-    "dist/index.js",
-    "dist/index.d.ts",
-    "dist/minimaschine",
-    "README.md",
-    "LICENSE"
-  ],
   "type": "module",
   "main": "./dist/extension.js",
   "types": "./dist/index.d.ts",
