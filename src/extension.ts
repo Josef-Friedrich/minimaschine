@@ -180,7 +180,7 @@ export function activate(context: vscode.ExtensionContext): void {
    */
   function html(webview: vscode.Webview, kind: PanelKind): string {
     const css = resource(webview, 'media', 'style.css')
-    const script = resource(webview, 'dist', 'src', 'web-views', `${kind}.js`)
+    const script = resource(webview, 'dist', 'web-views', `${kind}.js`)
     const nonce = randomBytes(16).toString('base64')
     const content =
       kind === 'cpu'
@@ -236,13 +236,8 @@ export function activate(context: vscode.ExtensionContext): void {
         localResourceRoots: [
           vscode.Uri.joinPath(context.extensionUri, 'media'),
           vscode.Uri.joinPath(context.extensionUri, 'src', 'web-views'),
-          vscode.Uri.joinPath(context.extensionUri, 'dist', 'src', 'web-views'),
-          vscode.Uri.joinPath(
-            context.extensionUri,
-            'dist',
-            'src',
-            'minimaschine'
-          )
+          vscode.Uri.joinPath(context.extensionUri, 'dist', 'web-views'),
+          vscode.Uri.joinPath(context.extensionUri, 'dist', 'minimaschine')
         ]
       }
     )

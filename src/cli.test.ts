@@ -13,7 +13,7 @@ import {
   instructions
 } from './minimaschine/cpu-constants.js'
 
-const cliPath = fileURLToPath(new URL('../dist/src/cli.js', import.meta.url))
+const cliPath = fileURLToPath(new URL('../dist/cli.js', import.meta.url))
 
 function runCli(...args: string[]) {
   const result = spawnSync(process.execPath, [cliPath, ...args], {

@@ -43,7 +43,7 @@ beforeAll(async (): Promise<void> => {
   }
   // VS Code supplies a separate API instance to the plugin's test worker.
   extensionVscode = createRequire(
-    path.join(extension.extensionPath, 'dist', 'src', 'extension.js')
+    path.join(extension.extensionPath, 'dist', 'extension.js')
   )('vscode') as typeof import('vscode')
   await extension.activate()
 })
