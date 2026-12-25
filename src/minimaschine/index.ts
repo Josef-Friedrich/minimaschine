@@ -1,15 +1,37 @@
+/**
+ * @module
+ *
+ * Provides a public API for parsing and running Minimaschine programs and
+ * accessing the machine's memory.
+ */
+
 import { Parser, Scanner } from './assembly.js'
 import { DetailedCpu } from './cpu.js'
 import { ErrorManager } from './error-manager.js'
 import { Memory } from './memory.js'
 
+/**
+ * Runs Minimaschine programs and provides access to memory and registers.
+ */
 export class MiniMaschine {
+  /**
+   * Machine memory used for programs and data.
+   */
   private memory: Memory
 
+  /**
+   * Accumulates assembly and parsing errors.
+   */
   private errors: ErrorManager
 
+  /**
+   * CPU that executes parsed machine instructions.
+   */
   private cpu: DetailedCpu
 
+  /**
+   * Create a machine with empty memory, an empty error manager, and a CPU.
+   */
   constructor() {
     this.memory = new Memory()
     this.errors = new ErrorManager()
@@ -17,14 +39,18 @@ export class MiniMaschine {
   }
 
   /**
-   * @param source - Source code in the Minimaschine assembly language.
+   * Parse source code in the Minimaschine assembly language.
+   *
+   * @param source - Assembly source code to parse.
    */
   public parse(source: string): void {
     new Parser(new Scanner(source), this.memory, this.errors, false).parse()
   }
 
   /**
-   * @param source - Source code in the Minimaschine assembly language.
+   * Run the machine, optionally parsing source code before execution.
+   *
+   * @param source - Optional assembly source code to parse before execution.
    */
   public run(source?: string): void {
     if (source != null) {
@@ -33,6 +59,11 @@ export class MiniMaschine {
     this.cpu.run()
   }
 
+  /**
+   * Report the accumulator's current value.
+   *
+   * @returns The accumulator value.
+   */
   public get accumulator(): number {
     return this.cpu.accumulator.value
   }
