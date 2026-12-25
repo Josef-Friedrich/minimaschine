@@ -11,60 +11,60 @@ import {
 
 describe('documented assembly instructions', (): void => {
   const expectedGroups = {
-    memory: ['load', 'loadi', 'store'],
+    memory: ['LOAD', 'LOADI', 'STORE'],
     arithmetic: [
-      'add',
-      'sub',
-      'mul',
-      'div',
-      'mod',
-      'divu',
-      'modu',
-      'mulh',
-      'mulhu',
-      'cmp',
-      'addi',
-      'subi',
-      'muli',
-      'divi',
-      'modi',
-      'divui',
-      'modui',
-      'mulhi',
-      'mulhui',
-      'cmpi'
+      'ADD',
+      'SUB',
+      'MUL',
+      'DIV',
+      'MOD',
+      'DIVU',
+      'MODU',
+      'MULH',
+      'MULHU',
+      'CMP',
+      'ADDI',
+      'SUBI',
+      'MULI',
+      'DIVI',
+      'MODI',
+      'DIVUI',
+      'MODUI',
+      'MULHI',
+      'MULHUI',
+      'CMPI'
     ],
     bitManipulation: [
-      'and',
-      'or',
-      'xor',
-      'not',
-      'shl',
-      'shr',
-      'shra',
-      'andi',
-      'ori',
-      'xori',
-      'shli',
-      'shri',
-      'shrai'
+      'AND',
+      'OR',
+      'XOR',
+      'NOT',
+      'SHL',
+      'SHR',
+      'SHRA',
+      'ANDI',
+      'ORI',
+      'XORI',
+      'SHLI',
+      'SHRI',
+      'SHRAI'
     ],
     jumps: [
-      'jmpp',
-      'jmpnn',
-      'jmpn',
-      'jmpnp',
-      'jmpz',
-      'jmpnz',
-      'jmpv',
-      'jmpc',
-      'jmp'
+      'JMPP',
+      'JMPNN',
+      'JMPN',
+      'JMPNP',
+      'JMPZ',
+      'JMPNZ',
+      'JMPV',
+      'JMPC',
+      'JMP'
     ],
-    alternativeJumps: ['jgt', 'jge', 'jlt', 'jle', 'jeq', 'jne', 'jov', 'joc'],
-    unsignedJumps: ['jhi', 'jhs', 'jlo', 'jls'],
-    miscellaneous: ['halt', 'hold', 'reset', 'noop', 'loadc'],
-    stackPointer: ['jsr', 'rts', 'push', 'pop', 'rsv', 'rel', 'call', 'return'],
-    storage: ['word']
+    alternativeJumps: ['JGT', 'JGE', 'JLT', 'JLE', 'JEQ', 'JNE', 'JOV', 'JOC'],
+    unsignedJumps: ['JHI', 'JHS', 'JLO', 'JLS'],
+    miscellaneous: ['HALT', 'HOLD', 'RESET', 'NOOP', 'LOADC'],
+    stackPointer: ['JSR', 'RTS', 'PUSH', 'POP', 'RSV', 'REL', 'CALL', 'RETURN'],
+    storage: ['WORD']
   }
 
   it('covers exactly the documented mnemonics in their table groups', (): void => {
@@ -99,35 +99,35 @@ describe('documented assembly instructions', (): void => {
   })
 
   it.each([
-    ['load', 'ADDRESS'],
-    ['loadi', 'IMMEDIATE'],
-    ['add', 'ADDRESS'],
-    ['addi', 'IMMEDIATE'],
-    ['not', 'NONE'],
-    ['shra', 'ADDRESS'],
-    ['shrai', 'IMMEDIATE'],
-    ['jmpp', 'ADDRESS'],
-    ['jgt', 'ADDRESS'],
-    ['jhi', 'ADDRESS'],
-    ['halt', 'NONE'],
-    ['hold', 'NONE'],
-    ['loadc', 'NONE'],
-    ['jsr', 'ADDRESS'],
-    ['call', 'ADDRESS'],
-    ['rsv', 'IMMEDIATE'],
-    ['rel', 'IMMEDIATE'],
-    ['rts', 'NONE'],
-    ['return', 'NONE'],
-    ['push', 'NONE'],
-    ['pop', 'NONE'],
-    ['word', 'IMMEDIATE']
+    ['LOAD', 'ADDRESS'],
+    ['LOADI', 'IMMEDIATE'],
+    ['ADD', 'ADDRESS'],
+    ['ADDI', 'IMMEDIATE'],
+    ['NOT', 'NONE'],
+    ['SHRA', 'ADDRESS'],
+    ['SHRAI', 'IMMEDIATE'],
+    ['JMPP', 'ADDRESS'],
+    ['JGT', 'ADDRESS'],
+    ['JHI', 'ADDRESS'],
+    ['HALT', 'NONE'],
+    ['HOLD', 'NONE'],
+    ['LOADC', 'NONE'],
+    ['JSR', 'ADDRESS'],
+    ['CALL', 'ADDRESS'],
+    ['RSV', 'IMMEDIATE'],
+    ['REL', 'IMMEDIATE'],
+    ['RTS', 'NONE'],
+    ['RETURN', 'NONE'],
+    ['PUSH', 'NONE'],
+    ['POP', 'NONE'],
+    ['WORD', 'IMMEDIATE']
   ])('documents the operand for %s', (name, operand): void => {
     expect(documentedAssemblyInstructions[name].operand).toBe(operand)
   })
 
   it('documents immediate stack allocation syntax', (): void => {
-    expect(documentedAssemblyInstructions.rsv.description).toContain('RSV $1')
-    expect(documentedAssemblyInstructions.rel.descriptionDe).toContain('REL $1')
+    expect(documentedAssemblyInstructions.RSV.description).toContain('RSV $1')
+    expect(documentedAssemblyInstructions.REL.descriptionDe).toContain('REL $1')
   })
 })
 

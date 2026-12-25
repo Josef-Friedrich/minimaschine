@@ -26,16 +26,24 @@ import {
   ExtendedPseudocodeParser
 } from './minimaschine/pseudocode.js'
 
-function operandName(
+export function operandName(
   operand: OperandType,
   language: 'en' | 'de'
 ): string | undefined {
   if (language === 'de') {
-    if (operand === 'ADDRESS') return 'adresse'
-    if (operand === 'IMMEDIATE') return 'zahl'
+    if (operand === 'ADDRESS') {
+      return 'adresse'
+    }
+    if (operand === 'IMMEDIATE') {
+      return 'zahl'
+    }
   } else {
-    if (operand === 'ADDRESS') return 'address'
-    if (operand === 'IMMEDIATE') return 'number'
+    if (operand === 'ADDRESS') {
+      return 'address'
+    }
+    if (operand === 'IMMEDIATE') {
+      return 'number'
+    }
   }
   return undefined
 }
@@ -229,7 +237,7 @@ const cli = yargs(args)
       if (topic === 'machine-instructions') {
         if (markdown) {
           const rows = Object.entries(instructions).map(([name, opcode]) => [
-            name.toUpperCase(),
+            name,
             String(opcode)
           ])
           console.log(markdownTable([['Befehl', 'Opcode'], ...rows]))

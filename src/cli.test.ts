@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process'
+import { spawnSync, type SpawnSyncReturns } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -7,8 +7,8 @@ import { format } from 'node:util'
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import { operandName } from './cli.js'
 import {
-  type OperandType,
   documentedAssemblyInstructions,
   instructionGroups,
   instructions
@@ -16,21 +16,7 @@ import {
 
 const cliPath = fileURLToPath(new URL('../dist/cli.js', import.meta.url))
 
-function operandName(
-  operand: OperandType,
-  language: 'en' | 'de'
-): string | undefined {
-  if (language === 'de') {
-    if (operand === 'ADDRESS') return 'adresse'
-    if (operand === 'IMMEDIATE') return 'zahl'
-  } else {
-    if (operand === 'ADDRESS') return 'address'
-    if (operand === 'IMMEDIATE') return 'number'
-  }
-  return undefined
-}
-
-function runCli(...args: string[]) {
+function runCli(...args: string[]): SpawnSyncReturns<string> {
   const result = spawnSync(process.execPath, [cliPath, ...args], {
     encoding: 'utf8',
     env: { ...process.env, FORCE_COLOR: '0', NODE_DISABLE_COLORS: '1' }
@@ -242,10 +228,10 @@ describe('minimaschine CLI', (): void => {
       expect(result.status).toBe(0)
       expect(result.stdout).toContain('| Befehl | Opcode |')
       expect(result.stdout).toContain('| ------ | ------ |')
-      expect(result.stdout).toContain('| LOAD   | 20     |')
+      expect(result.stdout).toContain('| load   | 20     |')
       for (const [name, opcode] of Object.entries(instructions)) {
         expect(result.stdout).toMatch(
-          new RegExp(`\\|\\s*${name.toUpperCase()}\\s*\\|\\s*${opcode}\\s*\\|`)
+          new RegExp(`\\|\\s*${name}\\s*\\|\\s*${opcode}\\s*\\|`)
         )
       }
       expect(result.stderr).toBe('')
