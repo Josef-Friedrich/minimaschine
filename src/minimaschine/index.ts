@@ -29,6 +29,8 @@ export class MiniMaschine {
    */
   private cpu: DetailedCpu
 
+  public extended: boolean = false
+
   /**
    * Create a machine with empty memory, an empty error manager, and a CPU.
    */
@@ -39,12 +41,25 @@ export class MiniMaschine {
   }
 
   /**
-   * Parse source code in the Minimaschine assembly language.
+   * Assembles source into shared memory and resets the CPU after success.
    *
-   * @param source - Assembly source code to parse.
+   * @param sourceText - Assembly source code to parse.
+   * @param clear - Whether to clear the memory and restore the reserved words
+   *   at the top of the address space.
    */
-  public parse(source: string): void {
-    new Parser(new Scanner(source), this.memory, this.errors, false).parse()
+  public assemble(sourceText: string, clear: boolean = true): void {
+    if (clear) {
+      this.memory.clearMemory()
+    }
+    new Parser(
+      new Scanner(sourceText),
+      this.memory,
+      this.errors,
+      this.extended
+    ).parse()
+    if (!this.errors.hasErrors) {
+      this.cpu.reset()
+    }
   }
 
   /**
@@ -54,7 +69,7 @@ export class MiniMaschine {
    */
   public run(source?: string): void {
     if (source != null) {
-      this.parse(source)
+      this.assemble(source)
     }
     this.cpu.run()
   }
@@ -118,5 +133,14 @@ export class MiniMaschine {
    */
   public getUnsignedMemoryWord(address: number): number {
     return this.memory.getUnsignedWord(address)
+  }
+
+  /**
+   * Restores registers, flags, and display state to their initial values.
+   *
+   * @see {@link DetailedCpu#reset}
+   */
+  public reset(): void {
+    this.cpu.reset()
   }
 }

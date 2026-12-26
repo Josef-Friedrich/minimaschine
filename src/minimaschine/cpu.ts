@@ -1073,7 +1073,7 @@ export class DetailedCpu extends Cpu {
   }
 
   /**
-   * Resets both shared CPU state and the micro-operation state machine.
+   * Restores registers, flags, and display state to their initial values.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/CpuDetail.java#L15|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L607|Original Javascript source code}
