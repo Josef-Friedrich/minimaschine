@@ -142,7 +142,7 @@ function assemble(
   generated: boolean = false
 ): MachineError | undefined {
   if (clear) {
-    memory.clearMemory()
+    memory.clear()
   }
   const errors = new ErrorManager()
   new Parser(new Scanner(sourceText), memory, errors, extended).parse()

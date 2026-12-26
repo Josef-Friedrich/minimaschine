@@ -87,9 +87,7 @@ describe('Memory', (): void => {
     expect(() => memory.setWord(42, 65536)).toThrow(
       'Value is outside the allowed range from -32768 to 65535'
     )
-    expect(() => memory.setWord(42, 1.5)).toThrow(
-      'Value must be an integer'
-    )
+    expect(() => memory.setWord(42, 1.5)).toThrow('Value must be an integer')
     expect(() => memory.setWord(42, Number.NaN)).toThrow(
       'Value must be an integer'
     )
@@ -122,10 +120,7 @@ describe('Memory', (): void => {
     memory.setWords({ 10: -32768, 11: -1, 12: 32767 })
 
     expect(memory.getSignedWords([10, 11, 12, -1])).toEqual([
-      -32768,
-      -1,
-      32767,
-      -1
+      -32768, -1, 32767, -1
     ])
   })
 
@@ -134,10 +129,7 @@ describe('Memory', (): void => {
     memory.setWords({ 10: 32768, 11: -1, 12: 32767 })
 
     expect(memory.getUnsignedWords([10, 11, 12, -1])).toEqual([
-      32768,
-      65535,
-      32767,
-      65535
+      32768, 65535, 32767, 65535
     ])
   })
 
@@ -184,7 +176,7 @@ describe('Memory', (): void => {
     memory.setWord(100, 123)
     memory.registerObserver(observer)
 
-    memory.clearMemory()
+    memory.clear()
 
     expect(memory.getSignedWord(100)).toBe(0)
     expect(memory.getSignedWord(65534)).toBe(-1)

@@ -363,8 +363,6 @@ export class DetailedCpuPicture extends CpuPicture {
     this.aluOp = ''
   }
 
-  // Hilfsmethoden CPU-Beobachter; eventuell woanders hin!
-
   /**
    * Receives a CPU observer update and converts flags to display text.
    *
@@ -820,8 +818,6 @@ export class DetailedCpuPicture extends CpuPicture {
             i * this.boxHeight
         )
       }
-      // drawRect (width - 100, height / 2 + memoryHeight / 2 - 25, 80, 20);
-      //this.ctx.drawRect (width - 100, height / 2 + memoryHeight / 2 - 45, 80, 20);
       this.ctx.fillText(
         '. . .',
         width - (this.boxWidth + 10),
@@ -1053,8 +1049,6 @@ export class SimpleCpuPicture extends CpuPicture {
     this.overflowFlagMarker = ' '
     this.carryFlagMarker = ' '
   }
-
-  // Hilfsmethoden CPU-Beobachter; eventuell woanders hin!
 
   /**
    * Receives a CPU observer update and forwards the values to the simple view.

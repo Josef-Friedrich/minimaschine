@@ -761,8 +761,7 @@ export abstract class Cpu {
         if (
           this.addressingMode == addressingModes.none ||
           this.addressingMode == addressingModes.immediate
-        ) //V3.2
-        {
+        ) {
           this.opcode = instructions.ill
         }
         break
@@ -789,8 +788,7 @@ export abstract class Cpu {
               if (
                 this.addressingMode == addressingModes.none ||
                 this.addressingMode == addressingModes.immediate
-              ) //V3.2
-              {
+              ) {
                 this.opcode = instructions.ill
               }
               break
@@ -932,39 +930,6 @@ export abstract class Cpu {
       targetCpu.hexadecimalDisplay = this.hexadecimalDisplay
     }
   }
-
-  /*
-	public void Assemblieren(String text, ErrorManager fehler)
-	{
-		//speicher.SpeicherLoeschen();                               //V1.1
-		new Parser(new Scanner(text), speicher, fehler, erweitert). Parse();      //V2.0
-	}
-
-	public void Übersetzen(String text, ErrorManager fehler)
-	{
-		String asm;
-		if (erweitert)
-		{
-			asm = new MODEL.MINISPRACHE.ExtendedParser(text, fehler).parse();     //V2.0
-		}
-		else
-		{
-			if (text.startsWith("PROGRAM"))
-			{
-				asm = new MODEL.MINISPRACHE.SimpleParser(text, fehler).parse();
-			}
-			else
-			{
-				asm = new MODEL.PSEUDOCODE.ParserEinfach(text, fehler).Parse();         //V3.2
-			}
-		}
-		if (!fehler.hasErrors())
-		{
-			speicher.SpeicherLöschen();
-			new Parser(new Scanner(asm), speicher, fehler, erweitert).Parse();      //V2.0
-		}
-	}
-     */
 
   /**
    * Sets the maximum duration for continuous program execution, in seconds.
@@ -1339,7 +1304,7 @@ export class DetailedCpu extends Cpu {
         break
       case instructions.reset:
         this.reset()
-        this.memory.clearMemory()
+        this.memory.clear()
         this.microStepState = microSteps.complete
         this.publishDisplayUpdate(
           '',
@@ -2538,7 +2503,7 @@ export class SimpleCpu extends Cpu {
         break
       case instructions.reset:
         this.reset()
-        this.memory.clearMemory()
+        this.memory.clear()
         break
       case instructions.not:
         operand1 = this.accumulator.value
@@ -2792,8 +2757,7 @@ export class SimpleCpu extends Cpu {
         break
       case instructions.jgt:
         if (!this.eqFlag && this.ltFlag == this.ovFlag) {
-          if (this.addressingMode == addressingModes.indirect) //V3.2
-          {
+          if (this.addressingMode == addressingModes.indirect) {
             this.address = this.memory.getUnsignedWord(this.address)
           }
           this.progamCounter.value = this.address
@@ -2801,8 +2765,7 @@ export class SimpleCpu extends Cpu {
         break
       case instructions.jge:
         if (this.ltFlag == this.ovFlag) {
-          if (this.addressingMode == addressingModes.indirect) //V3.2
-          {
+          if (this.addressingMode == addressingModes.indirect) {
             this.address = this.memory.getUnsignedWord(this.address)
           }
           this.progamCounter.value = this.address
@@ -2810,8 +2773,7 @@ export class SimpleCpu extends Cpu {
         break
       case instructions.jlt:
         if (this.ltFlag != this.ovFlag) {
-          if (this.addressingMode == addressingModes.indirect) //V3.2
-          {
+          if (this.addressingMode == addressingModes.indirect) {
             this.address = this.memory.getUnsignedWord(this.address)
           }
           this.progamCounter.value = this.address
@@ -2819,8 +2781,7 @@ export class SimpleCpu extends Cpu {
         break
       case instructions.jle:
         if (this.ltFlag != this.ovFlag || this.eqFlag) {
-          if (this.addressingMode == addressingModes.indirect) //V3.2
-          {
+          if (this.addressingMode == addressingModes.indirect) {
             this.address = this.memory.getUnsignedWord(this.address)
           }
           this.progamCounter.value = this.address
@@ -2828,8 +2789,7 @@ export class SimpleCpu extends Cpu {
         break
       case instructions.jeq:
         if (this.eqFlag) {
-          if (this.addressingMode == addressingModes.indirect) //V3.2
-          {
+          if (this.addressingMode == addressingModes.indirect) {
             this.address = this.memory.getUnsignedWord(this.address)
           }
           this.progamCounter.value = this.address
@@ -2837,8 +2797,7 @@ export class SimpleCpu extends Cpu {
         break
       case instructions.jne:
         if (!this.eqFlag) {
-          if (this.addressingMode == addressingModes.indirect) //V3.2
-          {
+          if (this.addressingMode == addressingModes.indirect) {
             this.address = this.memory.getUnsignedWord(this.address)
           }
           this.progamCounter.value = this.address
@@ -2846,8 +2805,7 @@ export class SimpleCpu extends Cpu {
         break
       case instructions.jov:
         if (this.ovFlag) {
-          if (this.addressingMode == addressingModes.indirect) //V3.2
-          {
+          if (this.addressingMode == addressingModes.indirect) {
             this.address = this.memory.getUnsignedWord(this.address)
           }
           this.progamCounter.value = this.address
@@ -2855,24 +2813,21 @@ export class SimpleCpu extends Cpu {
         break
       case instructions.joc:
         if (this.crFlag) {
-          if (this.addressingMode == addressingModes.indirect) //V3.2
-          {
+          if (this.addressingMode == addressingModes.indirect) {
             this.address = this.memory.getUnsignedWord(this.address)
           }
           this.progamCounter.value = this.address
         }
         break
       case instructions.jmp:
-        if (this.addressingMode == addressingModes.indirect) //V3.2
-        {
+        if (this.addressingMode == addressingModes.indirect) {
           this.address = this.memory.getUnsignedWord(this.address)
         }
         this.progamCounter.value = this.address
         break
       case instructions.jhi:
         if (!this.eqFlag && !this.crFlag) {
-          if (this.addressingMode == addressingModes.indirect) //V3.2
-          {
+          if (this.addressingMode == addressingModes.indirect) {
             this.address = this.memory.getUnsignedWord(this.address)
           }
           this.progamCounter.value = this.address
@@ -2880,8 +2835,7 @@ export class SimpleCpu extends Cpu {
         break
       case instructions.jhs:
         if (!this.crFlag) {
-          if (this.addressingMode == addressingModes.indirect) //V3.2
-          {
+          if (this.addressingMode == addressingModes.indirect) {
             this.address = this.memory.getUnsignedWord(this.address)
           }
           this.progamCounter.value = this.address
@@ -2889,8 +2843,7 @@ export class SimpleCpu extends Cpu {
         break
       case instructions.jlo:
         if (this.crFlag) {
-          if (this.addressingMode == addressingModes.indirect) //V3.2
-          {
+          if (this.addressingMode == addressingModes.indirect) {
             this.address = this.memory.getUnsignedWord(this.address)
           }
           this.progamCounter.value = this.address
@@ -2898,8 +2851,7 @@ export class SimpleCpu extends Cpu {
         break
       case instructions.jls:
         if (this.crFlag || this.eqFlag) {
-          if (this.addressingMode == addressingModes.indirect) //V3.2
-          {
+          if (this.addressingMode == addressingModes.indirect) {
             this.address = this.memory.getUnsignedWord(this.address)
           }
           this.progamCounter.value = this.address
@@ -2939,8 +2891,7 @@ export class SimpleCpu extends Cpu {
               this.stackPointer.increment(1)
               break
             case instructions.jsr:
-              if (this.addressingMode == addressingModes.indirect) //V3.2
-              {
+              if (this.addressingMode == addressingModes.indirect) {
                 this.address = this.memory.getUnsignedWord(this.address)
               }
               this.stackPointer.decrement(1)

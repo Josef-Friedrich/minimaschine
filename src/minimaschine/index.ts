@@ -49,7 +49,7 @@ export class MiniMaschine {
    */
   public assemble(sourceText: string, clear: boolean = true): void {
     if (clear) {
-      this.memory.clearMemory()
+      this.memory.clear()
     }
     new Parser(
       new Scanner(sourceText),
@@ -97,7 +97,7 @@ export class MiniMaschine {
    *
    * @see {@link Memory#setWord}
    */
-  public setMemoryWord(address: number, value: number): void {
+  public setMemory(address: number, value: number): void {
     this.memory.setWord(address, value)
   }
 
@@ -114,7 +114,7 @@ export class MiniMaschine {
    *
    * @see {@link Memory#getSignedWord}
    */
-  public getSignedMemoryWord(address: number): number {
+  public getSignedMemory(address: number): number {
     return this.memory.getSignedWord(address)
   }
 
@@ -131,7 +131,7 @@ export class MiniMaschine {
    *
    * @see {@link Memory#getUnsignedWord}
    */
-  public getUnsignedMemoryWord(address: number): number {
+  public getUnsignedMemory(address: number): number {
     return this.memory.getUnsignedWord(address)
   }
 

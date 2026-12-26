@@ -709,10 +709,8 @@ it('executes CPU actions through command-palette commands', async (): Promise<vo
 
   let previous = (await cpuState(frame))?.count ?? 0
   await vscode.commands.executeCommand('minimaschine.micro')
-  await waitForCpuState(
-    frame,
-    previous,
-    (state): boolean => Boolean(state.display?.[20])
+  await waitForCpuState(frame, previous, (state): boolean =>
+    Boolean(state.display?.[20])
   )
 
   previous = (await cpuState(frame))?.count ?? 0
@@ -750,11 +748,7 @@ it('executes CPU actions through command-palette commands', async (): Promise<vo
 
   previous = (await cpuState(frame))?.count ?? 0
   await vscode.commands.executeCommand('minimaschine.reset')
-  await waitForCpuState(
-    frame,
-    previous,
-    (state): boolean => state.enabled
-  )
+  await waitForCpuState(frame, previous, (state): boolean => state.enabled)
 })
 
 it('runs a program and resets the halted CPU by clicking', async (): Promise<void> => {

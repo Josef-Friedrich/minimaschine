@@ -55,7 +55,7 @@ export class Memory {
     this.memory = []
     this.observers = []
     this.changedAddress = -1
-    this.clearMemory()
+    this.clear()
   }
 
   /**
@@ -137,7 +137,7 @@ export class Memory {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Speicher.java#L37|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/Speicher.js#L22|Original Javascript source code}
    */
-  clearMemory(): void {
+  clear(): void {
     for (let i = 0; i < 65536; i++) {
       this.memory[i] = 0
     }
@@ -216,13 +216,14 @@ export class Memory {
    * Reads multiple memory words as signed 16-bit values.
    *
    * @param addresses - Addresses from which to read the words. Negative
-   * addresses are shifted by `65,536`, so `-1` addresses the final memory word.
+   *   addresses are shifted by `65,536`, so `-1` addresses the final memory
+   *   word.
    *
-   * @returns The words as signed values from `-32,768` to `32,767`, in the
-   * same order as the addresses.
+   * @returns The words as signed values from `-32,768` to `32,767`, in the same
+   *   order as the addresses.
    *
    * @throws {Error} If any address is not an integer or is outside the
-   * addressable range after negative-address normalization.
+   *   addressable range after negative-address normalization.
    */
   getSignedWords(addresses: number[]): number[] {
     return addresses.map((address) => this.getSignedWord(address))
@@ -254,13 +255,14 @@ export class Memory {
    * Reads multiple memory words as unsigned 16-bit values.
    *
    * @param addresses - Addresses from which to read the words. Negative
-   * addresses are shifted by `65,536`, so `-1` addresses the final memory word.
+   *   addresses are shifted by `65,536`, so `-1` addresses the final memory
+   *   word.
    *
    * @returns The words as unsigned values from `0` to `65,535`, in the same
-   * order as the addresses.
+   *   order as the addresses.
    *
    * @throws {Error} If any address is not an integer or is outside the
-   * addressable range after negative-address normalization.
+   *   addressable range after negative-address normalization.
    */
   getUnsignedWords(addresses: number[]): number[] {
     return addresses.map((address) => this.getUnsignedWord(address))
