@@ -284,4 +284,183 @@ describe('Test each assembly instructions', () => {
     machine.run()
     expect(machine.accumulator).toBe(-2)
   })
+
+  test('CMP', () => {
+    // Compare 42 with 43 in memory; CMP updates flags but preserves the accumulator.
+    machine.assemble('LOADI 42\nCMP 100\nHOLD')
+    machine.set(100, 43)
+    machine.run()
+
+    expect(machine.accumulator).toBe(42)
+    expect(machine.Z).toBe(false)
+    expect(machine.N).toBe(true)
+  })
+
+  test('ADDI', () => {
+    // Add immediate 19 to 23 to produce 42.
+    machine.run('LOADI 23\nADDI 19\nHOLD')
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('SUBI', () => {
+    // Subtract immediate 19 from 61 to produce 42.
+    machine.run('LOADI 61\nSUBI 19\nHOLD')
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('MULI', () => {
+    // Multiply 21 by immediate 2 to produce 42.
+    machine.run('LOADI 21\nMULI 2\nHOLD')
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('DIVI', () => {
+    // Divide 84 by immediate 2 to produce 42.
+    machine.run('LOADI 84\nDIVI 2\nHOLD')
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('MODI', () => {
+    // 142 divided by 100 leaves a remainder of 42.
+    machine.run('LOADI 142\nMODI 100\nHOLD')
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('DIVUI', () => {
+    // Interpret -2 as unsigned 65534, then divide by 2.
+    machine.run('LOADI -2\nDIVUI 2\nHOLD')
+
+    expect(machine.accumulator).toBe(32767)
+  })
+
+  test('MODUI', () => {
+    // Interpret -1 as unsigned 65535; its remainder when divided by 100 is 35.
+    machine.run('LOADI -1\nMODUI 100\nHOLD')
+
+    expect(machine.accumulator).toBe(35)
+  })
+
+  test('MULHI', () => {
+    // The upper 16 bits of 256 * 256 (65536) are 1.
+    machine.run('LOADI 256\nMULHI 256\nHOLD')
+
+    expect(machine.accumulator).toBe(1)
+  })
+
+  test('CMPI', () => {
+    // Equal operands set the zero flag without changing the accumulator.
+    machine.run('LOADI 42\nCMPI 42\nHOLD')
+
+    expect(machine.accumulator).toBe(42)
+    expect(machine.Z).toBe(true)
+    expect(machine.N).toBe(false)
+  })
+
+  test('AND', () => {
+    // Combine 6 and the memory value 3 bitwise: 110 & 011 is 010.
+    machine.assemble('LOADI 6\nAND 100\nHOLD')
+    machine.set(100, 3)
+    machine.run()
+
+    expect(machine.accumulator).toBe(2)
+  })
+
+  test('OR', () => {
+    // Combine 6 and the memory value 3 bitwise: 110 | 011 is 111.
+    machine.assemble('LOADI 6\nOR 100\nHOLD')
+    machine.set(100, 3)
+    machine.run()
+
+    expect(machine.accumulator).toBe(7)
+  })
+
+  test('XOR', () => {
+    // Combine 6 and the memory value 3 bitwise: 110 ^ 011 is 101.
+    machine.assemble('LOADI 6\nXOR 100\nHOLD')
+    machine.set(100, 3)
+    machine.run()
+
+    expect(machine.accumulator).toBe(5)
+  })
+
+  test('NOT', () => {
+    // Invert all 16 bits of zero to produce signed -1.
+    machine.run('LOADI 0\nNOT\nHOLD')
+
+    expect(machine.accumulator).toBe(-1)
+  })
+
+  test('SHL', () => {
+    // Shift 3 left by the count stored at address 100 (2 places).
+    machine.assemble('LOADI 3\nSHL 100\nHOLD')
+    machine.set(100, 2)
+    machine.run()
+
+    expect(machine.accumulator).toBe(12)
+  })
+
+  test('SHR', () => {
+    // Shift unsigned 16-bit -8 (65528) right once to produce 32764.
+    machine.assemble('LOADI -8\nSHR 100\nHOLD')
+    machine.set(100, 1)
+    machine.run()
+
+    expect(machine.accumulator).toBe(32764)
+  })
+
+  test('SHRA', () => {
+    // Arithmetic right shift preserves the sign of -8.
+    machine.assemble('LOADI -8\nSHRA 100\nHOLD')
+    machine.set(100, 1)
+    machine.run()
+
+    expect(machine.accumulator).toBe(-4)
+  })
+
+  test('ANDI', () => {
+    // Combine 6 and immediate 3 bitwise: 110 & 011 is 010.
+    machine.run('LOADI 6\nANDI 3\nHOLD')
+
+    expect(machine.accumulator).toBe(2)
+  })
+
+  test('ORI', () => {
+    // Combine 6 and immediate 3 bitwise: 110 | 011 is 111.
+    machine.run('LOADI 6\nORI 3\nHOLD')
+
+    expect(machine.accumulator).toBe(7)
+  })
+
+  test('XORI', () => {
+    // Combine 6 and immediate 3 bitwise: 110 ^ 011 is 101.
+    machine.run('LOADI 6\nXORI 3\nHOLD')
+
+    expect(machine.accumulator).toBe(5)
+  })
+
+  test('SHLI', () => {
+    // Shift 3 left by the immediate count 2.
+    machine.run('LOADI 3\nSHLI 2\nHOLD')
+
+    expect(machine.accumulator).toBe(12)
+  })
+
+  test('SHRI', () => {
+    // Shift unsigned 16-bit -8 (65528) right once to produce 32764.
+    machine.run('LOADI -8\nSHRI 1\nHOLD')
+
+    expect(machine.accumulator).toBe(32764)
+  })
+
+  test('SHRAI', () => {
+    // Arithmetic right shift preserves the sign of -8.
+    machine.run('LOADI -8\nSHRAI 1\nHOLD')
+
+    expect(machine.accumulator).toBe(-4)
+  })
 })
