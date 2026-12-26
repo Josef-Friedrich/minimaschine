@@ -55,8 +55,21 @@ export class MiniMaschine {
     this.cpu = new DetailedCpu(this.memory)
   }
 
+  // Register //////////////////////////////////////////////////////////////////
+
   /**
-   * Report the accumulator's current value.
+   * Report the program counter's current value.
+   *
+   * @returns The program counter value.
+   *
+   * @see {@link DetailedCpu#progamCounter}
+   */
+  public get progamCounter(): number {
+    return this.cpu.progamCounter.value
+  }
+
+  /**
+   * Report the accumulator’s current value.
    *
    * @returns The accumulator value.
    *
@@ -65,6 +78,19 @@ export class MiniMaschine {
   public get accumulator(): number {
     return this.cpu.accumulator.value
   }
+
+  /**
+   * Report the stack pointer’s current value.
+   *
+   * @returns The stack pointer’ value.
+   *
+   * @see {@link DetailedCpu#stackPointer}
+   */
+  public get stackPointer(): number {
+    return this.cpu.stackPointer.value
+  }
+
+  // Flags /////////////////////////////////////////////////////////////////////
 
   /**
    * Report the equality, zero or `Z` flag.

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, test } from 'vitest'
+import { beforeEach, describe, expect, test } from 'vitest'
 
 import { MiniMaschine } from './index.js'
 
@@ -23,6 +23,21 @@ describe('class: MiniMaschine', (): void => {
     machine.run('LOADI 42\nHALT')
 
     expect(machine.accumulator).toBe(42)
+  })
+
+  test('progamCounter reports the current program counter value', (): void => {
+    expect(machine.progamCounter).toBe(0)
+
+    machine.run('LOADI 42\nHALT')
+
+    expect(machine.progamCounter).toBe(4)
+  })
+
+  test('stackPointer initially points below memory', (): void => {
+    expect(machine.stackPointer).toBe(-2)
+
+    machine.reset()
+    expect(machine.stackPointer).toBe(-2)
   })
 
   test('Z reports whether the accumulator is zero', (): void => {
@@ -57,16 +72,32 @@ describe('class: MiniMaschine', (): void => {
     expect(machine.C).toBe(true)
   })
 
-  test('set and getSigned store and read signed memory values', (): void => {
+  test('set writes signed boundary values to memory', (): void => {
     machine.set(-1, -32768)
 
     expect(machine.getSigned(-1)).toBe(-32768)
   })
 
-  test('set and getUnsigned store and read unsigned memory values', (): void => {
+  test('set writes unsigned boundary values to memory', (): void => {
     machine.set(65535, 65535)
 
     expect(machine.getUnsigned(-1)).toBe(65535)
+  })
+
+  test('getSigned reads negative and positive signed memory values', (): void => {
+    machine.set(10, -32768)
+    machine.set(11, 32767)
+
+    expect(machine.getSigned(10)).toBe(-32768)
+    expect(machine.getSigned(11)).toBe(32767)
+  })
+
+  test('getUnsigned reads the unsigned representation of memory values', (): void => {
+    machine.set(10, -1)
+    machine.set(11, 32768)
+
+    expect(machine.getUnsigned(10)).toBe(65535)
+    expect(machine.getUnsigned(11)).toBe(32768)
   })
 
   test('assemble parses source and resets the CPU after success', (): void => {
@@ -103,6 +134,19 @@ describe('class: MiniMaschine', (): void => {
     expect(assembly).toContain('STORE\ta')
   })
 
+  test('translate enables extended syntax when extended is true', (): void => {
+    machine.extended = true
+
+    const assembly = machine.translate(
+      'PROGRAM Demo; VAR a; PROCEDURE Inc(x); BEGIN a := x + 1; END Inc; BEGIN Inc(a); END Demo.',
+      'minilanguage'
+    )
+
+    expect(assembly).toContain('LOAD\t1(SP)')
+    expect(assembly).toContain('JSR\tInc')
+    expect(assembly).toContain('REL\t$1')
+  })
+
   test('translateAndAssemble translates and assembles source', (): void => {
     machine.translateAndAssemble(
       'programm Zuweisung\nvar a: GANZZAHL\na = 7\nendeprogramm\n'
@@ -135,21 +179,6 @@ describe('class: MiniMaschine', (): void => {
 
     expect(machine.accumulator).toBe(0)
     expect(machine.N).toBe(false)
-  })
-
-  it('getter: accumulator', (): void => {
-    // LOADI writes 42 to the accumulator, then HALT stops execution.
-    machine.run('LOADI 42\nHALT')
-    expect(machine.accumulator).toBe(42)
-  })
-
-  it('reads signed and unsigned memory words', (): void => {
-    // Store 65535 as the unsigned representation of -1.
-    machine.set(10, 65535)
-
-    // The same memory word is read as -1 signed and 65535 unsigned.
-    expect(machine.getSigned(10)).toBe(-1)
-    expect(machine.getUnsigned(10)).toBe(65535)
   })
 })
 
