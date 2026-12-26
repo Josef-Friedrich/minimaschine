@@ -23,4 +23,4 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: xvfb-run -a pnpm test
-      - run: pnpm exec vsce package --out "$RUNNER_TEMP/extension.vsix"
+      - run: pnpm exec vsce package --no-dependencies --out "$RUNNER_TEMP/extension.vsix"

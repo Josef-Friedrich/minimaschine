@@ -35,7 +35,7 @@ jobs:
           NODE
       - run: pnpm install --frozen-lockfile
       - name: Build VSIX
-        run: pnpm exec vsce package --out "$RUNNER_TEMP/extension.vsix"
+        run: pnpm exec vsce package --no-dependencies --out "$RUNNER_TEMP/extension.vsix"
       - name: Publish VSIX
         run: pnpm exec vsce publish --oidc --packagePath "$RUNNER_TEMP/extension.vsix"
 
