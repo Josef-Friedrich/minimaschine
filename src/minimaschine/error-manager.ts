@@ -98,4 +98,11 @@ export class ErrorManager {
   getErrorPosition(): number | undefined {
     return this.errors[0]?.position
   }
+
+  /**
+   * Clear all recorded errors.
+   */
+  clear(): void {
+    this.errors = []
+  }
 }

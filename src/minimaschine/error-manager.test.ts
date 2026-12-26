@@ -70,4 +70,17 @@ describe('ErrorManager', (): void => {
 
     expect(ohnePosition.getErrorPosition()).toBeUndefined()
   })
+
+  test('clear removes all recorded errors', (): void => {
+    error.addError('Erster Fehler', 3, 5)
+    error.addError('Zweiter Fehler', 7)
+
+    error.clear()
+
+    expect(error.errors).toEqual([])
+    expect(error.hasErrors()).toBe(false)
+    expect(error.getErrorMessage()).toBeUndefined()
+    expect(error.getErrorLine()).toBeUndefined()
+    expect(error.getErrorPosition()).toBeUndefined()
+  })
 })

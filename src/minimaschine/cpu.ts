@@ -119,12 +119,12 @@ export abstract class Cpu {
   declare eqFlag: boolean
 
   /**
-   * The overflow flag or `V` flag.
+   * The overflow or `V` flag.
    */
   declare ovFlag: boolean
 
   /**
-   * The carry flag or `C` flag.
+   * The carry or `C` flag.
    */
   declare crFlag: boolean
 

@@ -9,12 +9,18 @@ import { Parser, Scanner } from './assembly.js'
 import { DetailedCpu } from './cpu.js'
 import { ErrorManager } from './error-manager.js'
 import { Memory } from './memory.js'
+import {
+  SimpleParser as SimpleMiniLanguageParser,
+  ExtendedParser as ExtendedMiniLanguageParser
+} from './minilanguage.js'
+import { PseudocodeParser, ExtendedPseudocodeParser } from './pseudocode.js'
 
 /**
- * Acts as a facade for the Minimaschine components, coordinating assembly,
- * memory, error handling, and CPU execution behind a simplified public API.
- * Use this class to assemble and run programs and to access memory, registers,
- * and status flags without coordinating the underlying components directly.
+ * Acts as a [facade](https://en.wikipedia.org/wiki/Facade_pattern) for the
+ * Minimaschine components, coordinating assembly, memory, error handling, and
+ * CPU execution behind a simplified public API. Use this class to assemble and
+ * run programs and to access memory, registers, and status flags without
+ * coordinating the underlying components directly.
  */
 export class MiniMaschine {
   /**
@@ -32,6 +38,12 @@ export class MiniMaschine {
    */
   private cpu: DetailedCpu
 
+  /**
+   * Both the assembly language and the two high-level languages — “Pseudocode”
+   * and "Minisprache" — come in two versions: with and without an extension. If
+   * this attribute is set to true, these three languages are accepted in their
+   * extended mode.
+   */
   public extended: boolean = false
 
   /**
@@ -47,75 +59,62 @@ export class MiniMaschine {
    * Report the accumulator's current value.
    *
    * @returns The accumulator value.
+   *
+   * @see {@link DetailedCpu#accumulator}
    */
   public get accumulator(): number {
     return this.cpu.accumulator.value
   }
 
   /**
-   * The less-than, negative or `N` flag.
-   */
-  public get N(): boolean {
-    return this.cpu.ltFlag
-  }
-
-  /**
-   * The equality, zero or `Z` flag.
+   * Report the equality, zero or `Z` flag.
+   *
+   * @returns `true` if the accumulator equals zero; otherwise `false`.
+   *
+   * @see {@link DetailedCpu#eqFlag}
    */
   public get Z(): boolean {
     return this.cpu.eqFlag
   }
 
   /**
-   * The overflow flag or `V` flag.
+   * Report the less-than, negative or `N` flag.
+   *
+   * @returns `true` if the accumulator is negative; otherwise `false`.
+   *
+   * @see {@link DetailedCpu#ltFlag}
+   */
+  public get N(): boolean {
+    return this.cpu.ltFlag
+  }
+
+  /**
+   * Report the overflow or `V` flag.
+   *
+   * @returns `true` if the previous operation overflowed; otherwise `false`.
+   *
+   * @see {@link DetailedCpu#ovFlag}
    */
   public get V(): boolean {
     return this.cpu.ovFlag
   }
 
   /**
-   * The carry flag or `C` flag.
+   * Report the carry or `C` flag.
+   *
+   * @returns `true` if the previous operation produced a carry; otherwise
+   *   `false`.
+   *
+   * @see {@link DetailedCpu#crFlag}
    */
   public get C(): boolean {
     return this.cpu.crFlag
   }
 
-  /**
-   * Assembles source into shared memory and resets the CPU after success.
-   *
-   * @param sourceText - Assembly source code to parse.
-   * @param clear - Whether to clear the memory and restore the reserved words
-   *   at the top of the address space.
-   */
-  public assemble(sourceText: string, clear: boolean = true): void {
-    if (clear) {
-      this.memory.clear()
-    }
-    new Parser(
-      new Scanner(sourceText),
-      this.memory,
-      this.errors,
-      this.extended
-    ).parse()
-    if (!this.errors.hasErrors) {
-      this.cpu.reset()
-    }
-  }
+  // Memory ////////////////////////////////////////////////////////////////////
 
   /**
-   * Run the machine, optionally parsing source code before execution.
-   *
-   * @param source - Optional assembly source code to parse before execution.
-   */
-  public run(source?: string): void {
-    if (source != null) {
-      this.assemble(source)
-    }
-    this.cpu.run()
-  }
-
-  /**
-   * Writes a signed or unsigned 16-bit value to the given address.
+   * Write a signed or unsigned 16-bit value to the given address.
    *
    * @param address - Address at which to write the word. Negative addresses are
    *   shifted by `65,536`, so `-1` addresses the final memory word.
@@ -133,7 +132,7 @@ export class MiniMaschine {
   }
 
   /**
-   * Reads a memory word as a signed 16-bit value from `-32,768` to `32,767`.
+   * Read a memory word as a signed 16-bit value from `-32,768` to `32,767`.
    *
    * @param address - Address from which to read the word. Negative addresses
    *   are shifted by `65,536`, so `-1` addresses the final memory word.
@@ -150,7 +149,7 @@ export class MiniMaschine {
   }
 
   /**
-   * Reads a memory word as an unsigned 16-bit value from `0` to `65,535`.
+   * Read a memory word as an unsigned 16-bit value from `0` to `65,535`.
    *
    * @param address - Address from which to read the word. Negative addresses
    *   are shifted by `65,536`, so `-1` addresses the final memory word.
@@ -166,12 +165,92 @@ export class MiniMaschine {
     return this.memory.getUnsignedWord(address)
   }
 
+  // Languages /////////////////////////////////////////////////////////////////
+
   /**
-   * Restores registers, flags, and display state to their initial values.
+   * Assemble source into shared memory and reset the CPU after success.
+   *
+   * @param sourceText - Assembly source code to parse.
+   * @param clear - Optional; whether to clear the memory and restore the
+   *   reserved words at the top of the address space.
+   */
+  public assemble(sourceText: string, clear: boolean = true): void {
+    if (clear) {
+      this.memory.clear()
+    }
+    new Parser(
+      new Scanner(sourceText),
+      this.memory,
+      this.errors,
+      this.extended
+    ).parse()
+    if (!this.errors.hasErrors) {
+      this.cpu.reset()
+    }
+  }
+
+  /**
+   * Translate a high-level source language into assembly source.
+   *
+   * @param sourceText - High-level source code to translate.
+   * @param language - Optional high-level language to use. The default is
+   *   `pseudocode`.
+   *
+   * @returns The translated assembly source code.
+   */
+  public translate(
+    sourceText: string,
+    language: 'minilanguage' | 'pseudocode' = 'pseudocode'
+  ): string {
+    return language === 'minilanguage'
+      ? this.extended
+        ? new ExtendedMiniLanguageParser(sourceText, this.errors).parse()
+        : new SimpleMiniLanguageParser(sourceText, this.errors).parse()
+      : this.extended
+        ? new ExtendedPseudocodeParser(sourceText, this.errors).parse()
+        : new PseudocodeParser(sourceText, this.errors).parse()
+  }
+
+  /**
+   * Translate a high-level source language into assembly source, assemble it
+   * into shared memory, and reset the CPU after success.
+   *
+   * @param sourceText - High-level source code to translate.
+   * @param language - Optional high-level language to use. The default is
+   *   `pseudocode`.
+   * @param clear - Optional; whether to clear the memory and restore the
+   *   reserved words at the top of the address space.
+   */
+  public translateAndAssemble(
+    sourceText: string,
+    language: 'minilanguage' | 'pseudocode' = 'pseudocode',
+    clear: boolean = true
+  ): void {
+    this.assemble(this.translate(sourceText, language), clear)
+  }
+
+  // CPU ///////////////////////////////////////////////////////////////////////
+
+  /**
+   * Run the machine, optionally parsing source code before execution.
+   *
+   * @param source - Optional assembly source code to parse before execution.
+   */
+  public run(source?: string): void {
+    if (source != null) {
+      this.assemble(source)
+    }
+    this.cpu.run()
+  }
+
+  /**
+   * Restore registers, flags, display state, and recorded errors to their
+   * initial values.
    *
    * @see {@link DetailedCpu#reset}
    */
   public reset(): void {
     this.cpu.reset()
+    this.errors.clear()
   }
 }
