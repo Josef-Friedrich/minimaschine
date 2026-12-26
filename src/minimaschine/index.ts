@@ -11,7 +11,10 @@ import { ErrorManager } from './error-manager.js'
 import { Memory } from './memory.js'
 
 /**
- * Runs Minimaschine programs and provides access to memory and registers.
+ * Acts as a facade for the Minimaschine components, coordinating assembly,
+ * memory, error handling, and CPU execution behind a simplified public API.
+ * Use this class to assemble and run programs and to access memory, registers,
+ * and status flags without coordinating the underlying components directly.
  */
 export class MiniMaschine {
   /**
