@@ -204,6 +204,7 @@ export class MiniMaschine {
     if (clear) {
       this.memory.clear()
     }
+    this.cpu.setExtendedMode(this.extended)
     new Parser(
       new Scanner(sourceText),
       this.memory,
@@ -266,6 +267,7 @@ export class MiniMaschine {
     if (source != null) {
       this.assemble(source)
     }
+    this.cpu.setExtendedMode(this.extended)
     this.cpu.run()
   }
 

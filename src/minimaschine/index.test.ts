@@ -463,4 +463,307 @@ describe('Test each assembly instructions', () => {
 
     expect(machine.accumulator).toBe(-4)
   })
+
+  test('MULHUI', () => {
+    // The upper 16 unsigned bits of 65535 * 65535 are 65534 (-2 signed).
+    machine.run('LOADI -1\nMULHUI -1\nHOLD')
+
+    expect(machine.accumulator).toBe(-2)
+  })
+
+  test('JMPP', () => {
+    // A positive accumulator value satisfies JMPP and jumps to 42.
+    machine.run(
+      'LOADI 1\nJMPP Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
+    )
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('JMPNN', () => {
+    // One is nonnegative, so JMPNN jumps to 42.
+    machine.run(
+      'LOADI 1\nJMPNN Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
+    )
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('JMPNP', () => {
+    // A negative accumulator satisfies JMPNP and jumps to 42.
+    machine.run(
+      'LOADI -1\nJMPNP Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
+    )
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('JMPN', () => {
+    // A negative accumulator satisfies JMPN and jumps to 42.
+    machine.run(
+      'LOADI -1\nJMPN Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
+    )
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('JMPZ', () => {
+    // A zero accumulator satisfies JMPZ and jumps to 42.
+    machine.run(
+      'LOADI 0\nJMPZ Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
+    )
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('JMPNZ', () => {
+    // One is nonzero, so JMPNZ jumps to 42.
+    machine.run(
+      'LOADI 1\nJMPNZ Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
+    )
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('JMPV', () => {
+    // Adding 1 to 32767 sets the overflow flag for JMPV.
+    machine.run(
+      'LOADI 32767\nADDI 1\nJMPV Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
+    )
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('JMPC', () => {
+    // A left shift of -32768 sets the carry flag for JMPC.
+    machine.run(
+      'LOADI -32768\nSHLI 1\nJMPC Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
+    )
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('JGT', () => {
+    // A positive accumulator satisfies JGT and jumps to 42.
+    machine.run(
+      'LOADI 1\nJGT Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
+    )
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('JGE', () => {
+    // A nonnegative accumulator satisfies JGE and jumps to 42.
+    machine.run(
+      'LOADI 1\nJGE Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
+    )
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('JLT', () => {
+    // A negative accumulator satisfies JLT and jumps to 42.
+    machine.run(
+      'LOADI -1\nJLT Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
+    )
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('JLE', () => {
+    // A negative accumulator satisfies JLE and jumps to 42.
+    machine.run(
+      'LOADI -1\nJLE Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
+    )
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('JEQ', () => {
+    // A zero accumulator satisfies JEQ and jumps to 42.
+    machine.run(
+      'LOADI 0\nJEQ Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
+    )
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('JNE', () => {
+    // A nonzero accumulator satisfies JNE and jumps to 42.
+    machine.run(
+      'LOADI 1\nJNE Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
+    )
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('JOV', () => {
+    // Adding 1 to 32767 sets the overflow flag for JOV.
+    machine.run(
+      'LOADI 32767\nADDI 1\nJOV Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
+    )
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('JOC', () => {
+    // A left shift of -32768 sets the carry flag for JOC.
+    machine.run(
+      'LOADI -32768\nSHLI 1\nJOC Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
+    )
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('JHI', () => {
+    // An unsigned result above zero without carry satisfies JHI.
+    machine.run(
+      'LOADI 1\nSHLI 1\nJHI Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
+    )
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('JHS', () => {
+    // The carry-free unsigned result satisfies JHS.
+    machine.run(
+      'LOADI 1\nSHLI 1\nJHS Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
+    )
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('JLO', () => {
+    // The left shift sets the carry flag for JLO.
+    machine.run(
+      'LOADI -32768\nSHLI 1\nJLO Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
+    )
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('JLS', () => {
+    // The left shift sets the carry flag for JLS.
+    machine.run(
+      'LOADI -32768\nSHLI 1\nJLS Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
+    )
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('JMP', () => {
+    // An unconditional jump skips the zero value and loads 42.
+    machine.run('JMP Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD')
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('HALT', () => {
+    // HALT stops before the final LOADI instruction.
+    machine.run('LOADI 42\nHALT\nLOADI 7')
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('HOLD', () => {
+    // HOLD is a synonym for HALT and stops before LOADI 7.
+    machine.run('LOADI 42\nHOLD\nLOADI 7')
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('RESET', () => {
+    // RESET restores the accumulator and stack pointer to their initial values.
+    machine.run('LOADI 42\nRESET')
+
+    expect(machine.accumulator).toBe(0)
+    expect(machine.stackPointer).toBe(-2)
+  })
+
+  test('NOOP', () => {
+    // NOOP leaves 42 in the accumulator for the following HOLD.
+    machine.run('LOADI 42\nNOOP\nHOLD')
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('LOADC', () => {
+    // The carry-setting shift loads 1 into the accumulator through LOADC.
+    machine.run('LOADI -32768\nSHLI 1\nLOADC\nHOLD')
+
+    expect(machine.accumulator).toBe(1)
+  })
+
+  test('JSR', () => {
+    // JSR calls the subroutine and returns at the instruction after the call.
+    machine.run(
+      'JSR Subroutine\nLOADI 42\nHOLD\nSubroutine:\nLOADI 7\nRTS'
+    )
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('RTS', () => {
+    // RTS returns from the subroutine to LOADI 42.
+    machine.run(
+      'JSR Subroutine\nLOADI 42\nHOLD\nSubroutine:\nLOADI 7\nRTS'
+    )
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('PUSH', () => {
+    // PUSH stores 42 on the stack and decrements the stack pointer.
+    machine.run('LOADI 42\nPUSH\nHOLD')
+
+    expect(machine.stackPointer).toBe(-3)
+    expect(machine.getSigned(-3)).toBe(42)
+  })
+
+  test('POP', () => {
+    // POP restores 42 from the stack and increments the stack pointer.
+    machine.run('LOADI 42\nPUSH\nLOADI 7\nPOP\nHOLD')
+
+    expect(machine.accumulator).toBe(42)
+    expect(machine.stackPointer).toBe(-2)
+  })
+
+  test('RSV', () => {
+    // RSV reserves one stack cell by decrementing the stack pointer.
+    machine.run('RSV $1\nHOLD')
+
+    expect(machine.stackPointer).toBe(-3)
+  })
+
+  test('REL', () => {
+    // REL releases the reserved stack cell and restores the stack pointer.
+    machine.run('RSV $1\nREL $1\nHOLD')
+
+    expect(machine.stackPointer).toBe(-2)
+  })
+
+  test('CALL', () => {
+    // CALL is the alternative notation for JSR.
+    machine.run(
+      'CALL Subroutine\nLOADI 42\nHOLD\nSubroutine:\nLOADI 7\nRETURN'
+    )
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('RETURN', () => {
+    // RETURN is the alternative notation for RTS.
+    machine.run(
+      'CALL Subroutine\nLOADI 42\nHOLD\nSubroutine:\nLOADI 7\nRETURN'
+    )
+
+    expect(machine.accumulator).toBe(42)
+  })
+
+  test('WORD', () => {
+    // WORD initializes the first memory cell with -42.
+    machine.assemble('WORD -42')
+
+    expect(machine.getSigned(0)).toBe(-42)
+  })
 })
