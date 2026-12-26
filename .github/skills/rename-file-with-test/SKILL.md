@@ -39,7 +39,7 @@ Use this skill when asked to rename a TypeScript source file together with its c
 4. **Validate**
    - Search again for the old source and test paths/specifiers. Review each remaining match and confirm it is not a stale reference.
    - Review the diff (including rename detection) to confirm the source and test contents are unchanged apart from necessary path-reference edits.
-   - Run the focused test for the renamed test file and the narrowest applicable type-check/build. Follow repository instructions; for this project, unit tests can be run with `npm run test:unit -- <test-path>` and the type-check/build with `npm run check`.
+   - Run the focused test for the renamed test file and the narrowest applicable type-check/build. Follow repository instructions; for this project, unit tests can be run with `pnpm run test:unit -- <test-path>` and the type-check/build with `pnpm run check`.
    - Report the old and new paths, references updated, and validation commands/results. Surface any failed checks rather than implying the rename succeeded.
 
 ## Example

@@ -72,7 +72,7 @@ Use this skill when a task requires tests for every public attribute and method 
    - Run the focused unit test:
 
      ```bash
-     npm run test:unit -- src/path/source-name.test.ts
+     pnpm run test:unit -- src/path/source-name.test.ts
      ```
 
    - Fix failures caused by incorrect tests or assumptions.

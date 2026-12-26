@@ -79,5 +79,5 @@ Use this skill when asked to add or complete JSDoc comments for TypeScript decla
 6. **Validate and report**
    - Review the diff to ensure every parameter and non-`void` return has a matching JSDoc tag.
    - Preserve method signatures and runtime behavior.
-   - Run `npm run check` for TypeScript documentation changes when dependencies are available.
+   - Run `pnpm run check` for TypeScript documentation changes when dependencies are available.
    - Report the updated file and validation result. Surface failures rather than presenting them as successful checks.

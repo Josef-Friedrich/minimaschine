@@ -1031,14 +1031,14 @@ Zeilenwechsel abgearbeitet werden.
 Ein vorhandenes VSIX-Paket über **Erweiterungen: Aus VSIX installieren**
 installieren. Zum lokalen Ausprobieren das Projekt in VS Code öffnen und mit F5
 den Erweiterungsentwicklungs-Host starten. Ein VSIX lässt sich bei installiertem
-Node.js mit `npx @vscode/vsce package` erstellen.
+Node.js mit `pnpm dlx @vscode/vsce package` erstellen.
 Die enthaltenen Dateien werden für VSIX über `.vscodeignore` und für npm über
 `.npmignore` festgelegt.
 
-Die Erweiterung benötigt VS Code ab Version 1.101. `npm run build` kompiliert
+Die Erweiterung benötigt VS Code ab Version 1.101. `pnpm run build` kompiliert
 die TypeScript-Quellen außer den Testdateien und Testhelfern als ES-Module nach
-`dist/` und bereinigt dieses Verzeichnis zuvor. `npm test` führt alle Tests mit
-Vitest aus; `npm run test:unit` und `npm run test:integration` führen die
+`dist/` und bereinigt dieses Verzeichnis zuvor. `pnpm test` führt alle Tests mit
+Vitest aus; `pnpm run test:unit` und `pnpm run test:integration` führen die
 jeweiligen Testgruppen separat aus. Die Integrationstests verwenden
 `vitest-plugin-vscode`, starten einen VS-Code-Erweiterungs-Host und benötigen
 eine grafische Umgebung (unter Linux beispielsweise Xvfb). Die Webview-Tests verwenden ein
@@ -1048,7 +1048,7 @@ können. Sie sollten daher nicht auf nicht vertrauenswürdigen gemeinsam genutzt
 Systemen ausgeführt werden.
 Die Testquellen liegen neben dem getesteten Code in `src/`; der Einstiegspunkt
 für den Erweiterungshost wird nach `.test-dist/` kompiliert.
-`npm run check` prüft auch die Tests auf Typfehler.
+`pnpm run check` prüft auch die Tests auf Typfehler.
 Das VSIX wird über `vscode:prepublish` vor dem Paketieren gebaut.
 
 Das Paket ist über npm als Bibliothek und Kommandozeilenwerkzeug verfügbar:
@@ -1086,7 +1086,7 @@ if (errors.hasErrors()) {
 }
 ```
 
-`npm pack` baut das Paket lokal zum Prüfen automatisch. `machine-instructions`
+`pnpm pack` baut das Paket lokal zum Prüfen automatisch. `machine-instructions`
 gibt das Objekt der Maschinenbefehle aus. Mit `--markdown` (oder `-m`) wird es
 als Markdown-Tabelle, mit `--json` (oder `-j`) als JSON ausgegeben. Die Optionen
 können nicht kombiniert werden; `minimaschine --help` zeigt die verfügbare
@@ -1115,11 +1115,11 @@ Zeitüberschreitung gibt der Befehl einen Fehler auf stderr und einen Exit-Code
 ungleich null zurück. Die Zeitgrenze umfasst auch die Trace-Ausgabe und wird
 nach jedem Maschinenbefehl geprüft.
 
-Für die lokale Entwicklung lässt sich die Kommandozeile mit `npm run build` und
-anschließend `npm link` einbinden. Nach Änderungen an den Quellen muss
-`npm run build` erneut ausgeführt werden.
+Für die lokale Entwicklung lässt sich die Kommandozeile mit `pnpm run build` und
+anschließend `pnpm link` einbinden. Nach Änderungen an den Quellen muss
+`pnpm run build` erneut ausgeführt werden.
 
-`npm run doc` erzeugt mit TypeDoc eine HTML-Dokumentation der
+`pnpm run doc` erzeugt mit TypeDoc eine HTML-Dokumentation der
 TypeScript-Produktionsquellen in `docs/`. `just doc` öffnet sie anschließend
 über `xdg-open` im Browser und benötigt dafür `just` sowie eine grafische
 Umgebung. Testdateien sind ausgeschlossen. Die Dokumentation enthält auch

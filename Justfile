@@ -1,41 +1,41 @@
 default: test format lint
 
 install:
-    npm install
+    pnpm install
 
 format:
-    npm run format
+    pnpm run format
 
 test:
-    npm run test
+    pnpm run test
 
 test_unit:
-    npm run test:unit
+    pnpm run test:unit
 
 build:
-    npm run build
+    pnpm run build
 
 doc:
-    npm run doc
+    pnpm run doc
     xdg-open ./docs/index.html
 
 vsce_package:
-    npm run vsce_package
+    pnpm run vsce_package
 
 vsce_publish:
-    npm run vsce_publish
+    pnpm run vsce_publish
 
-npm_package:
-    npm run npm_package
+pnpm_package:
+    pnpm run pnpm_package
 
-npm_publish:
-    npm run npm_publish
+pnpm_publish:
+    pnpm run pnpm_publish
 
 lint:
-    npm run lint
+    pnpm run lint
 
 webversion:
     xdg-open ./orig/web/index.html
 
 link: build
-    npm link
+    pnpm link

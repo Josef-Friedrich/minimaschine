@@ -21,6 +21,7 @@
     "minimaschine": "dist/cli.js"
   },
   "type": "module",
+  "packageManager": "pnpm@12.31.0",
   "main": "./dist/extension.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -31,20 +32,20 @@
   },
   "scripts": {
     "build": "shx rm -rf dist && tsc -p tsconfig.host.json && tsc -p tsconfig.browser.json && shx chmod +x dist/cli.js",
-    "build:test": "npm run build && tsc -p tsconfig.test.json",
-    "prepack": "npm run build",
-    "vscode:prepublish": "npm run build",
+    "build:test": "pnpm run build && tsc -p tsconfig.test.json",
+    "prepack": "pnpm run build",
+    "vscode:prepublish": "pnpm run build",
     "vsce_package": "vsce package",
     "vsce_publish": "vsce publish",
-    "npm_package": "npm pack",
-    "npm_publish": "npm publish",
+    "pnpm_package": "pnpm pack",
+    "pnpm_publish": "pnpm publish",
     "doc": "typedoc",
-    "test": "npm run build:test && vitest run",
-    "test:unit": "npm run build:test && vitest run --project unit",
-    "test:integration": "npm run build:test && vitest run --project integration",
-    "check": "npm run build && tsc -p tsconfig.test.json --noEmit",
+    "test": "pnpm run build:test && vitest run",
+    "test:unit": "pnpm run build:test && vitest run --project unit",
+    "test:integration": "pnpm run build:test && vitest run --project integration",
+    "check": "pnpm run build && tsc -p tsconfig.test.json --noEmit",
     "format": "oxfmt --write .",
-    "lint": "oxlint --fix ./src && npm run format"
+    "lint": "oxlint --fix ./src && pnpm run format"
   },
   "dependencies": {
     "markdown-table": "^3.1.0",
@@ -65,11 +66,6 @@
     "typescript": "^5.9.3",
     "vitest": "^5.1.2",
     "vitest-plugin-vscode": "^1.0.0"
-  },
-  "overrides": {
-    "@vscode/vsce": {
-      "minimatch": "^11.0.13"
-    }
   },
   "contributes": {
     "languages": [

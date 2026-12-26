@@ -31,6 +31,6 @@ Use this skill when asked to add unit tests for a TypeScript source file.
    - For example, a small test for `Register` can assert its initial value and signed 16-bit boundary behavior; the existing `register.test.ts` demonstrates broader wrapping, increment, decrement, and table-driven cases.
 
 5. **Validate and report**
-   - Run the focused unit test with `npm run test:unit -- <relative-test-path>`, for example `npm run test:unit -- src/minimaschine/register.test.ts`.
+   - Run the focused unit test with `pnpm run test:unit -- <relative-test-path>`, for example `pnpm run test:unit -- src/minimaschine/register.test.ts`.
    - Fix failures caused by the new tests or their assumptions. Do not change production behavior merely to make a test pass unless the task also requests a behavior change.
    - Summarize the test file created or extended, behaviors covered, and validation result.
