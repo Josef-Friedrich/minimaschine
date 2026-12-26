@@ -41,6 +41,43 @@ export class MiniMaschine {
   }
 
   /**
+   * Report the accumulator's current value.
+   *
+   * @returns The accumulator value.
+   */
+  public get accumulator(): number {
+    return this.cpu.accumulator.value
+  }
+
+  /**
+   * The less-than, negative or `N` flag.
+   */
+  public get N(): boolean {
+    return this.cpu.ltFlag
+  }
+
+  /**
+   * The equality, zero or `Z` flag.
+   */
+  public get Z(): boolean {
+    return this.cpu.eqFlag
+  }
+
+  /**
+   * The overflow flag or `V` flag.
+   */
+  public get V(): boolean {
+    return this.cpu.ovFlag
+  }
+
+  /**
+   * The carry flag or `C` flag.
+   */
+  public get C(): boolean {
+    return this.cpu.crFlag
+  }
+
+  /**
    * Assembles source into shared memory and resets the CPU after success.
    *
    * @param sourceText - Assembly source code to parse.
@@ -75,15 +112,6 @@ export class MiniMaschine {
   }
 
   /**
-   * Report the accumulator's current value.
-   *
-   * @returns The accumulator value.
-   */
-  public get accumulator(): number {
-    return this.cpu.accumulator.value
-  }
-
-  /**
    * Writes a signed or unsigned 16-bit value to the given address.
    *
    * @param address - Address at which to write the word. Negative addresses are
@@ -97,7 +125,7 @@ export class MiniMaschine {
    *
    * @see {@link Memory#setWord}
    */
-  public setMemory(address: number, value: number): void {
+  public set(address: number, value: number): void {
     this.memory.setWord(address, value)
   }
 
@@ -114,7 +142,7 @@ export class MiniMaschine {
    *
    * @see {@link Memory#getSignedWord}
    */
-  public getSignedMemory(address: number): number {
+  public getSigned(address: number): number {
     return this.memory.getSignedWord(address)
   }
 
@@ -131,7 +159,7 @@ export class MiniMaschine {
    *
    * @see {@link Memory#getUnsignedWord}
    */
-  public getUnsignedMemory(address: number): number {
+  public getUnsigned(address: number): number {
     return this.memory.getUnsignedWord(address)
   }
 

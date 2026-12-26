@@ -109,22 +109,22 @@ interface CpuObserver {
  */
 export abstract class Cpu {
   /**
-   * Less-than flag or negative.
+   * The less-than, negative or `N` flag.
    */
   declare ltFlag: boolean
 
   /**
-   * Equality flag or zero flag.
+   * The equality, zero or `Z` flag.
    */
   declare eqFlag: boolean
 
   /**
-   * Overflow flag.
+   * The overflow flag or `V` flag.
    */
   declare ovFlag: boolean
 
   /**
-   * Carry flag.
+   * The carry flag or `C` flag.
    */
   declare crFlag: boolean
 
