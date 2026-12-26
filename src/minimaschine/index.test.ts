@@ -299,21 +299,18 @@ describe('Test each assembly instructions', () => {
   test('ADDI', () => {
     // Add immediate 19 to 23 to produce 42.
     machine.run('LOADI 23\nADDI 19\nHOLD')
-
     expect(machine.accumulator).toBe(42)
   })
 
   test('SUBI', () => {
     // Subtract immediate 19 from 61 to produce 42.
     machine.run('LOADI 61\nSUBI 19\nHOLD')
-
     expect(machine.accumulator).toBe(42)
   })
 
   test('MULI', () => {
     // Multiply 21 by immediate 2 to produce 42.
     machine.run('LOADI 21\nMULI 2\nHOLD')
-
     expect(machine.accumulator).toBe(42)
   })
 
@@ -327,21 +324,18 @@ describe('Test each assembly instructions', () => {
   test('MODI', () => {
     // 142 divided by 100 leaves a remainder of 42.
     machine.run('LOADI 142\nMODI 100\nHOLD')
-
     expect(machine.accumulator).toBe(42)
   })
 
   test('DIVUI', () => {
     // Interpret -2 as unsigned 65534, then divide by 2.
     machine.run('LOADI -2\nDIVUI 2\nHOLD')
-
     expect(machine.accumulator).toBe(32767)
   })
 
   test('MODUI', () => {
     // Interpret -1 as unsigned 65535; its remainder when divided by 100 is 35.
     machine.run('LOADI -1\nMODUI 100\nHOLD')
-
     expect(machine.accumulator).toBe(35)
   })
 
@@ -355,7 +349,6 @@ describe('Test each assembly instructions', () => {
   test('CMPI', () => {
     // Equal operands set the zero flag without changing the accumulator.
     machine.run('LOADI 42\nCMPI 42\nHOLD')
-
     expect(machine.accumulator).toBe(42)
     expect(machine.Z).toBe(true)
     expect(machine.N).toBe(false)
@@ -366,7 +359,6 @@ describe('Test each assembly instructions', () => {
     machine.assemble('LOADI 6\nAND 100\nHOLD')
     machine.set(100, 3)
     machine.run()
-
     expect(machine.accumulator).toBe(2)
   })
 
@@ -375,7 +367,6 @@ describe('Test each assembly instructions', () => {
     machine.assemble('LOADI 6\nOR 100\nHOLD')
     machine.set(100, 3)
     machine.run()
-
     expect(machine.accumulator).toBe(7)
   })
 
@@ -384,14 +375,12 @@ describe('Test each assembly instructions', () => {
     machine.assemble('LOADI 6\nXOR 100\nHOLD')
     machine.set(100, 3)
     machine.run()
-
     expect(machine.accumulator).toBe(5)
   })
 
   test('NOT', () => {
     // Invert all 16 bits of zero to produce signed -1.
     machine.run('LOADI 0\nNOT\nHOLD')
-
     expect(machine.accumulator).toBe(-1)
   })
 
@@ -400,7 +389,6 @@ describe('Test each assembly instructions', () => {
     machine.assemble('LOADI 3\nSHL 100\nHOLD')
     machine.set(100, 2)
     machine.run()
-
     expect(machine.accumulator).toBe(12)
   })
 
@@ -409,7 +397,6 @@ describe('Test each assembly instructions', () => {
     machine.assemble('LOADI -8\nSHR 100\nHOLD')
     machine.set(100, 1)
     machine.run()
-
     expect(machine.accumulator).toBe(32764)
   })
 
@@ -418,35 +405,30 @@ describe('Test each assembly instructions', () => {
     machine.assemble('LOADI -8\nSHRA 100\nHOLD')
     machine.set(100, 1)
     machine.run()
-
     expect(machine.accumulator).toBe(-4)
   })
 
   test('ANDI', () => {
     // Combine 6 and immediate 3 bitwise: 110 & 011 is 010.
     machine.run('LOADI 6\nANDI 3\nHOLD')
-
     expect(machine.accumulator).toBe(2)
   })
 
   test('ORI', () => {
     // Combine 6 and immediate 3 bitwise: 110 | 011 is 111.
     machine.run('LOADI 6\nORI 3\nHOLD')
-
     expect(machine.accumulator).toBe(7)
   })
 
   test('XORI', () => {
     // Combine 6 and immediate 3 bitwise: 110 ^ 011 is 101.
     machine.run('LOADI 6\nXORI 3\nHOLD')
-
     expect(machine.accumulator).toBe(5)
   })
 
   test('SHLI', () => {
     // Shift 3 left by the immediate count 2.
     machine.run('LOADI 3\nSHLI 2\nHOLD')
-
     expect(machine.accumulator).toBe(12)
   })
 
@@ -460,7 +442,6 @@ describe('Test each assembly instructions', () => {
   test('SHRAI', () => {
     // Arithmetic right shift preserves the sign of -8.
     machine.run('LOADI -8\nSHRAI 1\nHOLD')
-
     expect(machine.accumulator).toBe(-4)
   })
 
@@ -473,19 +454,13 @@ describe('Test each assembly instructions', () => {
 
   test('JMPP', () => {
     // A positive accumulator value satisfies JMPP and jumps to 42.
-    machine.run(
-      'LOADI 1\nJMPP Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
-    )
-
+    machine.run('LOADI 1\nJMPP Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD')
     expect(machine.accumulator).toBe(42)
   })
 
   test('JMPNN', () => {
     // One is nonnegative, so JMPNN jumps to 42.
-    machine.run(
-      'LOADI 1\nJMPNN Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
-    )
-
+    machine.run('LOADI 1\nJMPNN Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD')
     expect(machine.accumulator).toBe(42)
   })
 
@@ -494,34 +469,24 @@ describe('Test each assembly instructions', () => {
     machine.run(
       'LOADI -1\nJMPNP Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
     )
-
     expect(machine.accumulator).toBe(42)
   })
 
   test('JMPN', () => {
     // A negative accumulator satisfies JMPN and jumps to 42.
-    machine.run(
-      'LOADI -1\nJMPN Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
-    )
-
+    machine.run('LOADI -1\nJMPN Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD')
     expect(machine.accumulator).toBe(42)
   })
 
   test('JMPZ', () => {
     // A zero accumulator satisfies JMPZ and jumps to 42.
-    machine.run(
-      'LOADI 0\nJMPZ Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
-    )
-
+    machine.run('LOADI 0\nJMPZ Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD')
     expect(machine.accumulator).toBe(42)
   })
 
   test('JMPNZ', () => {
     // One is nonzero, so JMPNZ jumps to 42.
-    machine.run(
-      'LOADI 1\nJMPNZ Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
-    )
-
+    machine.run('LOADI 1\nJMPNZ Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD')
     expect(machine.accumulator).toBe(42)
   })
 
@@ -530,7 +495,6 @@ describe('Test each assembly instructions', () => {
     machine.run(
       'LOADI 32767\nADDI 1\nJMPV Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
     )
-
     expect(machine.accumulator).toBe(42)
   })
 
@@ -539,61 +503,50 @@ describe('Test each assembly instructions', () => {
     machine.run(
       'LOADI -32768\nSHLI 1\nJMPC Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
     )
+    expect(machine.accumulator).toBe(42)
+  })
 
+  test('JMP', () => {
+    // An unconditional jump skips the zero value and loads 42.
+    machine.run('JMP Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD')
     expect(machine.accumulator).toBe(42)
   })
 
   test('JGT', () => {
     // A positive accumulator satisfies JGT and jumps to 42.
-    machine.run(
-      'LOADI 1\nJGT Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
-    )
-
+    machine.run('LOADI 1\nJGT Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD')
     expect(machine.accumulator).toBe(42)
   })
 
   test('JGE', () => {
     // A nonnegative accumulator satisfies JGE and jumps to 42.
-    machine.run(
-      'LOADI 1\nJGE Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
-    )
-
+    machine.run('LOADI 1\nJGE Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD')
     expect(machine.accumulator).toBe(42)
   })
 
   test('JLT', () => {
     // A negative accumulator satisfies JLT and jumps to 42.
-    machine.run(
-      'LOADI -1\nJLT Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
-    )
+    machine.run('LOADI -1\nJLT Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD')
 
     expect(machine.accumulator).toBe(42)
   })
 
   test('JLE', () => {
     // A negative accumulator satisfies JLE and jumps to 42.
-    machine.run(
-      'LOADI -1\nJLE Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
-    )
+    machine.run('LOADI -1\nJLE Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD')
 
     expect(machine.accumulator).toBe(42)
   })
 
   test('JEQ', () => {
     // A zero accumulator satisfies JEQ and jumps to 42.
-    machine.run(
-      'LOADI 0\nJEQ Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
-    )
-
+    machine.run('LOADI 0\nJEQ Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD')
     expect(machine.accumulator).toBe(42)
   })
 
   test('JNE', () => {
     // A nonzero accumulator satisfies JNE and jumps to 42.
-    machine.run(
-      'LOADI 1\nJNE Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
-    )
-
+    machine.run('LOADI 1\nJNE Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD')
     expect(machine.accumulator).toBe(42)
   })
 
@@ -602,7 +555,6 @@ describe('Test each assembly instructions', () => {
     machine.run(
       'LOADI 32767\nADDI 1\nJOV Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
     )
-
     expect(machine.accumulator).toBe(42)
   })
 
@@ -611,7 +563,6 @@ describe('Test each assembly instructions', () => {
     machine.run(
       'LOADI -32768\nSHLI 1\nJOC Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
     )
-
     expect(machine.accumulator).toBe(42)
   })
 
@@ -620,7 +571,6 @@ describe('Test each assembly instructions', () => {
     machine.run(
       'LOADI 1\nSHLI 1\nJHI Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
     )
-
     expect(machine.accumulator).toBe(42)
   })
 
@@ -629,7 +579,6 @@ describe('Test each assembly instructions', () => {
     machine.run(
       'LOADI 1\nSHLI 1\nJHS Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
     )
-
     expect(machine.accumulator).toBe(42)
   })
 
@@ -638,7 +587,6 @@ describe('Test each assembly instructions', () => {
     machine.run(
       'LOADI -32768\nSHLI 1\nJLO Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
     )
-
     expect(machine.accumulator).toBe(42)
   })
 
@@ -647,28 +595,18 @@ describe('Test each assembly instructions', () => {
     machine.run(
       'LOADI -32768\nSHLI 1\nJLS Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD'
     )
-
-    expect(machine.accumulator).toBe(42)
-  })
-
-  test('JMP', () => {
-    // An unconditional jump skips the zero value and loads 42.
-    machine.run('JMP Target\nLOADI 0\nHOLD\nTarget:\nLOADI 42\nHOLD')
-
     expect(machine.accumulator).toBe(42)
   })
 
   test('HALT', () => {
     // HALT stops before the final LOADI instruction.
     machine.run('LOADI 42\nHALT\nLOADI 7')
-
     expect(machine.accumulator).toBe(42)
   })
 
   test('HOLD', () => {
     // HOLD is a synonym for HALT and stops before LOADI 7.
     machine.run('LOADI 42\nHOLD\nLOADI 7')
-
     expect(machine.accumulator).toBe(42)
   })
 
@@ -683,39 +621,30 @@ describe('Test each assembly instructions', () => {
   test('NOOP', () => {
     // NOOP leaves 42 in the accumulator for the following HOLD.
     machine.run('LOADI 42\nNOOP\nHOLD')
-
     expect(machine.accumulator).toBe(42)
   })
 
   test('LOADC', () => {
     // The carry-setting shift loads 1 into the accumulator through LOADC.
     machine.run('LOADI -32768\nSHLI 1\nLOADC\nHOLD')
-
     expect(machine.accumulator).toBe(1)
   })
 
   test('JSR', () => {
     // JSR calls the subroutine and returns at the instruction after the call.
-    machine.run(
-      'JSR Subroutine\nLOADI 42\nHOLD\nSubroutine:\nLOADI 7\nRTS'
-    )
-
+    machine.run('JSR Subroutine\nLOADI 42\nHOLD\nSubroutine:\nLOADI 7\nRTS')
     expect(machine.accumulator).toBe(42)
   })
 
   test('RTS', () => {
     // RTS returns from the subroutine to LOADI 42.
-    machine.run(
-      'JSR Subroutine\nLOADI 42\nHOLD\nSubroutine:\nLOADI 7\nRTS'
-    )
-
+    machine.run('JSR Subroutine\nLOADI 42\nHOLD\nSubroutine:\nLOADI 7\nRTS')
     expect(machine.accumulator).toBe(42)
   })
 
   test('PUSH', () => {
     // PUSH stores 42 on the stack and decrements the stack pointer.
     machine.run('LOADI 42\nPUSH\nHOLD')
-
     expect(machine.stackPointer).toBe(-3)
     expect(machine.getSigned(-3)).toBe(42)
   })
@@ -744,26 +673,19 @@ describe('Test each assembly instructions', () => {
 
   test('CALL', () => {
     // CALL is the alternative notation for JSR.
-    machine.run(
-      'CALL Subroutine\nLOADI 42\nHOLD\nSubroutine:\nLOADI 7\nRETURN'
-    )
-
+    machine.run('CALL Subroutine\nLOADI 42\nHOLD\nSubroutine:\nLOADI 7\nRETURN')
     expect(machine.accumulator).toBe(42)
   })
 
   test('RETURN', () => {
     // RETURN is the alternative notation for RTS.
-    machine.run(
-      'CALL Subroutine\nLOADI 42\nHOLD\nSubroutine:\nLOADI 7\nRETURN'
-    )
-
+    machine.run('CALL Subroutine\nLOADI 42\nHOLD\nSubroutine:\nLOADI 7\nRETURN')
     expect(machine.accumulator).toBe(42)
   })
 
   test('WORD', () => {
     // WORD initializes the first memory cell with -42.
     machine.assemble('WORD -42')
-
     expect(machine.getSigned(0)).toBe(-42)
   })
 })
