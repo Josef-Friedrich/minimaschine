@@ -226,7 +226,7 @@ describe('minimaschine CLI', (): void => {
       expect(result.stderr).toContain(
         'Programmabbruch wegen Zeitüberschreitung'
       )
-      expect(Date.now() - start).toBeGreaterThanOrEqual(5000)
+      expect(Date.now() - start).toBeGreaterThanOrEqual(1000)
     }, 20000)
 
     it('requires a file path and confines execution options to run', (): void => {

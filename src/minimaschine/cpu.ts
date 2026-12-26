@@ -226,7 +226,7 @@ export abstract class Cpu {
   /**
    * Maximum duration for continuous execution, in seconds.
    */
-  declare executionTimeLimit: number
+  declare public executionTimeLimit: number
 
   /**
    * Whether displayed numeric values use hexadecimal notation.
@@ -326,7 +326,7 @@ export abstract class Cpu {
     this.stackPointer.value = -2
     this.mnemonics = assemblerInstructions
     this.observers = []
-    this.executionTimeLimit = 5
+    this.executionTimeLimit = 1
     this.hexadecimalDisplay = false
     this.unsignedDisplay = false
     this.hasDisplaySnapshot = false
@@ -622,14 +622,6 @@ export abstract class Cpu {
         break
     }
     for (const observer of this.observers) {
-      /*
-			b.Befehlsmeldung(this.datenWert, this.adressWert, this.alu1, this.alu2, this.alu3, this.akkuWert,
-							 this.sp.WertGeben() < 0 ? "" + (this.sp.WertGeben() + 65536) : "" + this.sp.WertGeben(),
-							 this.eqflag, this.ltflag, this.ovflag, this.crflag,
-							 this.opMnemo ? this.op : this.befehlsCode,
-							 this.adressTeil, this.pcWert, this.progadr, this.progmem, this.dataadr, this.datamem,
-							 this.stackadr, this.stackmem, this.mikro, this.steuerbusAnzeige, this.aluOp);
-			 */
       observer.onDisplayUpdate(
         dataValue,
         addressValue,
