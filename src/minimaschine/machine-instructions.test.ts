@@ -8,7 +8,10 @@ import {
   SimpleCpu,
   type CpuObserver
 } from './cpu.js'
-import { definitions, type MachineInstruction } from './machine-instructions.js'
+import {
+  machineInstructions,
+  type MachineInstruction
+} from './machine-instructions.js'
 import { Memory } from './memory.js'
 
 const noOperand = new Set<number>([
@@ -134,14 +137,19 @@ describe('machine instruction definitions', (): void => {
     const expected = Object.values(instructions).filter(
       (opcode) => opcode !== instructions.ill
     )
-    const actual = Object.values(definitions).map(({ opcode }) => opcode)
+    const actual = Object.values(machineInstructions).map(
+      ({ opcode }) => opcode
+    )
 
     expect(actual).toHaveLength(expected.length)
     expect(new Set(actual).size).toBe(actual.length)
     expect(new Set(actual)).toEqual(new Set(expected))
     expect(
       Object.fromEntries(
-        Object.entries(definitions).map(([name, { opcode }]) => [name, opcode])
+        Object.entries(machineInstructions).map(([name, { opcode }]) => [
+          name,
+          opcode
+        ])
       )
     ).toEqual(
       Object.fromEntries(
@@ -155,7 +163,7 @@ describe('machine instruction definitions', (): void => {
     cpu.opcode = 123
     cpu.accumulator.value = 7
 
-    expect(() => definitions.add.detailedStages[0](cpu)).toThrow(
+    expect(() => machineInstructions.add.detailedStages[0](cpu)).toThrow(
       'Unknown machine opcode: 123'
     )
     expect(cpu.accumulator.value).toBe(7)
@@ -164,24 +172,26 @@ describe('machine instruction definitions', (): void => {
 
   it('rejects an instruction without an ALU operation in an ALU stage', (): void => {
     const cpu = new DetailedCpu(new Memory())
-    cpu.opcode = definitions.noop.opcode
+    cpu.opcode = machineInstructions.noop.opcode
 
-    expect(() => definitions.add.detailedStages[0](cpu)).toThrow(
+    expect(() => machineInstructions.add.detailedStages[0](cpu)).toThrow(
       'No ALU operation for machine opcode: 0'
     )
     expect(cpu.microStepState).toBe(microSteps.fetchOpcode)
   })
 
   it('omits ALU symbols instead of using empty strings', (): void => {
-    expect(definitions.noop).not.toHaveProperty('aluOp')
+    expect(machineInstructions.noop).not.toHaveProperty('aluOp')
     expect(
-      Object.values<MachineInstruction>(definitions).every(
+      Object.values<MachineInstruction>(machineInstructions).every(
         ({ aluOp }) => aluOp !== ''
       )
     ).toBe(true)
   })
 
-  for (const instruction of Object.values<MachineInstruction>(definitions)) {
+  for (const instruction of Object.values<MachineInstruction>(
+    machineInstructions
+  )) {
     it(`matches the existing CPU execution for ${instruction.mnemonic}`, (): void => {
       for (const [index, scenario] of scenarios.entries()) {
         const reference = new SimpleCpu(new Memory())

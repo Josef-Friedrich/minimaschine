@@ -64,7 +64,7 @@ export interface MachineInstruction {
  * The `ill` value is an invalid-opcode sentinel, not an executable
  * instruction.
  */
-export const definitions = {
+export const machineInstructions = {
   /**
    * Complete an instruction without changing architectural state.
    */
@@ -476,7 +476,7 @@ export const definitions = {
        *   operation.
        */
       (cpu: DetailedCpu): void => {
-        const instruction = definitionsByOpcode.get(cpu.opcode)
+        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
         if (!instruction) {
           throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
         }
@@ -535,7 +535,7 @@ export const definitions = {
           alu2: '' + cpu.operand2,
           alu3: '' + cpu.result,
           microStep: 'exec_2',
-          aluOp: definitions.add.aluOp
+          aluOp: machineInstructions.add.aluOp
         })
       }
     ]
@@ -593,7 +593,7 @@ export const definitions = {
        *   operation.
        */
       (cpu: DetailedCpu): void => {
-        const instruction = definitionsByOpcode.get(cpu.opcode)
+        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
         if (!instruction) {
           throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
         }
@@ -652,7 +652,7 @@ export const definitions = {
           alu2: '' + cpu.operand2,
           alu3: '' + cpu.result,
           microStep: 'exec_2',
-          aluOp: definitions.sub.aluOp
+          aluOp: machineInstructions.sub.aluOp
         })
       }
     ]
@@ -710,7 +710,7 @@ export const definitions = {
        *   operation.
        */
       (cpu: DetailedCpu): void => {
-        const instruction = definitionsByOpcode.get(cpu.opcode)
+        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
         if (!instruction) {
           throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
         }
@@ -769,7 +769,7 @@ export const definitions = {
           alu2: '' + cpu.operand2,
           alu3: '' + cpu.result,
           microStep: 'exec_2',
-          aluOp: definitions.mul.aluOp
+          aluOp: machineInstructions.mul.aluOp
         })
       }
     ]
@@ -834,7 +834,7 @@ export const definitions = {
        *   operation.
        */
       (cpu: DetailedCpu): void => {
-        const instruction = definitionsByOpcode.get(cpu.opcode)
+        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
         if (!instruction) {
           throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
         }
@@ -900,7 +900,7 @@ export const definitions = {
           alu2: '' + cpu.operand2,
           alu3: '' + cpu.result,
           microStep: 'exec_2',
-          aluOp: definitions.div.aluOp
+          aluOp: machineInstructions.div.aluOp
         })
       }
     ]
@@ -966,7 +966,7 @@ export const definitions = {
        *   operation.
        */
       (cpu: DetailedCpu): void => {
-        const instruction = definitionsByOpcode.get(cpu.opcode)
+        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
         if (!instruction) {
           throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
         }
@@ -1032,7 +1032,7 @@ export const definitions = {
           alu2: '' + cpu.operand2,
           alu3: '' + cpu.result,
           microStep: 'exec_2',
-          aluOp: definitions.mod.aluOp
+          aluOp: machineInstructions.mod.aluOp
         })
       }
     ]
@@ -1089,7 +1089,7 @@ export const definitions = {
        *   operation.
        */
       (cpu: DetailedCpu): void => {
-        const instruction = definitionsByOpcode.get(cpu.opcode)
+        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
         if (!instruction) {
           throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
         }
@@ -1146,7 +1146,7 @@ export const definitions = {
           alu1: '' + cpu.operand1,
           alu2: '' + cpu.operand2,
           microStep: 'exec_2',
-          aluOp: definitions.cmp.aluOp
+          aluOp: machineInstructions.cmp.aluOp
         })
       }
     ]
@@ -1213,7 +1213,7 @@ export const definitions = {
        *   operation.
        */
       (cpu: DetailedCpu): void => {
-        const instruction = definitionsByOpcode.get(cpu.opcode)
+        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
         if (!instruction) {
           throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
         }
@@ -1279,7 +1279,7 @@ export const definitions = {
           alu2: '' + cpu.toUnsigned(cpu.operand2),
           alu3: '' + cpu.result,
           microStep: 'exec_2',
-          aluOp: definitions.divu.aluOp
+          aluOp: machineInstructions.divu.aluOp
         })
         cpu.result = cpu.accumulator.value
       }
@@ -1347,7 +1347,7 @@ export const definitions = {
        *   operation.
        */
       (cpu: DetailedCpu): void => {
-        const instruction = definitionsByOpcode.get(cpu.opcode)
+        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
         if (!instruction) {
           throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
         }
@@ -1412,7 +1412,7 @@ export const definitions = {
           alu2: '' + cpu.toUnsigned(cpu.operand2),
           alu3: '' + cpu.result,
           microStep: 'exec_2',
-          aluOp: definitions.modu.aluOp
+          aluOp: machineInstructions.modu.aluOp
         })
         cpu.result = cpu.accumulator.value
       }
@@ -1471,7 +1471,7 @@ export const definitions = {
        *   operation.
        */
       (cpu: DetailedCpu): void => {
-        const instruction = definitionsByOpcode.get(cpu.opcode)
+        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
         if (!instruction) {
           throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
         }
@@ -1529,7 +1529,7 @@ export const definitions = {
           alu2: '' + cpu.operand2,
           alu3: '' + cpu.result,
           microStep: 'exec_2',
-          aluOp: definitions.mulh.aluOp
+          aluOp: machineInstructions.mulh.aluOp
         })
       }
     ]
@@ -1589,7 +1589,7 @@ export const definitions = {
        *   operation.
        */
       (cpu: DetailedCpu): void => {
-        const instruction = definitionsByOpcode.get(cpu.opcode)
+        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
         if (!instruction) {
           throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
         }
@@ -1648,7 +1648,7 @@ export const definitions = {
           alu2: '' + cpu.toUnsigned(cpu.operand2),
           alu3: '' + cpu.result,
           microStep: 'exec_2',
-          aluOp: definitions.mulhu.aluOp
+          aluOp: machineInstructions.mulhu.aluOp
         })
         cpu.result = cpu.accumulator.value
       }
@@ -2732,7 +2732,7 @@ export const definitions = {
        *   operation.
        */
       (cpu: DetailedCpu): void => {
-        const instruction = definitionsByOpcode.get(cpu.opcode)
+        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
         if (!instruction) {
           throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
         }
@@ -2790,7 +2790,7 @@ export const definitions = {
           alu2: '' + cpu.operand2,
           alu3: '' + cpu.result,
           microStep: 'exec_2',
-          aluOp: definitions.and.aluOp
+          aluOp: machineInstructions.and.aluOp
         })
       }
     ]
@@ -2848,7 +2848,7 @@ export const definitions = {
        *   operation.
        */
       (cpu: DetailedCpu): void => {
-        const instruction = definitionsByOpcode.get(cpu.opcode)
+        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
         if (!instruction) {
           throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
         }
@@ -2906,7 +2906,7 @@ export const definitions = {
           alu2: '' + cpu.operand2,
           alu3: '' + cpu.result,
           microStep: 'exec_2',
-          aluOp: definitions.or.aluOp
+          aluOp: machineInstructions.or.aluOp
         })
       }
     ]
@@ -2964,7 +2964,7 @@ export const definitions = {
        *   operation.
        */
       (cpu: DetailedCpu): void => {
-        const instruction = definitionsByOpcode.get(cpu.opcode)
+        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
         if (!instruction) {
           throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
         }
@@ -3022,7 +3022,7 @@ export const definitions = {
           alu2: '' + cpu.operand2,
           alu3: '' + cpu.result,
           microStep: 'exec_2',
-          aluOp: definitions.xor.aluOp
+          aluOp: machineInstructions.xor.aluOp
         })
       }
     ]
@@ -3080,7 +3080,7 @@ export const definitions = {
        *   operation.
        */
       (cpu: DetailedCpu): void => {
-        const instruction = definitionsByOpcode.get(cpu.opcode)
+        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
         if (!instruction) {
           throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
         }
@@ -3139,7 +3139,7 @@ export const definitions = {
           alu2: '' + cpu.operand2,
           alu3: '' + cpu.result,
           microStep: 'exec_2',
-          aluOp: definitions.shl.aluOp
+          aluOp: machineInstructions.shl.aluOp
         })
       }
     ]
@@ -3197,7 +3197,7 @@ export const definitions = {
        *   operation.
        */
       (cpu: DetailedCpu): void => {
-        const instruction = definitionsByOpcode.get(cpu.opcode)
+        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
         if (!instruction) {
           throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
         }
@@ -3255,7 +3255,7 @@ export const definitions = {
           alu2: '' + cpu.operand2,
           alu3: '' + cpu.result,
           microStep: 'exec_2',
-          aluOp: definitions.shr.aluOp
+          aluOp: machineInstructions.shr.aluOp
         })
       }
     ]
@@ -3313,7 +3313,7 @@ export const definitions = {
        *   operation.
        */
       (cpu: DetailedCpu): void => {
-        const instruction = definitionsByOpcode.get(cpu.opcode)
+        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
         if (!instruction) {
           throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
         }
@@ -3371,7 +3371,7 @@ export const definitions = {
           alu2: '' + cpu.operand2,
           alu3: '' + cpu.result,
           microStep: 'exec_2',
-          aluOp: definitions.shra.aluOp
+          aluOp: machineInstructions.shra.aluOp
         })
       }
     ]
@@ -3466,7 +3466,7 @@ export const definitions = {
           alu1: '' + cpu.operand1,
           alu3: '' + cpu.result,
           microStep: 'exec_2',
-          aluOp: definitions.not.aluOp
+          aluOp: machineInstructions.not.aluOp
         })
       }
     ]
@@ -3514,8 +3514,8 @@ export const definitions = {
 /**
  * Instruction definitions indexed by numeric opcode for ALU stage lookup.
  */
-const definitionsByOpcode = new Map<number, MachineInstruction>(
-  Object.values(definitions).map(
+const machineInstructionsByOpcode = new Map<number, MachineInstruction>(
+  Object.values(machineInstructions).map(
     /**
      * Pair an instruction's opcode with its definition.
      *
