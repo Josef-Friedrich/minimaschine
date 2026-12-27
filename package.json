@@ -21,7 +21,6 @@
     "minimaschine": "dist/cli.js"
   },
   "type": "module",
-  "packageManager": "pnpm@12.31.0",
   "main": "./dist/extension.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -206,6 +205,7 @@
   "engines": {
     "vscode": "^1.101.0"
   },
+  "packageManager": "pnpm@12.31.0",
   "allowScripts": {
     "@vscode/vsce-sign@2.1.1": true
   }
