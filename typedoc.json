@@ -15,5 +15,5 @@
     "inherited": true,
     "external": false
   },
-  "out": "docs"
+  "out": "type-doc"
 }

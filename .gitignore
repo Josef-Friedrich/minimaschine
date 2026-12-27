@@ -1,7 +1,21 @@
 node_modules/
 dist/
-docs/
 .test-dist/
 *.vsix
 .vscode-test/
 *.tgz
+.venv/
+site/
+type-doc/
+# Previously generated TypeDoc output in docs/
+/docs/assets/
+/docs/classes/
+/docs/functions/
+/docs/interfaces/
+/docs/modules/
+/docs/types/
+/docs/variables/
+/docs/hierarchy.html
+/docs/index.html
+/docs/modules.html
+/docs/.nojekyll

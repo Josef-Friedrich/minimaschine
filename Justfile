@@ -17,7 +17,14 @@ build:
 
 doc:
     pnpm run doc
-    xdg-open ./docs/index.html
+    xdg-open ./type-doc/index.html
+
+docs:
+    pnpm run doc
+    uv run --locked zensical build --clean
+    rm -rf site/type-doc
+    mkdir -p site/type-doc
+    cp -R type-doc/. site/type-doc/
 
 vsce_package:
     pnpm run vsce_package
