@@ -22,7 +22,7 @@ import { PseudocodeParser, ExtendedPseudocodeParser } from './pseudocode.js'
  * run programs and to access memory, registers, and status flags without
  * coordinating the underlying components directly.
  */
-export class MiniMaschine {
+export class Machine {
   /**
    * Machine memory used for programs and data.
    */

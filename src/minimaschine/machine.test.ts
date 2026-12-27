@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, test } from 'vitest'
 
-import { MiniMaschine } from './index.js'
+import { Machine } from './machine.js'
 
 describe('class: MiniMaschine', (): void => {
-  let machine: MiniMaschine
+  let machine: Machine
 
   beforeEach((): void => {
-    machine = new MiniMaschine()
+    machine = new Machine()
   })
 
   test('extended is initially disabled and can be enabled', (): void => {
@@ -183,10 +183,10 @@ describe('class: MiniMaschine', (): void => {
 })
 
 describe('Test each assembly instructions', () => {
-  let machine: MiniMaschine
+  let machine: Machine
 
   beforeEach(() => {
-    machine = new MiniMaschine()
+    machine = new Machine()
     // Enable the extended instruction set for the unsigned and upper-product operations.
     machine.extended = true
     // Reset registers and execution state before every instruction test.
