@@ -83,4 +83,37 @@ describe('ErrorManager', (): void => {
     expect(error.getErrorLine()).toBeUndefined()
     expect(error.getErrorPosition()).toBeUndefined()
   })
+
+  test('first returns the first recorded error', (): void => {
+    expect(error.first).toBeUndefined()
+
+    error.addError('Erster Fehler', 3, 5)
+    error.addError('Zweiter Fehler', 7)
+
+    expect(error.first).toEqual({
+      message: 'Erster Fehler',
+      line: 3,
+      position: 5
+    })
+  })
+
+  test('check does nothing when no error was recorded', (): void => {
+    expect((): void => error.check('Test')).not.toThrow()
+  })
+
+  test('check throws the first error with line and position', (): void => {
+    error.addError('Ungültige Anweisung', 4, 9)
+
+    expect((): void => error.check('Assembler')).toThrow(
+      'Assembler:4:9: Ungültige Anweisung'
+    )
+  })
+
+  test('check recalculates the source location from source text', (): void => {
+    error.addError('Ungültige Anweisung', 1, 14)
+
+    expect((): void =>
+      error.check('Parser', 'erste Zeile\nzweite Zeile')
+    ).toThrow('Parser:2:2: Ungültige Anweisung')
+  })
 })

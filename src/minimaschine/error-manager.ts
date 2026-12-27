@@ -1,7 +1,7 @@
 /**
  * @module
  *
- * Collects machine error messages together with their source lines and
+ * Collect machine error messages together with their source lines and
  * positions.
  *
  * @see https://schule.awiedemann.de/Minimaschine/inc/FehlerVerwaltung.js
@@ -11,8 +11,19 @@
  * A machine error and its source location.
  */
 export interface MachineError {
+  /**
+   * Error message.
+   */
   message: string
+
+  /**
+   * One-based source line number.
+   */
   line: number
+
+  /**
+   * Optional one-based source column or position.
+   */
   position?: number
 }
 
@@ -23,10 +34,13 @@ export interface MachineError {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/FehlerVerwaltung.js#L4|Original Javascript source code}
  */
 export class ErrorManager {
+  /**
+   * Recorded machine errors and their source locations.
+   */
   declare errors: MachineError[]
 
   /**
-   * Creates an empty error collection.
+   * Create an empty error collection.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/FehlerVerwaltung.js#L5|Original Javascript source code}
    */
@@ -104,5 +118,42 @@ export class ErrorManager {
    */
   clear(): void {
     this.errors = []
+  }
+
+  /**
+   * Return the first recorded error, if present.
+   *
+   * @returns The first recorded machine error, or `undefined` if no error is
+   *   recorded.
+   */
+  get first(): MachineError | undefined {
+    return this.errors[0]
+  }
+
+  /**
+   * Throw an error for the first recorded machine error.
+   *
+   * @param label - Text label to prefix the source location.
+   * @param source - Optional complete source text used to calculate the source
+   *   position.
+   *
+   * @throws {Error} If at least one error has been recorded.
+   */
+  check(label: string, source?: string): void {
+    const error = this.first
+    if (error == null) {
+      return
+    }
+
+    let line = error.line
+    let column = error.position
+    if (source !== undefined && column !== undefined) {
+      const prefix = source.slice(0, Math.max(0, column - 1))
+      const lines = prefix.split('\n')
+      line = lines.length
+      column = lines[lines.length - 1].length + 1
+    }
+    const location = column === undefined ? `${line}` : `${line}:${column}`
+    throw new Error(`${label}:${location}: ${error.message}`)
   }
 }
