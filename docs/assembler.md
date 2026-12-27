@@ -123,6 +123,8 @@ meldet Syntaxfehler, assembliert aber nicht und prüft weder Befehle noch Marken
 oder den Maschinenmodus. Er erkennt die einfache und erweiterte Syntax gemeinsam;
 die vollständige Zulässigkeitsprüfung bleibt dem bestehenden Assembler
 beziehungsweise einer späteren semantischen Analyse vorbehalten.
+Mehr zu Anforderungen und Alternativen steht unter
+[Parser für Assembler und Editorfunktionen](parser.md).
 
 Die mit `#` eingeleiteten Kommentare treten im Syntaxdiagramm nicht auf, da sie
 entsprechend den Leerzeichen, Tabulatoren oder Zeilenwechseln bereits bei der

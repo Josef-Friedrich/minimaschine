@@ -1,5 +1,8 @@
 # Formatter
 
+Die Parser-Grundlage und mögliche Ansätze für Editorfunktionen sind unter
+[Parser für Assembler und Editorfunktionen](parser.md) beschrieben.
+
 Example
 
 <!-- After /home/jf/repos/vsce/minimaschine/examples/wiedemann/fakultaet.mia -->

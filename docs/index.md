@@ -10,5 +10,6 @@ Minisprache- und Pseudocodequellen werden in `.mia`-, `.mis-` beziehungsweise
 - Sprachreferenzen für [Assembler](assembler.md), [Pseudocode](pseudocode.md)
   und [Minisprache](minisprache.md)
 - [Installation und Entwicklung](entwicklung.md)
+- [Parser und Sprachwerkzeuge](parser.md)
 - [Formatter](formatter.md)
 - [API-Dokumentation](type-doc/index.html)

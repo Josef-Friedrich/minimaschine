@@ -31,6 +31,7 @@ nav = [
     { "Minisprache" = "minisprache.md" },
   ] },
   { "Installation und Entwicklung" = "entwicklung.md" },
+  { "Parser und Sprachwerkzeuge" = "parser.md" },
   { "Formatter" = "formatter.md" },
   { "API-Dokumentation" = "type-doc/index.html" },
 ]
