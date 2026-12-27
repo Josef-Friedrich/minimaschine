@@ -1,0 +1,278 @@
+import { describe, expect, it, vi, type Mock } from 'vitest'
+
+import { addressingModes, instructions } from './cpu-constants.js'
+import {
+  Cpu,
+  DetailedCpu,
+  microSteps,
+  SimpleCpu,
+  type CpuObserver
+} from './cpu.js'
+import { definitions, type MachineInstruction } from './machine-instructions.js'
+import { Memory } from './memory.js'
+
+const noOperand = new Set<number>([
+  instructions.noop,
+  instructions.reset,
+  instructions.halt,
+  instructions.not,
+  instructions.loadc,
+  instructions.push,
+  instructions.pop,
+  instructions.rts
+])
+
+const jumps = new Set<number>([
+  instructions.jsr,
+  instructions.jgt,
+  instructions.jge,
+  instructions.jlt,
+  instructions.jle,
+  instructions.jeq,
+  instructions.jne,
+  instructions.jmp,
+  instructions.jov,
+  instructions.joc,
+  instructions.jhi,
+  instructions.jhs,
+  instructions.jlo,
+  instructions.jls
+])
+
+const scenarios = [
+  {
+    accumulator: 32767,
+    operand: 1,
+    eq: false,
+    lt: false,
+    ov: false,
+    cr: false
+  },
+  { accumulator: -7, operand: 0, eq: true, lt: true, ov: false, cr: true },
+  { accumulator: -32768, operand: -1, eq: false, lt: false, ov: true, cr: true }
+]
+
+function prepare<T extends Cpu>(
+  cpu: T,
+  instruction: MachineInstruction,
+  scenario: (typeof scenarios)[number],
+  index: number
+): { address: number; mode: number } {
+  const { opcode } = instruction
+  const mode = noOperand.has(opcode)
+    ? addressingModes.none
+    : opcode === instructions.rsv || opcode === instructions.rel
+      ? addressingModes.immediate
+      : jumps.has(opcode) || opcode === instructions.store
+        ? index === 1
+          ? addressingModes.indirect
+          : addressingModes.absolute
+        : index === 0
+          ? addressingModes.immediate
+          : index === 1
+            ? addressingModes.absolute
+            : addressingModes.indirect
+  const address = noOperand.has(opcode)
+    ? 0
+    : mode === addressingModes.immediate
+      ? scenario.operand
+      : 10
+
+  cpu.extendedMode = true
+  cpu.accumulator.value = scenario.accumulator
+  cpu.stackPointer.value = 100
+  cpu.eqFlag = scenario.eq
+  cpu.ltFlag = scenario.lt
+  cpu.ovFlag = scenario.ov
+  cpu.crFlag = scenario.cr
+  cpu.memory.setWord(0, opcode + mode * 256)
+  cpu.memory.setWord(1, address)
+  cpu.memory.setWord(
+    10,
+    mode === addressingModes.indirect ? 20 : scenario.operand
+  )
+  cpu.memory.setWord(20, scenario.operand)
+  cpu.memory.setWord(100, 30)
+  cpu.controlBusDisplay = 'previous'
+  return { address, mode }
+}
+
+function state(cpu: Cpu): object {
+  return {
+    opcode: cpu.opcode,
+    address: cpu.address,
+    addressingMode: cpu.addressingMode,
+    initialAddressingMode: cpu.initialAddressingMode,
+    accumulator: cpu.accumulator.value,
+    programCounter: cpu.progamCounter.value,
+    stackPointer: cpu.stackPointer.value,
+    eq: cpu.eqFlag,
+    lt: cpu.ltFlag,
+    ov: cpu.ovFlag,
+    cr: cpu.crFlag,
+    controlBus: cpu.controlBusDisplay,
+    changedAddress: cpu.memory.changedAddress,
+    memory: cpu.memory.memory
+  }
+}
+
+function observer(): {
+  onDisplayUpdate: Mock<CpuObserver['onDisplayUpdate']>
+  setExecutionControlsEnabled: Mock<CpuObserver['setExecutionControlsEnabled']>
+  reportError: Mock<CpuObserver['reportError']>
+} {
+  return {
+    onDisplayUpdate: vi.fn<CpuObserver['onDisplayUpdate']>(),
+    setExecutionControlsEnabled:
+      vi.fn<CpuObserver['setExecutionControlsEnabled']>(),
+    reportError: vi.fn<CpuObserver['reportError']>()
+  }
+}
+
+describe('machine instruction definitions', (): void => {
+  it('covers every executable opcode exactly once', (): void => {
+    const expected = Object.values(instructions).filter(
+      (opcode) => opcode !== instructions.ill
+    )
+    const actual = Object.values(definitions).map(({ opcode }) => opcode)
+
+    expect(actual).toHaveLength(expected.length)
+    expect(new Set(actual).size).toBe(actual.length)
+    expect(new Set(actual)).toEqual(new Set(expected))
+    expect(
+      Object.fromEntries(
+        Object.entries(definitions).map(([name, { opcode }]) => [name, opcode])
+      )
+    ).toEqual(
+      Object.fromEntries(
+        Object.entries(instructions).filter(([name]) => name !== 'ill')
+      )
+    )
+  })
+
+  it('rejects an unknown opcode before executing an ALU stage', (): void => {
+    const cpu = new DetailedCpu(new Memory())
+    cpu.opcode = 123
+    cpu.accumulator.value = 7
+
+    expect(() => definitions.add.detailedStages[0](cpu)).toThrow(
+      'Unknown machine opcode: 123'
+    )
+    expect(cpu.accumulator.value).toBe(7)
+    expect(cpu.microStepState).toBe(microSteps.fetchOpcode)
+  })
+
+  it('rejects an instruction without an ALU operation in an ALU stage', (): void => {
+    const cpu = new DetailedCpu(new Memory())
+    cpu.opcode = definitions.noop.opcode
+
+    expect(() => definitions.add.detailedStages[0](cpu)).toThrow(
+      'No ALU operation for machine opcode: 0'
+    )
+    expect(cpu.microStepState).toBe(microSteps.fetchOpcode)
+  })
+
+  it('omits ALU symbols instead of using empty strings', (): void => {
+    expect(definitions.noop).not.toHaveProperty('aluOp')
+    expect(
+      Object.values<MachineInstruction>(definitions).every(
+        ({ aluOp }) => aluOp !== ''
+      )
+    ).toBe(true)
+  })
+
+  for (const instruction of Object.values<MachineInstruction>(definitions)) {
+    it(`matches the existing CPU execution for ${instruction.mnemonic}`, (): void => {
+      for (const [index, scenario] of scenarios.entries()) {
+        const reference = new SimpleCpu(new Memory())
+        const actual = new SimpleCpu(new Memory())
+        prepare(reference, instruction, scenario, index)
+        const { address, mode } = prepare(actual, instruction, scenario, index)
+        const referenceObserver = observer()
+        const actualObserver = observer()
+        reference.registerObserver(referenceObserver)
+        actual.registerObserver(actualObserver)
+
+        reference.step()
+        actual.opcode = instruction.opcode
+        actual.address = address
+        actual.addressingMode = mode
+        actual.initialAddressingMode = mode
+        actual.progamCounter.value = 2
+        instruction.executeOnStep(actual)
+
+        expect(state(actual)).toEqual(state(reference))
+        expect(actualObserver.reportError.mock.calls).toEqual(
+          referenceObserver.reportError.mock.calls
+        )
+      }
+    })
+
+    it(`matches each existing detailed stage for ${instruction.mnemonic}`, (): void => {
+      for (const [index, scenario] of scenarios.entries()) {
+        const reference = new DetailedCpu(new Memory())
+        const actual = new DetailedCpu(new Memory())
+        const { address, mode } = prepare(
+          reference,
+          instruction,
+          scenario,
+          index
+        )
+        prepare(actual, instruction, scenario, index)
+        for (const cpu of [reference, actual]) {
+          cpu.opcode = instruction.opcode
+          cpu.address = address
+          cpu.addressingMode = mode
+          cpu.initialAddressingMode = mode
+          cpu.progamCounter.value = 2
+          cpu.microStepState = microSteps.executeFirst
+        }
+        const referenceObserver = observer()
+        const actualObserver = observer()
+        reference.registerObserver(referenceObserver)
+        actual.registerObserver(actualObserver)
+
+        instruction.detailedStages.forEach((stage, stageIndex) => {
+          if (stageIndex === 0) {
+            reference.executeFirstStage()
+          } else {
+            reference.executeSecondStage()
+          }
+          stage(actual)
+
+          expect(state(actual)).toEqual(state(reference))
+          expect({
+            operand1: actual.operand1,
+            operand2: actual.operand2,
+            result: actual.result,
+            microStepState: actual.microStepState
+          }).toEqual({
+            operand1: reference.operand1,
+            operand2: reference.operand2,
+            result: reference.result,
+            microStepState: reference.microStepState
+          })
+          expect(actualObserver.onDisplayUpdate.mock.calls).toEqual(
+            referenceObserver.onDisplayUpdate.mock.calls
+          )
+          expect(actualObserver.onDisplayUpdate.mock.lastCall?.[22]).toBe(
+            instruction.opcode === instructions.not && stageIndex === 0
+              ? ''
+              : (instruction.aluOp ?? '')
+          )
+          expect(actualObserver.reportError.mock.calls).toEqual(
+            referenceObserver.reportError.mock.calls
+          )
+          expect(actualObserver.setExecutionControlsEnabled.mock.calls).toEqual(
+            referenceObserver.setExecutionControlsEnabled.mock.calls
+          )
+          expect(actual.microStepState).toBe(
+            stageIndex + 1 < instruction.detailedStages.length
+              ? microSteps.executeSecond
+              : microSteps.complete
+          )
+        })
+      }
+    })
+  }
+})
