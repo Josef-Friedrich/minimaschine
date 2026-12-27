@@ -5,8 +5,8 @@
  * behavior.
  */
 
-import { addressingModes } from './cpu-constants.js'
-import { microSteps, type DetailedCpu, type SimpleCpu } from './cpu.js'
+import { addressingModes, microSteps } from './cpu-execution-constants.js'
+import type { DetailedCpu, SimpleCpu } from './cpu.js'
 
 /**
  * Execute a single phase on the detailed CPU.
@@ -61,8 +61,6 @@ export interface MachineInstruction {
 
 /**
  * Machine instruction definitions indexed by their canonical lowercase names.
- * The `ill` value is an invalid-opcode sentinel, not an executable
- * instruction.
  */
 export const machineInstructions = {
   /**
@@ -3512,7 +3510,12 @@ export const machineInstructions = {
 } as const satisfies Record<string, MachineInstruction>
 
 /**
- * Instruction definitions indexed by numeric opcode for ALU stage lookup.
+ * Invalid-opcode sentinel, not an executable instruction.
+ */
+export const illegalOpcode = -1
+
+/**
+ * Instruction definitions indexed by numeric opcode.
  */
 const machineInstructionsByOpcode = new Map<number, MachineInstruction>(
   Object.values(machineInstructions).map(
@@ -3526,3 +3529,14 @@ const machineInstructionsByOpcode = new Map<number, MachineInstruction>(
     (instruction) => [instruction.opcode, instruction]
   )
 )
+
+/**
+ * Returns an executable instruction for an opcode, if one exists.
+ *
+ * @param opcode - Numeric instruction opcode.
+ */
+export function getMachineInstruction(
+  opcode: number
+): MachineInstruction | undefined {
+  return machineInstructionsByOpcode.get(opcode)
+}

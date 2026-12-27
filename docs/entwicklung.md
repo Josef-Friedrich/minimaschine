@@ -64,6 +64,10 @@ als Markdown-Tabelle, mit `--json` (oder `-j`) als JSON ausgegeben. Die Optionen
 können nicht kombiniert werden; `minimaschine --help` zeigt die verfügbare
 Hilfe.
 
+In der Paket-API ersetzt `machineInstructions` das bisherige `instructions`:
+Der Opcode steht beispielsweise unter `machineInstructions.load.opcode`.
+Der Wert für einen ungültigen Opcode ist als `illegalOpcode` exportiert.
+
 Ein passender Release-Tag `vX.Y.Z` veröffentlicht das Paket über GitHub Actions
 auch auf npm. Dafür muss auf npmjs.com unter **Trusted Publisher** dieses
 Repository und der Workflow `publish.yml` eingetragen sein.

@@ -4,10 +4,10 @@ import {
   assemblerInstructions,
   AssemblerInstructions,
   addressingModes,
-  instructions,
   documentedAssemblyInstructions,
   instructionGroups
 } from './cpu-constants.js'
+import { machineInstructions, illegalOpcode } from './machine-instructions.js'
 
 describe('documented assembly instructions', (): void => {
   const expectedGroups = {
@@ -133,12 +133,12 @@ describe('documented assembly instructions', (): void => {
 
 describe('CpuInstructions', (): void => {
   it('exposes representative instruction opcode values', (): void => {
-    expect(instructions.noop).toBe(0)
-    expect(instructions.load).toBe(20)
-    expect(instructions.jmp).toBe(36)
-    expect(instructions.and).toBe(50)
-    expect(instructions.halt).toBe(99)
-    expect(instructions.ill).toBe(-1)
+    expect(machineInstructions.noop.opcode).toBe(0)
+    expect(machineInstructions.load.opcode).toBe(20)
+    expect(machineInstructions.jmp.opcode).toBe(36)
+    expect(machineInstructions.and.opcode).toBe(50)
+    expect(machineInstructions.halt.opcode).toBe(99)
+    expect(illegalOpcode).toBe(-1)
   })
 })
 
@@ -185,19 +185,19 @@ describe('AssemblerInstructions', (): void => {
   it('maps conditional-jump aliases to their opcodes', (): void => {
     const mnemonics = new AssemblerInstructions()
 
-    expect(mnemonics.getOpcode('JMPP')).toBe(instructions.jgt)
-    expect(mnemonics.getOpcode('JMPNN')).toBe(instructions.jge)
-    expect(mnemonics.getOpcode('JMPZ')).toBe(instructions.jeq)
-    expect(mnemonics.getOpcode('JMPC')).toBe(instructions.joc)
+    expect(mnemonics.getOpcode('JMPP')).toBe(machineInstructions.jgt.opcode)
+    expect(mnemonics.getOpcode('JMPNN')).toBe(machineInstructions.jge.opcode)
+    expect(mnemonics.getOpcode('JMPZ')).toBe(machineInstructions.jeq.opcode)
+    expect(mnemonics.getOpcode('JMPC')).toBe(machineInstructions.joc.opcode)
   })
 
   it('returns canonical display mnemonics for opcodes', (): void => {
     const mnemonics = new AssemblerInstructions()
 
-    expect(mnemonics.getMnemonic(instructions.noop)).toBe('NOOP')
-    expect(mnemonics.getMnemonic(instructions.load)).toBe('LOAD')
-    expect(mnemonics.getMnemonic(instructions.jgt)).toBe('JMPP')
-    expect(mnemonics.getMnemonic(instructions.jeq)).toBe('JMPZ')
+    expect(mnemonics.getMnemonic(machineInstructions.noop.opcode)).toBe('NOOP')
+    expect(mnemonics.getMnemonic(machineInstructions.load.opcode)).toBe('LOAD')
+    expect(mnemonics.getMnemonic(machineInstructions.jgt.opcode)).toBe('JMPP')
+    expect(mnemonics.getMnemonic(machineInstructions.jeq.opcode)).toBe('JMPZ')
   })
 
   it('handles invalid and unknown opcodes when producing display mnemonics', (): void => {
@@ -211,6 +211,8 @@ describe('AssemblerInstructions', (): void => {
 describe('assemblerInstructions', (): void => {
   it('provides the shared assembler mnemonic lookup', (): void => {
     expect(assemblerInstructions).toBeInstanceOf(AssemblerInstructions)
-    expect(assemblerInstructions.getOpcode('HALT')).toBe(instructions.halt)
+    expect(assemblerInstructions.getOpcode('HALT')).toBe(
+      machineInstructions.halt.opcode
+    )
   })
 })

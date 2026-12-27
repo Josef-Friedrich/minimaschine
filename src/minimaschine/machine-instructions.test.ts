@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, type Mock } from 'vitest'
 
-import { addressingModes, instructions } from './cpu-constants.js'
+import { addressingModes } from './cpu-constants.js'
 import {
   Cpu,
   DetailedCpu,
@@ -15,31 +15,31 @@ import {
 import { Memory } from './memory.js'
 
 const noOperand = new Set<number>([
-  instructions.noop,
-  instructions.reset,
-  instructions.halt,
-  instructions.not,
-  instructions.loadc,
-  instructions.push,
-  instructions.pop,
-  instructions.rts
+  machineInstructions.noop.opcode,
+  machineInstructions.reset.opcode,
+  machineInstructions.halt.opcode,
+  machineInstructions.not.opcode,
+  machineInstructions.loadc.opcode,
+  machineInstructions.push.opcode,
+  machineInstructions.pop.opcode,
+  machineInstructions.rts.opcode
 ])
 
 const jumps = new Set<number>([
-  instructions.jsr,
-  instructions.jgt,
-  instructions.jge,
-  instructions.jlt,
-  instructions.jle,
-  instructions.jeq,
-  instructions.jne,
-  instructions.jmp,
-  instructions.jov,
-  instructions.joc,
-  instructions.jhi,
-  instructions.jhs,
-  instructions.jlo,
-  instructions.jls
+  machineInstructions.jsr.opcode,
+  machineInstructions.jgt.opcode,
+  machineInstructions.jge.opcode,
+  machineInstructions.jlt.opcode,
+  machineInstructions.jle.opcode,
+  machineInstructions.jeq.opcode,
+  machineInstructions.jne.opcode,
+  machineInstructions.jmp.opcode,
+  machineInstructions.jov.opcode,
+  machineInstructions.joc.opcode,
+  machineInstructions.jhi.opcode,
+  machineInstructions.jhs.opcode,
+  machineInstructions.jlo.opcode,
+  machineInstructions.jls.opcode
 ])
 
 const scenarios = [
@@ -64,9 +64,10 @@ function prepare<T extends Cpu>(
   const { opcode } = instruction
   const mode = noOperand.has(opcode)
     ? addressingModes.none
-    : opcode === instructions.rsv || opcode === instructions.rel
+    : opcode === machineInstructions.rsv.opcode ||
+        opcode === machineInstructions.rel.opcode
       ? addressingModes.immediate
-      : jumps.has(opcode) || opcode === instructions.store
+      : jumps.has(opcode) || opcode === machineInstructions.store.opcode
         ? index === 1
           ? addressingModes.indirect
           : addressingModes.absolute
@@ -134,16 +135,57 @@ function observer(): {
 
 describe('machine instruction definitions', (): void => {
   it('covers every executable opcode exactly once', (): void => {
-    const expected = Object.values(instructions).filter(
-      (opcode) => opcode !== instructions.ill
-    )
+    const expected = {
+      noop: 0,
+      reset: 1,
+      jsr: 5,
+      rts: 6,
+      rsv: 7,
+      rel: 8,
+      add: 10,
+      sub: 11,
+      mul: 12,
+      div: 13,
+      mod: 14,
+      cmp: 15,
+      divu: 16,
+      modu: 17,
+      mulh: 18,
+      mulhu: 19,
+      load: 20,
+      store: 21,
+      loadc: 22,
+      push: 25,
+      pop: 26,
+      jgt: 30,
+      jge: 31,
+      jlt: 32,
+      jle: 33,
+      jeq: 34,
+      jne: 35,
+      jmp: 36,
+      jov: 37,
+      joc: 38,
+      jhi: 40,
+      jhs: 41,
+      jlo: 42,
+      jls: 43,
+      and: 50,
+      or: 51,
+      xor: 52,
+      shl: 53,
+      shr: 54,
+      shra: 55,
+      not: 56,
+      halt: 99
+    }
     const actual = Object.values(machineInstructions).map(
       ({ opcode }) => opcode
     )
 
-    expect(actual).toHaveLength(expected.length)
+    expect(actual).toHaveLength(Object.keys(expected).length)
     expect(new Set(actual).size).toBe(actual.length)
-    expect(new Set(actual)).toEqual(new Set(expected))
+    expect(new Set(actual)).toEqual(new Set(Object.values(expected)))
     expect(
       Object.fromEntries(
         Object.entries(machineInstructions).map(([name, { opcode }]) => [
@@ -151,11 +193,7 @@ describe('machine instruction definitions', (): void => {
           opcode
         ])
       )
-    ).toEqual(
-      Object.fromEntries(
-        Object.entries(instructions).filter(([name]) => name !== 'ill')
-      )
-    )
+    ).toEqual(expected)
   })
 
   it('rejects an unknown opcode before executing an ALU stage', (): void => {
@@ -192,7 +230,7 @@ describe('machine instruction definitions', (): void => {
   for (const instruction of Object.values<MachineInstruction>(
     machineInstructions
   )) {
-    it(`matches the existing CPU execution for ${instruction.mnemonic}`, (): void => {
+    it(`dispatches simple CPU execution for ${instruction.mnemonic}`, (): void => {
       for (const [index, scenario] of scenarios.entries()) {
         const reference = new SimpleCpu(new Memory())
         const actual = new SimpleCpu(new Memory())
@@ -218,7 +256,7 @@ describe('machine instruction definitions', (): void => {
       }
     })
 
-    it(`matches each existing detailed stage for ${instruction.mnemonic}`, (): void => {
+    it(`dispatches each detailed stage for ${instruction.mnemonic}`, (): void => {
       for (const [index, scenario] of scenarios.entries()) {
         const reference = new DetailedCpu(new Memory())
         const actual = new DetailedCpu(new Memory())
@@ -266,7 +304,8 @@ describe('machine instruction definitions', (): void => {
             referenceObserver.onDisplayUpdate.mock.calls
           )
           expect(actualObserver.onDisplayUpdate.mock.lastCall?.[0].aluOp).toBe(
-            instruction.opcode === instructions.not && stageIndex === 0
+            instruction.opcode === machineInstructions.not.opcode &&
+              stageIndex === 0
               ? undefined
               : instruction.aluOp || undefined
           )

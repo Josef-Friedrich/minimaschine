@@ -10,10 +10,23 @@ import { markdownTable } from 'markdown-table'
 import {
   type OperandType,
   documentedAssemblyInstructions,
-  instructionGroups,
-  instructions
+  instructionGroups
 } from './minimaschine/cpu-constants.js'
+import {
+  illegalOpcode,
+  machineInstructions
+} from './minimaschine/machine-instructions.js'
 import { Machine } from './minimaschine/machine.js'
+
+const instructionOpcodes = {
+  ...Object.fromEntries(
+    Object.entries(machineInstructions).map(([name, { opcode }]) => [
+      name,
+      opcode
+    ])
+  ),
+  ill: illegalOpcode
+}
 
 export function operandName(
   operand: OperandType,
@@ -131,10 +144,10 @@ export function runFile(
     if (runtimeError) {
       throw new Error(runtimeError)
     }
-    if (machine.opcode === instructions.ill) {
+    if (machine.opcode === illegalOpcode) {
       throw new Error('Illegaler Befehlscode')
     }
-    if (machine.opcode === instructions.halt) {
+    if (machine.opcode === machineInstructions.halt.opcode) {
       return
     }
   } while (Date.now() < endTime)
@@ -234,15 +247,14 @@ const helpCommand = cli
 
     if (topic === 'machine-instructions') {
       if (options.markdown) {
-        const rows = Object.entries(instructions).map(([name, opcode]) => [
-          name,
-          String(opcode)
-        ])
+        const rows = Object.entries(instructionOpcodes).map(
+          ([name, opcode]) => [name, String(opcode)]
+        )
         console.log(markdownTable([['Befehl', 'Opcode'], ...rows]))
       } else if (options.json) {
-        console.log(JSON.stringify(instructions, null, 2))
+        console.log(JSON.stringify(instructionOpcodes, null, 2))
       } else {
-        console.log(instructions)
+        console.log(instructionOpcodes)
       }
     } else {
       const groups = Object.entries(instructionGroups).map(([id, group]) => ({

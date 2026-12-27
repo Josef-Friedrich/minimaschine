@@ -10,11 +10,18 @@
 import {
   assemblerInstructions,
   addressingModes,
-  instructions,
   type AssemblerInstructions
 } from './cpu-constants.js'
+import { microSteps } from './cpu-execution-constants.js'
+import {
+  getMachineInstruction,
+  illegalOpcode,
+  machineInstructions
+} from './machine-instructions.js'
 import type { Memory, MemoryObserver } from './memory.js'
 import { Register } from './register.js'
+
+export { microSteps } from './cpu-execution-constants.js'
 
 /**
  * Receives machine display updates and control-state notifications.
@@ -808,97 +815,97 @@ export abstract class Cpu {
    */
   validateOpcode(): void {
     switch (this.opcode) {
-      case instructions.noop:
-      case instructions.reset:
-      case instructions.halt:
-      case instructions.not:
-      case instructions.loadc:
+      case machineInstructions.noop.opcode:
+      case machineInstructions.reset.opcode:
+      case machineInstructions.halt.opcode:
+      case machineInstructions.not.opcode:
+      case machineInstructions.loadc.opcode:
         if (this.addressingMode != addressingModes.none || this.address != 0) {
-          this.opcode = instructions.ill
+          this.opcode = illegalOpcode
         }
         break
-      case instructions.add:
-      case instructions.sub:
-      case instructions.mul:
-      case instructions.div:
-      case instructions.mod:
-      case instructions.cmp:
-      case instructions.divu:
-      case instructions.modu:
-      case instructions.mulh:
-      case instructions.mulhu:
-      case instructions.load:
-      case instructions.and:
-      case instructions.or:
-      case instructions.xor:
-      case instructions.shl:
-      case instructions.shr:
-      case instructions.shra:
+      case machineInstructions.add.opcode:
+      case machineInstructions.sub.opcode:
+      case machineInstructions.mul.opcode:
+      case machineInstructions.div.opcode:
+      case machineInstructions.mod.opcode:
+      case machineInstructions.cmp.opcode:
+      case machineInstructions.divu.opcode:
+      case machineInstructions.modu.opcode:
+      case machineInstructions.mulh.opcode:
+      case machineInstructions.mulhu.opcode:
+      case machineInstructions.load.opcode:
+      case machineInstructions.and.opcode:
+      case machineInstructions.or.opcode:
+      case machineInstructions.xor.opcode:
+      case machineInstructions.shl.opcode:
+      case machineInstructions.shr.opcode:
+      case machineInstructions.shra.opcode:
         if (this.addressingMode == addressingModes.none) {
-          this.opcode = instructions.ill
+          this.opcode = illegalOpcode
         }
         break
-      case instructions.store:
+      case machineInstructions.store.opcode:
         if (
           this.addressingMode == addressingModes.none ||
           this.addressingMode == addressingModes.immediate ||
           this.addressingMode == addressingModes.offsetImmediate
         ) {
-          this.opcode = instructions.ill
+          this.opcode = illegalOpcode
         }
         break
-      case instructions.jgt:
-      case instructions.jge:
-      case instructions.jlt:
-      case instructions.jle:
-      case instructions.jeq:
-      case instructions.jne:
-      case instructions.jmp:
-      case instructions.jov:
-      case instructions.joc:
-      case instructions.jhi:
-      case instructions.jhs:
-      case instructions.jlo:
-      case instructions.jls:
+      case machineInstructions.jgt.opcode:
+      case machineInstructions.jge.opcode:
+      case machineInstructions.jlt.opcode:
+      case machineInstructions.jle.opcode:
+      case machineInstructions.jeq.opcode:
+      case machineInstructions.jne.opcode:
+      case machineInstructions.jmp.opcode:
+      case machineInstructions.jov.opcode:
+      case machineInstructions.joc.opcode:
+      case machineInstructions.jhi.opcode:
+      case machineInstructions.jhs.opcode:
+      case machineInstructions.jlo.opcode:
+      case machineInstructions.jls.opcode:
         if (
           this.addressingMode == addressingModes.none ||
           this.addressingMode == addressingModes.immediate
         ) {
-          this.opcode = instructions.ill
+          this.opcode = illegalOpcode
         }
         break
       default:
         if (this.extendedMode) {
           switch (this.opcode) {
-            case instructions.push:
-            case instructions.pop:
-            case instructions.rts:
+            case machineInstructions.push.opcode:
+            case machineInstructions.pop.opcode:
+            case machineInstructions.rts.opcode:
               if (
                 this.addressingMode != addressingModes.none ||
                 this.address != 0
               ) {
-                this.opcode = instructions.ill
+                this.opcode = illegalOpcode
               }
               break
-            case instructions.rsv:
-            case instructions.rel:
+            case machineInstructions.rsv.opcode:
+            case machineInstructions.rel.opcode:
               if (this.addressingMode != addressingModes.immediate) {
-                this.opcode = instructions.ill
+                this.opcode = illegalOpcode
               }
               break
-            case instructions.jsr:
+            case machineInstructions.jsr.opcode:
               if (
                 this.addressingMode == addressingModes.none ||
                 this.addressingMode == addressingModes.immediate
               ) {
-                this.opcode = instructions.ill
+                this.opcode = illegalOpcode
               }
               break
             default:
-              this.opcode = instructions.ill
+              this.opcode = illegalOpcode
           }
         } else {
-          this.opcode = instructions.ill
+          this.opcode = illegalOpcode
         }
     }
   }
@@ -914,11 +921,14 @@ export abstract class Cpu {
     do {
       this.step()
     } while (
-      this.opcode != instructions.halt &&
-      this.opcode != instructions.ill &&
+      this.opcode != machineInstructions.halt.opcode &&
+      this.opcode != illegalOpcode &&
       endTime > Date.now()
     )
-    if (this.opcode != instructions.halt && this.opcode != instructions.ill) {
+    if (
+      this.opcode != machineInstructions.halt.opcode &&
+      this.opcode != illegalOpcode
+    ) {
       this.reportError('Programmabbruch wegen Zeitüberschreitung')
     }
     for (const observer of this.observers) {
@@ -1069,22 +1079,6 @@ export abstract class Cpu {
 }
 
 /**
- * Micro-operation states used by the detailed CPU implementation.
- *
- * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MikroSchritte.java#L3|Original Java source code}
- * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L632|Original Javascript source code}
- */
-export const microSteps: Record<string, number> = {
-  complete: 0,
-  fetchOpcode: 1,
-  fetchOperand: 2,
-  fetchIndirect: 3,
-  decode: 4,
-  executeFirst: 5,
-  executeSecond: 6
-}
-
-/**
  * CPU implementation that exposes instruction execution as micro-steps.
  *
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/CpuDetail.java#L3|Original Java source code}
@@ -1192,8 +1186,8 @@ export class DetailedCpu extends Cpu {
           microStep: 'complete'
         })
         if (
-          this.opcode == instructions.halt ||
-          this.opcode == instructions.ill
+          this.opcode == machineInstructions.halt.opcode ||
+          this.opcode == illegalOpcode
         ) {
           for (const observer of this.observers) {
             observer.setExecutionControlsEnabled(false)
@@ -1331,455 +1325,26 @@ export class DetailedCpu extends Cpu {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L786|Original Javascript source code}
    */
   executeFirstStage(): void {
-    let previousValue = 0
-    this.controlBusDisplay = ''
-    switch (this.opcode) {
-      case instructions.noop:
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          microStep: 'exec_1'
-        })
-        break
-      case instructions.halt:
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          microStep: 'exec_1'
-        })
-        break
-      case instructions.reset:
-        this.reset()
-        this.memory.clear()
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          microStep: 'exec_1'
-        })
-        break
-      case instructions.not:
-        this.operand1 = this.accumulator.value
-        this.microStepState = microSteps.executeSecond
-        this.publishDisplayUpdate({
-          alu1: '' + this.operand1,
-          microStep: 'exec_1'
-        })
-        break
-      case instructions.add:
-      case instructions.sub:
-      case instructions.mul:
-      case instructions.div:
-      case instructions.mod:
-      case instructions.cmp:
-      case instructions.mulh:
-      case instructions.mulhu:
-      case instructions.divu:
-      case instructions.modu:
-      case instructions.and:
-      case instructions.or:
-      case instructions.xor:
-      case instructions.shl:
-      case instructions.shr:
-      case instructions.shra:
-        this.operand1 = this.accumulator.value
-        this.operand2 = this.getOperandValue(this.address, this.addressingMode)
-        this.microStepState = microSteps.executeSecond
-        let aluOp = ''
-        if (this.opcode == instructions.add) {
-          aluOp = '+'
-        } else if (this.opcode == instructions.sub) {
-          aluOp = '-'
-        } else if (
-          this.opcode == instructions.mul ||
-          this.opcode == instructions.mulh ||
-          this.opcode == instructions.mulhu
-        ) {
-          aluOp = '*'
-        } else if (
-          this.opcode == instructions.div ||
-          this.opcode == instructions.divu
-        ) {
-          aluOp = '/'
-        } else if (
-          this.opcode == instructions.mod ||
-          this.opcode == instructions.modu
-        ) {
-          aluOp = '%'
-        } else if (this.opcode == instructions.cmp) {
-          aluOp = '-'
-        } else if (this.opcode == instructions.and) {
-          aluOp = '&'
-        } else if (this.opcode == instructions.or) {
-          aluOp = '|'
-        } else if (this.opcode == instructions.xor) {
-          aluOp = '^'
-        } else if (this.opcode == instructions.shl) {
-          aluOp = '<<'
-        } else if (this.opcode == instructions.shr) {
-          aluOp = '>>'
-        } else if (this.opcode == instructions.shra) {
-          aluOp = '>>'
-        }
-        if (this.addressingMode == addressingModes.absolute) {
-          this.publishDisplayUpdate({
-            dataValue: '' + this.operand2,
-            addressValue:
-              '' + (this.address < 0 ? 65536 + this.address : this.address),
-            alu1: '' + this.operand1,
-            alu2: '' + this.operand2,
-            ...(this.address !== -1
-              ? { dataWindowStartAddress: this.address }
-              : {}),
-            microStep: 'exec_1',
-            ...(aluOp !== undefined && aluOp !== '' ? { aluOp: aluOp } : {})
-          })
-        } else {
-          this.publishDisplayUpdate({
-            alu1: '' + this.operand1,
-            alu2: '' + this.operand2,
-            microStep: 'exec_1',
-            ...(aluOp !== undefined && aluOp !== '' ? { aluOp: aluOp } : {})
-          })
-        }
-        break
-      case instructions.load:
-        this.accumulator.value = this.getOperandValue(
-          this.address,
-          this.addressingMode
-        )
-        this.ovFlag = false
-        this.crFlag = false
-        this.result = this.accumulator.value
-        this.ltFlag = this.result < 0
-        this.eqFlag = this.result == 0
-        this.microStepState = microSteps.complete
-        if (this.addressingMode == addressingModes.absolute) {
-          this.publishDisplayUpdate({
-            dataValue: '' + this.result,
-            addressValue:
-              '' + (this.address < 0 ? 65536 + this.address : this.address),
-            ...(this.address !== -1
-              ? { dataWindowStartAddress: this.address }
-              : {}),
-            microStep: 'exec_1'
-          })
-        } else {
-          this.publishDisplayUpdate({
-            microStep: 'exec_1'
-          })
-        }
-        break
-      case instructions.loadc:
-        this.accumulator.value = this.crFlag ? 1 : 0
-        this.ovFlag = false
-        this.crFlag = false
-        this.result = this.accumulator.value
-        this.ltFlag = false
-        this.eqFlag = this.result == 0
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          microStep: 'exec_1'
-        })
-        break
-      case instructions.store:
-        this.controlBusDisplay = 'schreiben'
-        this.memory.setWord(this.address, this.accumulator.value)
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          dataValue: '' + this.accumulator.value,
-          addressValue:
-            '' + (this.address < 0 ? 65536 + this.address : this.address),
-          ...(this.address !== -1
-            ? { dataWindowStartAddress: this.address }
-            : {}),
-          microStep: 'exec_1'
-        })
-        break
-      case instructions.jgt:
-        if (!this.eqFlag && this.ltFlag == this.ovFlag) {
-          this.progamCounter.value = this.address
-        }
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          ...(this.progamCounter.value !== -1
-            ? { programWindowStartAddress: this.progamCounter.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-        break
-      case instructions.jge:
-        if (this.ltFlag == this.ovFlag) {
-          this.progamCounter.value = this.address
-        }
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          ...(this.progamCounter.value !== -1
-            ? { programWindowStartAddress: this.progamCounter.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-        break
-      case instructions.jlt:
-        if (this.ltFlag != this.ovFlag) {
-          this.progamCounter.value = this.address
-        }
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          ...(this.progamCounter.value !== -1
-            ? { programWindowStartAddress: this.progamCounter.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-        break
-      case instructions.jle:
-        if (this.ltFlag != this.ovFlag || this.eqFlag) {
-          this.progamCounter.value = this.address
-        }
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          ...(this.progamCounter.value !== -1
-            ? { programWindowStartAddress: this.progamCounter.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-        break
-      case instructions.jeq:
-        if (this.eqFlag) {
-          this.progamCounter.value = this.address
-        }
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          ...(this.progamCounter.value !== -1
-            ? { programWindowStartAddress: this.progamCounter.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-        break
-      case instructions.jne:
-        if (!this.eqFlag) {
-          this.progamCounter.value = this.address
-        }
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          ...(this.progamCounter.value !== -1
-            ? { programWindowStartAddress: this.progamCounter.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-        break
-      case instructions.jov:
-        if (this.ovFlag) {
-          this.progamCounter.value = this.address
-        }
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          ...(this.progamCounter.value !== -1
-            ? { programWindowStartAddress: this.progamCounter.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-        break
-      case instructions.joc:
-        if (this.crFlag) {
-          this.progamCounter.value = this.address
-        }
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          ...(this.progamCounter.value !== -1
-            ? { programWindowStartAddress: this.progamCounter.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-        break
-      case instructions.jmp:
-        this.progamCounter.value = this.address
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          ...(this.progamCounter.value !== -1
-            ? { programWindowStartAddress: this.progamCounter.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-        break
-      case instructions.jhi:
-        if (!this.eqFlag && !this.crFlag) {
-          this.progamCounter.value = this.address
-        }
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          ...(this.progamCounter.value !== -1
-            ? { programWindowStartAddress: this.progamCounter.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-        break
-      case instructions.jhs:
-        if (!this.crFlag) {
-          this.progamCounter.value = this.address
-        }
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          ...(this.progamCounter.value !== -1
-            ? { programWindowStartAddress: this.progamCounter.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-        break
-      case instructions.jlo:
-        if (this.crFlag) {
-          this.progamCounter.value = this.address
-        }
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          ...(this.progamCounter.value !== -1
-            ? { programWindowStartAddress: this.progamCounter.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-        break
-      case instructions.jls:
-        if (this.crFlag || this.eqFlag) {
-          this.progamCounter.value = this.address
-        }
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          ...(this.progamCounter.value !== -1
-            ? { programWindowStartAddress: this.progamCounter.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-        break
-      default:
-        if (this.extendedMode) {
-          switch (this.opcode) {
-            case instructions.push:
-              this.microStepState = microSteps.executeSecond
-              this.result =
-                this.stackPointer.value < 0
-                  ? this.stackPointer.value + 65536
-                  : this.stackPointer.value
-              this.publishDisplayUpdate({
-                alu1: '' + this.result,
-                alu2: '-1',
-                alu3: '' + (this.result - 1),
-                microStep: 'exec_1'
-              })
-              this.stackPointer.decrement(1)
-              break
-            case instructions.pop:
-              this.microStepState = microSteps.executeSecond
-              this.accumulator.value = this.memory.getSignedWord(
-                this.stackPointer.value
-              )
-              this.ovFlag = false
-              this.crFlag = false
-              this.result = this.accumulator.value
-              this.ltFlag = this.result < 0
-              this.eqFlag = this.result == 0
-              this.result =
-                this.stackPointer.value < 0
-                  ? this.stackPointer.value + 65536
-                  : this.stackPointer.value
-              this.publishDisplayUpdate({
-                dataValue: '' + this.accumulator.value,
-                addressValue: '' + this.result,
-                ...(this.stackPointer.value !== -1
-                  ? { stackWindowStartAddress: this.stackPointer.value }
-                  : {}),
-                microStep: 'exec_1'
-              })
-              break
-            case instructions.rsv:
-              this.microStepState = microSteps.complete
-              previousValue =
-                this.stackPointer.value < 0
-                  ? this.stackPointer.value + 65536
-                  : this.stackPointer.value
-              this.stackPointer.decrement(this.address)
-              this.result =
-                this.stackPointer.value < 0
-                  ? this.stackPointer.value + 65536
-                  : this.stackPointer.value
-              this.publishDisplayUpdate({
-                alu1: '' + previousValue,
-                alu2: '' + this.address,
-                alu3: '' + this.result,
-                ...(this.stackPointer.value !== -1
-                  ? { stackWindowStartAddress: this.stackPointer.value }
-                  : {}),
-                microStep: 'exec_1'
-              })
-              break
-            case instructions.rel:
-              this.microStepState = microSteps.complete
-              previousValue =
-                this.stackPointer.value < 0
-                  ? this.stackPointer.value + 65536
-                  : this.stackPointer.value
-              this.stackPointer.increment(this.address)
-              this.result =
-                this.stackPointer.value < 0
-                  ? this.stackPointer.value + 65536
-                  : this.stackPointer.value
-              this.publishDisplayUpdate({
-                alu1: '' + previousValue,
-                alu2: '' + this.address,
-                alu3: '' + this.result,
-                ...(this.stackPointer.value !== -1
-                  ? { stackWindowStartAddress: this.stackPointer.value }
-                  : {}),
-                microStep: 'exec_1'
-              })
-              break
-            case instructions.rts:
-              this.controlBusDisplay = 'lesen'
-              this.microStepState = microSteps.executeSecond
-              this.result = this.memory.getSignedWord(this.stackPointer.value)
-              this.progamCounter.value = this.result
-              this.publishDisplayUpdate({
-                dataValue:
-                  '' + (this.result < 0 ? this.result + 65536 : this.result),
-                addressValue:
-                  '' +
-                  (this.stackPointer.value < 0
-                    ? this.stackPointer.value + 65536
-                    : this.stackPointer.value),
-                ...(this.progamCounter.value !== -1
-                  ? { programWindowStartAddress: this.progamCounter.value }
-                  : {}),
-                microStep: 'exec_1'
-              })
-              break
-            case instructions.jsr:
-              this.microStepState = microSteps.executeSecond
-              this.result =
-                this.stackPointer.value < 0
-                  ? this.stackPointer.value + 65536
-                  : this.stackPointer.value
-              this.publishDisplayUpdate({
-                alu1: '' + this.result,
-                alu2: '-1',
-                alu3: '' + (this.result - 1),
-                microStep: 'exec_1'
-              })
-              this.stackPointer.decrement(1)
-              break
-            default:
-              this.microStepState = microSteps.complete
-              this.publishDisplayUpdate({
-                showMnemonic: false,
-                microStep: 'exec_1'
-              })
-              this.reportError('Illegaler Befehlscode')
-              this.opcode = instructions.ill
-          }
-        } else {
-          this.microStepState = microSteps.complete
-          this.publishDisplayUpdate({
-            showMnemonic: false,
-            microStep: 'exec_1'
-          })
-          this.reportError('Illegaler Befehlscode')
-          this.opcode = instructions.ill
-        }
-        break
+    const instruction = getMachineInstruction(this.opcode)
+    if (
+      instruction &&
+      (this.extendedMode ||
+        ![
+          machineInstructions.push.opcode,
+          machineInstructions.pop.opcode,
+          machineInstructions.rsv.opcode,
+          machineInstructions.rel.opcode,
+          machineInstructions.rts.opcode,
+          machineInstructions.jsr.opcode
+        ].some((opcode) => opcode === this.opcode))
+    ) {
+      instruction.detailedStages[0](this)
+    } else {
+      this.controlBusDisplay = ''
+      this.microStepState = microSteps.complete
+      this.publishDisplayUpdate({ showMnemonic: false, microStep: 'exec_1' })
+      this.reportError('Illegaler Befehlscode')
+      this.opcode = illegalOpcode
     }
   }
 
@@ -1791,386 +1356,7 @@ export class DetailedCpu extends Cpu {
    */
   executeSecondStage(): void {
     this.controlBusDisplay = ''
-    switch (this.opcode) {
-      case instructions.not:
-        this.result = ~this.operand1
-        this.ovFlag = false
-        this.crFlag = false
-        this.accumulator.value = this.result
-        this.result = this.accumulator.value
-        this.ltFlag = this.result < 0
-        this.eqFlag = this.result == 0
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          alu1: '' + this.operand1,
-          alu3: '' + this.result,
-          microStep: 'exec_2',
-          aluOp: '~'
-        })
-        break
-      case instructions.add:
-        this.result = this.operand1 + this.operand2
-        this.ovFlag = this.result > 32767 || this.result < -32768
-        this.crFlag =
-          this.toUnsigned(this.operand1) + this.toUnsigned(this.operand2) >
-          65535
-        this.accumulator.value = this.result
-        this.result = this.accumulator.value
-        this.ltFlag = this.result < 0
-        this.eqFlag = this.result == 0
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          alu1: '' + this.operand1,
-          alu2: '' + this.operand2,
-          alu3: '' + this.result,
-          microStep: 'exec_2',
-          aluOp: '+'
-        })
-        break
-      case instructions.sub:
-        this.result = this.operand1 - this.operand2
-        this.ovFlag = this.result > 32767 || this.result < -32768
-        this.crFlag =
-          this.toUnsigned(this.operand1) - this.toUnsigned(this.operand2) < 0
-        this.accumulator.value = this.result
-        this.result = this.accumulator.value
-        this.ltFlag = this.result < 0
-        this.eqFlag = this.result == 0
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          alu1: '' + this.operand1,
-          alu2: '' + this.operand2,
-          alu3: '' + this.result,
-          microStep: 'exec_2',
-          aluOp: '-'
-        })
-        break
-      case instructions.mul:
-        this.result = this.operand1 * this.operand2
-        this.ovFlag = this.result > 32767 || this.result < -32768
-        this.crFlag =
-          this.toUnsigned(this.operand1) * this.toUnsigned(this.operand2) >
-          65535
-        this.accumulator.value = this.result
-        this.result = this.accumulator.value
-        this.ltFlag = this.result < 0
-        this.eqFlag = this.result == 0
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          alu1: '' + this.operand1,
-          alu2: '' + this.operand2,
-          alu3: '' + this.result,
-          microStep: 'exec_2',
-          aluOp: '*'
-        })
-        break
-      case instructions.div:
-        if (this.operand2 == 0) {
-          this.reportError('Division durch 0')
-          this.result = this.operand1
-          this.ovFlag = true
-          this.crFlag = true
-        } else {
-          this.result = Math.trunc(this.operand1 / this.operand2)
-          this.ovFlag = false
-          this.crFlag = false
-        }
-        this.accumulator.value = this.result
-        this.result = this.accumulator.value
-        this.ltFlag = this.result < 0
-        this.eqFlag = this.result == 0
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          alu1: '' + this.operand1,
-          alu2: '' + this.operand2,
-          alu3: '' + this.result,
-          microStep: 'exec_2',
-          aluOp: '/'
-        })
-        break
-      case instructions.mod:
-        if (this.operand2 == 0) {
-          this.reportError('Division durch 0')
-          this.result = this.operand1
-          this.ovFlag = true
-          this.crFlag = true
-        } else {
-          this.result = this.operand1 % this.operand2
-          this.ovFlag = false
-          this.crFlag = false
-        }
-        this.accumulator.value = this.result
-        this.result = this.accumulator.value
-        this.ltFlag = this.result < 0
-        this.eqFlag = this.result == 0
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          alu1: '' + this.operand1,
-          alu2: '' + this.operand2,
-          alu3: '' + this.result,
-          microStep: 'exec_2',
-          aluOp: '%'
-        })
-        break
-      case instructions.cmp:
-        this.result = this.operand1 - this.operand2
-        this.ovFlag = this.result > 32767 || this.result < -32768
-        this.crFlag =
-          this.toUnsigned(this.operand1) - this.toUnsigned(this.operand2) < 0
-        this.ltFlag = (this.result & 0x8000) != 0
-        this.eqFlag = this.operand1 == this.operand2
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          alu1: '' + this.operand1,
-          alu2: '' + this.operand2,
-          microStep: 'exec_2',
-          aluOp: '-'
-        })
-        break
-      case instructions.mulh:
-        this.result = Math.trunc((this.operand1 * this.operand2) / 65536)
-        this.ovFlag = false
-        this.crFlag = false
-        this.accumulator.value = this.result
-        this.result = this.accumulator.value
-        this.ltFlag = this.result < 0
-        this.eqFlag = this.result == 0
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          alu1: '' + this.operand1,
-          alu2: '' + this.operand2,
-          alu3: '' + this.result,
-          microStep: 'exec_2',
-          aluOp: '*'
-        })
-        break
-      case instructions.mulhu:
-        this.result = Math.trunc(
-          (this.toUnsigned(this.operand1) * this.toUnsigned(this.operand2)) /
-            65536
-        )
-        this.ovFlag = false
-        this.crFlag = false
-        this.accumulator.value = this.result
-        this.ltFlag = false
-        this.eqFlag = this.result == 0
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          alu1: '' + this.toUnsigned(this.operand1),
-          alu2: '' + this.toUnsigned(this.operand2),
-          alu3: '' + this.result,
-          microStep: 'exec_2',
-          aluOp: '*'
-        })
-        this.result = this.accumulator.value
-        break
-      case instructions.divu:
-        if (this.operand2 == 0) {
-          this.reportError('Division durch 0')
-          this.result = this.operand1
-          this.ovFlag = true
-          this.crFlag = true
-        } else {
-          this.result = Math.trunc(
-            this.toUnsigned(this.operand1) / this.toUnsigned(this.operand2)
-          )
-          this.ovFlag = false
-          this.crFlag = false
-        }
-        this.accumulator.value = this.result
-        this.ltFlag = false
-        this.eqFlag = this.result == 0
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          alu1: '' + this.toUnsigned(this.operand1),
-          alu2: '' + this.toUnsigned(this.operand2),
-          alu3: '' + this.result,
-          microStep: 'exec_2',
-          aluOp: '/'
-        })
-        this.result = this.accumulator.value
-        break
-      case instructions.modu:
-        if (this.operand2 == 0) {
-          this.reportError('Division durch 0')
-          this.result = this.operand1
-          this.ovFlag = true
-          this.crFlag = true
-        } else {
-          this.result =
-            this.toUnsigned(this.operand1) % this.toUnsigned(this.operand2)
-          this.ovFlag = false
-          this.crFlag = false
-        }
-        this.accumulator.value = this.result
-        this.ltFlag = this.result < 0
-        this.eqFlag = this.result == 0
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          alu1: '' + this.toUnsigned(this.operand1),
-          alu2: '' + this.toUnsigned(this.operand2),
-          alu3: '' + this.result,
-          microStep: 'exec_2',
-          aluOp: '%'
-        })
-        this.result = this.accumulator.value
-        break
-      case instructions.and:
-        this.result = this.operand1 & this.operand2
-        this.ovFlag = false
-        this.crFlag = false
-        this.accumulator.value = this.result
-        this.result = this.accumulator.value
-        this.ltFlag = this.result < 0
-        this.eqFlag = this.result == 0
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          alu1: '' + this.operand1,
-          alu2: '' + this.operand2,
-          alu3: '' + this.result,
-          microStep: 'exec_2',
-          aluOp: '&'
-        })
-        break
-      case instructions.or:
-        this.result = this.operand1 | this.operand2
-        this.ovFlag = false
-        this.crFlag = false
-        this.accumulator.value = this.result
-        this.result = this.accumulator.value
-        this.ltFlag = this.result < 0
-        this.eqFlag = this.result == 0
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          alu1: '' + this.operand1,
-          alu2: '' + this.operand2,
-          alu3: '' + this.result,
-          microStep: 'exec_2',
-          aluOp: '|'
-        })
-        break
-      case instructions.xor:
-        this.result = this.operand1 ^ this.operand2
-        this.ovFlag = false
-        this.crFlag = false
-        this.accumulator.value = this.result
-        this.result = this.accumulator.value
-        this.ltFlag = this.result < 0
-        this.eqFlag = this.result == 0
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          alu1: '' + this.operand1,
-          alu2: '' + this.operand2,
-          alu3: '' + this.result,
-          microStep: 'exec_2',
-          aluOp: '^'
-        })
-        break
-      case instructions.shl:
-        this.result = this.operand1 << this.operand2
-        this.ovFlag = false
-        this.crFlag =
-          ((this.toUnsigned(this.operand1) << this.operand2) & 0x10000) != 0
-        this.accumulator.value = this.result
-        this.result = this.accumulator.value
-        this.ltFlag = this.result < 0
-        this.eqFlag = this.result == 0
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          alu1: '' + this.operand1,
-          alu2: '' + this.operand2,
-          alu3: '' + this.result,
-          microStep: 'exec_2',
-          aluOp: '<<'
-        })
-        break
-      case instructions.shr:
-        this.result = (this.operand1 & 0x000ffff) >> this.operand2
-        this.ovFlag = false
-        this.crFlag = false
-        this.accumulator.value = this.result
-        this.result = this.accumulator.value
-        this.ltFlag = this.result < 0
-        this.eqFlag = this.result == 0
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          alu1: '' + this.operand1,
-          alu2: '' + this.operand2,
-          alu3: '' + this.result,
-          microStep: 'exec_2',
-          aluOp: '>>'
-        })
-        break
-      case instructions.shra:
-        this.result = this.operand1 >> this.operand2
-        this.ovFlag = false
-        this.crFlag = false
-        this.accumulator.value = this.result
-        this.result = this.accumulator.value
-        this.ltFlag = this.result < 0
-        this.eqFlag = this.result == 0
-        this.microStepState = microSteps.complete
-        this.publishDisplayUpdate({
-          alu1: '' + this.operand1,
-          alu2: '' + this.operand2,
-          alu3: '' + this.result,
-          microStep: 'exec_2',
-          aluOp: '>>'
-        })
-        break
-      case instructions.push:
-        this.microStepState = microSteps.complete
-        this.controlBusDisplay = 'schreiben'
-        this.result = this.stackPointer.value
-        this.publishDisplayUpdate({
-          dataValue: '' + this.accumulator.value,
-          addressValue:
-            '' + (this.result < 0 ? 65536 + this.result : this.result),
-          ...(this.result !== -1
-            ? { stackWindowStartAddress: this.result }
-            : {}),
-          microStep: 'exec_2'
-        })
-        this.memory.setWord(this.result, this.accumulator.value)
-        break
-      case instructions.pop:
-      case instructions.rts:
-        this.microStepState = microSteps.complete
-        this.result =
-          this.stackPointer.value < 0
-            ? this.stackPointer.value + 65536
-            : this.stackPointer.value
-        this.publishDisplayUpdate({
-          alu1: '' + this.result,
-          alu2: '1',
-          alu3: '' + (this.result + 1),
-          microStep: 'exec_2'
-        })
-        this.stackPointer.increment(1)
-        break
-      case instructions.jsr:
-        this.microStepState = microSteps.complete
-        this.controlBusDisplay = 'schreiben'
-        this.memory.setWord(this.stackPointer.value, this.progamCounter.value)
-        this.result =
-          this.progamCounter.value < 0
-            ? this.progamCounter.value + 65536
-            : this.progamCounter.value
-        this.progamCounter.value = this.address
-        this.publishDisplayUpdate({
-          dataValue: '' + this.result,
-          addressValue:
-            '' +
-            (this.stackPointer.value < 0
-              ? this.stackPointer.value + 65536
-              : this.stackPointer.value),
-          ...(this.progamCounter.value !== -1
-            ? { programWindowStartAddress: this.progamCounter.value }
-            : {}),
-          microStep: 'exec_2'
-        })
-        break
-    }
+    getMachineInstruction(this.opcode)?.detailedStages[1]?.(this)
   }
 
   /**
@@ -2218,7 +1404,6 @@ export class SimpleCpu extends Cpu {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L1899|Original Javascript source code}
    */
   step(): void {
-    let operand1, operand2, res
     this.opcode = this.memory.getUnsignedWord(this.progamCounter.value)
     this.progamCounter.increment(1)
     this.addressingMode = Math.trunc(this.opcode / 256)
@@ -2227,421 +1412,12 @@ export class SimpleCpu extends Cpu {
     this.address = this.memory.getSignedWord(this.progamCounter.value)
     this.validateOpcode()
     this.progamCounter.increment(1)
-    switch (this.opcode) {
-      case instructions.noop:
-        break
-      case instructions.halt:
-        break
-      case instructions.reset:
-        this.reset()
-        this.memory.clear()
-        break
-      case instructions.not:
-        operand1 = this.accumulator.value
-        res = ~operand1
-        this.ovFlag = false
-        this.crFlag = false
-        this.accumulator.value = res
-        res = this.accumulator.value
-        this.ltFlag = res < 0
-        this.eqFlag = res == 0
-      case instructions.add:
-        operand1 = this.accumulator.value
-        operand2 = this.getOperandValue(this.address, this.addressingMode)
-        res = operand1 + operand2
-        this.ovFlag = res > 32767 || res < -32768
-        this.crFlag =
-          this.toUnsigned(operand1) + this.toUnsigned(operand2) > 65535
-        this.accumulator.value = res
-        res = this.accumulator.value
-        this.ltFlag = res < 0
-        this.eqFlag = res == 0
-        break
-      case instructions.sub:
-        operand1 = this.accumulator.value
-        operand2 = this.getOperandValue(this.address, this.addressingMode)
-        res = operand1 - operand2
-        this.ovFlag = res > 32767 || res < -32768
-        this.crFlag = this.toUnsigned(operand1) - this.toUnsigned(operand2) < 0
-        this.accumulator.value = res
-        res = this.accumulator.value
-        this.ltFlag = res < 0
-        this.eqFlag = res == 0
-        break
-      case instructions.mul:
-        operand1 = this.accumulator.value
-        operand2 = this.getOperandValue(this.address, this.addressingMode)
-        res = operand1 * operand2
-        this.ovFlag = res > 32767 || res < -32768
-        this.crFlag =
-          this.toUnsigned(operand1) * this.toUnsigned(operand2) > 65535
-        this.accumulator.value = res
-        res = this.accumulator.value
-        this.ltFlag = res < 0
-        this.eqFlag = res == 0
-        break
-      case instructions.div:
-        operand1 = this.accumulator.value
-        operand2 = this.getOperandValue(this.address, this.addressingMode)
-        if (operand2 == 0) {
-          this.reportError('Division durch 0')
-          res = operand1
-          this.ovFlag = true
-          this.crFlag = true
-        } else {
-          res = Math.trunc(operand1 / operand2)
-          this.ovFlag = false
-          this.crFlag = false
-        }
-        this.accumulator.value = res
-        res = this.accumulator.value
-        this.ltFlag = res < 0
-        this.eqFlag = res == 0
-        break
-      case instructions.mod:
-        operand1 = this.accumulator.value
-        operand2 = this.getOperandValue(this.address, this.addressingMode)
-        if (operand2 == 0) {
-          this.reportError('Division durch 0')
-          res = 0
-          this.ovFlag = true
-          this.crFlag = true
-        } else {
-          res = operand1 % operand2
-          this.ovFlag = false
-          this.crFlag = false
-        }
-        this.accumulator.value = res
-        res = this.accumulator.value
-        this.ltFlag = res < 0
-        this.eqFlag = res == 0
-        break
-      case instructions.cmp:
-        operand1 = this.accumulator.value
-        operand2 = this.getOperandValue(this.address, this.addressingMode)
-        res = operand1 - operand2
-        this.ovFlag = res > 32767 || res < -32768
-        this.crFlag = this.toUnsigned(operand1) - this.toUnsigned(operand2) < 0
-        this.ltFlag = (res & 0x8000) != 0
-        this.eqFlag = operand1 == operand2
-        break
-      case instructions.divu:
-        operand1 = this.toUnsigned(this.accumulator.value)
-        operand2 = this.toUnsigned(
-          this.getOperandValue(this.address, this.addressingMode)
-        )
-        if (operand2 == 0) {
-          this.reportError('Division durch 0')
-          res = operand1
-          this.ovFlag = true
-          this.crFlag = true
-        } else {
-          res = Math.trunc(operand1 / operand2)
-          this.ovFlag = false
-          this.crFlag = false
-        }
-        this.accumulator.value = res
-        res = this.accumulator.value
-        this.ltFlag = false
-        this.eqFlag = res == 0
-        break
-      case instructions.modu:
-        operand1 = this.toUnsigned(this.accumulator.value)
-        operand2 = this.toUnsigned(
-          this.getOperandValue(this.address, this.addressingMode)
-        )
-        if (operand2 == 0) {
-          this.reportError('Division durch 0')
-          res = 0
-          this.ovFlag = true
-          this.crFlag = true
-        } else {
-          res = operand1 % operand2
-          this.ovFlag = false
-          this.crFlag = false
-        }
-        this.accumulator.value = res
-        res = this.accumulator.value
-        this.ltFlag = false
-        this.eqFlag = res == 0
-        break
-      case instructions.mulh:
-        operand1 = this.accumulator.value
-        operand2 = this.getOperandValue(this.address, this.addressingMode)
-        res = Math.trunc((operand1 * operand2) / 65536)
-        this.ovFlag = false
-        this.crFlag = false
-        this.accumulator.value = res
-        res = this.accumulator.value
-        this.ltFlag = res < 0
-        this.eqFlag = res == 0
-        break
-      case instructions.mulhu:
-        operand1 = this.toUnsigned(this.accumulator.value)
-        operand2 = this.toUnsigned(
-          this.getOperandValue(this.address, this.addressingMode)
-        )
-        res = Math.trunc((operand1 * operand2) / 65536)
-        this.ovFlag = false
-        this.crFlag = false
-        this.accumulator.value = res
-        res = this.accumulator.value
-        this.ltFlag = false
-        this.eqFlag = res == 0
-        break
-      case instructions.and:
-        operand1 = this.accumulator.value
-        operand2 = this.getOperandValue(this.address, this.addressingMode)
-        res = operand1 & operand2
-        this.ovFlag = false
-        this.crFlag = false
-        this.accumulator.value = res
-        res = this.accumulator.value
-        this.ltFlag = res < 0
-        this.eqFlag = res == 0
-        break
-      case instructions.or:
-        operand1 = this.accumulator.value
-        operand2 = this.getOperandValue(this.address, this.addressingMode)
-        res = operand1 | operand2
-        this.ovFlag = false
-        this.crFlag = false
-        this.accumulator.value = res
-        res = this.accumulator.value
-        this.ltFlag = res < 0
-        this.eqFlag = res == 0
-        break
-      case instructions.xor:
-        operand1 = this.accumulator.value
-        operand2 = this.getOperandValue(this.address, this.addressingMode)
-        res = operand1 ^ operand2
-        this.ovFlag = false
-        this.crFlag = false
-        this.accumulator.value = res
-        res = this.accumulator.value
-        this.ltFlag = res < 0
-        this.eqFlag = res == 0
-        break
-      case instructions.shl:
-        operand1 = this.accumulator.value
-        operand2 = this.getOperandValue(this.address, this.addressingMode)
-        res = operand1 << operand2
-        this.ovFlag = false
-        this.crFlag = ((this.toUnsigned(operand1) << operand2) & 0x10000) != 0
-        this.accumulator.value = res
-        res = this.accumulator.value
-        this.ltFlag = res < 0
-        this.eqFlag = res == 0
-        break
-      case instructions.shr:
-        operand1 = this.accumulator.value
-        operand2 = this.getOperandValue(this.address, this.addressingMode)
-        res = (operand1 & 0x000ffff) >> operand2
-        this.ovFlag = false
-        this.crFlag = false
-        this.accumulator.value = res
-        res = this.accumulator.value
-        this.ltFlag = res < 0
-        this.eqFlag = res == 0
-        break
-      case instructions.shra:
-        operand1 = this.accumulator.value
-        operand2 = this.getOperandValue(this.address, this.addressingMode)
-        res = operand1 >> operand2
-        this.ovFlag = false
-        this.crFlag = false
-        this.accumulator.value = res
-        res = this.accumulator.value
-        this.ltFlag = res < 0
-        this.eqFlag = res == 0
-        break
-      case instructions.load:
-        this.accumulator.value = this.getOperandValue(
-          this.address,
-          this.addressingMode
-        )
-        this.ovFlag = false
-        this.crFlag = false
-        res = this.accumulator.value
-        this.ltFlag = res < 0
-        this.eqFlag = res == 0
-        break
-      case instructions.loadc:
-        this.accumulator.value = this.crFlag ? 1 : 0
-        this.ovFlag = false
-        this.crFlag = false
-        res = this.accumulator.value
-        this.ltFlag = false
-        this.eqFlag = res == 0
-        break
-      case instructions.store:
-        if (this.addressingMode == addressingModes.indirect) {
-          this.address = this.memory.getUnsignedWord(this.address)
-        } else if (this.addressingMode == addressingModes.offset) {
-          this.address = this.address + this.stackPointer.value
-        } else if (this.addressingMode == addressingModes.offsetIndirect) {
-          this.address = this.memory.getUnsignedWord(
-            this.address + this.stackPointer.value
-          )
-        }
-        this.memory.setWord(this.address, this.accumulator.value)
-        break
-      case instructions.jgt:
-        if (!this.eqFlag && this.ltFlag == this.ovFlag) {
-          if (this.addressingMode == addressingModes.indirect) {
-            this.address = this.memory.getUnsignedWord(this.address)
-          }
-          this.progamCounter.value = this.address
-        }
-        break
-      case instructions.jge:
-        if (this.ltFlag == this.ovFlag) {
-          if (this.addressingMode == addressingModes.indirect) {
-            this.address = this.memory.getUnsignedWord(this.address)
-          }
-          this.progamCounter.value = this.address
-        }
-        break
-      case instructions.jlt:
-        if (this.ltFlag != this.ovFlag) {
-          if (this.addressingMode == addressingModes.indirect) {
-            this.address = this.memory.getUnsignedWord(this.address)
-          }
-          this.progamCounter.value = this.address
-        }
-        break
-      case instructions.jle:
-        if (this.ltFlag != this.ovFlag || this.eqFlag) {
-          if (this.addressingMode == addressingModes.indirect) {
-            this.address = this.memory.getUnsignedWord(this.address)
-          }
-          this.progamCounter.value = this.address
-        }
-        break
-      case instructions.jeq:
-        if (this.eqFlag) {
-          if (this.addressingMode == addressingModes.indirect) {
-            this.address = this.memory.getUnsignedWord(this.address)
-          }
-          this.progamCounter.value = this.address
-        }
-        break
-      case instructions.jne:
-        if (!this.eqFlag) {
-          if (this.addressingMode == addressingModes.indirect) {
-            this.address = this.memory.getUnsignedWord(this.address)
-          }
-          this.progamCounter.value = this.address
-        }
-        break
-      case instructions.jov:
-        if (this.ovFlag) {
-          if (this.addressingMode == addressingModes.indirect) {
-            this.address = this.memory.getUnsignedWord(this.address)
-          }
-          this.progamCounter.value = this.address
-        }
-        break
-      case instructions.joc:
-        if (this.crFlag) {
-          if (this.addressingMode == addressingModes.indirect) {
-            this.address = this.memory.getUnsignedWord(this.address)
-          }
-          this.progamCounter.value = this.address
-        }
-        break
-      case instructions.jmp:
-        if (this.addressingMode == addressingModes.indirect) {
-          this.address = this.memory.getUnsignedWord(this.address)
-        }
-        this.progamCounter.value = this.address
-        break
-      case instructions.jhi:
-        if (!this.eqFlag && !this.crFlag) {
-          if (this.addressingMode == addressingModes.indirect) {
-            this.address = this.memory.getUnsignedWord(this.address)
-          }
-          this.progamCounter.value = this.address
-        }
-        break
-      case instructions.jhs:
-        if (!this.crFlag) {
-          if (this.addressingMode == addressingModes.indirect) {
-            this.address = this.memory.getUnsignedWord(this.address)
-          }
-          this.progamCounter.value = this.address
-        }
-        break
-      case instructions.jlo:
-        if (this.crFlag) {
-          if (this.addressingMode == addressingModes.indirect) {
-            this.address = this.memory.getUnsignedWord(this.address)
-          }
-          this.progamCounter.value = this.address
-        }
-        break
-      case instructions.jls:
-        if (this.crFlag || this.eqFlag) {
-          if (this.addressingMode == addressingModes.indirect) {
-            this.address = this.memory.getUnsignedWord(this.address)
-          }
-          this.progamCounter.value = this.address
-        }
-        break
-      default:
-        if (this.extendedMode) {
-          switch (this.opcode) {
-            case instructions.push:
-              this.stackPointer.decrement(1)
-              this.memory.setWord(
-                this.stackPointer.value,
-                this.accumulator.value
-              )
-              break
-            case instructions.pop:
-              this.accumulator.value = this.memory.getSignedWord(
-                this.stackPointer.value
-              )
-              this.stackPointer.increment(1)
-              this.ovFlag = false
-              this.crFlag = false
-              res = this.accumulator.value
-              this.ltFlag = res < 0
-              this.eqFlag = res == 0
-              break
-            case instructions.rsv:
-              this.stackPointer.decrement(this.address)
-              break
-            case instructions.rel:
-              this.stackPointer.increment(this.address)
-              break
-            case instructions.rts:
-              this.progamCounter.value = this.memory.getSignedWord(
-                this.stackPointer.value
-              )
-              this.stackPointer.increment(1)
-              break
-            case instructions.jsr:
-              if (this.addressingMode == addressingModes.indirect) {
-                this.address = this.memory.getUnsignedWord(this.address)
-              }
-              this.stackPointer.decrement(1)
-              this.memory.setWord(
-                this.stackPointer.value,
-                this.progamCounter.value
-              )
-              this.progamCounter.value = this.address
-              break
-            default:
-              this.reportError('Illegaler Befehlscode')
-              this.opcode = instructions.ill
-              break
-          }
-        } else {
-          this.reportError('Illegaler Befehlscode')
-          this.opcode = instructions.ill
-        }
-        break
+    const instruction = getMachineInstruction(this.opcode)
+    if (instruction) {
+      instruction.executeOnStep(this)
+    } else {
+      this.reportError('Illegaler Befehlscode')
+      this.opcode = illegalOpcode
     }
     this.publishDisplayUpdate({
       ...(this.progamCounter.value - 2 !== -1
@@ -2661,7 +1437,10 @@ export class SimpleCpu extends Cpu {
         ? { stackWindowStartAddress: this.stackPointer.value }
         : {})
     })
-    if (this.opcode == instructions.halt || this.opcode == instructions.ill) {
+    if (
+      this.opcode == machineInstructions.halt.opcode ||
+      this.opcode == illegalOpcode
+    ) {
       for (const observer of this.observers) {
         observer.setExecutionControlsEnabled(false)
       }

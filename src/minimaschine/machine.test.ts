@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from 'vitest'
 
-import { instructions } from './cpu-constants.js'
+import { machineInstructions } from './machine-instructions.js'
 import { Machine } from './machine.js'
 
 describe('class: MiniMaschine', (): void => {
@@ -122,7 +122,7 @@ describe('class: MiniMaschine', (): void => {
     machine.step()
 
     expect(machine.accumulator).toBe(42)
-    expect(machine.opcode).toBe(instructions.load)
+    expect(machine.opcode).toBe(machineInstructions.load.opcode)
     expect(machine.executionTimeLimit).toBe(1)
   })
 

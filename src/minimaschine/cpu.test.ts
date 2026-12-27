@@ -1,8 +1,9 @@
 // oxlint-disable vitest/require-mock-type-parameters
 import { describe, expect, it, vi } from 'vitest'
 
-import { addressingModes, instructions } from './cpu-constants.js'
+import { addressingModes } from './cpu-constants.js'
 import { Cpu, DetailedCpu, SimpleCpu, microSteps } from './cpu.js'
+import { illegalOpcode, machineInstructions } from './machine-instructions.js'
 import { Memory } from './memory.js'
 
 type CpuConstructor = new (memory: Memory) => Cpu
@@ -159,19 +160,19 @@ describe.each(cpuImplementations)('%s', (name, CpuType): void => {
     writeInstruction(
       memory,
       0,
-      instructions.load + addressingModes.immediate * 256,
+      machineInstructions.load.opcode + addressingModes.immediate * 256,
       7
     )
     writeInstruction(
       memory,
       2,
-      instructions.add + addressingModes.immediate * 256,
+      machineInstructions.add.opcode + addressingModes.immediate * 256,
       5
     )
     writeInstruction(
       memory,
       4,
-      instructions.store + addressingModes.absolute * 256,
+      machineInstructions.store.opcode + addressingModes.absolute * 256,
       20
     )
 
@@ -194,13 +195,13 @@ describe.each(cpuImplementations)('%s', (name, CpuType): void => {
     writeInstruction(
       memory,
       0,
-      instructions.add + addressingModes.immediate * 256,
+      machineInstructions.add.opcode + addressingModes.immediate * 256,
       1
     )
     writeInstruction(
       memory,
       2,
-      instructions.cmp + addressingModes.immediate * 256,
+      machineInstructions.cmp.opcode + addressingModes.immediate * 256,
       -32768
     )
     cpu.accumulator.value = 32767
@@ -223,13 +224,113 @@ describe.each(cpuImplementations)('%s', (name, CpuType): void => {
     writeInstruction(
       memory,
       0,
-      instructions.jmp + addressingModes.absolute * 256,
+      machineInstructions.jmp.opcode + addressingModes.absolute * 256,
       8
     )
 
     cpu.step()
 
     expect(cpu.progamCounter.value).toBe(8)
+  })
+
+  it.each([
+    ['unknown opcode', 123, 0],
+    ['immediate store', machineInstructions.store.opcode + 2 * 256, 7],
+    ['disabled stack instruction', machineInstructions.push.opcode, 0]
+  ])('reports an illegal instruction for %s', (_label, word, operand): void => {
+    const memory = new Memory()
+    const cpu = new CpuType(memory)
+    const observer = {
+      onDisplayUpdate: vi.fn(),
+      setExecutionControlsEnabled: vi.fn(),
+      reportError: vi.fn()
+    }
+    cpu.registerObserver(observer)
+    cpu.accumulator.value = 42
+    writeInstruction(memory, 0, word, operand)
+
+    cpu.step()
+
+    expect(cpu.opcode).toBe(illegalOpcode)
+    expect(cpu.accumulator.value).toBe(42)
+    expect(observer.reportError).toHaveBeenCalledWith('Illegaler Befehlscode')
+    expect(observer.setExecutionControlsEnabled).toHaveBeenLastCalledWith(false)
+  })
+
+  it('reports division by zero and preserves the accumulator', (): void => {
+    const memory = new Memory()
+    const cpu = new CpuType(memory)
+    const observer = {
+      onDisplayUpdate: vi.fn(),
+      setExecutionControlsEnabled: vi.fn(),
+      reportError: vi.fn()
+    }
+    cpu.registerObserver(observer)
+    cpu.accumulator.value = -7
+    writeInstruction(
+      memory,
+      0,
+      machineInstructions.div.opcode + addressingModes.immediate * 256
+    )
+
+    cpu.step()
+
+    expect(cpu.accumulator.value).toBe(-7)
+    expect([cpu.ovFlag, cpu.crFlag, cpu.ltFlag, cpu.eqFlag]).toEqual([
+      true,
+      true,
+      true,
+      false
+    ])
+    expect(observer.reportError).toHaveBeenCalledWith('Division durch 0')
+  })
+
+  it('executes extended stack calls and returns', (): void => {
+    const memory = new Memory()
+    const cpu = new CpuType(memory)
+    cpu.setExtendedMode(true)
+    cpu.stackPointer.value = 100
+    cpu.accumulator.value = 42
+    writeInstruction(
+      memory,
+      0,
+      machineInstructions.jsr.opcode + addressingModes.indirect * 256,
+      20
+    )
+    memory.setWord(20, 10)
+    writeInstruction(memory, 10, machineInstructions.push.opcode)
+    writeInstruction(memory, 12, machineInstructions.pop.opcode)
+    writeInstruction(memory, 14, machineInstructions.rts.opcode)
+
+    cpu.step()
+    expect(cpu.progamCounter.value).toBe(10)
+    expect(memory.getSignedWord(99)).toBe(2)
+    cpu.step()
+    expect(memory.getSignedWord(98)).toBe(42)
+    cpu.accumulator.value = 0
+    cpu.step()
+    expect(cpu.accumulator.value).toBe(42)
+    cpu.step()
+    expect(cpu.progamCounter.value).toBe(2)
+    expect(cpu.stackPointer.value).toBe(100)
+  })
+
+  it('disables execution controls on halt', (): void => {
+    const memory = new Memory()
+    const cpu = new CpuType(memory)
+    const observer = {
+      onDisplayUpdate: vi.fn(),
+      setExecutionControlsEnabled: vi.fn(),
+      reportError: vi.fn()
+    }
+    cpu.registerObserver(observer)
+    writeInstruction(memory, 0, machineInstructions.halt.opcode)
+
+    cpu.step()
+
+    expect(cpu.opcode).toBe(machineInstructions.halt.opcode)
+    expect(observer.setExecutionControlsEnabled).toHaveBeenLastCalledWith(false)
+    expect(observer.reportError).not.toHaveBeenCalled()
   })
 })
 
@@ -240,7 +341,7 @@ describe('CPU detail microsteps', (): void => {
     writeInstruction(
       memory,
       0,
-      instructions.load + addressingModes.immediate * 256,
+      machineInstructions.load.opcode + addressingModes.immediate * 256,
       9
     )
 
@@ -258,5 +359,95 @@ describe('CPU detail microsteps', (): void => {
 
     cpu.executeMicroStep()
     expect(cpu.microStepState).toBe(microSteps.fetchOpcode)
+  })
+
+  it('publishes the two ALU stages before completing an addition', (): void => {
+    const memory = new Memory()
+    const cpu = new DetailedCpu(memory)
+    const observer = {
+      onDisplayUpdate: vi.fn(),
+      setExecutionControlsEnabled: vi.fn(),
+      reportError: vi.fn()
+    }
+    cpu.registerObserver(observer)
+    cpu.accumulator.value = 7
+    writeInstruction(
+      memory,
+      0,
+      machineInstructions.add.opcode + addressingModes.immediate * 256,
+      5
+    )
+    cpu.executeMicroStep()
+    cpu.executeMicroStep()
+    cpu.executeMicroStep()
+
+    cpu.executeMicroStep()
+    expect(cpu.accumulator.value).toBe(7)
+    expect(cpu.microStepState).toBe(microSteps.executeSecond)
+    expect(observer.onDisplayUpdate.mock.lastCall?.[0]).toMatchObject({
+      microStep: 'exec_1',
+      alu1: '7',
+      alu2: '5',
+      aluOp: '+'
+    })
+
+    cpu.executeMicroStep()
+    expect(cpu.accumulator.value).toBe(12)
+    expect(cpu.microStepState).toBe(microSteps.complete)
+    expect(observer.onDisplayUpdate.mock.lastCall?.[0]).toMatchObject({
+      microStep: 'exec_2',
+      alu1: '7',
+      alu2: '5',
+      alu3: '12',
+      aluOp: '+'
+    })
+  })
+
+  describe('instruction dispatch', (): void => {
+    it('uses the instruction definition for simple execution', (): void => {
+      const handler = vi.spyOn(machineInstructions.load, 'executeOnStep')
+      try {
+        const memory = new Memory()
+        const cpu = new SimpleCpu(memory)
+        writeInstruction(
+          memory,
+          0,
+          machineInstructions.load.opcode + addressingModes.immediate * 256,
+          9
+        )
+
+        cpu.step()
+
+        expect(handler).toHaveBeenCalledOnce()
+        expect(handler).toHaveBeenCalledWith(cpu)
+      } finally {
+        handler.mockRestore()
+      }
+    })
+
+    it('uses both instruction phases for detailed execution', (): void => {
+      const first = vi.spyOn(machineInstructions.add.detailedStages, '0')
+      const second = vi.spyOn(machineInstructions.add.detailedStages, '1')
+      try {
+        const memory = new Memory()
+        const cpu = new DetailedCpu(memory)
+        writeInstruction(
+          memory,
+          0,
+          machineInstructions.add.opcode + addressingModes.immediate * 256,
+          9
+        )
+
+        cpu.step()
+
+        expect(first).toHaveBeenCalledOnce()
+        expect(first).toHaveBeenCalledWith(cpu)
+        expect(second).toHaveBeenCalledOnce()
+        expect(second).toHaveBeenCalledWith(cpu)
+      } finally {
+        first.mockRestore()
+        second.mockRestore()
+      }
+    })
   })
 })

@@ -10,9 +10,22 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { operandName } from './cli.js'
 import {
   documentedAssemblyInstructions,
-  instructionGroups,
-  instructions
+  instructionGroups
 } from './minimaschine/cpu-constants.js'
+import {
+  illegalOpcode,
+  machineInstructions
+} from './minimaschine/machine-instructions.js'
+
+const instructions = {
+  ...Object.fromEntries(
+    Object.entries(machineInstructions).map(([name, { opcode }]) => [
+      name,
+      opcode
+    ])
+  ),
+  ill: illegalOpcode
+}
 
 const cliPath = fileURLToPath(new URL('../dist/cli.js', import.meta.url))
 

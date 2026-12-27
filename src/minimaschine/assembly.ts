@@ -7,12 +7,9 @@
  * @see https://schule.awiedemann.de/Minimaschine/inc/Assembler.js
  */
 
-import {
-  assemblerInstructions,
-  addressingModes,
-  instructions
-} from './cpu-constants.js'
+import { assemblerInstructions, addressingModes } from './cpu-constants.js'
 import type { ErrorManager } from './error-manager.js'
+import { machineInstructions } from './machine-instructions.js'
 import type { Memory } from './memory.js'
 
 /**
@@ -866,10 +863,10 @@ export class Parser {
           }
           // Validate operand and addressing-mode constraints for this opcode.
           switch (opcode) {
-            case instructions.halt:
-            case instructions.reset:
-            case instructions.not:
-            case instructions.loadc:
+            case machineInstructions.halt.opcode:
+            case machineInstructions.reset.opcode:
+            case machineInstructions.not.opcode:
+            case machineInstructions.loadc.opcode:
               if (addressingMode != addressingModes.none) {
                 this.errors.addError(
                   'Unzulässige Adressteile',
@@ -878,17 +875,17 @@ export class Parser {
                 )
               }
               break
-            case instructions.add:
-            case instructions.sub:
-            case instructions.mul:
-            case instructions.div:
-            case instructions.mod:
-            case instructions.cmp:
-            case instructions.divu:
-            case instructions.modu:
-            case instructions.mulh:
-            case instructions.mulhu:
-            case instructions.load:
+            case machineInstructions.add.opcode:
+            case machineInstructions.sub.opcode:
+            case machineInstructions.mul.opcode:
+            case machineInstructions.div.opcode:
+            case machineInstructions.mod.opcode:
+            case machineInstructions.cmp.opcode:
+            case machineInstructions.divu.opcode:
+            case machineInstructions.modu.opcode:
+            case machineInstructions.mulh.opcode:
+            case machineInstructions.mulhu.opcode:
+            case machineInstructions.load.opcode:
               if (addressingMode == addressingModes.none) {
                 this.errors.addError(
                   'Fehlender Adressteil',
@@ -897,7 +894,7 @@ export class Parser {
                 )
               }
               break
-            case instructions.store:
+            case machineInstructions.store.opcode:
               if (addressingMode == addressingModes.none) {
                 this.errors.addError(
                   'Fehlender Adressteil',
@@ -912,17 +909,17 @@ export class Parser {
                 )
               }
               break
-            case instructions.jgt:
-            case instructions.jge:
-            case instructions.jlt:
-            case instructions.jle:
-            case instructions.jeq:
-            case instructions.jne:
-            case instructions.jmp:
-            case instructions.jhi:
-            case instructions.jhs:
-            case instructions.jlo:
-            case instructions.jls:
+            case machineInstructions.jgt.opcode:
+            case machineInstructions.jge.opcode:
+            case machineInstructions.jlt.opcode:
+            case machineInstructions.jle.opcode:
+            case machineInstructions.jeq.opcode:
+            case machineInstructions.jne.opcode:
+            case machineInstructions.jmp.opcode:
+            case machineInstructions.jhi.opcode:
+            case machineInstructions.jhs.opcode:
+            case machineInstructions.jlo.opcode:
+            case machineInstructions.jls.opcode:
               if (addressingMode == addressingModes.none) {
                 this.errors.addError(
                   'Fehlender Adressteil',
@@ -942,9 +939,9 @@ export class Parser {
                 )
               }
               break
-            case instructions.push:
-            case instructions.pop:
-            case instructions.rts:
+            case machineInstructions.push.opcode:
+            case machineInstructions.pop.opcode:
+            case machineInstructions.rts.opcode:
               if (addressingMode != addressingModes.none) {
                 this.errors.addError(
                   'Unzulässige Adressteile',
@@ -960,8 +957,8 @@ export class Parser {
                 )
               }
               break
-            case instructions.rsv:
-            case instructions.rel:
+            case machineInstructions.rsv.opcode:
+            case machineInstructions.rel.opcode:
               if (addressingMode != addressingModes.immediate) {
                 this.errors.addError(
                   'Unzulässige Adressteile',
@@ -970,7 +967,7 @@ export class Parser {
                 )
               }
               break
-            case instructions.jsr:
+            case machineInstructions.jsr.opcode:
               if (addressingMode == addressingModes.none) {
                 this.errors.addError(
                   'Fehlender Adressteil',
