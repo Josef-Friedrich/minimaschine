@@ -4,9 +4,8 @@ import { readFileSync, realpathSync } from 'node:fs'
 import { extname, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+import { Command } from 'commander'
 import { markdownTable } from 'markdown-table'
-import yargs from 'yargs'
-import { hideBin } from 'yargs/helpers'
 
 import {
   type OperandType,
@@ -129,143 +128,154 @@ export function runFile(
   throw new Error('Programmabbruch wegen Zeitüberschreitung')
 }
 
-const args = hideBin(process.argv)
-const cli = yargs(args)
-  .scriptName('minimaschine')
-  .locale('de')
-  .option('markdown', {
-    alias: 'm',
-    type: 'boolean',
-    describe: 'Befehle als Markdown-Tabelle ausgeben'
-  })
-  .option('json', {
-    alias: 'j',
-    type: 'boolean',
-    describe: 'Befehle als JSON ausgeben'
-  })
-  .option('de', {
-    type: 'boolean',
-    describe: 'Assemblerbefehle auf Deutsch ausgeben'
-  })
-  .option('en', {
-    type: 'boolean',
-    describe: 'Assemblerbefehle auf Englisch ausgeben'
-  })
-  .command(
-    'run <file-path>',
-    'Programm ausführen',
-    (command) =>
-      command
-        .positional('file-path', {
-          type: 'string',
-          demandOption: true,
-          describe: 'Pfad zu einer .mia-, .mis- oder .pseudo-Datei'
-        })
-        .option('microstep', {
-          type: 'boolean',
-          default: false,
-          describe: 'Alle Mikroschritte ausgeben'
-        })
-        .option('extended', {
-          type: 'boolean',
-          default: false,
-          describe: 'Erweiterten Modus verwenden'
-        }),
-    ({ filePath, microstep, extended }) => {
-      try {
-        runFile(filePath, microstep, extended)
-      } catch (error: unknown) {
-        console.error(error instanceof Error ? error.message : String(error))
-        process.exitCode = 1
-      }
-    }
-  )
-  .command(
-    'help [topic]',
-    'Hilfe, Maschinenbefehle oder Assemblerbefehle anzeigen',
-    (command) =>
-      command.positional('topic', {
-        choices: ['machine-instructions', 'assembly-instructions'] as const,
-        describe: 'Hilfethema'
-      }),
-    ({ topic, markdown, json, en }) => {
-      if (topic === 'machine-instructions') {
-        if (markdown) {
-          const rows = Object.entries(instructions).map(([name, opcode]) => [
-            name,
-            String(opcode)
-          ])
-          console.log(markdownTable([['Befehl', 'Opcode'], ...rows]))
-        } else if (json) {
-          console.log(JSON.stringify(instructions, null, 2))
-        } else {
-          console.log(instructions)
-        }
-      } else if (topic === 'assembly-instructions') {
-        const groups = Object.entries(instructionGroups).map(([id, group]) => ({
-          name: en ? group.name : group.nameDe,
-          instructions: Object.values(documentedAssemblyInstructions)
-            .filter((instruction) => instruction.group === id)
-            .map((instruction) => ({
-              name: instruction.name,
-              operand: operandName(instruction.operand, en ? 'en' : 'de'),
-              description: en
-                ? instruction.description
-                : instruction.descriptionDe
-            }))
-        }))
+const cli = new Command()
 
-        if (json) {
-          console.log(JSON.stringify(groups, null, 2))
-        } else {
-          const headers = en
-            ? ['Instruction', 'Description']
-            : ['Befehl', 'Bedeutung']
-          const sections = groups.map((group) => {
-            const rows = group.instructions.map((instruction) => {
-              const operand = instruction.operand
-              return [
-                `\`${instruction.name}${operand ? ` ${operand}` : ''}\``,
-                instruction.description
-              ]
-            })
-            return `#### ${group.name}\n\n${markdownTable([headers, ...rows])}`
-          })
-          console.log(sections.join('\n\n'))
-        }
+cli
+  .name('minimaschine')
+  .description('Minimaschine Kommandozeilenwerkzeug')
+  .option('-m, --markdown', 'Befehle als Markdown-Tabelle ausgeben')
+  .option('-j, --json', 'Befehle als JSON ausgeben')
+  .option('--de', 'Assemblerbefehle auf Deutsch ausgeben')
+  .option('--en', 'Assemblerbefehle auf Englisch ausgeben')
+  .showHelpAfterError()
+  .action((): void => {
+    try {
+      validateOptions(cli.opts())
+    } catch (error: unknown) {
+      console.error(error instanceof Error ? error.message : String(error))
+      process.exitCode = 1
+    }
+  })
+
+function validateOptions(
+  options: {
+    markdown?: boolean
+    json?: boolean
+    de?: boolean
+    en?: boolean
+  },
+  topic?: string
+): void {
+  if (options.markdown && options.json) {
+    throw new Error(
+      'Die Optionen --markdown und --json können nicht gemeinsam verwendet werden.'
+    )
+  }
+  if (options.de && options.en) {
+    throw new Error(
+      'Die Optionen --de und --en können nicht gemeinsam verwendet werden.'
+    )
+  }
+  if ((options.de || options.en) && topic !== 'assembly-instructions') {
+    throw new Error(
+      'Die Optionen --de und --en gelten nur für assembly-instructions.'
+    )
+  }
+}
+
+const runCommand = cli
+  .command('run')
+  .description('Programm ausführen')
+  .argument('<file-path>', 'Pfad zu einer .mia-, .mis- oder .pseudo-Datei')
+  .option('--microstep', 'Alle Mikroschritte ausgeben', false)
+  .option('--extended', 'Erweiterten Modus verwenden', false)
+  .action((filePath: string, _options, command: Command): void => {
+    const options = command.optsWithGlobals()
+    try {
+      validateOptions(options)
+      runFile(filePath, Boolean(options.microstep), Boolean(options.extended))
+    } catch (error: unknown) {
+      console.error(error instanceof Error ? error.message : String(error))
+      process.exitCode = 1
+    }
+  })
+
+runCommand.configureHelp({
+  commandUsage: () => 'run <file-path> [Optionen]'
+})
+
+const helpCommand = cli
+  .command('help')
+  .description('Hilfe, Maschinenbefehle oder Assemblerbefehle anzeigen')
+  .argument('[topic]', 'Hilfethema')
+  .action((topic: string | undefined, _options, command: Command): void => {
+    const options = command.optsWithGlobals()
+    try {
+      validateOptions(options, topic)
+    } catch (error: unknown) {
+      console.error(error instanceof Error ? error.message : String(error))
+      process.exitCode = 1
+      return
+    }
+
+    if (!topic) {
+      cli.help()
+      return
+    }
+    if (topic !== 'machine-instructions' && topic !== 'assembly-instructions') {
+      console.error(`Unbekanntes Hilfethema: ${topic}`)
+      process.exitCode = 1
+      return
+    }
+
+    if (topic === 'machine-instructions') {
+      if (options.markdown) {
+        const rows = Object.entries(instructions).map(([name, opcode]) => [
+          name,
+          String(opcode)
+        ])
+        console.log(markdownTable([['Befehl', 'Opcode'], ...rows]))
+      } else if (options.json) {
+        console.log(JSON.stringify(instructions, null, 2))
       } else {
-        cli.showHelp('log')
+        console.log(instructions)
+      }
+    } else {
+      const groups = Object.entries(instructionGroups).map(([id, group]) => ({
+        name: options.en ? group.name : group.nameDe,
+        instructions: Object.values(documentedAssemblyInstructions)
+          .filter((instruction) => instruction.group === id)
+          .map((instruction) => ({
+            name: instruction.name,
+            operand: operandName(instruction.operand, options.en ? 'en' : 'de'),
+            description: options.en
+              ? instruction.description
+              : instruction.descriptionDe
+          }))
+      }))
+
+      if (options.json) {
+        console.log(JSON.stringify(groups, null, 2))
+      } else {
+        const headers = options.en
+          ? ['Instruction', 'Description']
+          : ['Befehl', 'Bedeutung']
+        const sections = groups.map((group) => {
+          const rows = group.instructions.map((instruction) => {
+            const operand = instruction.operand
+            return [
+              `\`${instruction.name}${operand ? ` ${operand}` : ''}\``,
+              instruction.description
+            ]
+          })
+          return `#### ${group.name}\n\n${markdownTable([headers, ...rows])}`
+        })
+        console.log(sections.join('\n\n'))
       }
     }
-  )
-  .check(({ markdown, json, de, en, topic }) => {
-    if (markdown && json) {
-      throw new Error(
-        'Die Optionen --markdown und --json können nicht gemeinsam verwendet werden.'
-      )
-    }
-    if (de && en) {
-      throw new Error(
-        'Die Optionen --de und --en können nicht gemeinsam verwendet werden.'
-      )
-    }
-    if ((de || en) && topic !== 'assembly-instructions') {
-      throw new Error(
-        'Die Optionen --de und --en gelten nur für assembly-instructions.'
-      )
-    }
-    return true
   })
-  .help()
-  .strict()
+
+helpCommand.configureHelp({
+  commandUsage: () => 'help [topic]'
+})
 
 if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(realpathSync(resolve(process.argv[1]))).href
 ) {
-  if (args.length === 0) {
-    cli.showHelp('log')
+  if (process.argv.slice(2).length === 0) {
+    cli.help()
   } else {
-    cli.parse()
+    cli.parse(process.argv)
   }
 }
