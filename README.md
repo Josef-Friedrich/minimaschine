@@ -1140,3 +1140,59 @@ Deklarationen werden erfasst, soweit dokumentierte Typen auf sie verweisen.
 EBNF- und Minisprache-Codebeispiele erscheinen dort ohne Syntaxhervorhebung.
 Das generierte Verzeichnis wird bei jedem Aufruf bereinigt und nicht ins VSIX
 aufgenommen.
+
+## Formatter
+
+`indentOperators`
+
+`labelsOnSeperateLine`
+
+`whiteSpaceAfterCommentSign`
+
+```
+	LOADI	6
+	PUSH
+	JSR	fak
+	REL	$1
+	STORE	res
+	HOLD
+
+fak:	LOAD	1(SP)
+	JNE	rek
+	LOADI	1
+	RTS
+rek:	SUBI	1
+	PUSH
+	JSR	fak
+	REL	$1
+	MUL	1(SP)
+	RTS
+
+res:	WORD	0
+```
+
+`alignOperands`
+
+`useTabs`
+
+```
+	LOADI	6
+	PUSH
+	JSR	fak
+	REL	$1
+	STORE	res
+	HOLD
+
+fak:	LOAD	1(SP)
+	JNE	rek
+	LOADI	1
+	RTS
+rek:	SUBI	1
+	PUSH
+	JSR	fak
+	REL	$1
+	MUL	1(SP)
+	RTS
+
+res:	WORD	0
+```
