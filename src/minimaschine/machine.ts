@@ -26,17 +26,17 @@ export class Machine {
   /**
    * Machine memory used for programs and data.
    */
-  private memory: Memory
+  public memory: Memory
 
   /**
    * Accumulates assembly and parsing errors.
    */
-  private errors: ErrorManager
+  public errors: ErrorManager
 
   /**
    * CPU that executes parsed machine instructions.
    */
-  private cpu: DetailedCpu
+  public cpu: DetailedCpu
 
   /**
    * Both the assembly language and the two high-level languages — “Pseudocode”
@@ -48,12 +48,10 @@ export class Machine {
 
   /**
    * Create a machine with empty memory, an error manager, and a CPU.
-   *
-   * @param errors - Optional error manager to share with callers.
    */
-  constructor(errors: ErrorManager = new ErrorManager()) {
+  constructor() {
     this.memory = new Memory()
-    this.errors = errors
+    this.errors = new ErrorManager()
     this.cpu = new DetailedCpu(this.memory)
   }
 

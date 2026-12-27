@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, test } from 'vitest'
 
 import { instructions } from './cpu-constants.js'
-import { ErrorManager } from './error-manager.js'
 import { Machine } from './machine.js'
 
 describe('class: MiniMaschine', (): void => {
@@ -109,13 +108,10 @@ describe('class: MiniMaschine', (): void => {
     expect(machine.accumulator).toBe(42)
   })
 
-  test('uses a supplied error manager for assembly errors', (): void => {
-    const errors = new ErrorManager()
-    const errorAwareMachine = new Machine(errors)
+  test('uses the machine error manager for assembly errors', (): void => {
+    machine.assemble('QUATSCH')
 
-    errorAwareMachine.assemble('QUATSCH')
-
-    expect((): void => errors.check('Assembler')).toThrow(
+    expect((): void => machine.errors.check('Assembler')).toThrow(
       /Assembler:\d+:\d+: Kein gültiger Befehl/
     )
   })

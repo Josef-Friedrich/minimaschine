@@ -13,7 +13,6 @@ import {
   instructionGroups,
   instructions
 } from './minimaschine/cpu-constants.js'
-import { ErrorManager } from './minimaschine/error-manager.js'
 import { Machine } from './minimaschine/machine.js'
 
 export function operandName(
@@ -49,18 +48,17 @@ export function runFile(
   }
 
   const source = readFileSync(filePath, 'utf8')
-  const errors = new ErrorManager()
-  const machine = new Machine(errors)
+  const machine = new Machine()
   machine.extended = extended
   let assembly = source
   if (extension !== '.mia') {
     const language = extension === '.mis' ? 'minilanguage' : 'pseudocode'
     assembly = machine.translate(source, language)
-    errors.check(filePath, source)
+    machine.errors.check(filePath, source)
   }
 
   machine.assemble(assembly)
-  errors.check(
+  machine.errors.check(
     extension === '.mia' ? filePath : `${filePath} (generierter Assembler)`
   )
 
