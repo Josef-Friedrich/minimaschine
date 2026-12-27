@@ -486,6 +486,18 @@ Die Erweiterungen in der Syntax sind `Adresse(SP)`, `@Adresse(SP)`,
 `$Adresse(SP)` sowie die Befehle `JSR`, `RTS`, `PUSH`, `POP`, `RSV`, `REL`,
 `CALL` und `RETURN`.
 
+Die obige EBNF beschreibt die Sprache vereinfacht: Der bestehende Assembler
+akzeptiert beispielsweise auch `_` am Anfang eines Bezeichners. Bei
+Stack-Adressierung unterstützt er nicht jede Kombination aus symbolischer
+Adresse und Adressierungsart, die die EBNF nahelegt.
+
+Für zukünftige Editorfunktionen gibt es zusätzlich den internen Parser
+`src/minimaschine/assembly-ng.ts`. Er erhält den ursprünglichen Quelltext und
+meldet Syntaxfehler, assembliert aber nicht und prüft weder Befehle noch Marken
+oder den Maschinenmodus. Er erkennt die einfache und erweiterte Syntax gemeinsam;
+die vollständige Zulässigkeitsprüfung bleibt dem bestehenden Assembler
+beziehungsweise einer späteren semantischen Analyse vorbehalten.
+
 Die mit `#` eingeleiteten Kommentare treten im Syntaxdiagramm nicht auf, da sie
 entsprechend den Leerzeichen, Tabulatoren oder Zeilenwechseln bereits bei der
 Zerlegung des Quelltextes in Terminalsymbole abgearbeitet werden.
