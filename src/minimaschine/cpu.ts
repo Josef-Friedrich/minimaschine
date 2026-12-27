@@ -26,59 +26,12 @@ export interface CpuObserver {
   /**
    * Receives formatted register, memory, flag, bus, and micro-step values.
    *
-   * @param dataValue - Formatted value on the data bus.
-   * @param addressValue - Formatted value on the address bus.
-   * @param alu1 - First formatted ALU input.
-   * @param alu2 - Second formatted ALU input.
-   * @param alu3 - Formatted ALU result.
-   * @param ac - Formatted accumulator value.
-   * @param sp - Formatted stack pointer value.
-   * @param eqflag - Whether the equality flag is set.
-   * @param ltflag - Whether the less-than flag is set.
-   * @param ovflag - Whether the overflow flag is set.
-   * @param crflag - Whether the carry flag is set.
-   * @param ir1 - Instruction mnemonic or encoded instruction value, if
-   *   available.
-   * @param ir2 - Formatted address or operand portion of the instruction.
-   * @param pc - Formatted program counter value.
-   * @param programAddresses - Addresses displayed in the program-memory view.
-   * @param programMemory - Values displayed in the program-memory view.
-   * @param dataAddresses - Addresses displayed in the data-memory view.
-   * @param dataMemory - Values displayed in the data-memory view.
-   * @param stackAddresses - Addresses displayed in the stack-memory view.
-   * @param stackMemory - Values displayed in the stack-memory view.
-   * @param microStep - Name of the current micro-step.
-   * @param controlBusDisplay - Current control-bus activity label.
-   * @param aluOp - Symbol for the current ALU operation.
+   * @param update - Formatted CPU display state.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/CpuBeobachter.java#L4|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L61|Original Javascript source code}
    */
-  onDisplayUpdate(
-    dataValue: string,
-    addressValue: string,
-    alu1: string,
-    alu2: string,
-    alu3: string,
-    ac: string,
-    sp: string,
-    eqflag: boolean,
-    ltflag: boolean,
-    ovflag: boolean,
-    crflag: boolean,
-    ir1: string | undefined,
-    ir2: string,
-    pc: string,
-    programAddresses: string[],
-    programMemory: string[],
-    dataAddresses: string[],
-    dataMemory: string[],
-    stackAddresses: string[],
-    stackMemory: string[],
-    microStep: string,
-    controlBusDisplay: string,
-    aluOp: string
-  ): void
+  onDisplayUpdate(update: CpuDisplayUpdate): void
 
   /**
    * Enables or disables the controls associated with CPU execution.
@@ -99,6 +52,141 @@ export interface CpuObserver {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L22|Original Javascript source code}
    */
   reportError(text: string): void
+}
+
+/**
+ * Formatted values for one CPU display update.
+ *
+ * Optional properties represent values that are not available for a display
+ * update; absent values are not encoded as empty strings.
+ */
+export interface CpuDisplayUpdate {
+  /**
+   * Formatted value on the data bus, when active.
+   */
+  dataValue?: string
+  /**
+   * Formatted value on the address bus, when active.
+   */
+  addressValue?: string
+  /**
+   * First formatted ALU input, when available.
+   */
+  alu1?: string
+  /**
+   * Second formatted ALU input, when available.
+   */
+  alu2?: string
+  /**
+   * Formatted ALU result, when available.
+   */
+  alu3?: string
+  /**
+   * Formatted accumulator value.
+   */
+  ac: string
+  /**
+   * Formatted stack pointer value.
+   */
+  sp: string
+  /**
+   * Whether the equality flag is set.
+   */
+  eqflag: boolean
+  /**
+   * Whether the less-than flag is set.
+   */
+  ltflag: boolean
+  /**
+   * Whether the overflow flag is set.
+   */
+  ovflag: boolean
+  /**
+   * Whether the carry flag is set.
+   */
+  crflag: boolean
+  /**
+   * Instruction mnemonic or encoded instruction value, if available.
+   */
+  ir1?: string
+  /**
+   * Formatted address or operand portion of the instruction.
+   */
+  ir2: string
+  /**
+   * Formatted program counter value.
+   */
+  pc: string
+  /**
+   * Addresses displayed in the program-memory view.
+   */
+  programAddresses: string[]
+  /**
+   * Values displayed in the program-memory view.
+   */
+  programMemory: string[]
+  /**
+   * Addresses displayed in the data-memory view.
+   */
+  dataAddresses: string[]
+  /**
+   * Values displayed in the data-memory view.
+   */
+  dataMemory: string[]
+  /**
+   * Addresses displayed in the stack-memory view.
+   */
+  stackAddresses: string[]
+  /**
+   * Values displayed in the stack-memory view.
+   */
+  stackMemory: string[]
+  /**
+   * Name of the current micro-step, when available.
+   */
+  microStep?: string
+  /**
+   * Current control-bus activity label, when available.
+   */
+  controlBusDisplay?: string
+  /**
+   * Symbol for the current ALU operation, when available.
+   */
+  aluOp?: string
+}
+
+/**
+ * Optional, unformatted values and memory-window changes for a CPU display
+ * update. Omitted values leave memory windows unchanged and indicate
+ * unavailable bus, ALU, or micro-step values. The mnemonic is shown by
+ * default.
+ */
+export interface CpuDisplayUpdateOptions extends Pick<
+  CpuDisplayUpdate,
+  | 'dataValue'
+  | 'addressValue'
+  | 'alu1'
+  | 'alu2'
+  | 'alu3'
+  | 'microStep'
+  | 'aluOp'
+> {
+  /**
+   * Whether to show the instruction mnemonic instead of its encoded value.
+   */
+  showMnemonic?: boolean
+  /**
+   * New program-memory window start address.
+   */
+  programWindowStartAddress?: number
+  /**
+   * New data-memory window start address.
+   */
+  dataWindowStartAddress?: number
+  /**
+   * New stack-memory window start address.
+   */
+  stackWindowStartAddress?: number
 }
 
 /**
@@ -256,32 +344,32 @@ export abstract class Cpu {
   /**
    * Data-bus value from the most recent display update.
    */
-  declare lastDataBusValue: string
+  declare lastDataBusValue: string | undefined
 
   /**
    * Address-bus value from the most recently emitted display update.
    */
-  declare lastAddressBusValue: string
+  declare lastAddressBusValue: string | undefined
 
   /**
    * First ALU display value from the most recent update.
    */
-  declare lastAluInput1: string
+  declare lastAluInput1: string | undefined
 
   /**
    * Second ALU display value from the most recent update.
    */
-  declare lastAluInput2: string
+  declare lastAluInput2: string | undefined
 
   /**
    * ALU result display value from the most recent update.
    */
-  declare lastAluResult: string
+  declare lastAluResult: string | undefined
 
   /**
    * Micro-step label from the most recent display update.
    */
-  declare lastMicroStep: string
+  declare lastMicroStep: string | undefined
 
   /**
    * Whether the last display update requested mnemonic instruction output.
@@ -291,7 +379,7 @@ export abstract class Cpu {
   /**
    * ALU operation label from the most recent update.
    */
-  declare lastAluOperation: string
+  declare lastAluOperation: string | undefined
 
   /**
    * Creates a CPU attached to memory and initializes its architectural state.
@@ -332,14 +420,14 @@ export abstract class Cpu {
     this.hasDisplaySnapshot = false
     this.extendedMode = false
     this.controlBusDisplay = ''
-    this.lastDataBusValue = ''
-    this.lastAddressBusValue = ''
-    this.lastAluInput1 = ''
-    this.lastAluInput2 = ''
-    this.lastAluResult = ''
-    this.lastMicroStep = ''
+    this.lastDataBusValue = undefined
+    this.lastAddressBusValue = undefined
+    this.lastAluInput1 = undefined
+    this.lastAluInput2 = undefined
+    this.lastAluResult = undefined
+    this.lastMicroStep = undefined
     this.lastDisplayUsesMnemonic = false
-    this.lastAluOperation = ''
+    this.lastAluOperation = undefined
     this.reset()
   }
 
@@ -451,37 +539,20 @@ export abstract class Cpu {
   /**
    * Sends a formatted CPU and memory snapshot to all registered observers.
    *
-   * @param dataValue - Data-bus value to display.
-   * @param addressValue - Address-bus value to display.
-   * @param alu1 - First ALU input to display.
-   * @param alu2 - Second ALU input to display.
-   * @param alu3 - ALU result to display.
-   * @param showMnemonic - Whether to display the instruction mnemonic.
-   * @param newProgramWindowStart - New program-memory window start address, or
-   *   `-1` to keep it.
-   * @param newDataWindowStart - New data-memory window start address, or `-1`
-   *   to keep it.
-   * @param newStackWindowStart - New stack-memory window start address, or `-1`
-   *   to keep it.
-   * @param microStep - Micro-step label to display.
-   * @param aluOp - ALU operation symbol to display.
+   * @param options - Optional unformatted values and memory-window changes.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L168|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L124|Original Javascript source code}
    */
-  publishDisplayUpdate(
-    dataValue: string,
-    addressValue: string,
-    alu1: string,
-    alu2: string,
-    alu3: string,
-    showMnemonic: boolean,
-    newProgramWindowStart: number,
-    newDataWindowStart: number,
-    newStackWindowStart: number,
-    microStep: string,
-    aluOp: string
-  ): void {
+  publishDisplayUpdate(options: CpuDisplayUpdateOptions): void {
+    let dataValue = options.dataValue || undefined
+    let addressValue = options.addressValue || undefined
+    let alu1 = options.alu1 || undefined
+    let alu2 = options.alu2 || undefined
+    let alu3 = options.alu3 || undefined
+    const showMnemonic = options.showMnemonic ?? true
+    const microStep = options.microStep || undefined
+    const aluOp = options.aluOp || undefined
     this.hasDisplaySnapshot = true
     this.lastDataBusValue = dataValue
     this.lastAddressBusValue = addressValue
@@ -496,40 +567,64 @@ export abstract class Cpu {
     let instructionCode = '' + (this.opcode + this.addressingMode * 256)
     let programCounterValue = '' + this.progamCounter.value
     if (this.hexadecimalDisplay) {
-      dataValue = this.formatHexadecimal(dataValue)
-      alu1 = this.formatHexadecimal(alu1)
-      alu2 = this.formatHexadecimal(alu2)
-      alu3 = this.formatHexadecimal(alu3)
+      if (dataValue !== undefined) {
+        dataValue = this.formatHexadecimal(dataValue)
+      }
+      if (alu1 !== undefined) {
+        alu1 = this.formatHexadecimal(alu1)
+      }
+      if (alu2 !== undefined) {
+        alu2 = this.formatHexadecimal(alu2)
+      }
+      if (alu3 !== undefined) {
+        alu3 = this.formatHexadecimal(alu3)
+      }
       accumulatorValue = this.formatHexadecimal(accumulatorValue)
       addressPart = this.formatHexadecimal(addressPart)
       instructionCode = this.formatHexadecimal(instructionCode)
       programCounterValue = this.formatHexadecimal(programCounterValue)
-      if (addressValue.length > 0 && addressValue != ' ') {
+      if (
+        addressValue !== undefined &&
+        addressValue.length > 0 &&
+        addressValue != ' '
+      ) {
         addressValue =
           addressValue + ' [' + this.formatHexadecimal(addressValue) + ']'
       }
     } else if (this.unsignedDisplay) {
-      dataValue = this.formatUnsigned(dataValue)
-      alu1 = this.formatUnsigned(alu1)
-      alu2 = this.formatUnsigned(alu2)
-      alu3 = this.formatUnsigned(alu3)
+      if (dataValue !== undefined) {
+        dataValue = this.formatUnsigned(dataValue)
+      }
+      if (alu1 !== undefined) {
+        alu1 = this.formatUnsigned(alu1)
+      }
+      if (alu2 !== undefined) {
+        alu2 = this.formatUnsigned(alu2)
+      }
+      if (alu3 !== undefined) {
+        alu3 = this.formatUnsigned(alu3)
+      }
       accumulatorValue = this.formatUnsigned(accumulatorValue)
       addressPart = this.formatUnsigned(addressPart)
       instructionCode = this.formatUnsigned(instructionCode)
       programCounterValue = this.formatUnsigned(programCounterValue)
-      if (addressValue.length > 0 && addressValue != ' ') {
+      if (
+        addressValue !== undefined &&
+        addressValue.length > 0 &&
+        addressValue != ' '
+      ) {
         addressValue =
           addressValue + ' [' + this.formatUnsigned(addressValue) + ']'
       }
     }
-    if (newProgramWindowStart != -1) {
-      this.programWindowStartAddress = newProgramWindowStart
+    if (options.programWindowStartAddress !== undefined) {
+      this.programWindowStartAddress = options.programWindowStartAddress
     }
-    if (newDataWindowStart != -1) {
-      this.dataWindowStartAddress = newDataWindowStart
+    if (options.dataWindowStartAddress !== undefined) {
+      this.dataWindowStartAddress = options.dataWindowStartAddress
     }
-    if (newStackWindowStart != -1) {
-      this.stackWindowStartAddress = newStackWindowStart
+    if (options.stackWindowStartAddress !== undefined) {
+      this.stackWindowStartAddress = options.stackWindowStartAddress
     }
     for (let i = 0; i < this.programMemory.length; i++) {
       this.programAddresses[i] =
@@ -622,33 +717,37 @@ export abstract class Cpu {
         break
     }
     for (const observer of this.observers) {
-      observer.onDisplayUpdate(
-        dataValue,
-        addressValue,
-        alu1,
-        alu2,
-        alu3,
-        accumulatorValue,
-        this.stackPointer.value < 0
-          ? '' + (this.stackPointer.value + 65536)
-          : '' + this.stackPointer.value,
-        this.eqFlag,
-        this.ltFlag,
-        this.ovFlag,
-        this.crFlag,
-        showMnemonic ? mnemonic : instructionCode,
-        addressPart,
-        programCounterValue,
-        this.programAddresses,
-        this.programMemory,
-        this.dataAddresses,
-        this.dataMemory,
-        this.stackAddresses,
-        this.stackMemory,
-        microStep,
-        this.controlBusDisplay,
-        aluOp
-      )
+      const instructionRegister = showMnemonic ? mnemonic : instructionCode
+      observer.onDisplayUpdate({
+        ...(dataValue !== undefined ? { dataValue } : {}),
+        ...(addressValue !== undefined ? { addressValue } : {}),
+        ...(alu1 !== undefined ? { alu1 } : {}),
+        ...(alu2 !== undefined ? { alu2 } : {}),
+        ...(alu3 !== undefined ? { alu3 } : {}),
+        ac: accumulatorValue,
+        sp:
+          this.stackPointer.value < 0
+            ? '' + (this.stackPointer.value + 65536)
+            : '' + this.stackPointer.value,
+        eqflag: this.eqFlag,
+        ltflag: this.ltFlag,
+        ovflag: this.ovFlag,
+        crflag: this.crFlag,
+        ...(instructionRegister !== '' ? { ir1: instructionRegister } : {}),
+        ir2: addressPart,
+        pc: programCounterValue,
+        programAddresses: this.programAddresses,
+        programMemory: this.programMemory,
+        dataAddresses: this.dataAddresses,
+        dataMemory: this.dataMemory,
+        stackAddresses: this.stackAddresses,
+        stackMemory: this.stackMemory,
+        ...(microStep !== undefined ? { microStep } : {}),
+        ...(this.controlBusDisplay !== ''
+          ? { controlBusDisplay: this.controlBusDisplay }
+          : {}),
+        ...(aluOp !== undefined ? { aluOp } : {})
+      })
     }
   }
 
@@ -660,19 +759,30 @@ export abstract class Cpu {
    */
   refreshDisplay(): void {
     if (this.hasDisplaySnapshot) {
-      this.publishDisplayUpdate(
-        this.lastDataBusValue,
-        this.lastAddressBusValue,
-        this.lastAluInput1,
-        this.lastAluInput2,
-        this.lastAluResult,
-        this.lastDisplayUsesMnemonic,
-        -1,
-        -1,
-        -1,
-        this.lastMicroStep,
-        this.lastAluOperation
-      )
+      this.publishDisplayUpdate({
+        ...(this.lastDataBusValue !== undefined
+          ? { dataValue: this.lastDataBusValue }
+          : {}),
+        ...(this.lastAddressBusValue !== undefined
+          ? { addressValue: this.lastAddressBusValue }
+          : {}),
+        ...(this.lastAluInput1 !== undefined
+          ? { alu1: this.lastAluInput1 }
+          : {}),
+        ...(this.lastAluInput2 !== undefined
+          ? { alu2: this.lastAluInput2 }
+          : {}),
+        ...(this.lastAluResult !== undefined
+          ? { alu3: this.lastAluResult }
+          : {}),
+        showMnemonic: this.lastDisplayUsesMnemonic,
+        ...(this.lastMicroStep !== undefined
+          ? { microStep: this.lastMicroStep }
+          : {}),
+        ...(this.lastAluOperation !== undefined
+          ? { aluOp: this.lastAluOperation }
+          : {})
+      })
     }
   }
 
@@ -885,7 +995,7 @@ export abstract class Cpu {
     this.dataWindowStartAddress = 0
     this.stackWindowStartAddress = -2
     this.controlBusDisplay = ''
-    this.publishDisplayUpdate('', '', '', '', '', true, -1, -1, -1, '', '')
+    this.publishDisplayUpdate({})
     for (const observer of this.observers) {
       observer.setExecutionControlsEnabled(true)
     }
@@ -1051,19 +1161,14 @@ export class DetailedCpu extends Cpu {
     do {
       this.executeMicroStep()
     } while (this.microStepState != microSteps.fetchOpcode)
-    this.publishDisplayUpdate(
-      '',
-      '',
-      '',
-      '',
-      '',
-      true,
-      this.progamCounter.value,
-      -1,
-      this.stackPointer.value,
-      '',
-      ''
-    )
+    this.publishDisplayUpdate({
+      ...(this.progamCounter.value !== -1
+        ? { programWindowStartAddress: this.progamCounter.value }
+        : {}),
+      ...(this.stackPointer.value !== -1
+        ? { stackWindowStartAddress: this.stackPointer.value }
+        : {})
+    })
   }
 
   /**
@@ -1077,19 +1182,15 @@ export class DetailedCpu extends Cpu {
       case microSteps.complete:
         this.microStepState = microSteps.fetchOpcode
         this.controlBusDisplay = ''
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          this.progamCounter.value,
-          -1,
-          this.stackPointer.value,
-          'complete',
-          ''
-        )
+        this.publishDisplayUpdate({
+          ...(this.progamCounter.value !== -1
+            ? { programWindowStartAddress: this.progamCounter.value }
+            : {}),
+          ...(this.stackPointer.value !== -1
+            ? { stackWindowStartAddress: this.stackPointer.value }
+            : {}),
+          microStep: 'complete'
+        })
         if (
           this.opcode == instructions.halt ||
           this.opcode == instructions.ill
@@ -1110,22 +1211,22 @@ export class DetailedCpu extends Cpu {
         this.opcode = this.instructionWord % 256
         this.initialAddressingMode = this.addressingMode
         this.microStepState = microSteps.fetchOperand
-        this.publishDisplayUpdate(
-          '' + this.instructionWord,
-          '' +
+        this.publishDisplayUpdate({
+          dataValue: '' + this.instructionWord,
+          addressValue:
+            '' +
             (this.previousProgramCounter < 0
               ? 65536 + this.previousProgramCounter
               : this.previousProgramCounter),
-          '',
-          '',
-          '',
-          false,
-          this.previousProgramCounter,
-          -1,
-          this.stackPointer.value,
-          'fetch_operator',
-          ''
-        )
+          showMnemonic: false,
+          ...(this.previousProgramCounter !== -1
+            ? { programWindowStartAddress: this.previousProgramCounter }
+            : {}),
+          ...(this.stackPointer.value !== -1
+            ? { stackWindowStartAddress: this.stackPointer.value }
+            : {}),
+          microStep: 'fetch_operator'
+        })
         break
       case microSteps.fetchOperand:
         this.controlBusDisplay = 'lesen'
@@ -1144,43 +1245,37 @@ export class DetailedCpu extends Cpu {
             this.microStepState = microSteps.decode
           }
           this.addressingMode = addressingModes.absolute
-          this.publishDisplayUpdate(
-            '' + this.address + '(SP)',
-            '' +
+          this.publishDisplayUpdate({
+            dataValue: '' + this.address + '(SP)',
+            addressValue:
+              '' +
               (this.previousProgramCounter < 0
                 ? 65536 + this.previousProgramCounter
                 : this.previousProgramCounter),
-            aluInput1Value,
-            '' + this.stackPointer.value,
-            '' + this.address,
-            false,
-            -1,
-            -1,
-            -1,
-            'fetch_operand',
-            ''
-          )
+            alu1: aluInput1Value,
+            alu2: '' + this.stackPointer.value,
+            alu3: '' + this.address,
+            showMnemonic: false,
+            microStep: 'fetch_operand'
+          })
         } else if (this.addressingMode == addressingModes.offsetImmediate) {
           const aluInput1Value = '' + this.address
           this.address = this.address + this.stackPointer.value
           this.addressingMode = addressingModes.immediate
           this.microStepState = microSteps.decode
-          this.publishDisplayUpdate(
-            '$' + this.address + '(SP)',
-            '' +
+          this.publishDisplayUpdate({
+            dataValue: '$' + this.address + '(SP)',
+            addressValue:
+              '' +
               (this.previousProgramCounter < 0
                 ? 65536 + this.previousProgramCounter
                 : this.previousProgramCounter),
-            aluInput1Value,
-            '' + this.stackPointer.value,
-            '' + this.address,
-            false,
-            -1,
-            -1,
-            -1,
-            'fetch_operand',
-            ''
-          )
+            alu1: aluInput1Value,
+            alu2: '' + this.stackPointer.value,
+            alu3: '' + this.address,
+            showMnemonic: false,
+            microStep: 'fetch_operand'
+          })
         } else {
           if (this.addressingMode == addressingModes.indirect) {
             this.microStepState = microSteps.fetchIndirect
@@ -1188,22 +1283,16 @@ export class DetailedCpu extends Cpu {
           } else {
             this.microStepState = microSteps.decode
           }
-          this.publishDisplayUpdate(
-            '' + this.address,
-            '' +
+          this.publishDisplayUpdate({
+            dataValue: '' + this.address,
+            addressValue:
+              '' +
               (this.previousProgramCounter < 0
                 ? 65536 + this.previousProgramCounter
                 : this.previousProgramCounter),
-            '',
-            '',
-            '',
-            false,
-            -1,
-            -1,
-            -1,
-            'fetch_operand',
-            ''
-          )
+            showMnemonic: false,
+            microStep: 'fetch_operand'
+          })
         }
         break
       case microSteps.fetchIndirect:
@@ -1211,37 +1300,20 @@ export class DetailedCpu extends Cpu {
         this.microStepState = microSteps.decode
         const previousAddress = this.address
         this.address = this.memory.getSignedWord(this.address)
-        this.publishDisplayUpdate(
-          '' + this.address,
-          '' + previousAddress,
-          '',
-          '',
-          '',
-          false,
-          -1,
-          -1,
-          -1,
-          'fetch_indir',
-          ''
-        )
+        this.publishDisplayUpdate({
+          dataValue: '' + this.address,
+          addressValue: '' + previousAddress,
+          showMnemonic: false,
+          microStep: 'fetch_indir'
+        })
         break
       case microSteps.decode:
         this.controlBusDisplay = ''
         this.validateOpcode()
         this.microStepState = microSteps.executeFirst
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          -1,
-          -1,
-          -1,
-          'decode',
-          ''
-        )
+        this.publishDisplayUpdate({
+          microStep: 'decode'
+        })
         break
       case microSteps.executeFirst:
         this.executeFirstStage()
@@ -1264,70 +1336,31 @@ export class DetailedCpu extends Cpu {
     switch (this.opcode) {
       case instructions.noop:
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        this.publishDisplayUpdate({
+          microStep: 'exec_1'
+        })
         break
       case instructions.halt:
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        this.publishDisplayUpdate({
+          microStep: 'exec_1'
+        })
         break
       case instructions.reset:
         this.reset()
         this.memory.clear()
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        this.publishDisplayUpdate({
+          microStep: 'exec_1'
+        })
         break
       case instructions.not:
         this.operand1 = this.accumulator.value
         this.microStepState = microSteps.executeSecond
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '' + this.operand1,
-          '',
-          '',
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        this.publishDisplayUpdate({
+          alu1: '' + this.operand1,
+          microStep: 'exec_1'
+        })
         break
       case instructions.add:
       case instructions.sub:
@@ -1385,33 +1418,25 @@ export class DetailedCpu extends Cpu {
           aluOp = '>>'
         }
         if (this.addressingMode == addressingModes.absolute) {
-          this.publishDisplayUpdate(
-            '' + this.operand2,
-            '' + (this.address < 0 ? 65536 + this.address : this.address),
-            '' + this.operand1,
-            '' + this.operand2,
-            '',
-            true,
-            -1,
-            this.address,
-            -1,
-            'exec_1',
-            aluOp
-          )
+          this.publishDisplayUpdate({
+            dataValue: '' + this.operand2,
+            addressValue:
+              '' + (this.address < 0 ? 65536 + this.address : this.address),
+            alu1: '' + this.operand1,
+            alu2: '' + this.operand2,
+            ...(this.address !== -1
+              ? { dataWindowStartAddress: this.address }
+              : {}),
+            microStep: 'exec_1',
+            ...(aluOp !== undefined && aluOp !== '' ? { aluOp: aluOp } : {})
+          })
         } else {
-          this.publishDisplayUpdate(
-            '',
-            '',
-            '' + this.operand1,
-            '' + this.operand2,
-            '',
-            true,
-            -1,
-            -1,
-            -1,
-            'exec_1',
-            aluOp
-          )
+          this.publishDisplayUpdate({
+            alu1: '' + this.operand1,
+            alu2: '' + this.operand2,
+            microStep: 'exec_1',
+            ...(aluOp !== undefined && aluOp !== '' ? { aluOp: aluOp } : {})
+          })
         }
         break
       case instructions.load:
@@ -1426,33 +1451,19 @@ export class DetailedCpu extends Cpu {
         this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
         if (this.addressingMode == addressingModes.absolute) {
-          this.publishDisplayUpdate(
-            '' + this.result,
-            '' + (this.address < 0 ? 65536 + this.address : this.address),
-            '',
-            '',
-            '',
-            true,
-            -1,
-            this.address,
-            -1,
-            'exec_1',
-            ''
-          )
+          this.publishDisplayUpdate({
+            dataValue: '' + this.result,
+            addressValue:
+              '' + (this.address < 0 ? 65536 + this.address : this.address),
+            ...(this.address !== -1
+              ? { dataWindowStartAddress: this.address }
+              : {}),
+            microStep: 'exec_1'
+          })
         } else {
-          this.publishDisplayUpdate(
-            '',
-            '',
-            '',
-            '',
-            '',
-            true,
-            -1,
-            -1,
-            -1,
-            'exec_1',
-            ''
-          )
+          this.publishDisplayUpdate({
+            microStep: 'exec_1'
+          })
         }
         break
       case instructions.loadc:
@@ -1463,282 +1474,177 @@ export class DetailedCpu extends Cpu {
         this.ltFlag = false
         this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        this.publishDisplayUpdate({
+          microStep: 'exec_1'
+        })
         break
       case instructions.store:
         this.controlBusDisplay = 'schreiben'
         this.memory.setWord(this.address, this.accumulator.value)
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '' + this.accumulator.value,
-          '' + (this.address < 0 ? 65536 + this.address : this.address),
-          '',
-          '',
-          '',
-          true,
-          -1,
-          this.address,
-          -1,
-          'exec_1',
-          ''
-        )
+        this.publishDisplayUpdate({
+          dataValue: '' + this.accumulator.value,
+          addressValue:
+            '' + (this.address < 0 ? 65536 + this.address : this.address),
+          ...(this.address !== -1
+            ? { dataWindowStartAddress: this.address }
+            : {}),
+          microStep: 'exec_1'
+        })
         break
       case instructions.jgt:
         if (!this.eqFlag && this.ltFlag == this.ovFlag) {
           this.progamCounter.value = this.address
         }
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          this.progamCounter.value,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        this.publishDisplayUpdate({
+          ...(this.progamCounter.value !== -1
+            ? { programWindowStartAddress: this.progamCounter.value }
+            : {}),
+          microStep: 'exec_1'
+        })
         break
       case instructions.jge:
         if (this.ltFlag == this.ovFlag) {
           this.progamCounter.value = this.address
         }
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          this.progamCounter.value,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        this.publishDisplayUpdate({
+          ...(this.progamCounter.value !== -1
+            ? { programWindowStartAddress: this.progamCounter.value }
+            : {}),
+          microStep: 'exec_1'
+        })
         break
       case instructions.jlt:
         if (this.ltFlag != this.ovFlag) {
           this.progamCounter.value = this.address
         }
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          this.progamCounter.value,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        this.publishDisplayUpdate({
+          ...(this.progamCounter.value !== -1
+            ? { programWindowStartAddress: this.progamCounter.value }
+            : {}),
+          microStep: 'exec_1'
+        })
         break
       case instructions.jle:
         if (this.ltFlag != this.ovFlag || this.eqFlag) {
           this.progamCounter.value = this.address
         }
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          this.progamCounter.value,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        this.publishDisplayUpdate({
+          ...(this.progamCounter.value !== -1
+            ? { programWindowStartAddress: this.progamCounter.value }
+            : {}),
+          microStep: 'exec_1'
+        })
         break
       case instructions.jeq:
         if (this.eqFlag) {
           this.progamCounter.value = this.address
         }
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          this.progamCounter.value,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        this.publishDisplayUpdate({
+          ...(this.progamCounter.value !== -1
+            ? { programWindowStartAddress: this.progamCounter.value }
+            : {}),
+          microStep: 'exec_1'
+        })
         break
       case instructions.jne:
         if (!this.eqFlag) {
           this.progamCounter.value = this.address
         }
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          this.progamCounter.value,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        this.publishDisplayUpdate({
+          ...(this.progamCounter.value !== -1
+            ? { programWindowStartAddress: this.progamCounter.value }
+            : {}),
+          microStep: 'exec_1'
+        })
         break
       case instructions.jov:
         if (this.ovFlag) {
           this.progamCounter.value = this.address
         }
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          this.progamCounter.value,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        this.publishDisplayUpdate({
+          ...(this.progamCounter.value !== -1
+            ? { programWindowStartAddress: this.progamCounter.value }
+            : {}),
+          microStep: 'exec_1'
+        })
         break
       case instructions.joc:
         if (this.crFlag) {
           this.progamCounter.value = this.address
         }
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          this.progamCounter.value,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        this.publishDisplayUpdate({
+          ...(this.progamCounter.value !== -1
+            ? { programWindowStartAddress: this.progamCounter.value }
+            : {}),
+          microStep: 'exec_1'
+        })
         break
       case instructions.jmp:
         this.progamCounter.value = this.address
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          this.progamCounter.value,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        this.publishDisplayUpdate({
+          ...(this.progamCounter.value !== -1
+            ? { programWindowStartAddress: this.progamCounter.value }
+            : {}),
+          microStep: 'exec_1'
+        })
         break
       case instructions.jhi:
         if (!this.eqFlag && !this.crFlag) {
           this.progamCounter.value = this.address
         }
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          this.progamCounter.value,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        this.publishDisplayUpdate({
+          ...(this.progamCounter.value !== -1
+            ? { programWindowStartAddress: this.progamCounter.value }
+            : {}),
+          microStep: 'exec_1'
+        })
         break
       case instructions.jhs:
         if (!this.crFlag) {
           this.progamCounter.value = this.address
         }
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          this.progamCounter.value,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        this.publishDisplayUpdate({
+          ...(this.progamCounter.value !== -1
+            ? { programWindowStartAddress: this.progamCounter.value }
+            : {}),
+          microStep: 'exec_1'
+        })
         break
       case instructions.jlo:
         if (this.crFlag) {
           this.progamCounter.value = this.address
         }
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          this.progamCounter.value,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        this.publishDisplayUpdate({
+          ...(this.progamCounter.value !== -1
+            ? { programWindowStartAddress: this.progamCounter.value }
+            : {}),
+          microStep: 'exec_1'
+        })
         break
       case instructions.jls:
         if (this.crFlag || this.eqFlag) {
           this.progamCounter.value = this.address
         }
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          this.progamCounter.value,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        this.publishDisplayUpdate({
+          ...(this.progamCounter.value !== -1
+            ? { programWindowStartAddress: this.progamCounter.value }
+            : {}),
+          microStep: 'exec_1'
+        })
         break
       default:
         if (this.extendedMode) {
@@ -1749,19 +1655,12 @@ export class DetailedCpu extends Cpu {
                 this.stackPointer.value < 0
                   ? this.stackPointer.value + 65536
                   : this.stackPointer.value
-              this.publishDisplayUpdate(
-                '',
-                '',
-                '' + this.result,
-                '-1',
-                '' + (this.result - 1),
-                true,
-                -1,
-                -1,
-                -1,
-                'exec_1',
-                ''
-              )
+              this.publishDisplayUpdate({
+                alu1: '' + this.result,
+                alu2: '-1',
+                alu3: '' + (this.result - 1),
+                microStep: 'exec_1'
+              })
               this.stackPointer.decrement(1)
               break
             case instructions.pop:
@@ -1778,19 +1677,14 @@ export class DetailedCpu extends Cpu {
                 this.stackPointer.value < 0
                   ? this.stackPointer.value + 65536
                   : this.stackPointer.value
-              this.publishDisplayUpdate(
-                '' + this.accumulator.value,
-                '' + this.result,
-                '',
-                '',
-                '',
-                true,
-                -1,
-                -1,
-                this.stackPointer.value,
-                'exec_1',
-                ''
-              )
+              this.publishDisplayUpdate({
+                dataValue: '' + this.accumulator.value,
+                addressValue: '' + this.result,
+                ...(this.stackPointer.value !== -1
+                  ? { stackWindowStartAddress: this.stackPointer.value }
+                  : {}),
+                microStep: 'exec_1'
+              })
               break
             case instructions.rsv:
               this.microStepState = microSteps.complete
@@ -1803,19 +1697,15 @@ export class DetailedCpu extends Cpu {
                 this.stackPointer.value < 0
                   ? this.stackPointer.value + 65536
                   : this.stackPointer.value
-              this.publishDisplayUpdate(
-                '',
-                '',
-                '' + previousValue,
-                '' + this.address,
-                '' + this.result,
-                true,
-                -1,
-                -1,
-                this.stackPointer.value,
-                'exec_1',
-                ''
-              )
+              this.publishDisplayUpdate({
+                alu1: '' + previousValue,
+                alu2: '' + this.address,
+                alu3: '' + this.result,
+                ...(this.stackPointer.value !== -1
+                  ? { stackWindowStartAddress: this.stackPointer.value }
+                  : {}),
+                microStep: 'exec_1'
+              })
               break
             case instructions.rel:
               this.microStepState = microSteps.complete
@@ -1828,41 +1718,34 @@ export class DetailedCpu extends Cpu {
                 this.stackPointer.value < 0
                   ? this.stackPointer.value + 65536
                   : this.stackPointer.value
-              this.publishDisplayUpdate(
-                '',
-                '',
-                '' + previousValue,
-                '' + this.address,
-                '' + this.result,
-                true,
-                -1,
-                -1,
-                this.stackPointer.value,
-                'exec_1',
-                ''
-              )
+              this.publishDisplayUpdate({
+                alu1: '' + previousValue,
+                alu2: '' + this.address,
+                alu3: '' + this.result,
+                ...(this.stackPointer.value !== -1
+                  ? { stackWindowStartAddress: this.stackPointer.value }
+                  : {}),
+                microStep: 'exec_1'
+              })
               break
             case instructions.rts:
               this.controlBusDisplay = 'lesen'
               this.microStepState = microSteps.executeSecond
               this.result = this.memory.getSignedWord(this.stackPointer.value)
               this.progamCounter.value = this.result
-              this.publishDisplayUpdate(
-                '' + (this.result < 0 ? this.result + 65536 : this.result),
-                '' +
+              this.publishDisplayUpdate({
+                dataValue:
+                  '' + (this.result < 0 ? this.result + 65536 : this.result),
+                addressValue:
+                  '' +
                   (this.stackPointer.value < 0
                     ? this.stackPointer.value + 65536
                     : this.stackPointer.value),
-                '',
-                '',
-                '',
-                true,
-                this.progamCounter.value,
-                -1,
-                -1,
-                'exec_1',
-                ''
-              )
+                ...(this.progamCounter.value !== -1
+                  ? { programWindowStartAddress: this.progamCounter.value }
+                  : {}),
+                microStep: 'exec_1'
+              })
               break
             case instructions.jsr:
               this.microStepState = microSteps.executeSecond
@@ -1870,54 +1753,29 @@ export class DetailedCpu extends Cpu {
                 this.stackPointer.value < 0
                   ? this.stackPointer.value + 65536
                   : this.stackPointer.value
-              this.publishDisplayUpdate(
-                '',
-                '',
-                '' + this.result,
-                '-1',
-                '' + (this.result - 1),
-                true,
-                -1,
-                -1,
-                -1,
-                'exec_1',
-                ''
-              )
+              this.publishDisplayUpdate({
+                alu1: '' + this.result,
+                alu2: '-1',
+                alu3: '' + (this.result - 1),
+                microStep: 'exec_1'
+              })
               this.stackPointer.decrement(1)
               break
             default:
               this.microStepState = microSteps.complete
-              this.publishDisplayUpdate(
-                '',
-                '',
-                '',
-                '',
-                '',
-                false,
-                -1,
-                -1,
-                -1,
-                'exec_1',
-                ''
-              )
+              this.publishDisplayUpdate({
+                showMnemonic: false,
+                microStep: 'exec_1'
+              })
               this.reportError('Illegaler Befehlscode')
               this.opcode = instructions.ill
           }
         } else {
           this.microStepState = microSteps.complete
-          this.publishDisplayUpdate(
-            '',
-            '',
-            '',
-            '',
-            '',
-            false,
-            -1,
-            -1,
-            -1,
-            'exec_1',
-            ''
-          )
+          this.publishDisplayUpdate({
+            showMnemonic: false,
+            microStep: 'exec_1'
+          })
           this.reportError('Illegaler Befehlscode')
           this.opcode = instructions.ill
         }
@@ -1943,19 +1801,12 @@ export class DetailedCpu extends Cpu {
         this.ltFlag = this.result < 0
         this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '' + this.operand1,
-          '',
-          '' + this.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          '~'
-        )
+        this.publishDisplayUpdate({
+          alu1: '' + this.operand1,
+          alu3: '' + this.result,
+          microStep: 'exec_2',
+          aluOp: '~'
+        })
         break
       case instructions.add:
         this.result = this.operand1 + this.operand2
@@ -1968,19 +1819,13 @@ export class DetailedCpu extends Cpu {
         this.ltFlag = this.result < 0
         this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '' + this.operand1,
-          '' + this.operand2,
-          '' + this.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          '+'
-        )
+        this.publishDisplayUpdate({
+          alu1: '' + this.operand1,
+          alu2: '' + this.operand2,
+          alu3: '' + this.result,
+          microStep: 'exec_2',
+          aluOp: '+'
+        })
         break
       case instructions.sub:
         this.result = this.operand1 - this.operand2
@@ -1992,19 +1837,13 @@ export class DetailedCpu extends Cpu {
         this.ltFlag = this.result < 0
         this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '' + this.operand1,
-          '' + this.operand2,
-          '' + this.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          '-'
-        )
+        this.publishDisplayUpdate({
+          alu1: '' + this.operand1,
+          alu2: '' + this.operand2,
+          alu3: '' + this.result,
+          microStep: 'exec_2',
+          aluOp: '-'
+        })
         break
       case instructions.mul:
         this.result = this.operand1 * this.operand2
@@ -2017,19 +1856,13 @@ export class DetailedCpu extends Cpu {
         this.ltFlag = this.result < 0
         this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '' + this.operand1,
-          '' + this.operand2,
-          '' + this.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          '*'
-        )
+        this.publishDisplayUpdate({
+          alu1: '' + this.operand1,
+          alu2: '' + this.operand2,
+          alu3: '' + this.result,
+          microStep: 'exec_2',
+          aluOp: '*'
+        })
         break
       case instructions.div:
         if (this.operand2 == 0) {
@@ -2047,19 +1880,13 @@ export class DetailedCpu extends Cpu {
         this.ltFlag = this.result < 0
         this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '' + this.operand1,
-          '' + this.operand2,
-          '' + this.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          '/'
-        )
+        this.publishDisplayUpdate({
+          alu1: '' + this.operand1,
+          alu2: '' + this.operand2,
+          alu3: '' + this.result,
+          microStep: 'exec_2',
+          aluOp: '/'
+        })
         break
       case instructions.mod:
         if (this.operand2 == 0) {
@@ -2077,19 +1904,13 @@ export class DetailedCpu extends Cpu {
         this.ltFlag = this.result < 0
         this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '' + this.operand1,
-          '' + this.operand2,
-          '' + this.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          '%'
-        )
+        this.publishDisplayUpdate({
+          alu1: '' + this.operand1,
+          alu2: '' + this.operand2,
+          alu3: '' + this.result,
+          microStep: 'exec_2',
+          aluOp: '%'
+        })
         break
       case instructions.cmp:
         this.result = this.operand1 - this.operand2
@@ -2099,19 +1920,12 @@ export class DetailedCpu extends Cpu {
         this.ltFlag = (this.result & 0x8000) != 0
         this.eqFlag = this.operand1 == this.operand2
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '' + this.operand1,
-          '' + this.operand2,
-          '',
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          '-'
-        )
+        this.publishDisplayUpdate({
+          alu1: '' + this.operand1,
+          alu2: '' + this.operand2,
+          microStep: 'exec_2',
+          aluOp: '-'
+        })
         break
       case instructions.mulh:
         this.result = Math.trunc((this.operand1 * this.operand2) / 65536)
@@ -2122,19 +1936,13 @@ export class DetailedCpu extends Cpu {
         this.ltFlag = this.result < 0
         this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '' + this.operand1,
-          '' + this.operand2,
-          '' + this.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          '*'
-        )
+        this.publishDisplayUpdate({
+          alu1: '' + this.operand1,
+          alu2: '' + this.operand2,
+          alu3: '' + this.result,
+          microStep: 'exec_2',
+          aluOp: '*'
+        })
         break
       case instructions.mulhu:
         this.result = Math.trunc(
@@ -2147,19 +1955,13 @@ export class DetailedCpu extends Cpu {
         this.ltFlag = false
         this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '' + this.toUnsigned(this.operand1),
-          '' + this.toUnsigned(this.operand2),
-          '' + this.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          '*'
-        )
+        this.publishDisplayUpdate({
+          alu1: '' + this.toUnsigned(this.operand1),
+          alu2: '' + this.toUnsigned(this.operand2),
+          alu3: '' + this.result,
+          microStep: 'exec_2',
+          aluOp: '*'
+        })
         this.result = this.accumulator.value
         break
       case instructions.divu:
@@ -2179,19 +1981,13 @@ export class DetailedCpu extends Cpu {
         this.ltFlag = false
         this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '' + this.toUnsigned(this.operand1),
-          '' + this.toUnsigned(this.operand2),
-          '' + this.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          '/'
-        )
+        this.publishDisplayUpdate({
+          alu1: '' + this.toUnsigned(this.operand1),
+          alu2: '' + this.toUnsigned(this.operand2),
+          alu3: '' + this.result,
+          microStep: 'exec_2',
+          aluOp: '/'
+        })
         this.result = this.accumulator.value
         break
       case instructions.modu:
@@ -2210,19 +2006,13 @@ export class DetailedCpu extends Cpu {
         this.ltFlag = this.result < 0
         this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '' + this.toUnsigned(this.operand1),
-          '' + this.toUnsigned(this.operand2),
-          '' + this.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          '%'
-        )
+        this.publishDisplayUpdate({
+          alu1: '' + this.toUnsigned(this.operand1),
+          alu2: '' + this.toUnsigned(this.operand2),
+          alu3: '' + this.result,
+          microStep: 'exec_2',
+          aluOp: '%'
+        })
         this.result = this.accumulator.value
         break
       case instructions.and:
@@ -2234,19 +2024,13 @@ export class DetailedCpu extends Cpu {
         this.ltFlag = this.result < 0
         this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '' + this.operand1,
-          '' + this.operand2,
-          '' + this.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          '&'
-        )
+        this.publishDisplayUpdate({
+          alu1: '' + this.operand1,
+          alu2: '' + this.operand2,
+          alu3: '' + this.result,
+          microStep: 'exec_2',
+          aluOp: '&'
+        })
         break
       case instructions.or:
         this.result = this.operand1 | this.operand2
@@ -2257,19 +2041,13 @@ export class DetailedCpu extends Cpu {
         this.ltFlag = this.result < 0
         this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '' + this.operand1,
-          '' + this.operand2,
-          '' + this.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          '|'
-        )
+        this.publishDisplayUpdate({
+          alu1: '' + this.operand1,
+          alu2: '' + this.operand2,
+          alu3: '' + this.result,
+          microStep: 'exec_2',
+          aluOp: '|'
+        })
         break
       case instructions.xor:
         this.result = this.operand1 ^ this.operand2
@@ -2280,19 +2058,13 @@ export class DetailedCpu extends Cpu {
         this.ltFlag = this.result < 0
         this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '' + this.operand1,
-          '' + this.operand2,
-          '' + this.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          '^'
-        )
+        this.publishDisplayUpdate({
+          alu1: '' + this.operand1,
+          alu2: '' + this.operand2,
+          alu3: '' + this.result,
+          microStep: 'exec_2',
+          aluOp: '^'
+        })
         break
       case instructions.shl:
         this.result = this.operand1 << this.operand2
@@ -2304,19 +2076,13 @@ export class DetailedCpu extends Cpu {
         this.ltFlag = this.result < 0
         this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '' + this.operand1,
-          '' + this.operand2,
-          '' + this.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          '<<'
-        )
+        this.publishDisplayUpdate({
+          alu1: '' + this.operand1,
+          alu2: '' + this.operand2,
+          alu3: '' + this.result,
+          microStep: 'exec_2',
+          aluOp: '<<'
+        })
         break
       case instructions.shr:
         this.result = (this.operand1 & 0x000ffff) >> this.operand2
@@ -2327,19 +2093,13 @@ export class DetailedCpu extends Cpu {
         this.ltFlag = this.result < 0
         this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '' + this.operand1,
-          '' + this.operand2,
-          '' + this.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          '>>'
-        )
+        this.publishDisplayUpdate({
+          alu1: '' + this.operand1,
+          alu2: '' + this.operand2,
+          alu3: '' + this.result,
+          microStep: 'exec_2',
+          aluOp: '>>'
+        })
         break
       case instructions.shra:
         this.result = this.operand1 >> this.operand2
@@ -2350,37 +2110,27 @@ export class DetailedCpu extends Cpu {
         this.ltFlag = this.result < 0
         this.eqFlag = this.result == 0
         this.microStepState = microSteps.complete
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '' + this.operand1,
-          '' + this.operand2,
-          '' + this.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          '>>'
-        )
+        this.publishDisplayUpdate({
+          alu1: '' + this.operand1,
+          alu2: '' + this.operand2,
+          alu3: '' + this.result,
+          microStep: 'exec_2',
+          aluOp: '>>'
+        })
         break
       case instructions.push:
         this.microStepState = microSteps.complete
         this.controlBusDisplay = 'schreiben'
         this.result = this.stackPointer.value
-        this.publishDisplayUpdate(
-          '' + this.accumulator.value,
-          '' + (this.result < 0 ? 65536 + this.result : this.result),
-          '',
-          '',
-          '',
-          true,
-          -1,
-          -1,
-          this.result,
-          'exec_2',
-          ''
-        )
+        this.publishDisplayUpdate({
+          dataValue: '' + this.accumulator.value,
+          addressValue:
+            '' + (this.result < 0 ? 65536 + this.result : this.result),
+          ...(this.result !== -1
+            ? { stackWindowStartAddress: this.result }
+            : {}),
+          microStep: 'exec_2'
+        })
         this.memory.setWord(this.result, this.accumulator.value)
         break
       case instructions.pop:
@@ -2390,19 +2140,12 @@ export class DetailedCpu extends Cpu {
           this.stackPointer.value < 0
             ? this.stackPointer.value + 65536
             : this.stackPointer.value
-        this.publishDisplayUpdate(
-          '',
-          '',
-          '' + this.result,
-          '1',
-          '' + (this.result + 1),
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          ''
-        )
+        this.publishDisplayUpdate({
+          alu1: '' + this.result,
+          alu2: '1',
+          alu3: '' + (this.result + 1),
+          microStep: 'exec_2'
+        })
         this.stackPointer.increment(1)
         break
       case instructions.jsr:
@@ -2414,22 +2157,18 @@ export class DetailedCpu extends Cpu {
             ? this.progamCounter.value + 65536
             : this.progamCounter.value
         this.progamCounter.value = this.address
-        this.publishDisplayUpdate(
-          '' + this.result,
-          '' +
+        this.publishDisplayUpdate({
+          dataValue: '' + this.result,
+          addressValue:
+            '' +
             (this.stackPointer.value < 0
               ? this.stackPointer.value + 65536
               : this.stackPointer.value),
-          '',
-          '',
-          '',
-          true,
-          this.progamCounter.value,
-          -1,
-          -1,
-          'exec_2',
-          ''
-        )
+          ...(this.progamCounter.value !== -1
+            ? { programWindowStartAddress: this.progamCounter.value }
+            : {}),
+          microStep: 'exec_2'
+        })
         break
     }
   }
@@ -2904,19 +2643,24 @@ export class SimpleCpu extends Cpu {
         }
         break
     }
-    this.publishDisplayUpdate(
-      '',
-      '',
-      '',
-      '',
-      '',
-      true,
-      this.progamCounter.value - 2,
-      this.addressingMode == addressingModes.absolute ? this.address : -1,
-      this.stackPointer.value,
-      '',
-      ''
-    )
+    this.publishDisplayUpdate({
+      ...(this.progamCounter.value - 2 !== -1
+        ? { programWindowStartAddress: this.progamCounter.value - 2 }
+        : {}),
+      ...((this.addressingMode == addressingModes.absolute
+        ? this.address
+        : -1) !== -1
+        ? {
+            dataWindowStartAddress:
+              this.addressingMode == addressingModes.absolute
+                ? this.address
+                : -1
+          }
+        : {}),
+      ...(this.stackPointer.value !== -1
+        ? { stackWindowStartAddress: this.stackPointer.value }
+        : {})
+    })
     if (this.opcode == instructions.halt || this.opcode == instructions.ill) {
       for (const observer of this.observers) {
         observer.setExecutionControlsEnabled(false)

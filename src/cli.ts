@@ -64,40 +64,56 @@ export function runFile(
 
   let runtimeError: string | undefined
   machine.registerObserver({
-    onDisplayUpdate(
-      dataValue,
-      addressValue,
-      alu1,
-      alu2,
-      alu3,
-      ac,
-      sp,
-      eq,
-      lt,
-      ov,
-      cr,
-      mnemonic,
-      operand,
-      pc,
-      _programAddresses,
-      _programMemory,
-      _dataAddresses,
-      _dataMemory,
-      _stackAddresses,
-      _stackMemory,
-      microStep,
-      controlBus,
-      aluOp
-    ): void {
+    onDisplayUpdate(update): void {
+      const {
+        dataValue,
+        addressValue,
+        alu1,
+        alu2,
+        alu3,
+        ac,
+        sp,
+        eqflag: eq,
+        ltflag: lt,
+        ovflag: ov,
+        crflag: cr,
+        ir1: mnemonic,
+        ir2: operand,
+        pc,
+        microStep,
+        controlBusDisplay: controlBus,
+        aluOp
+      } = update
       if (!microStep || (!microstep && microStep !== 'complete')) {
         return
       }
 
-      const state = `PC=${pc} Befehl=${mnemonic ?? ''}${operand ? ` ${operand}` : ''} AC=${ac} SP=${sp} EQ=${Number(eq)} LT=${Number(lt)} OV=${Number(ov)} CR=${Number(cr)}`
+      const instruction = [mnemonic, operand].filter(Boolean).join(' ')
+      const state = [
+        `PC=${pc}`,
+        instruction ? `Befehl=${instruction}` : undefined,
+        `AC=${ac}`,
+        `SP=${sp}`,
+        `EQ=${Number(eq)}`,
+        `LT=${Number(lt)}`,
+        `OV=${Number(ov)}`,
+        `CR=${Number(cr)}`
+      ]
+        .filter((value): value is string => value !== undefined)
+        .join(' ')
       if (microstep) {
-        console.log(
-          `${microStep} ${state} Datenbus=${dataValue} Adressbus=${addressValue} Steuerbus=${controlBus} ALU=${alu1} ${aluOp} ${alu2} -> ${alu3}`
-        )
+        const activity = [
+          dataValue && `Datenbus=${dataValue}`,
+          addressValue && `Adressbus=${addressValue}`,
+          controlBus && `Steuerbus=${controlBus}`,
+          alu1 && `ALU=${alu1}`,
+          aluOp,
+          alu2,
+          alu3 && `-> ${alu3}`
+        ]
+          .filter((value): value is string => Boolean(value))
+          .join(' ')
+        console.log([microStep, state, activity].filter(Boolean).join(' '))
       } else {
         console.log(state)
       }

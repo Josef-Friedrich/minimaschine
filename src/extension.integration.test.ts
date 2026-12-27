@@ -495,7 +495,11 @@ type CpuSnapshot = {
   seconds: number
   enabled: boolean
   memory20: number
-  display?: (string | number | boolean | string[])[]
+  display?: {
+    ac?: string
+    pc?: string
+    microStep?: string
+  }
 }
 
 async function cpuState(frame: Frame): Promise<CpuSnapshot | undefined> {
@@ -681,26 +685,26 @@ it('displays memory in every selected format', async (): Promise<void> => {
 it('executes individual CPU and micro steps by clicking', async (): Promise<void> => {
   const frame = await openCpu()
   const micro = await clickCpu(frame, '#cpumikro', (state): boolean =>
-    Boolean(state.display?.[20])
+    Boolean(state.display?.microStep)
   )
   expect(micro.enabled).toBe(true)
 
   await clickCpu(
     frame,
     '[data-action="reset"]',
-    (state): boolean => state.display?.[13] === '0'
+    (state): boolean => state.display?.pc === '0'
   )
   const step = await clickCpu(
     frame,
     '#cpuschritt',
-    (state): boolean => state.display?.[5] === '7'
+    (state): boolean => state.display?.ac === '7'
   )
   expect(step.memory20).toBe(0)
   await clickCpu(frame, '#cpuschritt', (state): boolean => state.memory20 === 7)
   await clickCpu(
     frame,
     '[data-action="reset"]',
-    (state): boolean => state.display?.[5] === '0'
+    (state): boolean => state.display?.ac === '0'
   )
 })
 
@@ -710,7 +714,7 @@ it('executes CPU actions through command-palette commands', async (): Promise<vo
   let previous = (await cpuState(frame))?.count ?? 0
   await vscode.commands.executeCommand('minimaschine.micro')
   await waitForCpuState(frame, previous, (state): boolean =>
-    Boolean(state.display?.[20])
+    Boolean(state.display?.microStep)
   )
 
   previous = (await cpuState(frame))?.count ?? 0
@@ -718,7 +722,7 @@ it('executes CPU actions through command-palette commands', async (): Promise<vo
   await waitForCpuState(
     frame,
     previous,
-    (state): boolean => state.display?.[5] === '0'
+    (state): boolean => state.display?.ac === '0'
   )
 
   previous = (await cpuState(frame))?.count ?? 0
@@ -726,7 +730,7 @@ it('executes CPU actions through command-palette commands', async (): Promise<vo
   await waitForCpuState(
     frame,
     previous,
-    (state): boolean => state.display?.[5] === '7'
+    (state): boolean => state.display?.ac === '7'
   )
 
   previous = (await cpuState(frame))?.count ?? 0
@@ -734,7 +738,7 @@ it('executes CPU actions through command-palette commands', async (): Promise<vo
   await waitForCpuState(
     frame,
     previous,
-    (state): boolean => state.display?.[5] === '0'
+    (state): boolean => state.display?.ac === '0'
   )
 
   previous = (await cpuState(frame))?.count ?? 0
@@ -766,7 +770,7 @@ it('runs a program and resets the halted CPU by clicking', async (): Promise<voi
   await clickCpu(
     frame,
     '[data-action="reset"]',
-    (state): boolean => state.enabled && state.display?.[5] === '0'
+    (state): boolean => state.enabled && state.display?.ac === '0'
   )
   expect(await frame.locator('#cpuschritt').isEnabled()).toBe(true)
 })

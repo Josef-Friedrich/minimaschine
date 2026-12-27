@@ -9,7 +9,13 @@ import { parentPort } from 'node:worker_threads'
 
 import { Parser, Scanner } from './minimaschine/assembly.js'
 import { assemblerInstructions } from './minimaschine/cpu-constants.js'
-import { Cpu, DetailedCpu, SimpleCpu, microSteps } from './minimaschine/cpu.js'
+import {
+  Cpu,
+  DetailedCpu,
+  SimpleCpu,
+  microSteps,
+  type CpuDisplayUpdate
+} from './minimaschine/cpu.js'
 import { ErrorManager } from './minimaschine/error-manager.js'
 import { sharedMemory } from './minimaschine/memory.js'
 import {
@@ -55,7 +61,7 @@ type MachineError = {
  */
 type MachineState = {
   memory: number[]
-  display?: unknown[]
+  display?: CpuDisplayUpdate
   enabled: boolean
   detailed: boolean
   extended: boolean
@@ -85,7 +91,7 @@ let detailed = true
 let extended = false
 let format = 0
 let seconds = 5
-let display: unknown[] | undefined
+let display: CpuDisplayUpdate | undefined
 let enabled = true
 let cpuError: string | undefined
 
@@ -93,8 +99,8 @@ let cpuError: string | undefined
  * Captures CPU display callbacks for forwarding to the extension host.
  */
 const observer = {
-  onDisplayUpdate(...args: unknown[]): void {
-    display = structuredClone(args)
+  onDisplayUpdate(update: CpuDisplayUpdate): void {
+    display = structuredClone(update)
   },
   setExecutionControlsEnabled(value: boolean): void {
     enabled = value
@@ -258,19 +264,14 @@ function handle(message: WorkerRequest): WorkerResult {
         cpu = next
         detailed = message.value
         cpu.setExecutionTimeLimit(seconds)
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          cpu.progamCounter.value,
-          -1,
-          cpu.stackPointer.value,
-          '',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          ...(cpu.progamCounter.value !== -1
+            ? { programWindowStartAddress: cpu.progamCounter.value }
+            : {}),
+          ...(cpu.stackPointer.value !== -1
+            ? { stackWindowStartAddress: cpu.stackPointer.value }
+            : {})
+        })
       }
       break
     case 'extended':

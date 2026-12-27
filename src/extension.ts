@@ -11,6 +11,8 @@ import { Worker } from 'node:worker_threads'
 
 import * as vscode from 'vscode'
 
+import type { CpuDisplayUpdate } from './minimaschine/cpu.js'
+
 /**
  * Kind of the machine webview panel managed by the extension.
  */
@@ -36,7 +38,7 @@ type MachineError = {
  */
 type MachineState = {
   memory: number[]
-  display?: unknown[]
+  display?: CpuDisplayUpdate
   enabled: boolean
   detailed: boolean
   extended: boolean

@@ -62,7 +62,7 @@ describe('Common CPU functions', (): void => {
     cpu.registerObserver(observer)
 
     cpu.setHexadecimalDisplay(true)
-    expect(observer.onDisplayUpdate.mock.lastCall?.[15]).toEqual([
+    expect(observer.onDisplayUpdate.mock.lastCall?.[0].programMemory).toEqual([
       'ffff',
       '0000',
       '0000',
@@ -70,7 +70,7 @@ describe('Common CPU functions', (): void => {
     ])
     cpu.setHexadecimalDisplay(false)
     cpu.setUnsignedDisplay(true)
-    expect(observer.onDisplayUpdate.mock.lastCall?.[15]).toEqual([
+    expect(observer.onDisplayUpdate.mock.lastCall?.[0].programMemory).toEqual([
       '65535',
       '0',
       '0',
@@ -88,6 +88,67 @@ describe('Common CPU functions', (): void => {
     expect(cpu.eqFlag).toBe(false)
     expect(memory.getSignedWord(0)).toBe(-1)
     expect(observer.setExecutionControlsEnabled).toHaveBeenLastCalledWith(true)
+  })
+
+  it('omits unavailable display values in formatted observer updates', (): void => {
+    const cpu = new SimpleCpu(new Memory())
+    const observer = {
+      onDisplayUpdate: vi.fn(),
+      setExecutionControlsEnabled: vi.fn(),
+      reportError: vi.fn()
+    }
+    cpu.registerObserver(observer)
+
+    cpu.setHexadecimalDisplay(true)
+    let update = observer.onDisplayUpdate.mock.lastCall?.[0]
+    expect(update).toBeDefined()
+    for (const key of [
+      'dataValue',
+      'addressValue',
+      'alu1',
+      'alu2',
+      'alu3',
+      'ir1',
+      'microStep',
+      'controlBusDisplay',
+      'aluOp'
+    ]) {
+      expect(update).not.toHaveProperty(key)
+    }
+    expect(
+      Object.values(update ?? {})
+        .flatMap((value) => (Array.isArray(value) ? value : [value]))
+        .filter((value): value is string => typeof value === 'string')
+    ).not.toContain('')
+
+    cpu.setHexadecimalDisplay(false)
+    cpu.setUnsignedDisplay(true)
+    update = observer.onDisplayUpdate.mock.lastCall?.[0]
+    expect(update).toBeDefined()
+    expect(update).not.toHaveProperty('dataValue')
+    expect(update).not.toHaveProperty('alu1')
+    expect(update).not.toHaveProperty('alu2')
+    expect(update).not.toHaveProperty('alu3')
+  })
+
+  it('updates only the memory windows supplied to publishDisplayUpdate', (): void => {
+    const cpu = new SimpleCpu(new Memory())
+
+    cpu.publishDisplayUpdate({
+      programWindowStartAddress: 4,
+      dataWindowStartAddress: 9,
+      stackWindowStartAddress: -1
+    })
+
+    expect(cpu.programAddresses).toEqual(['4', '5', '6', '7'])
+    expect(cpu.dataAddresses).toEqual(['9', '10'])
+    expect(cpu.stackAddresses).toEqual(['65535', '0', '1'])
+
+    cpu.publishDisplayUpdate({})
+
+    expect(cpu.programAddresses).toEqual(['4', '5', '6', '7'])
+    expect(cpu.dataAddresses).toEqual(['9', '10'])
+    expect(cpu.stackAddresses).toEqual(['65535', '0', '1'])
   })
 })
 

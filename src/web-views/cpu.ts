@@ -22,7 +22,7 @@ type CpuState = {
   detailed: boolean
   extended: boolean
   seconds: number
-  display?: Parameters<DetailedCpuPicture['onDisplayUpdate']>
+  display?: Parameters<DetailedCpuPicture['onDisplayUpdate']>[0]
   enabled: boolean
 }
 
@@ -81,7 +81,7 @@ window.addEventListener(
     const picture = state.detailed ? detailPicture : simplePicture
     picture.extended = state.extended
     if (state.display) {
-      picture.onDisplayUpdate(...state.display)
+      picture.onDisplayUpdate(state.display)
     } else {
       picture.draw()
     }

@@ -81,31 +81,31 @@ describe('DetailedCpuPicture', (): void => {
     const stackAddresses = ['-2']
     const stackMemory = ['7']
 
-    picture.onDisplayUpdate(
-      'DATA',
-      'ADDR',
-      'ALU1',
-      'ALU2',
-      'ALU3',
-      'AC',
-      'SP',
-      true,
-      false,
-      true,
-      false,
-      'IR1',
-      'IR2',
-      'PC',
+    picture.onDisplayUpdate({
+      dataValue: 'DATA',
+      addressValue: 'ADDR',
+      alu1: 'ALU1',
+      alu2: 'ALU2',
+      alu3: 'ALU3',
+      ac: 'AC',
+      sp: 'SP',
+      eqflag: true,
+      ltflag: false,
+      ovflag: true,
+      crflag: false,
+      ir1: 'IR1',
+      ir2: 'IR2',
+      pc: 'PC',
       programAddresses,
       programMemory,
       dataAddresses,
       dataMemory,
       stackAddresses,
       stackMemory,
-      'MICRO',
-      'CONTROL',
-      'ADD'
-    )
+      microStep: 'MICRO',
+      controlBusDisplay: 'CONTROL',
+      aluOp: 'ADD'
+    })
 
     expect(picture.dataValue).toBe('DATA')
     expect(picture.addressValue).toBe('ADDR')
@@ -124,6 +124,39 @@ describe('DetailedCpuPicture', (): void => {
     expect(picture.microStep).toBe('MICRO')
     expect(picture.controlValue).toBe('CONTROL')
     expect(picture.aluOp).toBe('ADD')
+    expect(redraw).toHaveBeenCalledOnce()
+  })
+
+  it('keeps unavailable display values absent', (): void => {
+    const picture = new DetailedCpuPicture()
+    const redraw = vi.spyOn(picture, 'draw')
+
+    picture.onDisplayUpdate({
+      ac: '0',
+      sp: '65534',
+      eqflag: false,
+      ltflag: false,
+      ovflag: false,
+      crflag: false,
+      ir2: '0',
+      pc: '0',
+      programAddresses: [],
+      programMemory: [],
+      dataAddresses: [],
+      dataMemory: [],
+      stackAddresses: [],
+      stackMemory: []
+    })
+
+    expect(picture.dataValue).toBeUndefined()
+    expect(picture.addressValue).toBeUndefined()
+    expect(picture.alu1).toBeUndefined()
+    expect(picture.alu2).toBeUndefined()
+    expect(picture.alu3).toBeUndefined()
+    expect(picture.ir1).toBeUndefined()
+    expect(picture.microStep).toBeUndefined()
+    expect(picture.controlValue).toBeUndefined()
+    expect(picture.aluOp).toBeUndefined()
     expect(redraw).toHaveBeenCalledOnce()
   })
 
@@ -207,31 +240,31 @@ describe('SimpleCpuPicture', (): void => {
     const stackAddresses = ['-2']
     const stackMemory = ['7']
 
-    picture.onDisplayUpdate(
-      'DATA',
-      'ADDR',
-      'ALU1',
-      'ALU2',
-      'ALU3',
-      'AC',
-      'SP',
-      true,
-      false,
-      true,
-      false,
-      'IR1',
-      'IR2',
-      'PC',
+    picture.onDisplayUpdate({
+      dataValue: 'DATA',
+      addressValue: 'ADDR',
+      alu1: 'ALU1',
+      alu2: 'ALU2',
+      alu3: 'ALU3',
+      ac: 'AC',
+      sp: 'SP',
+      eqflag: true,
+      ltflag: false,
+      ovflag: true,
+      crflag: false,
+      ir1: 'IR1',
+      ir2: 'IR2',
+      pc: 'PC',
       programAddresses,
       programMemory,
       dataAddresses,
       dataMemory,
       stackAddresses,
       stackMemory,
-      'MICRO',
-      'CONTROL',
-      'ADD'
-    )
+      microStep: 'MICRO',
+      controlBusDisplay: 'CONTROL',
+      aluOp: 'ADD'
+    })
 
     expect(picture.ac).toBe('AC')
     expect(picture.sp).toBe('SP')

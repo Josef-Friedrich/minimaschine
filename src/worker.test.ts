@@ -2,6 +2,8 @@ import { Worker } from 'node:worker_threads'
 
 import { afterEach, describe, expect, it } from 'vitest'
 
+import type { CpuDisplayUpdate } from './minimaschine/cpu.js'
+
 type WorkerRequest =
   | { type: 'state' }
   | { type: 'assemble'; source: string; keep: boolean }
@@ -19,7 +21,7 @@ type WorkerRequest =
 type WorkerResult = {
   state: {
     memory: number[]
-    display?: (string | number)[]
+    display?: CpuDisplayUpdate
     enabled: boolean
     extended: boolean
     format: number
@@ -195,10 +197,10 @@ describe('Machine process', (): void => {
       })
       const micro = await send({ type: 'micro' })
       expect(micro.state.display).toBeTruthy()
-      expect(micro.state.display?.[20]).not.toBe('')
+      expect(micro.state.display?.microStep).toBeTruthy()
       const step = await send({ type: 'step' })
       expect(step.state.display).toBeTruthy()
-      expect(step.state.display?.[5]).toBe('7')
+      expect(step.state.display?.ac).toBe('7')
       const stored = await send({ type: 'step' })
       expect(stored.state.memory[20]).toBe(7)
       const formatted = await send({ type: 'format', value: 2 })
@@ -247,11 +249,11 @@ describe('Machine process', (): void => {
       await send({ type: 'assemble', source: 'LOADI 7\nHALT\n', keep: false })
       const switched = await send({ type: 'detail', value: false })
       expect(switched.state.display).toBeTruthy()
-      expect(switched.state.display?.[5]).toBe('0')
-      expect(switched.state.display?.[13]).toBe('0')
+      expect(switched.state.display?.ac).toBe('0')
+      expect(switched.state.display?.pc).toBe('0')
       const stepped = await send({ type: 'step' })
       expect(stepped.state.display).toBeTruthy()
-      expect(stepped.state.display?.[5]).toBe('7')
+      expect(stepped.state.display?.ac).toBe('7')
     })
   })
 })

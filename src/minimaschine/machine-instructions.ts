@@ -96,19 +96,9 @@ export const definitions = {
       (cpu: DetailedCpu): void => {
         cpu.controlBusDisplay = ''
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          microStep: 'exec_1'
+        })
       }
     ]
   },
@@ -151,19 +141,9 @@ export const definitions = {
         cpu.reset()
         cpu.memory.clear()
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          microStep: 'exec_1'
+        })
       }
     ]
   },
@@ -212,19 +192,12 @@ export const definitions = {
           cpu.stackPointer.value < 0
             ? cpu.stackPointer.value + 65536
             : cpu.stackPointer.value
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '' + cpu.result,
-          '-1',
-          '' + (cpu.result - 1),
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          alu1: '' + cpu.result,
+          alu2: '-1',
+          alu3: '' + (cpu.result - 1),
+          microStep: 'exec_1'
+        })
         cpu.stackPointer.decrement(1)
       },
 
@@ -243,22 +216,18 @@ export const definitions = {
             ? cpu.progamCounter.value + 65536
             : cpu.progamCounter.value
         cpu.progamCounter.value = cpu.address
-        cpu.publishDisplayUpdate(
-          '' + cpu.result,
-          '' +
+        cpu.publishDisplayUpdate({
+          dataValue: '' + cpu.result,
+          addressValue:
+            '' +
             (cpu.stackPointer.value < 0
               ? cpu.stackPointer.value + 65536
               : cpu.stackPointer.value),
-          '',
-          '',
-          '',
-          true,
-          cpu.progamCounter.value,
-          -1,
-          -1,
-          'exec_2',
-          ''
-        )
+          ...(cpu.progamCounter.value !== -1
+            ? { programWindowStartAddress: cpu.progamCounter.value }
+            : {}),
+          microStep: 'exec_2'
+        })
       }
     ]
   },
@@ -302,22 +271,18 @@ export const definitions = {
         cpu.microStepState = microSteps.executeSecond
         cpu.result = cpu.memory.getSignedWord(cpu.stackPointer.value)
         cpu.progamCounter.value = cpu.result
-        cpu.publishDisplayUpdate(
-          '' + (cpu.result < 0 ? cpu.result + 65536 : cpu.result),
-          '' +
+        cpu.publishDisplayUpdate({
+          dataValue: '' + (cpu.result < 0 ? cpu.result + 65536 : cpu.result),
+          addressValue:
+            '' +
             (cpu.stackPointer.value < 0
               ? cpu.stackPointer.value + 65536
               : cpu.stackPointer.value),
-          '',
-          '',
-          '',
-          true,
-          cpu.progamCounter.value,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+          ...(cpu.progamCounter.value !== -1
+            ? { programWindowStartAddress: cpu.progamCounter.value }
+            : {}),
+          microStep: 'exec_1'
+        })
       },
 
       /**
@@ -332,19 +297,12 @@ export const definitions = {
           cpu.stackPointer.value < 0
             ? cpu.stackPointer.value + 65536
             : cpu.stackPointer.value
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '' + cpu.result,
-          '1',
-          '' + (cpu.result + 1),
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          alu1: '' + cpu.result,
+          alu2: '1',
+          alu3: '' + (cpu.result + 1),
+          microStep: 'exec_2'
+        })
         cpu.stackPointer.increment(1)
       }
     ]
@@ -395,19 +353,15 @@ export const definitions = {
           cpu.stackPointer.value < 0
             ? cpu.stackPointer.value + 65536
             : cpu.stackPointer.value
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '' + previousValue,
-          '' + cpu.address,
-          '' + cpu.result,
-          true,
-          -1,
-          -1,
-          cpu.stackPointer.value,
-          'exec_1',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          alu1: '' + previousValue,
+          alu2: '' + cpu.address,
+          alu3: '' + cpu.result,
+          ...(cpu.stackPointer.value !== -1
+            ? { stackWindowStartAddress: cpu.stackPointer.value }
+            : {}),
+          microStep: 'exec_1'
+        })
       }
     ]
   },
@@ -457,19 +411,15 @@ export const definitions = {
           cpu.stackPointer.value < 0
             ? cpu.stackPointer.value + 65536
             : cpu.stackPointer.value
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '' + previousValue,
-          '' + cpu.address,
-          '' + cpu.result,
-          true,
-          -1,
-          -1,
-          cpu.stackPointer.value,
-          'exec_1',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          alu1: '' + previousValue,
+          alu2: '' + cpu.address,
+          alu3: '' + cpu.result,
+          ...(cpu.stackPointer.value !== -1
+            ? { stackWindowStartAddress: cpu.stackPointer.value }
+            : {}),
+          microStep: 'exec_1'
+        })
       }
     ]
   },
@@ -538,33 +488,29 @@ export const definitions = {
         cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
         cpu.microStepState = microSteps.executeSecond
         if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate(
-            '' + cpu.operand2,
-            '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            cpu.address,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            dataValue: '' + cpu.operand2,
+            addressValue:
+              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            ...(cpu.address !== -1
+              ? { dataWindowStartAddress: cpu.address }
+              : {}),
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         } else {
-          cpu.publishDisplayUpdate(
-            '',
-            '',
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            -1,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         }
       },
 
@@ -584,19 +530,13 @@ export const definitions = {
         cpu.ltFlag = cpu.result < 0
         cpu.eqFlag = cpu.result == 0
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '' + cpu.operand1,
-          '' + cpu.operand2,
-          '' + cpu.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          definitions.add.aluOp
-        )
+        cpu.publishDisplayUpdate({
+          alu1: '' + cpu.operand1,
+          alu2: '' + cpu.operand2,
+          alu3: '' + cpu.result,
+          microStep: 'exec_2',
+          aluOp: definitions.add.aluOp
+        })
       }
     ]
   },
@@ -665,33 +605,29 @@ export const definitions = {
         cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
         cpu.microStepState = microSteps.executeSecond
         if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate(
-            '' + cpu.operand2,
-            '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            cpu.address,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            dataValue: '' + cpu.operand2,
+            addressValue:
+              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            ...(cpu.address !== -1
+              ? { dataWindowStartAddress: cpu.address }
+              : {}),
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         } else {
-          cpu.publishDisplayUpdate(
-            '',
-            '',
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            -1,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         }
       },
 
@@ -711,19 +647,13 @@ export const definitions = {
         cpu.ltFlag = cpu.result < 0
         cpu.eqFlag = cpu.result == 0
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '' + cpu.operand1,
-          '' + cpu.operand2,
-          '' + cpu.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          definitions.sub.aluOp
-        )
+        cpu.publishDisplayUpdate({
+          alu1: '' + cpu.operand1,
+          alu2: '' + cpu.operand2,
+          alu3: '' + cpu.result,
+          microStep: 'exec_2',
+          aluOp: definitions.sub.aluOp
+        })
       }
     ]
   },
@@ -792,33 +722,29 @@ export const definitions = {
         cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
         cpu.microStepState = microSteps.executeSecond
         if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate(
-            '' + cpu.operand2,
-            '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            cpu.address,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            dataValue: '' + cpu.operand2,
+            addressValue:
+              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            ...(cpu.address !== -1
+              ? { dataWindowStartAddress: cpu.address }
+              : {}),
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         } else {
-          cpu.publishDisplayUpdate(
-            '',
-            '',
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            -1,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         }
       },
 
@@ -838,19 +764,13 @@ export const definitions = {
         cpu.ltFlag = cpu.result < 0
         cpu.eqFlag = cpu.result == 0
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '' + cpu.operand1,
-          '' + cpu.operand2,
-          '' + cpu.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          definitions.mul.aluOp
-        )
+        cpu.publishDisplayUpdate({
+          alu1: '' + cpu.operand1,
+          alu2: '' + cpu.operand2,
+          alu3: '' + cpu.result,
+          microStep: 'exec_2',
+          aluOp: definitions.mul.aluOp
+        })
       }
     ]
   },
@@ -926,33 +846,29 @@ export const definitions = {
         cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
         cpu.microStepState = microSteps.executeSecond
         if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate(
-            '' + cpu.operand2,
-            '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            cpu.address,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            dataValue: '' + cpu.operand2,
+            addressValue:
+              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            ...(cpu.address !== -1
+              ? { dataWindowStartAddress: cpu.address }
+              : {}),
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         } else {
-          cpu.publishDisplayUpdate(
-            '',
-            '',
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            -1,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         }
       },
 
@@ -979,19 +895,13 @@ export const definitions = {
         cpu.ltFlag = cpu.result < 0
         cpu.eqFlag = cpu.result == 0
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '' + cpu.operand1,
-          '' + cpu.operand2,
-          '' + cpu.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          definitions.div.aluOp
-        )
+        cpu.publishDisplayUpdate({
+          alu1: '' + cpu.operand1,
+          alu2: '' + cpu.operand2,
+          alu3: '' + cpu.result,
+          microStep: 'exec_2',
+          aluOp: definitions.div.aluOp
+        })
       }
     ]
   },
@@ -1068,33 +978,29 @@ export const definitions = {
         cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
         cpu.microStepState = microSteps.executeSecond
         if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate(
-            '' + cpu.operand2,
-            '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            cpu.address,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            dataValue: '' + cpu.operand2,
+            addressValue:
+              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            ...(cpu.address !== -1
+              ? { dataWindowStartAddress: cpu.address }
+              : {}),
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         } else {
-          cpu.publishDisplayUpdate(
-            '',
-            '',
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            -1,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         }
       },
 
@@ -1121,19 +1027,13 @@ export const definitions = {
         cpu.ltFlag = cpu.result < 0
         cpu.eqFlag = cpu.result == 0
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '' + cpu.operand1,
-          '' + cpu.operand2,
-          '' + cpu.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          definitions.mod.aluOp
-        )
+        cpu.publishDisplayUpdate({
+          alu1: '' + cpu.operand1,
+          alu2: '' + cpu.operand2,
+          alu3: '' + cpu.result,
+          microStep: 'exec_2',
+          aluOp: definitions.mod.aluOp
+        })
       }
     ]
   },
@@ -1201,33 +1101,29 @@ export const definitions = {
         cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
         cpu.microStepState = microSteps.executeSecond
         if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate(
-            '' + cpu.operand2,
-            '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            cpu.address,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            dataValue: '' + cpu.operand2,
+            addressValue:
+              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            ...(cpu.address !== -1
+              ? { dataWindowStartAddress: cpu.address }
+              : {}),
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         } else {
-          cpu.publishDisplayUpdate(
-            '',
-            '',
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            -1,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         }
       },
 
@@ -1246,19 +1142,12 @@ export const definitions = {
         cpu.ltFlag = (cpu.result & 0x8000) != 0
         cpu.eqFlag = cpu.operand1 == cpu.operand2
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '' + cpu.operand1,
-          '' + cpu.operand2,
-          '',
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          definitions.cmp.aluOp
-        )
+        cpu.publishDisplayUpdate({
+          alu1: '' + cpu.operand1,
+          alu2: '' + cpu.operand2,
+          microStep: 'exec_2',
+          aluOp: definitions.cmp.aluOp
+        })
       }
     ]
   },
@@ -1336,33 +1225,29 @@ export const definitions = {
         cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
         cpu.microStepState = microSteps.executeSecond
         if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate(
-            '' + cpu.operand2,
-            '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            cpu.address,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            dataValue: '' + cpu.operand2,
+            addressValue:
+              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            ...(cpu.address !== -1
+              ? { dataWindowStartAddress: cpu.address }
+              : {}),
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         } else {
-          cpu.publishDisplayUpdate(
-            '',
-            '',
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            -1,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         }
       },
 
@@ -1389,19 +1274,13 @@ export const definitions = {
         cpu.ltFlag = false
         cpu.eqFlag = cpu.result == 0
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '' + cpu.toUnsigned(cpu.operand1),
-          '' + cpu.toUnsigned(cpu.operand2),
-          '' + cpu.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          definitions.divu.aluOp
-        )
+        cpu.publishDisplayUpdate({
+          alu1: '' + cpu.toUnsigned(cpu.operand1),
+          alu2: '' + cpu.toUnsigned(cpu.operand2),
+          alu3: '' + cpu.result,
+          microStep: 'exec_2',
+          aluOp: definitions.divu.aluOp
+        })
         cpu.result = cpu.accumulator.value
       }
     ]
@@ -1480,33 +1359,29 @@ export const definitions = {
         cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
         cpu.microStepState = microSteps.executeSecond
         if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate(
-            '' + cpu.operand2,
-            '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            cpu.address,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            dataValue: '' + cpu.operand2,
+            addressValue:
+              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            ...(cpu.address !== -1
+              ? { dataWindowStartAddress: cpu.address }
+              : {}),
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         } else {
-          cpu.publishDisplayUpdate(
-            '',
-            '',
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            -1,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         }
       },
 
@@ -1532,19 +1407,13 @@ export const definitions = {
         cpu.ltFlag = cpu.result < 0
         cpu.eqFlag = cpu.result == 0
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '' + cpu.toUnsigned(cpu.operand1),
-          '' + cpu.toUnsigned(cpu.operand2),
-          '' + cpu.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          definitions.modu.aluOp
-        )
+        cpu.publishDisplayUpdate({
+          alu1: '' + cpu.toUnsigned(cpu.operand1),
+          alu2: '' + cpu.toUnsigned(cpu.operand2),
+          alu3: '' + cpu.result,
+          microStep: 'exec_2',
+          aluOp: definitions.modu.aluOp
+        })
         cpu.result = cpu.accumulator.value
       }
     ]
@@ -1614,33 +1483,29 @@ export const definitions = {
         cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
         cpu.microStepState = microSteps.executeSecond
         if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate(
-            '' + cpu.operand2,
-            '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            cpu.address,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            dataValue: '' + cpu.operand2,
+            addressValue:
+              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            ...(cpu.address !== -1
+              ? { dataWindowStartAddress: cpu.address }
+              : {}),
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         } else {
-          cpu.publishDisplayUpdate(
-            '',
-            '',
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            -1,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         }
       },
 
@@ -1659,19 +1524,13 @@ export const definitions = {
         cpu.ltFlag = cpu.result < 0
         cpu.eqFlag = cpu.result == 0
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '' + cpu.operand1,
-          '' + cpu.operand2,
-          '' + cpu.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          definitions.mulh.aluOp
-        )
+        cpu.publishDisplayUpdate({
+          alu1: '' + cpu.operand1,
+          alu2: '' + cpu.operand2,
+          alu3: '' + cpu.result,
+          microStep: 'exec_2',
+          aluOp: definitions.mulh.aluOp
+        })
       }
     ]
   },
@@ -1742,33 +1601,29 @@ export const definitions = {
         cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
         cpu.microStepState = microSteps.executeSecond
         if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate(
-            '' + cpu.operand2,
-            '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            cpu.address,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            dataValue: '' + cpu.operand2,
+            addressValue:
+              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            ...(cpu.address !== -1
+              ? { dataWindowStartAddress: cpu.address }
+              : {}),
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         } else {
-          cpu.publishDisplayUpdate(
-            '',
-            '',
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            -1,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         }
       },
 
@@ -1788,19 +1643,13 @@ export const definitions = {
         cpu.ltFlag = false
         cpu.eqFlag = cpu.result == 0
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '' + cpu.toUnsigned(cpu.operand1),
-          '' + cpu.toUnsigned(cpu.operand2),
-          '' + cpu.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          definitions.mulhu.aluOp
-        )
+        cpu.publishDisplayUpdate({
+          alu1: '' + cpu.toUnsigned(cpu.operand1),
+          alu2: '' + cpu.toUnsigned(cpu.operand2),
+          alu3: '' + cpu.result,
+          microStep: 'exec_2',
+          aluOp: definitions.mulhu.aluOp
+        })
         cpu.result = cpu.accumulator.value
       }
     ]
@@ -1860,33 +1709,19 @@ export const definitions = {
         cpu.eqFlag = cpu.result == 0
         cpu.microStepState = microSteps.complete
         if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate(
-            '' + cpu.result,
-            '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            '',
-            '',
-            '',
-            true,
-            -1,
-            cpu.address,
-            -1,
-            'exec_1',
-            ''
-          )
+          cpu.publishDisplayUpdate({
+            dataValue: '' + cpu.result,
+            addressValue:
+              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
+            ...(cpu.address !== -1
+              ? { dataWindowStartAddress: cpu.address }
+              : {}),
+            microStep: 'exec_1'
+          })
         } else {
-          cpu.publishDisplayUpdate(
-            '',
-            '',
-            '',
-            '',
-            '',
-            true,
-            -1,
-            -1,
-            -1,
-            'exec_1',
-            ''
-          )
+          cpu.publishDisplayUpdate({
+            microStep: 'exec_1'
+          })
         }
       }
     ]
@@ -1938,19 +1773,15 @@ export const definitions = {
         cpu.controlBusDisplay = 'schreiben'
         cpu.memory.setWord(cpu.address, cpu.accumulator.value)
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '' + cpu.accumulator.value,
-          '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-          '',
-          '',
-          '',
-          true,
-          -1,
-          cpu.address,
-          -1,
-          'exec_1',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          dataValue: '' + cpu.accumulator.value,
+          addressValue:
+            '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
+          ...(cpu.address !== -1
+            ? { dataWindowStartAddress: cpu.address }
+            : {}),
+          microStep: 'exec_1'
+        })
       }
     ]
   },
@@ -2002,19 +1833,9 @@ export const definitions = {
         cpu.ltFlag = false
         cpu.eqFlag = cpu.result == 0
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          microStep: 'exec_1'
+        })
       }
     ]
   },
@@ -2059,19 +1880,12 @@ export const definitions = {
           cpu.stackPointer.value < 0
             ? cpu.stackPointer.value + 65536
             : cpu.stackPointer.value
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '' + cpu.result,
-          '-1',
-          '' + (cpu.result - 1),
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          alu1: '' + cpu.result,
+          alu2: '-1',
+          alu3: '' + (cpu.result - 1),
+          microStep: 'exec_1'
+        })
         cpu.stackPointer.decrement(1)
       },
 
@@ -2085,19 +1899,12 @@ export const definitions = {
         cpu.microStepState = microSteps.complete
         cpu.controlBusDisplay = 'schreiben'
         cpu.result = cpu.stackPointer.value
-        cpu.publishDisplayUpdate(
-          '' + cpu.accumulator.value,
-          '' + (cpu.result < 0 ? 65536 + cpu.result : cpu.result),
-          '',
-          '',
-          '',
-          true,
-          -1,
-          -1,
-          cpu.result,
-          'exec_2',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          dataValue: '' + cpu.accumulator.value,
+          addressValue: '' + (cpu.result < 0 ? 65536 + cpu.result : cpu.result),
+          ...(cpu.result !== -1 ? { stackWindowStartAddress: cpu.result } : {}),
+          microStep: 'exec_2'
+        })
         cpu.memory.setWord(cpu.result, cpu.accumulator.value)
       }
     ]
@@ -2155,19 +1962,14 @@ export const definitions = {
           cpu.stackPointer.value < 0
             ? cpu.stackPointer.value + 65536
             : cpu.stackPointer.value
-        cpu.publishDisplayUpdate(
-          '' + cpu.accumulator.value,
-          '' + cpu.result,
-          '',
-          '',
-          '',
-          true,
-          -1,
-          -1,
-          cpu.stackPointer.value,
-          'exec_1',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          dataValue: '' + cpu.accumulator.value,
+          addressValue: '' + cpu.result,
+          ...(cpu.stackPointer.value !== -1
+            ? { stackWindowStartAddress: cpu.stackPointer.value }
+            : {}),
+          microStep: 'exec_1'
+        })
       },
 
       /**
@@ -2182,19 +1984,12 @@ export const definitions = {
           cpu.stackPointer.value < 0
             ? cpu.stackPointer.value + 65536
             : cpu.stackPointer.value
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '' + cpu.result,
-          '1',
-          '' + (cpu.result + 1),
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          alu1: '' + cpu.result,
+          alu2: '1',
+          alu3: '' + (cpu.result + 1),
+          microStep: 'exec_2'
+        })
         cpu.stackPointer.increment(1)
       }
     ]
@@ -2243,19 +2038,12 @@ export const definitions = {
           cpu.progamCounter.value = cpu.address
         }
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          cpu.progamCounter.value,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          ...(cpu.progamCounter.value !== -1
+            ? { programWindowStartAddress: cpu.progamCounter.value }
+            : {}),
+          microStep: 'exec_1'
+        })
       }
     ]
   },
@@ -2303,19 +2091,12 @@ export const definitions = {
           cpu.progamCounter.value = cpu.address
         }
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          cpu.progamCounter.value,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          ...(cpu.progamCounter.value !== -1
+            ? { programWindowStartAddress: cpu.progamCounter.value }
+            : {}),
+          microStep: 'exec_1'
+        })
       }
     ]
   },
@@ -2363,19 +2144,12 @@ export const definitions = {
           cpu.progamCounter.value = cpu.address
         }
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          cpu.progamCounter.value,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          ...(cpu.progamCounter.value !== -1
+            ? { programWindowStartAddress: cpu.progamCounter.value }
+            : {}),
+          microStep: 'exec_1'
+        })
       }
     ]
   },
@@ -2423,19 +2197,12 @@ export const definitions = {
           cpu.progamCounter.value = cpu.address
         }
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          cpu.progamCounter.value,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          ...(cpu.progamCounter.value !== -1
+            ? { programWindowStartAddress: cpu.progamCounter.value }
+            : {}),
+          microStep: 'exec_1'
+        })
       }
     ]
   },
@@ -2483,19 +2250,12 @@ export const definitions = {
           cpu.progamCounter.value = cpu.address
         }
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          cpu.progamCounter.value,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          ...(cpu.progamCounter.value !== -1
+            ? { programWindowStartAddress: cpu.progamCounter.value }
+            : {}),
+          microStep: 'exec_1'
+        })
       }
     ]
   },
@@ -2543,19 +2303,12 @@ export const definitions = {
           cpu.progamCounter.value = cpu.address
         }
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          cpu.progamCounter.value,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          ...(cpu.progamCounter.value !== -1
+            ? { programWindowStartAddress: cpu.progamCounter.value }
+            : {}),
+          microStep: 'exec_1'
+        })
       }
     ]
   },
@@ -2599,19 +2352,12 @@ export const definitions = {
         cpu.controlBusDisplay = ''
         cpu.progamCounter.value = cpu.address
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          cpu.progamCounter.value,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          ...(cpu.progamCounter.value !== -1
+            ? { programWindowStartAddress: cpu.progamCounter.value }
+            : {}),
+          microStep: 'exec_1'
+        })
       }
     ]
   },
@@ -2659,19 +2405,12 @@ export const definitions = {
           cpu.progamCounter.value = cpu.address
         }
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          cpu.progamCounter.value,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          ...(cpu.progamCounter.value !== -1
+            ? { programWindowStartAddress: cpu.progamCounter.value }
+            : {}),
+          microStep: 'exec_1'
+        })
       }
     ]
   },
@@ -2719,19 +2458,12 @@ export const definitions = {
           cpu.progamCounter.value = cpu.address
         }
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          cpu.progamCounter.value,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          ...(cpu.progamCounter.value !== -1
+            ? { programWindowStartAddress: cpu.progamCounter.value }
+            : {}),
+          microStep: 'exec_1'
+        })
       }
     ]
   },
@@ -2779,19 +2511,12 @@ export const definitions = {
           cpu.progamCounter.value = cpu.address
         }
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          cpu.progamCounter.value,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          ...(cpu.progamCounter.value !== -1
+            ? { programWindowStartAddress: cpu.progamCounter.value }
+            : {}),
+          microStep: 'exec_1'
+        })
       }
     ]
   },
@@ -2839,19 +2564,12 @@ export const definitions = {
           cpu.progamCounter.value = cpu.address
         }
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          cpu.progamCounter.value,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          ...(cpu.progamCounter.value !== -1
+            ? { programWindowStartAddress: cpu.progamCounter.value }
+            : {}),
+          microStep: 'exec_1'
+        })
       }
     ]
   },
@@ -2899,19 +2617,12 @@ export const definitions = {
           cpu.progamCounter.value = cpu.address
         }
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          cpu.progamCounter.value,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          ...(cpu.progamCounter.value !== -1
+            ? { programWindowStartAddress: cpu.progamCounter.value }
+            : {}),
+          microStep: 'exec_1'
+        })
       }
     ]
   },
@@ -2959,19 +2670,12 @@ export const definitions = {
           cpu.progamCounter.value = cpu.address
         }
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          cpu.progamCounter.value,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          ...(cpu.progamCounter.value !== -1
+            ? { programWindowStartAddress: cpu.progamCounter.value }
+            : {}),
+          microStep: 'exec_1'
+        })
       }
     ]
   },
@@ -3040,33 +2744,29 @@ export const definitions = {
         cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
         cpu.microStepState = microSteps.executeSecond
         if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate(
-            '' + cpu.operand2,
-            '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            cpu.address,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            dataValue: '' + cpu.operand2,
+            addressValue:
+              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            ...(cpu.address !== -1
+              ? { dataWindowStartAddress: cpu.address }
+              : {}),
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         } else {
-          cpu.publishDisplayUpdate(
-            '',
-            '',
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            -1,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         }
       },
 
@@ -3085,19 +2785,13 @@ export const definitions = {
         cpu.ltFlag = cpu.result < 0
         cpu.eqFlag = cpu.result == 0
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '' + cpu.operand1,
-          '' + cpu.operand2,
-          '' + cpu.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          definitions.and.aluOp
-        )
+        cpu.publishDisplayUpdate({
+          alu1: '' + cpu.operand1,
+          alu2: '' + cpu.operand2,
+          alu3: '' + cpu.result,
+          microStep: 'exec_2',
+          aluOp: definitions.and.aluOp
+        })
       }
     ]
   },
@@ -3166,33 +2860,29 @@ export const definitions = {
         cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
         cpu.microStepState = microSteps.executeSecond
         if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate(
-            '' + cpu.operand2,
-            '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            cpu.address,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            dataValue: '' + cpu.operand2,
+            addressValue:
+              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            ...(cpu.address !== -1
+              ? { dataWindowStartAddress: cpu.address }
+              : {}),
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         } else {
-          cpu.publishDisplayUpdate(
-            '',
-            '',
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            -1,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         }
       },
 
@@ -3211,19 +2901,13 @@ export const definitions = {
         cpu.ltFlag = cpu.result < 0
         cpu.eqFlag = cpu.result == 0
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '' + cpu.operand1,
-          '' + cpu.operand2,
-          '' + cpu.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          definitions.or.aluOp
-        )
+        cpu.publishDisplayUpdate({
+          alu1: '' + cpu.operand1,
+          alu2: '' + cpu.operand2,
+          alu3: '' + cpu.result,
+          microStep: 'exec_2',
+          aluOp: definitions.or.aluOp
+        })
       }
     ]
   },
@@ -3292,33 +2976,29 @@ export const definitions = {
         cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
         cpu.microStepState = microSteps.executeSecond
         if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate(
-            '' + cpu.operand2,
-            '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            cpu.address,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            dataValue: '' + cpu.operand2,
+            addressValue:
+              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            ...(cpu.address !== -1
+              ? { dataWindowStartAddress: cpu.address }
+              : {}),
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         } else {
-          cpu.publishDisplayUpdate(
-            '',
-            '',
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            -1,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         }
       },
 
@@ -3337,19 +3017,13 @@ export const definitions = {
         cpu.ltFlag = cpu.result < 0
         cpu.eqFlag = cpu.result == 0
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '' + cpu.operand1,
-          '' + cpu.operand2,
-          '' + cpu.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          definitions.xor.aluOp
-        )
+        cpu.publishDisplayUpdate({
+          alu1: '' + cpu.operand1,
+          alu2: '' + cpu.operand2,
+          alu3: '' + cpu.result,
+          microStep: 'exec_2',
+          aluOp: definitions.xor.aluOp
+        })
       }
     ]
   },
@@ -3418,33 +3092,29 @@ export const definitions = {
         cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
         cpu.microStepState = microSteps.executeSecond
         if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate(
-            '' + cpu.operand2,
-            '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            cpu.address,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            dataValue: '' + cpu.operand2,
+            addressValue:
+              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            ...(cpu.address !== -1
+              ? { dataWindowStartAddress: cpu.address }
+              : {}),
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         } else {
-          cpu.publishDisplayUpdate(
-            '',
-            '',
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            -1,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         }
       },
 
@@ -3464,19 +3134,13 @@ export const definitions = {
         cpu.ltFlag = cpu.result < 0
         cpu.eqFlag = cpu.result == 0
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '' + cpu.operand1,
-          '' + cpu.operand2,
-          '' + cpu.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          definitions.shl.aluOp
-        )
+        cpu.publishDisplayUpdate({
+          alu1: '' + cpu.operand1,
+          alu2: '' + cpu.operand2,
+          alu3: '' + cpu.result,
+          microStep: 'exec_2',
+          aluOp: definitions.shl.aluOp
+        })
       }
     ]
   },
@@ -3545,33 +3209,29 @@ export const definitions = {
         cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
         cpu.microStepState = microSteps.executeSecond
         if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate(
-            '' + cpu.operand2,
-            '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            cpu.address,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            dataValue: '' + cpu.operand2,
+            addressValue:
+              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            ...(cpu.address !== -1
+              ? { dataWindowStartAddress: cpu.address }
+              : {}),
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         } else {
-          cpu.publishDisplayUpdate(
-            '',
-            '',
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            -1,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         }
       },
 
@@ -3590,19 +3250,13 @@ export const definitions = {
         cpu.ltFlag = cpu.result < 0
         cpu.eqFlag = cpu.result == 0
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '' + cpu.operand1,
-          '' + cpu.operand2,
-          '' + cpu.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          definitions.shr.aluOp
-        )
+        cpu.publishDisplayUpdate({
+          alu1: '' + cpu.operand1,
+          alu2: '' + cpu.operand2,
+          alu3: '' + cpu.result,
+          microStep: 'exec_2',
+          aluOp: definitions.shr.aluOp
+        })
       }
     ]
   },
@@ -3671,33 +3325,29 @@ export const definitions = {
         cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
         cpu.microStepState = microSteps.executeSecond
         if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate(
-            '' + cpu.operand2,
-            '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            cpu.address,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            dataValue: '' + cpu.operand2,
+            addressValue:
+              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            ...(cpu.address !== -1
+              ? { dataWindowStartAddress: cpu.address }
+              : {}),
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         } else {
-          cpu.publishDisplayUpdate(
-            '',
-            '',
-            '' + cpu.operand1,
-            '' + cpu.operand2,
-            '',
-            true,
-            -1,
-            -1,
-            -1,
-            'exec_1',
-            instruction.aluOp
-          )
+          cpu.publishDisplayUpdate({
+            alu1: '' + cpu.operand1,
+            alu2: '' + cpu.operand2,
+            microStep: 'exec_1',
+            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
+              ? { aluOp: instruction.aluOp }
+              : {})
+          })
         }
       },
 
@@ -3716,19 +3366,13 @@ export const definitions = {
         cpu.ltFlag = cpu.result < 0
         cpu.eqFlag = cpu.result == 0
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '' + cpu.operand1,
-          '' + cpu.operand2,
-          '' + cpu.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          definitions.shra.aluOp
-        )
+        cpu.publishDisplayUpdate({
+          alu1: '' + cpu.operand1,
+          alu2: '' + cpu.operand2,
+          alu3: '' + cpu.result,
+          microStep: 'exec_2',
+          aluOp: definitions.shra.aluOp
+        })
       }
     ]
   },
@@ -3797,19 +3441,10 @@ export const definitions = {
         cpu.controlBusDisplay = ''
         cpu.operand1 = cpu.accumulator.value
         cpu.microStepState = microSteps.executeSecond
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '' + cpu.operand1,
-          '',
-          '',
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          alu1: '' + cpu.operand1,
+          microStep: 'exec_1'
+        })
       },
 
       /**
@@ -3827,19 +3462,12 @@ export const definitions = {
         cpu.ltFlag = cpu.result < 0
         cpu.eqFlag = cpu.result == 0
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '' + cpu.operand1,
-          '',
-          '' + cpu.result,
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_2',
-          definitions.not.aluOp
-        )
+        cpu.publishDisplayUpdate({
+          alu1: '' + cpu.operand1,
+          alu3: '' + cpu.result,
+          microStep: 'exec_2',
+          aluOp: definitions.not.aluOp
+        })
       }
     ]
   },
@@ -3875,19 +3503,9 @@ export const definitions = {
       (cpu: DetailedCpu): void => {
         cpu.controlBusDisplay = ''
         cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate(
-          '',
-          '',
-          '',
-          '',
-          '',
-          true,
-          -1,
-          -1,
-          -1,
-          'exec_1',
-          ''
-        )
+        cpu.publishDisplayUpdate({
+          microStep: 'exec_1'
+        })
       }
     ]
   }

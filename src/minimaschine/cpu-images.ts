@@ -6,6 +6,8 @@
  * @see https://schule.awiedemann.de/Minimaschine/inc/CpuBilder.js
  */
 
+import type { CpuDisplayUpdate } from './cpu.js'
+
 /**
  * Returns a required CPU control button or throws when it is missing.
  *
@@ -36,7 +38,7 @@ abstract class CpuPicture {
   /**
    * First instruction-register value.
    */
-  declare ir1: string
+  declare ir1: string | undefined
 
   /**
    * Second instruction-register value.
@@ -190,7 +192,7 @@ export class DetailedCpuPicture extends CpuPicture {
   /**
    * First instruction-register value.
    */
-  declare ir1: string
+  declare ir1: string | undefined
 
   /**
    * Second instruction-register value.
@@ -295,32 +297,32 @@ export class DetailedCpuPicture extends CpuPicture {
   /**
    * Value shown on the data bus.
    */
-  declare dataValue: string
+  declare dataValue: string | undefined
 
   /**
    * Value shown on the address bus.
    */
-  declare addressValue: string
+  declare addressValue: string | undefined
 
   /**
    * Value shown on the control bus.
    */
-  declare controlValue: string
+  declare controlValue: string | undefined
 
   /**
    * First ALU operand displayed in the detailed view.
    */
-  declare alu1: string
+  declare alu1: string | undefined
 
   /**
    * Second ALU operand displayed in the detailed view.
    */
-  declare alu2: string
+  declare alu2: string | undefined
 
   /**
    * Third ALU operand or result displayed in the detailed view.
    */
-  declare alu3: string
+  declare alu3: string | undefined
 
   /**
    * Status-register text displayed in the detailed view.
@@ -330,12 +332,12 @@ export class DetailedCpuPicture extends CpuPicture {
   /**
    * Name of the current micro-step.
    */
-  declare microStep: string
+  declare microStep: string | undefined
 
   /**
    * Symbol for the current ALU operation.
    */
-  declare aluOp: string
+  declare aluOp: string | undefined
 
   /**
    * Initializes the detailed CPU diagram's dimensions and display values.
@@ -352,72 +354,51 @@ export class DetailedCpuPicture extends CpuPicture {
     this.boxHeight = 20
     this.xCoordinates = [0, 40, 80, 120, 80, 60, 40]
     this.yCoordinates = [0, 60, 60, 0, 0, 30, 0]
-    this.dataValue = ''
-    this.addressValue = ''
-    this.controlValue = ''
+    this.dataValue = undefined
+    this.addressValue = undefined
+    this.controlValue = undefined
     this.alu1 = '0'
     this.alu2 = '0'
     this.alu3 = '0'
     this.sr = 'Z:  N:  V:  C:'
-    this.microStep = ''
-    this.aluOp = ''
+    this.microStep = undefined
+    this.aluOp = undefined
   }
 
   /**
    * Receives a CPU observer update and converts flags to display text.
    *
-   * @param dataValue - Value shown on the data bus.
-   * @param addressValue - Value shown on the address bus.
-   * @param alu1 - First ALU operand to display.
-   * @param alu2 - Second ALU operand to display.
-   * @param alu3 - Third ALU operand or result to display.
-   * @param ac - Accumulator value to display.
-   * @param sp - Stack-pointer value to display.
-   * @param eqflag - Whether the equal status flag is set.
-   * @param ltflag - Whether the less-than status flag is set.
-   * @param ovflag - Whether the overflow status flag is set.
-   * @param crflag - Whether the carry status flag is set.
-   * @param ir1 - First instruction-register value to display.
-   * @param ir2 - Second instruction-register value to display.
-   * @param pc - Program-counter value to display.
-   * @param programAddresses - Program-memory addresses to display.
-   * @param programMemory - Program-memory values to display.
-   * @param dataAddresses - Data-memory addresses to display.
-   * @param dataMemory - Data-memory values to display.
-   * @param stackAddresses - Stack-memory addresses to display.
-   * @param stackMemory - Stack-memory values to display.
-   * @param microStep - Name of the current micro-step.
-   * @param controlBusDisplay - Control-bus activity label.
-   * @param aluOp - Symbol for the current ALU operation.
+   * @param update - Formatted CPU display state.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/CpuAnzeige2.java#L72|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L61|Original Javascript source code}
    */
-  onDisplayUpdate(
-    dataValue: string,
-    addressValue: string,
-    alu1: string,
-    alu2: string,
-    alu3: string,
-    ac: string,
-    sp: string,
-    eqflag: boolean,
-    ltflag: boolean,
-    ovflag: boolean,
-    crflag: boolean,
-    ir1: string,
-    ir2: string,
-    pc: string,
-    programAddresses: string[],
-    programMemory: string[],
-    dataAddresses: string[],
-    dataMemory: string[],
-    stackAddresses: string[],
-    stackMemory: string[],
-    microStep: string,
-    controlBusDisplay: string,
-    aluOp: string
-  ): void {
+  onDisplayUpdate(update: CpuDisplayUpdate): void {
+    const {
+      dataValue,
+      addressValue,
+      alu1,
+      alu2,
+      alu3,
+      ac,
+      sp,
+      eqflag,
+      ltflag,
+      ovflag,
+      crflag,
+      ir1,
+      ir2,
+      pc,
+      programAddresses,
+      programMemory,
+      dataAddresses,
+      dataMemory,
+      stackAddresses,
+      stackMemory,
+      microStep,
+      controlBusDisplay,
+      aluOp
+    } = update
     this.setData(
       dataValue,
       addressValue,
@@ -479,14 +460,14 @@ export class DetailedCpuPicture extends CpuPicture {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L118|Original Javascript source code}
    */
   setData(
-    dataValue: string,
-    addressValue: string,
-    alu1: string,
-    alu2: string,
-    alu3: string,
+    dataValue: string | undefined,
+    addressValue: string | undefined,
+    alu1: string | undefined,
+    alu2: string | undefined,
+    alu3: string | undefined,
     ac: string,
     sr: string,
-    ir1: string,
+    ir1: string | undefined,
     ir2: string,
     pc: string,
     sp: string,
@@ -497,9 +478,9 @@ export class DetailedCpuPicture extends CpuPicture {
     stackAddresses: string[],
     stackMemory: string[],
     extended: boolean,
-    microStep: string,
-    controlBusDisplay: string,
-    aluOp: string
+    microStep: string | undefined,
+    controlBusDisplay: string | undefined,
+    aluOp: string | undefined
   ): void {
     this.dataValue = dataValue
     this.addressValue = addressValue
@@ -553,14 +534,14 @@ export class DetailedCpuPicture extends CpuPicture {
     this.ctx.stroke()
 
     this.ctx.fillText('Datenbus', 15, this.boxHeight)
-    if (this.dataValue != '') {
+    if (this.dataValue !== undefined) {
       this.ctx.fillText(this.dataValue, this.cpuWidth - 10, this.boxHeight)
     }
 
     this.ctx.fillStyle = 'black'
     this.ctx.strokeStyle = 'black'
     this.ctx.lineWidth = 1
-    if (this.microStep != '') {
+    if (this.microStep !== undefined) {
       this.ctx.fillText(
         'Mikroschritt: ' + this.microStep,
         200,
@@ -591,20 +572,22 @@ export class DetailedCpuPicture extends CpuPicture {
       this.boxWidth,
       this.boxHeight
     )
-    if (this.ir1 != '' && this.ir1[0] >= '0' && this.ir1[0] <= '9') {
-      this.ctx.fillText(
-        this.ir1,
-        this.cpuWidth - 2 * this.boxWidth + 5,
-        height / 2 - this.cpuHeight / 2 + this.boxHeight * 2 + 5
-      )
-    } else {
-      this.ctx.fillStyle = `rgb(255, 127, 0)`
-      this.ctx.fillText(
-        this.ir1,
-        this.cpuWidth - 2 * this.boxWidth + 5,
-        height / 2 - this.cpuHeight / 2 + this.boxHeight * 2 + 5
-      )
-      this.ctx.fillStyle = 'black'
+    if (this.ir1 !== undefined) {
+      if (this.ir1[0] >= '0' && this.ir1[0] <= '9') {
+        this.ctx.fillText(
+          this.ir1,
+          this.cpuWidth - 2 * this.boxWidth + 5,
+          height / 2 - this.cpuHeight / 2 + this.boxHeight * 2 + 5
+        )
+      } else {
+        this.ctx.fillStyle = `rgb(255, 127, 0)`
+        this.ctx.fillText(
+          this.ir1,
+          this.cpuWidth - 2 * this.boxWidth + 5,
+          height / 2 - this.cpuHeight / 2 + this.boxHeight * 2 + 5
+        )
+        this.ctx.fillStyle = 'black'
+      }
     }
     this.ctx.strokeRect(
       this.cpuWidth - this.boxWidth,
@@ -673,27 +656,33 @@ export class DetailedCpuPicture extends CpuPicture {
 
     this.ctx.fillStyle = 'magenta'
     this.ctx.strokeStyle = 'magenta'
-    this.ctx.fillText(
-      this.alu1,
-      40 + this.xCoordinates[1] / 4,
-      height / 2 - this.cpuHeight / 2 + 3 * this.boxHeight + 15
-    )
-    this.ctx.fillText(
-      this.alu2,
-      40 + this.xCoordinates[4],
-      height / 2 - this.cpuHeight / 2 + 3 * this.boxHeight + 15
-    )
-    this.ctx.fillText(
-      this.alu3,
-      40 + this.xCoordinates[1],
-      height / 2 -
-        this.cpuHeight / 2 +
-        2 * this.boxHeight +
-        this.yCoordinates[1] +
-        15
-    )
+    if (this.alu1 !== undefined) {
+      this.ctx.fillText(
+        this.alu1,
+        40 + this.xCoordinates[1] / 4,
+        height / 2 - this.cpuHeight / 2 + 3 * this.boxHeight + 15
+      )
+    }
+    if (this.alu2 !== undefined) {
+      this.ctx.fillText(
+        this.alu2,
+        40 + this.xCoordinates[4],
+        height / 2 - this.cpuHeight / 2 + 3 * this.boxHeight + 15
+      )
+    }
+    if (this.alu3 !== undefined) {
+      this.ctx.fillText(
+        this.alu3,
+        40 + this.xCoordinates[1],
+        height / 2 -
+          this.cpuHeight / 2 +
+          2 * this.boxHeight +
+          this.yCoordinates[1] +
+          15
+      )
+    }
 
-    if (this.aluOp != '') {
+    if (this.aluOp !== undefined) {
       this.ctx.fillStyle = `rgb(255, 127, 0)`
       const length = (this.xCoordinates[2] - this.xCoordinates[1]) / 4
       const xStart = 40 + this.xCoordinates[1] + (length * 3) / 2
@@ -838,7 +827,7 @@ export class DetailedCpuPicture extends CpuPicture {
     this.ctx.closePath()
     this.ctx.stroke()
     this.ctx.fillText('Steuerbus', 15, height - 40)
-    if (this.controlValue != '') {
+    if (this.controlValue !== undefined) {
       this.ctx.fillText(this.controlValue, this.cpuWidth - 10, height - 40)
     }
 
@@ -855,7 +844,7 @@ export class DetailedCpuPicture extends CpuPicture {
     this.ctx.closePath()
     this.ctx.stroke()
     this.ctx.fillText('Adressbus', 15, height - 70)
-    if (this.addressValue != '') {
+    if (this.addressValue !== undefined) {
       this.ctx.fillText(this.addressValue, this.cpuWidth - 10, height - 70)
     }
 
@@ -954,7 +943,7 @@ export class SimpleCpuPicture extends CpuPicture {
   /**
    * First instruction-register value.
    */
-  declare ir1: string
+  declare ir1: string | undefined
 
   /**
    * Second instruction-register value.
@@ -1053,58 +1042,37 @@ export class SimpleCpuPicture extends CpuPicture {
   /**
    * Receives a CPU observer update and forwards the values to the simple view.
    *
-   * @param dataValue - Value reported on the data bus.
-   * @param addressValue - Value reported on the address bus.
-   * @param alu1 - First ALU operand reported by the observer.
-   * @param alu2 - Second ALU operand reported by the observer.
-   * @param alu3 - Third ALU operand or result reported by the observer.
-   * @param ac - Accumulator value to display.
-   * @param sp - Stack-pointer value to display.
-   * @param eqflag - Whether the equal status flag is set.
-   * @param ltflag - Whether the less-than status flag is set.
-   * @param ovflag - Whether the overflow status flag is set.
-   * @param crflag - Whether the carry status flag is set.
-   * @param ir1 - First instruction-register value to display.
-   * @param ir2 - Second instruction-register value to display.
-   * @param pc - Program-counter value to display.
-   * @param programAddresses - Program-memory addresses to display.
-   * @param programMemory - Program-memory values to display.
-   * @param dataAddresses - Data-memory addresses to display.
-   * @param dataMemory - Data-memory values to display.
-   * @param stackAddresses - Stack-memory addresses to display.
-   * @param stackMemory - Stack-memory values to display.
-   * @param microStep - Name of the current micro-step.
-   * @param controlBusDisplay - Control-bus activity label.
-   * @param aluOp - Symbol for the current ALU operation.
+   * @param update - Formatted CPU display state.
    *
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/CpuAnzeige2.java#L72|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L578|Original Javascript source code}
    */
-  onDisplayUpdate(
-    dataValue: string,
-    addressValue: string,
-    alu1: string,
-    alu2: string,
-    alu3: string,
-    ac: string,
-    sp: string,
-    eqflag: boolean,
-    ltflag: boolean,
-    ovflag: boolean,
-    crflag: boolean,
-    ir1: string,
-    ir2: string,
-    pc: string,
-    programAddresses: string[],
-    programMemory: string[],
-    dataAddresses: string[],
-    dataMemory: string[],
-    stackAddresses: string[],
-    stackMemory: string[],
-    microStep: string,
-    controlBusDisplay: string,
-    aluOp: string
-  ): void {
+  onDisplayUpdate(update: CpuDisplayUpdate): void {
+    const {
+      dataValue,
+      addressValue,
+      alu1,
+      alu2,
+      alu3,
+      ac,
+      sp,
+      eqflag,
+      ltflag,
+      ovflag,
+      crflag,
+      ir1,
+      ir2,
+      pc,
+      programAddresses,
+      programMemory,
+      dataAddresses,
+      dataMemory,
+      stackAddresses,
+      stackMemory,
+      microStep,
+      controlBusDisplay,
+      aluOp
+    } = update
     this.setData(
       dataValue,
       addressValue,
@@ -1167,17 +1135,17 @@ export class SimpleCpuPicture extends CpuPicture {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L631|Original Javascript source code}
    */
   setData(
-    dataValue: string,
-    addressValue: string,
-    alu1: string,
-    alu2: string,
-    alu3: string,
+    dataValue: string | undefined,
+    addressValue: string | undefined,
+    alu1: string | undefined,
+    alu2: string | undefined,
+    alu3: string | undefined,
     ac: string,
     eqflag: boolean,
     ltflag: boolean,
     ovflag: boolean,
     crflag: boolean,
-    ir1: string,
+    ir1: string | undefined,
     ir2: string,
     pc: string,
     sp: string,
@@ -1188,9 +1156,9 @@ export class SimpleCpuPicture extends CpuPicture {
     stackAddresses: string[],
     stackMemory: string[],
     extended: boolean,
-    _microStep: string,
-    _controlBusDisplay: string,
-    _aluOp: string
+    _microStep: string | undefined,
+    _controlBusDisplay: string | undefined,
+    _aluOp: string | undefined
   ): void {
     this.ac = ac
     this.equalFlagMarker = eqflag ? '*' : ' '
@@ -1275,7 +1243,9 @@ export class SimpleCpuPicture extends CpuPicture {
     }
 
     this.ctx.fillText(this.pc, 75, 55)
-    this.ctx.fillText(this.ir1, 75, 85)
+    if (this.ir1 !== undefined) {
+      this.ctx.fillText(this.ir1, 75, 85)
+    }
     this.ctx.fillText(this.ir2, 135, 85)
     this.ctx.fillText(this.ac, 75, 115)
     if (this.extended) {

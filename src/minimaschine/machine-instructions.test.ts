@@ -255,10 +255,10 @@ describe('machine instruction definitions', (): void => {
           expect(actualObserver.onDisplayUpdate.mock.calls).toEqual(
             referenceObserver.onDisplayUpdate.mock.calls
           )
-          expect(actualObserver.onDisplayUpdate.mock.lastCall?.[22]).toBe(
+          expect(actualObserver.onDisplayUpdate.mock.lastCall?.[0].aluOp).toBe(
             instruction.opcode === instructions.not && stageIndex === 0
-              ? ''
-              : (instruction.aluOp ?? '')
+              ? undefined
+              : instruction.aluOp || undefined
           )
           expect(actualObserver.reportError.mock.calls).toEqual(
             referenceObserver.reportError.mock.calls
