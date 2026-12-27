@@ -3509,6 +3509,8 @@ export const machineInstructions = {
   }
 } as const satisfies Record<string, MachineInstruction>
 
+export type MachineInstructionID = keyof typeof machineInstructions
+
 /**
  * Invalid-opcode sentinel, not an executable instruction.
  */

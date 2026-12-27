@@ -7,7 +7,10 @@
  * @see https://schule.awiedemann.de/Minimaschine/inc/CpuKonstanten.js
  */
 
-import { machineInstructions } from './machine-instructions.js'
+import {
+  type MachineInstructionID,
+  machineInstructions
+} from './machine-instructions.js'
 
 export { addressingModes } from './cpu-execution-constants.js'
 
@@ -97,7 +100,19 @@ interface DocumentedAssemblyInstruction {
    * The description of the operator in German.
    */
   descriptionDe: string
+
   group: InstructionGroupID
+
+  /**
+   * The name of the machine instruction (for example `load`) or the opcode
+   * itself (for example `-256` by `word`)
+   */
+  machineInstruction: MachineInstructionID | number
+
+  /**
+   * Add `300` to the opcode
+   */
+  isImmediate?: boolean
 }
 
 /**
@@ -115,7 +130,8 @@ export const documentedAssemblyInstructions: Record<
     description:
       'Loads the value at the specified address into the accumulator.',
     descriptionDe: 'Lädt den Wert der angegebenen Adresse in den Akkumulator.',
-    group: 'memory'
+    group: 'memory',
+    machineInstruction: 'load'
   },
   LOADI: {
     name: 'LOADI',
@@ -124,7 +140,9 @@ export const documentedAssemblyInstructions: Record<
       'Loads the specified number into the accumulator. Negative values are allowed; addresses are not.',
     descriptionDe:
       'Lädt die angegebene Zahl in den Akkumulator. Negative Werte sind möglich. Adressen sind nicht zulässig.',
-    group: 'memory'
+    group: 'memory',
+    machineInstruction: 'load',
+    isImmediate: true
   },
   STORE: {
     name: 'STORE',
@@ -132,14 +150,16 @@ export const documentedAssemblyInstructions: Record<
     description: 'Stores the accumulator value at the specified address.',
     descriptionDe:
       'Speichert den Wert im Akkumulator an der angegebenen Adresse.',
-    group: 'memory'
+    group: 'memory',
+    machineInstruction: 'store'
   },
   ADD: {
     name: 'ADD',
     operand: 'ADDRESS',
     description: 'Adds the value at the specified address to the accumulator.',
     descriptionDe: 'Addiert den Wert der angegebenen Adresse zum Akkumulator.',
-    group: 'arithmetic'
+    group: 'arithmetic',
+    machineInstruction: 'add'
   },
   SUB: {
     name: 'SUB',
@@ -148,7 +168,8 @@ export const documentedAssemblyInstructions: Record<
       'Subtracts the value at the specified address from the accumulator.',
     descriptionDe:
       'Subtrahiert den Wert der angegebenen Adresse vom Akkumulator.',
-    group: 'arithmetic'
+    group: 'arithmetic',
+    machineInstruction: 'sub'
   },
   MUL: {
     name: 'MUL',
@@ -157,7 +178,8 @@ export const documentedAssemblyInstructions: Record<
       'Multiplies the value at the specified address by the accumulator.',
     descriptionDe:
       'Multipliziert den Wert der angegebenen Adresse zum Akkumulator.',
-    group: 'arithmetic'
+    group: 'arithmetic',
+    machineInstruction: 'mul'
   },
   DIV: {
     name: 'DIV',
@@ -166,7 +188,8 @@ export const documentedAssemblyInstructions: Record<
       'Divides the accumulator by the value at the specified address.',
     descriptionDe:
       'Dividiert den Wert im Akkumulator durch den Wert der angegebenen Adresse.',
-    group: 'arithmetic'
+    group: 'arithmetic',
+    machineInstruction: 'div'
   },
   MOD: {
     name: 'MOD',
@@ -175,7 +198,8 @@ export const documentedAssemblyInstructions: Record<
       'Divides the accumulator by the value at the specified address and stores the remainder in the accumulator.',
     descriptionDe:
       'Dividiert den Wert im Akkumulator durch den Wert der angegebenen Adresse und speichert den Rest im Akkumulator.',
-    group: 'arithmetic'
+    group: 'arithmetic',
+    machineInstruction: 'mod'
   },
   DIVU: {
     name: 'DIVU',
@@ -184,7 +208,8 @@ export const documentedAssemblyInstructions: Record<
       'Divides the accumulator by the value at the specified address using unsigned arithmetic.',
     descriptionDe:
       'Dividiert den Akkumulator durch den Wert an der angegebenen Adresse unter Verwendung vorzeichenloser Arithmetik.',
-    group: 'arithmetic'
+    group: 'arithmetic',
+    machineInstruction: 'divu'
   },
   MODU: {
     name: 'MODU',
@@ -193,7 +218,8 @@ export const documentedAssemblyInstructions: Record<
       'Divides the accumulator by the value at the specified address using unsigned arithmetic and stores the remainder in the accumulator.',
     descriptionDe:
       'Dividiert den Akkumulator durch den Wert an der angegebenen Adresse unter Verwendung vorzeichenloser Arithmetik und speichert den Rest im Akkumulator.',
-    group: 'arithmetic'
+    group: 'arithmetic',
+    machineInstruction: 'modu'
   },
   MULH: {
     name: 'MULH',
@@ -202,7 +228,8 @@ export const documentedAssemblyInstructions: Record<
       'Multiplies the accumulator by the value at the specified address and stores the upper 16 bits in the accumulator.',
     descriptionDe:
       'Multipliziert den Wert von der angegebenen Adresse zum Akkumulator und speichert die oberen 16 Bit im Akkumulator.',
-    group: 'arithmetic'
+    group: 'arithmetic',
+    machineInstruction: 'mulh'
   },
   MULHU: {
     name: 'MULHU',
@@ -211,7 +238,8 @@ export const documentedAssemblyInstructions: Record<
       'Multiplies the accumulator by the value at the specified address using unsigned arithmetic and stores the upper 16 bits in the accumulator.',
     descriptionDe:
       'Multipliziert den Akkumulator mit dem Wert an der angegebenen Adresse unter Verwendung vorzeichenloser Arithmetik und speichert die oberen 16 Bit im Akkumulator.',
-    group: 'arithmetic'
+    group: 'arithmetic',
+    machineInstruction: 'mulhu'
   },
   CMP: {
     name: 'CMP',
@@ -220,28 +248,35 @@ export const documentedAssemblyInstructions: Record<
       'Compares the value at the specified address with the accumulator and sets the `Z` and `N` flags accordingly. Unlike `SUB`, the accumulator remains unchanged.',
     descriptionDe:
       'Vergleicht den Wert der angegebenen Adresse mit dem Akkumulator und setzt `Z`- und `N`-Flag entsprechend. Im Gegensatz zu `SUB` wird der Akkumulator nicht verändert.',
-    group: 'arithmetic'
+    group: 'arithmetic',
+    machineInstruction: 'cmp'
   },
   ADDI: {
     name: 'ADDI',
     operand: 'IMMEDIATE',
     description: 'Adds the specified value to the accumulator.',
     descriptionDe: 'Addiert den angegebenen Wert zum Akkumulator.',
-    group: 'arithmetic'
+    group: 'arithmetic',
+    machineInstruction: 'add',
+    isImmediate: true
   },
   SUBI: {
     name: 'SUBI',
     operand: 'IMMEDIATE',
     description: 'Subtracts the specified value from the accumulator.',
     descriptionDe: 'Subtrahiert den angegebenen Wert vom Akkumulator.',
-    group: 'arithmetic'
+    group: 'arithmetic',
+    machineInstruction: 'sub',
+    isImmediate: true
   },
   MULI: {
     name: 'MULI',
     operand: 'IMMEDIATE',
     description: 'Multiplies the specified value into the accumulator.',
     descriptionDe: 'Multipliziert den angegebenen Wert zum Akkumulator.',
-    group: 'arithmetic'
+    group: 'arithmetic',
+    machineInstruction: 'mul',
+    isImmediate: true
   },
   DIVI: {
     name: 'DIVI',
@@ -249,7 +284,9 @@ export const documentedAssemblyInstructions: Record<
     description: 'Divides the value in the accumulator by the specified value.',
     descriptionDe:
       'Dividiert den Wert im Akkumulator durch den angegebenen Wert.',
-    group: 'arithmetic'
+    group: 'arithmetic',
+    machineInstruction: 'div',
+    isImmediate: true
   },
   MODI: {
     name: 'MODI',
@@ -258,7 +295,9 @@ export const documentedAssemblyInstructions: Record<
       'Divides the accumulator by the specified value and stores the remainder in the accumulator.',
     descriptionDe:
       'Dividiert den Wert im Akkumulator durch den angegebenen Wert und speichert den Rest im Akkumulator.',
-    group: 'arithmetic'
+    group: 'arithmetic',
+    machineInstruction: 'mod',
+    isImmediate: true
   },
   DIVUI: {
     name: 'DIVUI',
@@ -267,7 +306,9 @@ export const documentedAssemblyInstructions: Record<
       'Divides the accumulator by the specified value using unsigned arithmetic.',
     descriptionDe:
       'Dividiert den Akkumulator durch den angegebenen Wert unter Verwendung vorzeichenloser Arithmetik.',
-    group: 'arithmetic'
+    group: 'arithmetic',
+    machineInstruction: 'divu',
+    isImmediate: true
   },
   MODUI: {
     name: 'MODUI',
@@ -276,7 +317,9 @@ export const documentedAssemblyInstructions: Record<
       'Divides the accumulator by the specified value using unsigned arithmetic and stores the remainder in the accumulator.',
     descriptionDe:
       'Dividiert den Akkumulator durch den angegebenen Wert unter Verwendung vorzeichenloser Arithmetik und speichert den Rest im Akkumulator.',
-    group: 'arithmetic'
+    group: 'arithmetic',
+    machineInstruction: 'modu',
+    isImmediate: true
   },
   MULHI: {
     name: 'MULHI',
@@ -285,7 +328,9 @@ export const documentedAssemblyInstructions: Record<
       'Multiplies the accumulator by the specified value and stores the upper 16 bits in the accumulator.',
     descriptionDe:
       'Multipliziert den angegebenen Wert zum Akkumulator und speicher die oberen 16 Bit im Akkumulator.',
-    group: 'arithmetic'
+    group: 'arithmetic',
+    machineInstruction: 'mulh',
+    isImmediate: true
   },
   MULHUI: {
     name: 'MULHUI',
@@ -294,7 +339,9 @@ export const documentedAssemblyInstructions: Record<
       'Multiplies the accumulator by the specified value using unsigned arithmetic and stores the upper 16 bits in the accumulator.',
     descriptionDe:
       'Multipliziert den Akkumulator mit dem angegebenen Wert unter Verwendung vorzeichenloser Arithmetik und speichert die oberen 16 Bit im Akkumulator.',
-    group: 'arithmetic'
+    group: 'arithmetic',
+    machineInstruction: 'mulhu',
+    isImmediate: true
   },
   CMPI: {
     name: 'CMPI',
@@ -303,7 +350,9 @@ export const documentedAssemblyInstructions: Record<
       'Compares the specified value with the accumulator and sets the `Z` and `N` flags accordingly. Unlike `SUBI`, the accumulator is not modified.',
     descriptionDe:
       'Vergleicht den angegebenen Wert mit dem Akkumulator und setzt `Z`- und `N`-Flag entsprechend. Im Gegensatz zu `SUBI` wird der Akkumulator nicht verändert.',
-    group: 'arithmetic'
+    group: 'arithmetic',
+    machineInstruction: 'cmp',
+    isImmediate: true
   },
   AND: {
     name: 'AND',
@@ -312,7 +361,8 @@ export const documentedAssemblyInstructions: Record<
       'Performs a bitwise `AND` of the accumulator and the value at the specified address.',
     descriptionDe:
       'Bitweise logische `UND`-Verknüpfung des Werts der angegebenen Adresse mit dem Akkumulator.',
-    group: 'bitManipulation'
+    group: 'bitManipulation',
+    machineInstruction: 'and'
   },
   OR: {
     name: 'OR',
@@ -321,7 +371,8 @@ export const documentedAssemblyInstructions: Record<
       'Performs a bitwise `OR` of the accumulator and the value at the specified address.',
     descriptionDe:
       'Bitweise logische `OODER`-Verknüpfung des Werts der angegebenen Adresse mit dem Akkumulator.',
-    group: 'bitManipulation'
+    group: 'bitManipulation',
+    machineInstruction: 'or'
   },
   XOR: {
     name: 'XOR',
@@ -330,14 +381,16 @@ export const documentedAssemblyInstructions: Record<
       'Performs a bitwise exclusive `OR` of the accumulator and the value at the specified address.',
     descriptionDe:
       'Bitweise logische Exklusiv-`ODER`-Verknüpfung des Werts der angegebenen Adresse mit dem Akkumulator.',
-    group: 'bitManipulation'
+    group: 'bitManipulation',
+    machineInstruction: 'xor'
   },
   NOT: {
     name: 'NOT',
     operand: 'NONE',
     description: 'Inverts the bits of the accumulator.',
     descriptionDe: 'Bitweise logische Invertierung des Werts im Akkumulator.',
-    group: 'bitManipulation'
+    group: 'bitManipulation',
+    machineInstruction: 'not'
   },
   SHL: {
     name: 'SHL',
@@ -346,7 +399,8 @@ export const documentedAssemblyInstructions: Record<
       'Shifts the accumulator left by the number of bits stored at the specified address, filling vacated bits with zeros.',
     descriptionDe:
       'Die Bitfolge im Akkumulator wird um die unter der angegebenen Adresse gespeicherte Anzahl Bits nach links geschoben. Frei werdende Bits werden mit `0`-Werten belegt.',
-    group: 'bitManipulation'
+    group: 'bitManipulation',
+    machineInstruction: 'shl'
   },
   SHR: {
     name: 'SHR',
@@ -355,7 +409,8 @@ export const documentedAssemblyInstructions: Record<
       'Shifts the accumulator right by the number of bits stored at the specified address, filling vacated bits with zeros.',
     descriptionDe:
       'Die Bitfolge im Akkumulator wird um die unter der angegebenen Adresse gespeicherte Anzahl Bits nach rechts geschoben. Frei werdende Bits werden mit `0`-Werten belegt.',
-    group: 'bitManipulation'
+    group: 'bitManipulation',
+    machineInstruction: 'shr'
   },
   SHRA: {
     name: 'SHRA',
@@ -364,7 +419,8 @@ export const documentedAssemblyInstructions: Record<
       'Shifts the accumulator right by the number of bits stored at the specified address, filling vacated bits with the original leading bit to preserve the sign.',
     descriptionDe:
       'Die Bitfolge im Akkumulator wird um die unter der angegebenen Adresse gespeicherte Anzahl Bits nach rechts geschoben. Frei werdende Bits werden mit dem ursprünglich vordersten Bit belegt (Vorzeichenerhalt).',
-    group: 'bitManipulation'
+    group: 'bitManipulation',
+    machineInstruction: 'shra'
   },
   ANDI: {
     name: 'ANDI',
@@ -373,7 +429,9 @@ export const documentedAssemblyInstructions: Record<
       'Bitwise logical `AND` operation of the specified number with the accumulator.',
     descriptionDe:
       'Bitweise logische `UND`-Verknüpfung der angegebenen Zahl mit dem Akkumulator.',
-    group: 'bitManipulation'
+    group: 'bitManipulation',
+    machineInstruction: 'and',
+    isImmediate: true
   },
   ORI: {
     name: 'ORI',
@@ -382,7 +440,9 @@ export const documentedAssemblyInstructions: Record<
       'Bitwise logical `OR` operation of the specified number with the accumulator.',
     descriptionDe:
       'Bitweise logische `ODER`-Verknüpfung der angegebenen Zahl mit dem Akkumulator.',
-    group: 'bitManipulation'
+    group: 'bitManipulation',
+    machineInstruction: 'or',
+    isImmediate: true
   },
   XORI: {
     name: 'XORI',
@@ -391,7 +451,9 @@ export const documentedAssemblyInstructions: Record<
       'Performs a bitwise exclusive OR of the accumulator and the specified number.',
     descriptionDe:
       'Bitweise logische Exklusiv-Oder-Verknüpfung der angegebenen Zahl mit dem Akkumulator.',
-    group: 'bitManipulation'
+    group: 'bitManipulation',
+    machineInstruction: 'xor',
+    isImmediate: true
   },
   SHLI: {
     name: 'SHLI',
@@ -400,7 +462,9 @@ export const documentedAssemblyInstructions: Record<
       'Shifts the accumulator left by the specified number of bits, filling vacated bits with zeros.',
     descriptionDe:
       'Die Bitfolge im Akkumulator wird um die angegebene Anzahl Bits nach links geschoben. Frei werdende Bits werden mit `0`-Werten belegt.',
-    group: 'bitManipulation'
+    group: 'bitManipulation',
+    machineInstruction: 'shl',
+    isImmediate: true
   },
   SHRI: {
     name: 'SHRI',
@@ -409,7 +473,9 @@ export const documentedAssemblyInstructions: Record<
       'Shifts the accumulator right by the specified number of bits, filling vacated bits with zeros.',
     descriptionDe:
       'Die Bitfolge im Akkumulator wird um die angegebene Anzahl Bits nach rechts geschoben. Frei werdende Bits werden mit `0`-Werten belegt.',
-    group: 'bitManipulation'
+    group: 'bitManipulation',
+    machineInstruction: 'shr',
+    isImmediate: true
   },
   SHRAI: {
     name: 'SHRAI',
@@ -418,7 +484,9 @@ export const documentedAssemblyInstructions: Record<
       'Shifts the accumulator right by the specified number of bits, filling vacated bits with the original leading bit to preserve the sign.',
     descriptionDe:
       'Die Bitfolge im Akkumulator wird um die angegebene Anzahl Bits nach rechts geschoben. Frei werdende Bits werden mit dem ursprünglich vordersten Bit belegt (Vorzeichenerhalt).',
-    group: 'bitManipulation'
+    group: 'bitManipulation',
+    machineInstruction: 'shra',
+    isImmediate: true
   },
   JMPP: {
     name: 'JMPP',
@@ -427,7 +495,8 @@ export const documentedAssemblyInstructions: Record<
       'Jumps to the specified address if the last result was positive (`> 0`), i.e. neither the `N` nor the `Z` flag is set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation positiv (`> 0`) war, d.h. weder `N` noch `Z`-Flag sind gesetzt.',
-    group: 'jumps'
+    group: 'jumps',
+    machineInstruction: 'jgt'
   },
   JMPNN: {
     name: 'JMPNN',
@@ -436,7 +505,8 @@ export const documentedAssemblyInstructions: Record<
       'Jumps to the specified address if the last result was nonnegative (`≥ 0`), i.e. the `N` flag is not set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht negativ (`≥ 0`) war, d.h. das `N`-Flag ist nicht gesetzt.',
-    group: 'jumps'
+    group: 'jumps',
+    machineInstruction: 'jge'
   },
   JMPN: {
     name: 'JMPN',
@@ -445,7 +515,8 @@ export const documentedAssemblyInstructions: Record<
       'Jumps to the specified address if the last result was negative (`< 0`), i.e. the `N` flag is set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation negativ (`< 0`) war, d.h. das `N`-Flag ist gesetzt.',
-    group: 'jumps'
+    group: 'jumps',
+    machineInstruction: 'jlt'
   },
   JMPNP: {
     name: 'JMPNP',
@@ -454,7 +525,8 @@ export const documentedAssemblyInstructions: Record<
       'Jumps to the specified address if the last result was nonpositive (`≤ 0`), i.e. the `N` or `Z` flag is set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht positiv (`≤ 0`) war, d.h. das `N`-Flag oder das `Z`-Flag ist gesetzt.',
-    group: 'jumps'
+    group: 'jumps',
+    machineInstruction: 'jle'
   },
   JMPZ: {
     name: 'JMPZ',
@@ -463,7 +535,8 @@ export const documentedAssemblyInstructions: Record<
       'Jumps to the specified address if the last result was zero (`= 0`), i.e. the `Z` flag is set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation null (`= 0`) war, d.h. das `Z`-Flag ist gesetzt.',
-    group: 'jumps'
+    group: 'jumps',
+    machineInstruction: 'jeq'
   },
   JMPNZ: {
     name: 'JMPNZ',
@@ -472,7 +545,8 @@ export const documentedAssemblyInstructions: Record<
       'Jumps to the specified address if the last result was nonzero (`≠ 0`), i.e. the `Z` flag is not set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht null (`≠ 0`) war, d.h. das `Z`-Flag ist nicht gesetzt.',
-    group: 'jumps'
+    group: 'jumps',
+    machineInstruction: 'jne'
   },
   JMPV: {
     name: 'JMPV',
@@ -481,7 +555,8 @@ export const documentedAssemblyInstructions: Record<
       'Jumps to the specified address if the last operation caused a signed overflow, i.e. the `V` flag is set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn die letzte Operation einen vorzeichenbehafteten Überlauf verursacht hat, d.h. das `V`-Flag ist gesetzt.',
-    group: 'jumps'
+    group: 'jumps',
+    machineInstruction: 'jov'
   },
   JMPC: {
     name: 'JMPC',
@@ -490,14 +565,16 @@ export const documentedAssemblyInstructions: Record<
       'Jumps to the specified address if the last operation caused an unsigned overflow, i.e. the `C` flag is set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn die letzte Operation einen vorzeichenlosen Überlauf verursacht hat, d.h. das `C`-Flag ist gesetzt.',
-    group: 'jumps'
+    group: 'jumps',
+    machineInstruction: 'joc'
   },
   JMP: {
     name: 'JMP',
     operand: 'ADDRESS',
     description: 'Jumps to the specified address.',
     descriptionDe: 'Springt zur angegebenen Adresse.',
-    group: 'jumps'
+    group: 'jumps',
+    machineInstruction: 'jmp'
   },
   JGT: {
     name: 'JGT',
@@ -506,7 +583,8 @@ export const documentedAssemblyInstructions: Record<
       'Jumps to the specified address if the last result was positive (`> 0`), i.e. neither the `N` nor the `Z` flag is set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation positiv (`> 0`) war, d.h. weder `N` noch `Z`-Flag sind gesetzt.',
-    group: 'alternativeJumps'
+    group: 'alternativeJumps',
+    machineInstruction: 'jgt'
   },
   JGE: {
     name: 'JGE',
@@ -515,7 +593,8 @@ export const documentedAssemblyInstructions: Record<
       'Jumps to the specified address if the last result was nonnegative (`≥ 0`), i.e. the `N` flag is not set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht negativ (`≥ 0`) war, d.h. das `N`-Flag ist nicht gesetzt.',
-    group: 'alternativeJumps'
+    group: 'alternativeJumps',
+    machineInstruction: 'jge'
   },
   JLT: {
     name: 'JLT',
@@ -524,7 +603,8 @@ export const documentedAssemblyInstructions: Record<
       'Jumps to the specified address if the last result was negative (`< 0`), i.e. the `N` flag is set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation negativ (`< 0`) war, d.h. das `N`-Flag ist gesetzt.',
-    group: 'alternativeJumps'
+    group: 'alternativeJumps',
+    machineInstruction: 'jlt'
   },
   JLE: {
     name: 'JLE',
@@ -533,7 +613,8 @@ export const documentedAssemblyInstructions: Record<
       'Jumps to the specified address if the last result was nonpositive (`≤ 0`), i.e. the `N` or `Z` flag is set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht positiv (`≤ 0`) war, d.h. das `N`-Flag oder das `Z`-Flag ist gesetzt.',
-    group: 'alternativeJumps'
+    group: 'alternativeJumps',
+    machineInstruction: 'jle'
   },
   JEQ: {
     name: 'JEQ',
@@ -542,7 +623,8 @@ export const documentedAssemblyInstructions: Record<
       'Jumps to the specified address if the last result was zero (`= 0`), i.e. the `Z` flag is set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation null (`= 0`) war, d.h. das `Z`-Flag ist gesetzt.',
-    group: 'alternativeJumps'
+    group: 'alternativeJumps',
+    machineInstruction: 'jeq'
   },
   JNE: {
     name: 'JNE',
@@ -551,7 +633,8 @@ export const documentedAssemblyInstructions: Record<
       'Jumps to the specified address if the last result was nonzero (`≠ 0`), i.e. the `Z` flag is not set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht null (`≠ 0`) war, d.h. das `Z`-Flag ist nicht gesetzt.',
-    group: 'alternativeJumps'
+    group: 'alternativeJumps',
+    machineInstruction: 'jne'
   },
   JOV: {
     name: 'JOV',
@@ -560,7 +643,8 @@ export const documentedAssemblyInstructions: Record<
       'Jumps to the specified address if the last operation caused a signed overflow, i.e. the `V` flag is set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn die letzte Operation einen vorzeichenbehafteten Überlauf verursacht hat, d.h. das `V`-Flag ist gesetzt.',
-    group: 'alternativeJumps'
+    group: 'alternativeJumps',
+    machineInstruction: 'jov'
   },
   JOC: {
     name: 'JOC',
@@ -569,7 +653,8 @@ export const documentedAssemblyInstructions: Record<
       'Jumps to the specified address if the last operation caused an unsigned overflow, i.e. the `C` flag is set.',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn die letzte Operation einen vorzeichenlosen Überlauf verursacht hat, d.h. das `C`-Flag ist gesetzt.',
-    group: 'alternativeJumps'
+    group: 'alternativeJumps',
+    machineInstruction: 'joc'
   },
   JHI: {
     name: 'JHI',
@@ -578,7 +663,8 @@ export const documentedAssemblyInstructions: Record<
       'Jumps to the specified address if neither the `C` nor the `Z` flag is set (unsigned higher).',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation positiv (`> 0`) war, d.h. weder `C` noch `Z`-Flag sind gesetzt.',
-    group: 'unsignedJumps'
+    group: 'unsignedJumps',
+    machineInstruction: 'jhi'
   },
   JHS: {
     name: 'JHS',
@@ -587,7 +673,8 @@ export const documentedAssemblyInstructions: Record<
       'Jumps to the specified address if the `C` flag is not set (unsigned higher or same).',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht negativ (`≥ 0`) war, d.h. das `C`-Flag ist nicht gesetzt.',
-    group: 'unsignedJumps'
+    group: 'unsignedJumps',
+    machineInstruction: 'jhs'
   },
   JLO: {
     name: 'JLO',
@@ -596,7 +683,8 @@ export const documentedAssemblyInstructions: Record<
       'Jumps to the specified address if the `C` flag is set (unsigned lower).',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation negativ (`< 0`) war, d.h. das `C`-Flag ist gesetzt.',
-    group: 'unsignedJumps'
+    group: 'unsignedJumps',
+    machineInstruction: 'jlo'
   },
   JLS: {
     name: 'JLS',
@@ -605,21 +693,24 @@ export const documentedAssemblyInstructions: Record<
       'Jumps to the specified address if the `C` or `Z` flag is set (unsigned lower or same).',
     descriptionDe:
       'Springt zur angegebenen Adresse, wenn das Ergebnis der letzen Operation nicht positiv (`≤ 0`) war, d.h. das `C`-Flag oder das `Z`-Flag ist gesetzt.',
-    group: 'unsignedJumps'
+    group: 'unsignedJumps',
+    machineInstruction: 'jls'
   },
   HALT: {
     name: 'HALT',
     operand: 'NONE',
     description: 'Stops the processor. This instruction has no address.',
     descriptionDe: 'Hält den Prozessor an. Dieser Befehl hat keine Adresse.',
-    group: 'miscellaneous'
+    group: 'miscellaneous',
+    machineInstruction: 'halt'
   },
   HOLD: {
     name: 'HOLD',
     operand: 'NONE',
     description: 'Synonym for `HALT`.',
     descriptionDe: 'Synonym für `HALT`.',
-    group: 'miscellaneous'
+    group: 'miscellaneous',
+    machineInstruction: 'halt'
   },
   RESET: {
     name: 'RESET',
@@ -628,7 +719,8 @@ export const documentedAssemblyInstructions: Record<
       'Resets the processor to its initial state. This instruction has no address.',
     descriptionDe:
       'Setzt den Prozessor auf den Startzustand zurück. Dieser Befehl hat keine Adresse.',
-    group: 'miscellaneous'
+    group: 'miscellaneous',
+    machineInstruction: 'reset'
   },
   NOOP: {
     name: 'NOOP',
@@ -637,7 +729,8 @@ export const documentedAssemblyInstructions: Record<
       'Does nothing (NO OPeration). This instruction has no address.',
     descriptionDe:
       'Tut einfach nichts (NO OPeration). Dieser Befehl hat keine Adresse.',
-    group: 'miscellaneous'
+    group: 'miscellaneous',
+    machineInstruction: 'noop'
   },
   LOADC: {
     name: 'LOADC',
@@ -646,7 +739,8 @@ export const documentedAssemblyInstructions: Record<
       'Loads the carry flag into the accumulator (`1` for true, `0` for false). This instruction has no address.',
     descriptionDe:
       'Lädt den Wert des Carry-Flags in den Akkumulator (`1` für WAHR, `0` für FALSE). Dieser Befehl hat keine Adresse.',
-    group: 'miscellaneous'
+    group: 'miscellaneous',
+    machineInstruction: 'loadc'
   },
   JSR: {
     name: 'JSR',
@@ -655,7 +749,8 @@ export const documentedAssemblyInstructions: Record<
       'Jumps to the specified address and saves the next PC on the stack (subroutine call). The stack pointer is decremented by `1`.',
     descriptionDe:
       'Springt zu der angegebenen Adresse und speichert den Folge-`PC` auf dem Stack (Unterprogrammaufruf). Der Stackpointer wird dazu um `1` erniedrigt.',
-    group: 'stackPointer'
+    group: 'stackPointer',
+    machineInstruction: 'jsr'
   },
   RTS: {
     name: 'RTS',
@@ -664,7 +759,8 @@ export const documentedAssemblyInstructions: Record<
       'Jumps to the address in the memory cell addressed by the stack pointer (subroutine return). The stack pointer is then incremented by `1`.',
     descriptionDe:
       'Springt zu der Adresse in der Speicherzelle, auf die der Stackpointer zeigt (Unterprogramm-Rücksprung). Der Stackpointer wird anschließend um `1` erhöht.',
-    group: 'stackPointer'
+    group: 'stackPointer',
+    machineInstruction: 'rts'
   },
   PUSH: {
     name: 'PUSH',
@@ -673,7 +769,8 @@ export const documentedAssemblyInstructions: Record<
       'Decrements the stack pointer by `1` and stores the accumulator value at the resulting address.',
     descriptionDe:
       'Erniedrigt den Stackpointer um `1` und speichert den Akkumulatorwert an der nun durch den Stackpointer gegebenen Adresse.',
-    group: 'stackPointer'
+    group: 'stackPointer',
+    machineInstruction: 'push'
   },
   POP: {
     name: 'POP',
@@ -682,7 +779,8 @@ export const documentedAssemblyInstructions: Record<
       'Loads the contents of the memory cell addressed by the stack pointer into the accumulator and increments the stack pointer by `1`.',
     descriptionDe:
       'Lädt den Inhalt der durch den Stackpointer gegebenen Adresse in den Akkumulator und erhöht den Stackpointer um `1`.',
-    group: 'stackPointer'
+    group: 'stackPointer',
+    machineInstruction: 'pop'
   },
   RSV: {
     name: 'RSV',
@@ -691,7 +789,8 @@ export const documentedAssemblyInstructions: Record<
       'Decrements the stack pointer by the immediate value in the address field to reserve space (for example, `RSV $1`).',
     descriptionDe:
       'Erniedrigt den Stackpointer um den im Adressteil gegebenen unmittelbaren Wert (Platz reservieren), zum Beispiel `RSV $1`.',
-    group: 'stackPointer'
+    group: 'stackPointer',
+    machineInstruction: 'rsv'
   },
   REL: {
     name: 'REL',
@@ -700,21 +799,24 @@ export const documentedAssemblyInstructions: Record<
       'Increments the stack pointer by the immediate value in the address field to release space (for example, `REL $1`).',
     descriptionDe:
       'Erhöht den Stackpointer um den im Adressteil gegebenen unmittelbaren Wert (Platz freigeben), zum Beispiel `REL $1`.',
-    group: 'stackPointer'
+    group: 'stackPointer',
+    machineInstruction: 'rel'
   },
   CALL: {
     name: 'CALL',
     operand: 'ADDRESS',
     description: 'Alternative notation for `JSR`.',
     descriptionDe: 'Alternative Notation zu `JSR`.',
-    group: 'stackPointer'
+    group: 'stackPointer',
+    machineInstruction: 'jsr'
   },
   RETURN: {
     name: 'RETURN',
     operand: 'NONE',
     description: 'Alternative notation for `RTS`.',
     descriptionDe: 'Alternative Notation zu `RTS`.',
-    group: 'stackPointer'
+    group: 'stackPointer',
+    machineInstruction: 'rts'
   },
   WORD: {
     name: 'WORD',
@@ -723,7 +825,8 @@ export const documentedAssemblyInstructions: Record<
       'Initializes a memory cell with the specified number; negative values are allowed.',
     descriptionDe:
       'Besetzt eine Speicherzelle mit der angegebenen Zahl, negative Werte sind möglich.',
-    group: 'storage'
+    group: 'storage',
+    machineInstruction: -256
   }
 } as const
 

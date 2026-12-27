@@ -129,6 +129,31 @@ describe('documented assembly instructions', (): void => {
     expect(documentedAssemblyInstructions.RSV.description).toContain('RSV $1')
     expect(documentedAssemblyInstructions.REL.descriptionDe).toContain('REL $1')
   })
+
+  it('maps assembly mnemonics to their machine instructions', (): void => {
+    for (const instruction of Object.values(documentedAssemblyInstructions)) {
+      expect(instruction.machineInstruction).toBeDefined()
+      const machineOpcode =
+        typeof instruction.machineInstruction === 'number'
+          ? instruction.machineInstruction
+          : machineInstructions[instruction.machineInstruction].opcode
+      expect(assemblerInstructions.getOpcode(instruction.name)).toBe(
+        machineOpcode + (instruction.isImmediate ? 300 : 0)
+      )
+    }
+
+    expect(documentedAssemblyInstructions.LOAD.machineInstruction).toBe('load')
+    expect(documentedAssemblyInstructions.LOADI.machineInstruction).toBe('load')
+    expect(documentedAssemblyInstructions.LOADI.isImmediate).toBe(true)
+    expect(documentedAssemblyInstructions.ANDI.machineInstruction).toBe('and')
+    expect(documentedAssemblyInstructions.ANDI.isImmediate).toBe(true)
+    expect(documentedAssemblyInstructions.JHI.machineInstruction).toBe('jhi')
+    expect(documentedAssemblyInstructions.JHI.isImmediate).toBeUndefined()
+    expect(documentedAssemblyInstructions.HOLD.machineInstruction).toBe('halt')
+    expect(documentedAssemblyInstructions.JMPP.machineInstruction).toBe('jgt')
+    expect(documentedAssemblyInstructions.CALL.machineInstruction).toBe('jsr')
+    expect(documentedAssemblyInstructions.WORD.machineInstruction).toBe(-256)
+  })
 })
 
 describe('CpuInstructions', (): void => {
