@@ -15,16 +15,26 @@ test_unit:
 build:
     pnpm run build
 
-doc:
+[private]
+doc_typedoc_build:
     pnpm run doc
+
+doc_typedoc: doc_typedoc_build
     xdg-open ./type-doc/index.html
 
-docs:
-    pnpm run doc
+[private]
+doc_zensical_build: doc_typedoc_build
     uv run --locked zensical build --clean
     rm -rf site/type-doc
     mkdir -p site/type-doc
     cp -R type-doc/. site/type-doc/
+
+doc_zensical_serve:
+    uv run --locked zensical serve
+
+doc: doc_zensical_serve
+
+alias docs := doc
 
 vsce_package:
     pnpm run vsce_package
