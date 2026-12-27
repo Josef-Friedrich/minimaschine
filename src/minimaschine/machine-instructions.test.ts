@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, type Mock } from 'vitest'
 
-import { addressingModes } from './cpu-constants.js'
+import { addressingModes } from './assembly-instructions.js'
 import {
   Cpu,
   DetailedCpu,

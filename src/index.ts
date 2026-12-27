@@ -1,5 +1,5 @@
 export * from './minimaschine/assembly.js'
-export * from './minimaschine/cpu-constants.js'
+export * from './minimaschine/assembly-instructions.js'
 export * from './minimaschine/cpu.js'
 export * from './minimaschine/error-manager.js'
 export * from './minimaschine/machine-instructions.js'

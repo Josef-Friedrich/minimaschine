@@ -11,7 +11,7 @@ import {
   type OperandType,
   documentedAssemblyInstructions,
   instructionGroups
-} from './minimaschine/cpu-constants.js'
+} from './minimaschine/assembly-instructions.js'
 import {
   illegalOpcode,
   machineInstructions

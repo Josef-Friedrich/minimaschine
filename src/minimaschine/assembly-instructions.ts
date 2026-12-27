@@ -8,6 +8,8 @@
  */
 
 import {
+  getMachineInstruction,
+  illegalOpcode,
   type MachineInstructionID,
   machineInstructions
 } from './machine-instructions.js'
@@ -831,261 +833,60 @@ export const documentedAssemblyInstructions: Record<
 } as const
 
 /**
- * Maps assembler mnemonics to opcodes and opcodes back to display mnemonics.
+ * Reports whether a mnemonic is recognized by the assembler, ignoring case.
  *
- * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/AssemblerBefehle.java#L5|Original Java source code}
- * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L58|Original Javascript source code}
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/AssemblerBefehle.java#L201|Original Java source code}
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L255|Original Javascript source code}
  */
-export class AssemblerInstructions {
-  declare private instructions: Map<string, number>
-
-  declare private reversed: Map<number, string>
-
-  /**
-   * Builds the instruction lookup tables, including supported aliases.
-   *
-   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/AssemblerBefehle.java#L8|Original Java source code}
-   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L59|Original Javascript source code}
-   */
-  constructor() {
-    this.instructions = new Map()
-    this.reversed = new Map()
-    const i = machineInstructions
-    this.instructions.set('NOOP', i.noop.opcode)
-    this.instructions.set('HOLD', i.halt.opcode)
-    this.instructions.set('HALT', i.halt.opcode)
-    this.instructions.set('RESET', i.reset.opcode)
-    this.instructions.set('PUSH', i.push.opcode)
-    this.instructions.set('POP', i.pop.opcode)
-    this.instructions.set('RSV', i.rsv.opcode)
-    this.instructions.set('REL', i.rel.opcode)
-    this.instructions.set('JSR', i.jsr.opcode)
-    this.instructions.set('RTS', i.rts.opcode)
-    this.instructions.set('NOT', i.not.opcode)
-    this.instructions.set('ADD', i.add.opcode)
-    this.instructions.set('SUB', i.sub.opcode)
-    this.instructions.set('MUL', i.mul.opcode)
-    this.instructions.set('DIV', i.div.opcode)
-    this.instructions.set('MOD', i.mod.opcode)
-    this.instructions.set('CMP', i.cmp.opcode)
-    this.instructions.set('DIVU', i.divu.opcode)
-    this.instructions.set('MODU', i.modu.opcode)
-    this.instructions.set('MULH', i.mulh.opcode)
-    this.instructions.set('MULHU', i.mulhu.opcode)
-    this.instructions.set('AND', i.and.opcode)
-    this.instructions.set('OR', i.or.opcode)
-    this.instructions.set('XOR', i.xor.opcode)
-    this.instructions.set('SHL', i.shl.opcode)
-    this.instructions.set('SHR', i.shr.opcode)
-    this.instructions.set('SHRA', i.shra.opcode)
-    this.instructions.set('LOAD', i.load.opcode)
-    this.instructions.set('LOADC', i.loadc.opcode)
-    this.instructions.set('STORE', i.store.opcode)
-    this.instructions.set('JGT', i.jgt.opcode)
-    this.instructions.set('JGE', i.jge.opcode)
-    this.instructions.set('JLT', i.jlt.opcode)
-    this.instructions.set('JLE', i.jle.opcode)
-    this.instructions.set('JEQ', i.jeq.opcode)
-    this.instructions.set('JNE', i.jne.opcode)
-    this.instructions.set('JOV', i.jov.opcode)
-    this.instructions.set('JOC', i.joc.opcode)
-    this.instructions.set('JHI', i.jhi.opcode)
-    this.instructions.set('JHS', i.jhs.opcode)
-    this.instructions.set('JLO', i.jlo.opcode)
-    this.instructions.set('JLS', i.jls.opcode)
-
-    // Alternative names for conditional jumps
-    this.instructions.set('JMPP', i.jgt.opcode)
-    this.instructions.set('JMPNN', i.jge.opcode)
-    this.instructions.set('JMPN', i.jlt.opcode)
-    this.instructions.set('JMPNP', i.jle.opcode)
-    this.instructions.set('JMPZ', i.jeq.opcode)
-    this.instructions.set('JMPNZ', i.jne.opcode)
-    this.instructions.set('JMP', i.jmp.opcode)
-    this.instructions.set('JMPV', i.jov.opcode)
-    this.instructions.set('JMPC', i.joc.opcode)
-
-    // Alternative formats
-    this.instructions.set('ADDI', i.add.opcode + 300)
-    this.instructions.set('SUBI', i.sub.opcode + 300)
-    this.instructions.set('MULI', i.mul.opcode + 300)
-    this.instructions.set('DIVI', i.div.opcode + 300)
-    this.instructions.set('MODI', i.mod.opcode + 300)
-    this.instructions.set('CMPI', i.cmp.opcode + 300)
-    this.instructions.set('DIVUI', i.divu.opcode + 300)
-    this.instructions.set('MODUI', i.modu.opcode + 300)
-    this.instructions.set('MULHI', i.mulh.opcode + 300)
-    this.instructions.set('MULHUI', i.mulhu.opcode + 300)
-    this.instructions.set('ANDI', i.and.opcode + 300)
-    this.instructions.set('ORI', i.or.opcode + 300)
-    this.instructions.set('XORI', i.xor.opcode + 300)
-    this.instructions.set('SHLI', i.shl.opcode + 300)
-    this.instructions.set('SHRI', i.shr.opcode + 300)
-    this.instructions.set('SHRAI', i.shra.opcode + 300)
-    this.instructions.set('LOADI', i.load.opcode + 300)
-    this.instructions.set('CALL', i.jsr.opcode)
-    this.instructions.set('RETURN', i.rts.opcode)
-
-    this.instructions.set('WORD', -256)
-
-    this.instructions.set('noop', i.noop.opcode)
-    this.instructions.set('hold', i.halt.opcode)
-    this.instructions.set('halt', i.halt.opcode)
-    this.instructions.set('reset', i.reset.opcode)
-    this.instructions.set('push', i.push.opcode)
-    this.instructions.set('pop', i.pop.opcode)
-    this.instructions.set('rsv', i.rsv.opcode)
-    this.instructions.set('rel', i.rel.opcode)
-    this.instructions.set('jsr', i.jsr.opcode)
-    this.instructions.set('rts', i.rts.opcode)
-    this.instructions.set('not', i.not.opcode)
-    this.instructions.set('add', i.add.opcode)
-    this.instructions.set('sub', i.sub.opcode)
-    this.instructions.set('mul', i.mul.opcode)
-    this.instructions.set('div', i.div.opcode)
-    this.instructions.set('mod', i.mod.opcode)
-    this.instructions.set('cmp', i.cmp.opcode)
-    this.instructions.set('divu', i.divu.opcode)
-    this.instructions.set('modu', i.modu.opcode)
-    this.instructions.set('mulh', i.mulh.opcode)
-    this.instructions.set('mulhu', i.mulhu.opcode)
-    this.instructions.set('and', i.and.opcode)
-    this.instructions.set('or', i.or.opcode)
-    this.instructions.set('xor', i.xor.opcode)
-    this.instructions.set('shl', i.shl.opcode)
-    this.instructions.set('shr', i.shr.opcode)
-    this.instructions.set('shra', i.shra.opcode)
-    this.instructions.set('load', i.load.opcode)
-    this.instructions.set('loadc', i.loadc.opcode)
-    this.instructions.set('store', i.store.opcode)
-    this.instructions.set('jgt', i.jgt.opcode)
-    this.instructions.set('jge', i.jge.opcode)
-    this.instructions.set('jlt', i.jlt.opcode)
-    this.instructions.set('jle', i.jle.opcode)
-    this.instructions.set('jeq', i.jeq.opcode)
-    this.instructions.set('jne', i.jne.opcode)
-    this.instructions.set('jov', i.jov.opcode)
-    this.instructions.set('joc', i.joc.opcode)
-    this.instructions.set('jhi', i.jhi.opcode)
-    this.instructions.set('jhs', i.jhs.opcode)
-    this.instructions.set('jlo', i.jlo.opcode)
-    this.instructions.set('jls', i.jls.opcode)
-
-    this.instructions.set('jmpp', i.jgt.opcode)
-    this.instructions.set('jmpnn', i.jge.opcode)
-    this.instructions.set('jmpn', i.jlt.opcode)
-    this.instructions.set('jmpnp', i.jle.opcode)
-    this.instructions.set('jmpz', i.jeq.opcode)
-    this.instructions.set('jmpnz', i.jne.opcode)
-    this.instructions.set('jmp', i.jmp.opcode)
-    this.instructions.set('jmpv', i.jov.opcode)
-    this.instructions.set('jmpc', i.joc.opcode)
-
-    // Alternative formats
-    this.instructions.set('addi', i.add.opcode + 300)
-    this.instructions.set('subi', i.sub.opcode + 300)
-    this.instructions.set('muli', i.mul.opcode + 300)
-    this.instructions.set('divi', i.div.opcode + 300)
-    this.instructions.set('modi', i.mod.opcode + 300)
-    this.instructions.set('cmpi', i.cmp.opcode + 300)
-    this.instructions.set('divui', i.divu.opcode + 300)
-    this.instructions.set('modui', i.modu.opcode + 300)
-    this.instructions.set('mulhi', i.mulh.opcode + 300)
-    this.instructions.set('mulhui', i.mulhu.opcode + 300)
-    this.instructions.set('andi', i.and.opcode + 300)
-    this.instructions.set('ori', i.or.opcode + 300)
-    this.instructions.set('xori', i.xor.opcode + 300)
-    this.instructions.set('shli', i.shl.opcode + 300)
-    this.instructions.set('shri', i.shr.opcode + 300)
-    this.instructions.set('shrai', i.shra.opcode + 300)
-    this.instructions.set('loadi', i.load.opcode + 300)
-    this.instructions.set('word', -256)
-    this.instructions.set('call', i.jsr.opcode)
-    this.instructions.set('return', i.rts.opcode)
-
-    this.reversed.set(i.noop.opcode, 'NOOP')
-    this.reversed.set(i.halt.opcode, 'HALT')
-    this.reversed.set(i.reset.opcode, 'RESET')
-    this.reversed.set(i.push.opcode, 'PUSH')
-    this.reversed.set(i.pop.opcode, 'POP')
-    this.reversed.set(i.rsv.opcode, 'RSV')
-    this.reversed.set(i.rel.opcode, 'REL')
-    this.reversed.set(i.jsr.opcode, 'JSR')
-    this.reversed.set(i.rts.opcode, 'RTS')
-    this.reversed.set(i.not.opcode, 'NOT')
-    this.reversed.set(i.add.opcode, 'ADD')
-    this.reversed.set(i.sub.opcode, 'SUB')
-    this.reversed.set(i.mul.opcode, 'MUL')
-    this.reversed.set(i.div.opcode, 'DIV')
-    this.reversed.set(i.mod.opcode, 'MOD')
-    this.reversed.set(i.cmp.opcode, 'CMP')
-    this.reversed.set(i.divu.opcode, 'DIVU')
-    this.reversed.set(i.modu.opcode, 'MODU')
-    this.reversed.set(i.mulh.opcode, 'MULH')
-    this.reversed.set(i.mulhu.opcode, 'MULHU')
-    this.reversed.set(i.and.opcode, 'AND')
-    this.reversed.set(i.or.opcode, 'OR')
-    this.reversed.set(i.xor.opcode, 'XOR')
-    this.reversed.set(i.shl.opcode, 'SHL')
-    this.reversed.set(i.shr.opcode, 'SHR')
-    this.reversed.set(i.shra.opcode, 'SHRA')
-    this.reversed.set(i.load.opcode, 'LOAD')
-    this.reversed.set(i.loadc.opcode, 'LOADC')
-    this.reversed.set(i.store.opcode, 'STORE')
-    this.reversed.set(i.jgt.opcode, 'JMPP')
-    this.reversed.set(i.jge.opcode, 'JMPNN')
-    this.reversed.set(i.jlt.opcode, 'JMPN')
-    this.reversed.set(i.jle.opcode, 'JMPNP')
-    this.reversed.set(i.jeq.opcode, 'JMPZ')
-    this.reversed.set(i.jne.opcode, 'JMPNZ')
-    this.reversed.set(i.jmp.opcode, 'JMP')
-    this.reversed.set(i.jov.opcode, 'JMPV')
-    this.reversed.set(i.joc.opcode, 'JMPC')
-    this.reversed.set(i.jhi.opcode, 'JHI')
-    this.reversed.set(i.jhs.opcode, 'JHS')
-    this.reversed.set(i.jlo.opcode, 'JLO')
-    this.reversed.set(i.jls.opcode, 'JLS')
-  }
-
-  /**
-   * Reports whether a mnemonic is recognized by the assembler.
-   *
-   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/AssemblerBefehle.java#L201|Original Java source code}
-   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L255|Original Javascript source code}
-   */
-  hasMnemonic(name: string): boolean {
-    return this.instructions.has(name)
-  }
-
-  /**
-   * Returns the opcode associated with a mnemonic, if it is known.
-   *
-   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/AssemblerBefehle.java#L205|Original Java source code}
-   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L259|Original Javascript source code}
-   */
-  getOpcode(name: string): number | undefined {
-    return this.instructions.get(name)
-  }
-
-  /**
-   * Returns the canonical display mnemonic for an opcode.
-   *
-   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/AssemblerBefehle.java#L209|Original Java source code}
-   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L263|Original Javascript source code}
-   */
-  getMnemonic(op: number): string {
-    if (op == -1) {
-      return ''
-    } else {
-      return this.reversed.get(op) ?? '---'
-    }
-  }
+export function hasMnemonic(name: string): boolean {
+  return Object.hasOwn(documentedAssemblyInstructions, name.toUpperCase())
 }
 
 /**
- * Shared assembler mnemonic lookup.
+ * Returns the opcode associated with a mnemonic, ignoring case, or `undefined`
+ * if it is unknown.
  *
- * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/AssemblerBefehle.java#L10|Original Java source code}
- * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L273|Original Javascript source code}
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/AssemblerBefehle.java#L205|Original Java source code}
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L259|Original Javascript source code}
  */
-export const assemblerInstructions = new AssemblerInstructions()
+export function getOpcode(name: string): number | undefined {
+  const key = name.toUpperCase()
+  if (!Object.hasOwn(documentedAssemblyInstructions, key)) {
+    return undefined
+  }
+  const instruction = documentedAssemblyInstructions[key]
+  const opcode =
+    typeof instruction.machineInstruction === 'number'
+      ? instruction.machineInstruction
+      : machineInstructions[instruction.machineInstruction].opcode
+  return opcode + (instruction.isImmediate ? 300 : 0)
+}
+
+const displayJumpMnemonics: Record<string, string> = {
+  JGT: 'JMPP',
+  JGE: 'JMPNN',
+  JLT: 'JMPN',
+  JLE: 'JMPNP',
+  JEQ: 'JMPZ',
+  JNE: 'JMPNZ',
+  JOV: 'JMPV',
+  JOC: 'JMPC'
+}
+
+/**
+ * Returns the canonical display mnemonic for an opcode, an empty string for the
+ * invalid-opcode sentinel, or `---` for an unknown opcode.
+ *
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/AssemblerBefehle.java#L209|Original Java source code}
+ * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuKonstanten.js#L263|Original Javascript source code}
+ */
+export function getMnemonic(op: number): string {
+  if (op === illegalOpcode) {
+    return ''
+  }
+  const instruction = getMachineInstruction(op)
+  if (instruction === undefined) {
+    return '---'
+  }
+  return displayJumpMnemonics[instruction.mnemonic] ?? instruction.mnemonic
+}

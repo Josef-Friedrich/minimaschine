@@ -1,7 +1,7 @@
 // oxlint-disable vitest/require-mock-type-parameters
 import { describe, expect, it, vi } from 'vitest'
 
-import { addressingModes } from './cpu-constants.js'
+import { addressingModes } from './assembly-instructions.js'
 import { Cpu, DetailedCpu, SimpleCpu, microSteps } from './cpu.js'
 import { illegalOpcode, machineInstructions } from './machine-instructions.js'
 import { Memory } from './memory.js'

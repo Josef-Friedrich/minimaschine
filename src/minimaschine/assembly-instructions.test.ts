@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  assemblerInstructions,
-  AssemblerInstructions,
   addressingModes,
   documentedAssemblyInstructions,
+  getMnemonic,
+  getOpcode,
+  hasMnemonic,
   instructionGroups
-} from './cpu-constants.js'
+} from './assembly-instructions.js'
 import { machineInstructions, illegalOpcode } from './machine-instructions.js'
 
 describe('documented assembly instructions', (): void => {
@@ -92,7 +93,7 @@ describe('documented assembly instructions', (): void => {
       documentedAssemblyInstructions
     )) {
       expect(instruction.name).toBe(key.toUpperCase())
-      expect(assemblerInstructions.hasMnemonic(instruction.name)).toBe(true)
+      expect(hasMnemonic(instruction.name)).toBe(true)
       expect(instruction.description.trim()).not.toBe('')
       expect(instruction.descriptionDe.trim()).not.toBe('')
     }
@@ -137,7 +138,7 @@ describe('documented assembly instructions', (): void => {
         typeof instruction.machineInstruction === 'number'
           ? instruction.machineInstruction
           : machineInstructions[instruction.machineInstruction].opcode
-      expect(assemblerInstructions.getOpcode(instruction.name)).toBe(
+      expect(getOpcode(instruction.name)).toBe(
         machineOpcode + (instruction.isImmediate ? 300 : 0)
       )
     }
@@ -181,13 +182,16 @@ describe('CpuAddressingModes', (): void => {
   })
 })
 
-describe('AssemblerInstructions', (): void => {
-  it('recognizes uppercase and lowercase mnemonics', (): void => {
-    const mnemonics = new AssemblerInstructions()
-
-    expect(mnemonics.hasMnemonic('LOAD')).toBe(true)
-    expect(mnemonics.hasMnemonic('load')).toBe(true)
-    expect(mnemonics.hasMnemonic('QUATSCH')).toBe(false)
+describe('assembly instruction lookups', (): void => {
+  it('recognizes mnemonics regardless of case and rejects unknown names', (): void => {
+    expect(hasMnemonic('LOAD')).toBe(true)
+    expect(hasMnemonic('load')).toBe(true)
+    expect(hasMnemonic('LoAd')).toBe(true)
+    expect(hasMnemonic('QUATSCH')).toBe(false)
+    expect(hasMnemonic('constructor')).toBe(false)
+    expect(getOpcode('LoAd')).toBe(20)
+    expect(getOpcode('QUATSCH')).toBeUndefined()
+    expect(getOpcode('constructor')).toBeUndefined()
   })
 
   it.each([
@@ -202,42 +206,45 @@ describe('AssemblerInstructions', (): void => {
     ['CALL', 5],
     ['RETURN', 6]
   ])('maps %s to opcode %i', (name, expected): void => {
-    const mnemonics = new AssemblerInstructions()
-
-    expect(mnemonics.getOpcode(name)).toBe(expected)
+    expect(getOpcode(name)).toBe(expected)
+    expect(getOpcode(name.toLowerCase())).toBe(expected)
   })
 
   it('maps conditional-jump aliases to their opcodes', (): void => {
-    const mnemonics = new AssemblerInstructions()
-
-    expect(mnemonics.getOpcode('JMPP')).toBe(machineInstructions.jgt.opcode)
-    expect(mnemonics.getOpcode('JMPNN')).toBe(machineInstructions.jge.opcode)
-    expect(mnemonics.getOpcode('JMPZ')).toBe(machineInstructions.jeq.opcode)
-    expect(mnemonics.getOpcode('JMPC')).toBe(machineInstructions.joc.opcode)
+    expect(getOpcode('JMPP')).toBe(machineInstructions.jgt.opcode)
+    expect(getOpcode('JMPNN')).toBe(machineInstructions.jge.opcode)
+    expect(getOpcode('JMPZ')).toBe(machineInstructions.jeq.opcode)
+    expect(getOpcode('JMPC')).toBe(machineInstructions.joc.opcode)
   })
 
   it('returns canonical display mnemonics for opcodes', (): void => {
-    const mnemonics = new AssemblerInstructions()
-
-    expect(mnemonics.getMnemonic(machineInstructions.noop.opcode)).toBe('NOOP')
-    expect(mnemonics.getMnemonic(machineInstructions.load.opcode)).toBe('LOAD')
-    expect(mnemonics.getMnemonic(machineInstructions.jgt.opcode)).toBe('JMPP')
-    expect(mnemonics.getMnemonic(machineInstructions.jeq.opcode)).toBe('JMPZ')
+    expect(getMnemonic(machineInstructions.noop.opcode)).toBe('NOOP')
+    expect(getMnemonic(machineInstructions.load.opcode)).toBe('LOAD')
+    expect(getMnemonic(machineInstructions.halt.opcode)).toBe('HALT')
+    expect(getMnemonic(machineInstructions.jsr.opcode)).toBe('JSR')
+    expect(getMnemonic(machineInstructions.rts.opcode)).toBe('RTS')
   })
+
+  it.each([
+    ['jgt', 'JMPP'],
+    ['jge', 'JMPNN'],
+    ['jlt', 'JMPN'],
+    ['jle', 'JMPNP'],
+    ['jeq', 'JMPZ'],
+    ['jne', 'JMPNZ'],
+    ['jov', 'JMPV'],
+    ['joc', 'JMPC']
+  ] as const)(
+    'uses the established display name for %s',
+    (name, display): void => {
+      expect(getMnemonic(machineInstructions[name].opcode)).toBe(display)
+    }
+  )
 
   it('handles invalid and unknown opcodes when producing display mnemonics', (): void => {
-    const mnemonics = new AssemblerInstructions()
-
-    expect(mnemonics.getMnemonic(-1)).toBe('')
-    expect(mnemonics.getMnemonic(12345)).toBe('---')
-  })
-})
-
-describe('assemblerInstructions', (): void => {
-  it('provides the shared assembler mnemonic lookup', (): void => {
-    expect(assemblerInstructions).toBeInstanceOf(AssemblerInstructions)
-    expect(assemblerInstructions.getOpcode('HALT')).toBe(
-      machineInstructions.halt.opcode
-    )
+    expect(getMnemonic(-1)).toBe('')
+    expect(getMnemonic(-256)).toBe('---')
+    expect(getMnemonic(320)).toBe('---')
+    expect(getMnemonic(12345)).toBe('---')
   })
 })

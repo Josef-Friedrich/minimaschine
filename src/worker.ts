@@ -7,8 +7,8 @@
 
 import { parentPort } from 'node:worker_threads'
 
+import { getMnemonic } from './minimaschine/assembly-instructions.js'
 import { Parser, Scanner } from './minimaschine/assembly.js'
-import { assemblerInstructions } from './minimaschine/cpu-constants.js'
 import {
   Cpu,
   DetailedCpu,
@@ -199,7 +199,7 @@ function translate(
 function state(): MachineState {
   const opcodes: string[] = []
   for (let i = 0; i < 256; i++) {
-    opcodes.push(assemblerInstructions.getMnemonic(i))
+    opcodes.push(getMnemonic(i))
   }
   return {
     memory: memory.memory.slice(),

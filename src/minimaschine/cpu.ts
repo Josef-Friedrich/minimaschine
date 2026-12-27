@@ -7,11 +7,7 @@
  * @see https://schule.awiedemann.de/Minimaschine/inc/CPUs.js
  */
 
-import {
-  assemblerInstructions,
-  addressingModes,
-  type AssemblerInstructions
-} from './cpu-constants.js'
+import { addressingModes, getMnemonic } from './assembly-instructions.js'
 import { microSteps } from './cpu-execution-constants.js'
 import {
   getMachineInstruction,
@@ -309,11 +305,6 @@ export abstract class Cpu {
   declare stackPointer: Register
 
   /**
-   * Instruction mnemonic table used to format opcodes.
-   */
-  declare mnemonics: AssemblerInstructions
-
-  /**
    * Observers notified of CPU display and control-state changes.
    */
   declare observers: CpuObserver[]
@@ -419,7 +410,6 @@ export abstract class Cpu {
     this.accumulator = new Register()
     this.stackPointer = new Register()
     this.stackPointer.value = -2
-    this.mnemonics = assemblerInstructions
     this.observers = []
     this.executionTimeLimit = 1
     this.hexadecimalDisplay = false
@@ -705,7 +695,7 @@ export abstract class Cpu {
           '' + this.memory.getSignedWord(this.stackWindowStartAddress + i)
       }
     }
-    let mnemonic = this.mnemonics.getMnemonic(this.opcode)
+    let mnemonic = getMnemonic(this.opcode)
     switch (this.initialAddressingMode) {
       case addressingModes.immediate:
         mnemonic += 'I'

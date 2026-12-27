@@ -7,7 +7,11 @@
  * @see https://schule.awiedemann.de/Minimaschine/inc/Assembler.js
  */
 
-import { assemblerInstructions, addressingModes } from './cpu-constants.js'
+import {
+  addressingModes,
+  getOpcode,
+  hasMnemonic
+} from './assembly-instructions.js'
 import type { ErrorManager } from './error-manager.js'
 import { machineInstructions } from './machine-instructions.js'
 import type { Memory } from './memory.js'
@@ -541,8 +545,8 @@ export class Parser {
           }
         }
         // Only known mnemonics are emitted; unknown identifiers are reported and skipped.
-        if (assemblerInstructions.hasMnemonic(name)) {
-          const foundOpcode = assemblerInstructions.getOpcode(name)
+        if (hasMnemonic(name)) {
+          const foundOpcode = getOpcode(name)
           if (foundOpcode === undefined) {
             throw new Error(
               `Opcode für ${name} fehlt trotz bekanntem Bezeichner`
