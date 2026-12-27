@@ -6,7 +6,7 @@
  */
 
 import { Parser, Scanner } from './assembly.js'
-import { DetailedCpu } from './cpu.js'
+import { DetailedCpu, type CpuObserver } from './cpu.js'
 import { ErrorManager } from './error-manager.js'
 import { Memory } from './memory.js'
 import {
@@ -47,11 +47,13 @@ export class Machine {
   public extended: boolean = false
 
   /**
-   * Create a machine with empty memory, an empty error manager, and a CPU.
+   * Create a machine with empty memory, an error manager, and a CPU.
+   *
+   * @param errors - Optional error manager to share with callers.
    */
-  constructor() {
+  constructor(errors: ErrorManager = new ErrorManager()) {
     this.memory = new Memory()
-    this.errors = new ErrorManager()
+    this.errors = errors
     this.cpu = new DetailedCpu(this.memory)
   }
 
@@ -88,6 +90,20 @@ export class Machine {
    */
   public get stackPointer(): number {
     return this.cpu.stackPointer.value
+  }
+
+  /**
+   * Report the opcode of the most recently executed instruction.
+   */
+  public get opcode(): number {
+    return this.cpu.opcode
+  }
+
+  /**
+   * Report the maximum duration for continuous execution, in seconds.
+   */
+  public get executionTimeLimit(): number {
+    return this.cpu.executionTimeLimit
   }
 
   // Flags /////////////////////////////////////////////////////////////////////
@@ -211,7 +227,7 @@ export class Machine {
       this.errors,
       this.extended
     ).parse()
-    if (!this.errors.hasErrors) {
+    if (!this.errors.hasErrors()) {
       this.cpu.reset()
     }
   }
@@ -257,6 +273,22 @@ export class Machine {
   }
 
   // CPU ///////////////////////////////////////////////////////////////////////
+
+  /**
+   * Register an observer for machine display and execution updates.
+   *
+   * @param observer - Observer to notify of machine updates.
+   */
+  public registerObserver(observer: CpuObserver): void {
+    this.cpu.registerObserver(observer)
+  }
+
+  /**
+   * Execute one complete CPU instruction.
+   */
+  public step(): void {
+    this.cpu.step()
+  }
 
   /**
    * Run the machine, optionally parsing source code before execution.

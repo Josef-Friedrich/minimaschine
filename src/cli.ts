@@ -8,24 +8,14 @@ import { markdownTable } from 'markdown-table'
 import yargs from 'yargs'
 import { hideBin } from 'yargs/helpers'
 
-import { Parser as AssemblyParser, Scanner } from './minimaschine/assembly.js'
 import {
   type OperandType,
   documentedAssemblyInstructions,
   instructionGroups,
   instructions
 } from './minimaschine/cpu-constants.js'
-import { DetailedCpu } from './minimaschine/cpu.js'
 import { ErrorManager } from './minimaschine/error-manager.js'
-import { Memory } from './minimaschine/memory.js'
-import {
-  SimpleParser as MiniParser,
-  ExtendedParser as ExtendedMiniParser
-} from './minimaschine/minilanguage.js'
-import {
-  PseudocodeParser,
-  ExtendedPseudocodeParser
-} from './minimaschine/pseudocode.js'
+import { Machine } from './minimaschine/machine.js'
 
 export function operandName(
   operand: OperandType,
@@ -49,28 +39,6 @@ export function operandName(
   return undefined
 }
 
-function checkErrors(
-  errors: ErrorManager,
-  label: string,
-  source?: string
-): void {
-  const error = errors.errors[0]
-  if (!error) {
-    return
-  }
-
-  let line = error.line
-  let column = error.position
-  if (source !== undefined && column !== undefined) {
-    const prefix = source.slice(0, Math.max(0, column - 1))
-    const lines = prefix.split('\n')
-    line = lines.length
-    column = lines[lines.length - 1].length + 1
-  }
-  const location = column === undefined ? `${line}` : `${line}:${column}`
-  throw new Error(`${label}:${location}: ${error.message}`)
-}
-
 export function runFile(
   filePath: string,
   microstep: boolean,
@@ -82,37 +50,23 @@ export function runFile(
   }
 
   const source = readFileSync(filePath, 'utf8')
+  const errors = new ErrorManager()
+  const machine = new Machine(errors)
+  machine.extended = extended
   let assembly = source
   if (extension !== '.mia') {
-    const errors = new ErrorManager()
-    const parser =
-      extension === '.mis'
-        ? extended
-          ? new ExtendedMiniParser(source, errors)
-          : new MiniParser(source, errors)
-        : extended
-          ? new ExtendedPseudocodeParser(source, errors)
-          : new PseudocodeParser(source, errors)
-    if (extension === '.mis') {
-      assembly = (parser as MiniParser | ExtendedMiniParser).parse()
-    } else {
-      assembly = (parser as PseudocodeParser | ExtendedPseudocodeParser).parse()
-    }
-    checkErrors(errors, filePath, source)
+    const language = extension === '.mis' ? 'minilanguage' : 'pseudocode'
+    assembly = machine.translate(source, language)
+    errors.check(filePath, source)
   }
 
-  const memory = new Memory()
-  const errors = new ErrorManager()
-  new AssemblyParser(new Scanner(assembly), memory, errors, extended).parse()
-  checkErrors(
-    errors,
+  machine.assemble(assembly)
+  errors.check(
     extension === '.mia' ? filePath : `${filePath} (generierter Assembler)`
   )
 
-  const cpu = new DetailedCpu(memory)
-  cpu.setExtendedMode(extended)
   let runtimeError: string | undefined
-  cpu.registerObserver({
+  machine.registerObserver({
     onDisplayUpdate(
       dataValue,
       addressValue,
@@ -156,18 +110,18 @@ export function runFile(
       runtimeError ??= text
     }
   })
-  cpu.reset()
+  machine.reset()
 
-  const endTime = Date.now() + cpu.executionTimeLimit * 1000
+  const endTime = Date.now() + machine.executionTimeLimit * 1000
   do {
-    cpu.step()
+    machine.step()
     if (runtimeError) {
       throw new Error(runtimeError)
     }
-    if (cpu.opcode === instructions.ill) {
+    if (machine.opcode === instructions.ill) {
       throw new Error('Illegaler Befehlscode')
     }
-    if (cpu.opcode === instructions.halt) {
+    if (machine.opcode === instructions.halt) {
       return
     }
   } while (Date.now() < endTime)

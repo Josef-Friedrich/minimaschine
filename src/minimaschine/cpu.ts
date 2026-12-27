@@ -22,7 +22,7 @@ import { Register } from './register.js'
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/CpuBeobachter.java#L3|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CpuBilder.js#L38|Original Javascript source code}
  */
-interface CpuObserver {
+export interface CpuObserver {
   /**
    * Receives formatted register, memory, flag, bus, and micro-step values.
    *
