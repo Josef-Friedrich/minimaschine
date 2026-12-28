@@ -3,9 +3,12 @@ body {
   font-family: var(--vscode-font-family);
   padding: 0 12px 12px;
 }
-canvas {
+#cpubild svg {
   max-width: 100%;
   height: auto;
+}
+#cpu-simple {
+  display: none;
 }
 button,
 input,

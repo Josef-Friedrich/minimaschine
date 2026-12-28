@@ -79,6 +79,8 @@ window.addEventListener(
     extended.checked = state.extended
     limit.value = String(state.seconds)
     const picture = state.detailed ? detailPicture : simplePicture
+    detailPicture.setVisible(state.detailed)
+    simplePicture.setVisible(!state.detailed)
     picture.extended = state.extended
     if (state.display) {
       picture.onDisplayUpdate(state.display)

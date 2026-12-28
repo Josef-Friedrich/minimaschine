@@ -777,26 +777,180 @@ it('runs a program and resets the halted CPU by clicking', async (): Promise<voi
 
 it('switches CPU display modes by clicking the checkboxes', async (): Promise<void> => {
   const frame = await openCpu()
-  const canvas = frame.locator('#cpubild')
-  const image = (): Promise<string> =>
-    canvas.evaluate((element): string =>
-      (element as HTMLCanvasElement).toDataURL()
-    )
-  const detailed = await image()
+  const detailed = frame.locator('#cpu-detailed')
+  const simple = frame.locator('#cpu-simple')
+  expect(await detailed.isVisible()).toBe(true)
+  expect(await simple.isVisible()).toBe(false)
+  const bounds = await detailed.boundingBox()
+  expect(bounds?.width).toBeGreaterThan(0)
+  expect(bounds?.width).toBeLessThanOrEqual(600)
+  expect(bounds?.height).toBeCloseTo((bounds?.width ?? 0) * (400 / 600), 0)
+  expect(await detailed.locator('text[data-field="ac"]').textContent()).toBe(
+    '0'
+  )
+  await clickCpu(
+    frame,
+    '#cpuschritt',
+    (state): boolean => state.display?.ac === '7'
+  )
+  expect(await detailed.locator('text[data-field="ac"]').textContent()).toBe(
+    '7'
+  )
+
   await clickCpu(frame, '#detail', (state): boolean => !state.detailed)
   expect(await frame.locator('#detail').isChecked()).toBe(false)
   expect(await frame.locator('#cpumikro').isDisabled()).toBe(true)
-  const simple = await image()
-  expect(simple).not.toBe(detailed)
+  expect(await detailed.isVisible()).toBe(false)
+  expect(await simple.isVisible()).toBe(true)
+  expect(await simple.locator('text[data-field="ac"]').textContent()).toBe('7')
+  expect(
+    await simple.locator('[data-element="extended"]').getAttribute('display')
+  ).toBe('none')
 
   await clickCpu(frame, '#extended', (state): boolean => state.extended)
   expect(await frame.locator('#extended').isChecked()).toBe(true)
-  expect(await image()).not.toBe(simple)
+  expect(
+    await simple.locator('[data-element="extended"]').getAttribute('display')
+  ).toBe('inline')
+  expect(
+    await simple.locator('[data-element="memory-frame"]').getAttribute('height')
+  ).toBe('170')
   await clickCpu(frame, '#extended', (state): boolean => !state.extended)
   expect(await frame.locator('#extended').isChecked()).toBe(false)
   await clickCpu(frame, '#detail', (state): boolean => state.detailed)
   expect(await frame.locator('#detail').isChecked()).toBe(true)
   expect(await frame.locator('#cpumikro').isEnabled()).toBe(true)
+  expect(await detailed.isVisible()).toBe(true)
+  expect(await detailed.locator('text[data-field="ac"]').textContent()).toBe(
+    '7'
+  )
+  await clickCpu(
+    frame,
+    '[data-action="reset"]',
+    (state): boolean => state.display?.ac === '0'
+  )
+  expect(await detailed.locator('text[data-field="ac"]').textContent()).toBe(
+    '0'
+  )
+})
+
+it('updates detailed SVG text and memory rows without stale values', async (): Promise<void> => {
+  const frame = await openCpu()
+  const detailed = frame.locator('#cpu-detailed')
+  const update = {
+    dataValue: 'DATA',
+    addressValue: 'ADDR',
+    controlBusDisplay: 'READ',
+    alu1: '1',
+    alu2: '2',
+    alu3: '3',
+    aluOp: '+',
+    microStep: 'Test',
+    ac: '<42>',
+    sp: '65534',
+    eqflag: true,
+    ltflag: false,
+    ovflag: true,
+    crflag: false,
+    ir1: 'LOAD',
+    ir2: '20',
+    pc: '1',
+    programAddresses: ['0', '1'],
+    programMemory: ['LOAD', 'HALT'],
+    dataAddresses: ['20'],
+    dataMemory: ['42'],
+    stackAddresses: ['65534'],
+    stackMemory: ['7']
+  }
+  const send = async (
+    display: object,
+    extended: boolean,
+    isDetailed = true
+  ): Promise<void> =>
+    frame.evaluate(
+      ({ display, extended, isDetailed }): void => {
+        window.dispatchEvent(
+          new MessageEvent('message', {
+            data: {
+              type: 'state',
+              state: {
+                detailed: isDetailed,
+                extended,
+                seconds: 5,
+                enabled: true,
+                memory: [],
+                display
+              }
+            }
+          })
+        )
+      },
+      { display, extended, isDetailed }
+    )
+
+  await send(update, true)
+  const text = (name: string) => detailed.locator(`text[data-field="${name}"]`)
+  expect(await text('ac').textContent()).toBe('<42>')
+  expect(await text('sr').textContent()).toBe('Z:* N:  V:* C: ')
+  expect(await text('ir1').getAttribute('fill')).toBe('rgb(255, 127, 0)')
+  expect(await text('micro-step').textContent()).toBe('Mikroschritt: Test')
+  expect(await text('stack-value-0').textContent()).toBe('7')
+  expect(await text('data-value-0').getAttribute('y')).toBe('215')
+  expect(
+    await detailed.locator('[data-element="extended"]').getAttribute('display')
+  ).toBe('inline')
+  await text('program-value-0').evaluate((element): void => {
+    Reflect.set(window, '__minimaschineTestText', element)
+  })
+
+  await send(
+    {
+      ...update,
+      ir1: '123',
+      dataValue: undefined,
+      microStep: undefined,
+      programMemory: ['NEW'],
+      dataMemory: [],
+      stackMemory: []
+    },
+    false
+  )
+  expect(await text('ir1').getAttribute('fill')).toBe('black')
+  expect(await text('data-bus').textContent()).toBe('')
+  expect(await text('micro-step').textContent()).toBe('')
+  expect(await text('program-value-0').textContent()).toBe('NEW')
+  expect(
+    await text('program-value-0').evaluate(
+      (element): boolean =>
+        Reflect.get(window, '__minimaschineTestText') === element
+    )
+  ).toBe(true)
+  expect(await text('program-value-1').count()).toBe(0)
+  expect(await text('stack-value-0').count()).toBe(0)
+  expect(
+    await detailed.locator('[data-element="extended"]').getAttribute('display')
+  ).toBe('none')
+
+  await send(update, true, false)
+  const simple = frame.locator('#cpu-simple')
+  expect(await simple.locator('text[data-field="ac"]').textContent()).toBe(
+    '<42>'
+  )
+  expect(await simple.locator('text[data-field="equal"]').textContent()).toBe(
+    '*'
+  )
+  expect(
+    await simple.locator('text[data-field="overflow"]').textContent()
+  ).toBe('*')
+  expect(await simple.locator('text[data-field="carry"]').textContent()).toBe(
+    ' '
+  )
+  expect(
+    await simple.locator('text[data-field="stack-value-0"]').textContent()
+  ).toBe('7')
+  expect(
+    await simple.locator('[data-element="extended"]').getAttribute('display')
+  ).toBe('inline')
 })
 
 it('sets the execution limit and reports an invalid value', async (): Promise<void> => {

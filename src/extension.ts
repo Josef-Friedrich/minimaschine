@@ -6,6 +6,7 @@
  */
 
 import { randomBytes } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import * as path from 'node:path'
 import { Worker } from 'node:worker_threads'
 
@@ -187,7 +188,10 @@ export function activate(context: vscode.ExtensionContext): void {
     const content =
       kind === 'cpu'
         ? `
-      <canvas id="cpubild" width="600" height="400" aria-label="CPU-Darstellung"></canvas>
+      <div id="cpubild">
+        ${readFileSync(vscode.Uri.joinPath(context.extensionUri, 'media', 'cpu-detailed.svg').fsPath, 'utf8')}
+        ${readFileSync(vscode.Uri.joinPath(context.extensionUri, 'media', 'cpu-simple.svg').fsPath, 'utf8')}
+      </div>
       <div class="controls">
         <button id="cpuausführen" data-action="run">Ausführen</button>
         <button id="cpuschritt" data-action="step">Schritt</button>
@@ -241,8 +245,14 @@ export function activate(context: vscode.ExtensionContext): void {
         ]
       }
     )
+    try {
+      panel.webview.html = html(panel.webview, kind)
+    } catch (error: unknown) {
+      panel.dispose()
+      report(error)
+      return
+    }
     panels.set(kind, panel)
-    panel.webview.html = html(panel.webview, kind)
     panel.onDidDispose((): void => {
       panels.delete(kind)
     })

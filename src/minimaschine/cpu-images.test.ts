@@ -3,14 +3,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { DetailedCpuPicture, SimpleCpuPicture } from './cpu-images.js'
 
-class FakeCanvas {
-  width = 600
-  height = 400
+class FakeSvg {
+  style = { display: '' }
+  textContent = ''
+  attributes = new Map<string, string>()
+  elements = new Map<string, FakeSvg>()
 
-  constructor(readonly context: CanvasRenderingContext2D) {}
+  querySelector(selector: string): FakeSvg {
+    let element = this.elements.get(selector)
+    if (!element) {
+      element = new FakeSvg()
+      this.elements.set(selector, element)
+    }
+    return element
+  }
 
-  getContext(type: string): CanvasRenderingContext2D | null {
-    return type === '2d' ? this.context : null
+  setAttribute(name: string, value: string): void {
+    this.attributes.set(name, value)
   }
 }
 
@@ -18,46 +27,31 @@ class FakeButton {
   disabled = false
 }
 
-function createContext(): CanvasRenderingContext2D {
-  return {
-    clearRect: vi.fn(),
-    fillRect: vi.fn(),
-    strokeRect: vi.fn(),
-    beginPath: vi.fn(),
-    moveTo: vi.fn(),
-    lineTo: vi.fn(),
-    closePath: vi.fn(),
-    stroke: vi.fn(),
-    fillText: vi.fn(),
-    measureText: vi.fn(() => ({ width: 40 }))
-  } as unknown as CanvasRenderingContext2D
-}
-
 describe('DetailedCpuPicture', (): void => {
-  let canvas: FakeCanvas
-  let context: CanvasRenderingContext2D
+  let svg: FakeSvg
   let buttons: Record<string, FakeButton>
 
   beforeEach((): void => {
-    context = createContext()
-    canvas = new FakeCanvas(context)
+    svg = new FakeSvg()
     buttons = {
       cpuausführen: new FakeButton(),
       cpuschritt: new FakeButton(),
       cpumikro: new FakeButton()
     }
 
-    vi.stubGlobal('HTMLCanvasElement', FakeCanvas)
+    vi.spyOn(DetailedCpuPicture.prototype, 'draw').mockImplementation(() => {})
+    vi.stubGlobal('SVGSVGElement', FakeSvg)
     vi.stubGlobal('HTMLButtonElement', FakeButton)
     vi.stubGlobal('window', { alert: vi.fn() })
     vi.stubGlobal('document', {
-      getElementById: vi.fn((id: string): FakeCanvas | FakeButton | null =>
-        id === 'cpubild' ? canvas : (buttons[id] ?? null)
+      getElementById: vi.fn((id: string): FakeSvg | FakeButton | null =>
+        id === 'cpu-detailed' ? svg : (buttons[id] ?? null)
       )
     })
   })
 
   afterEach((): void => {
+    vi.restoreAllMocks()
     vi.unstubAllGlobals()
   })
 
@@ -69,6 +63,14 @@ describe('DetailedCpuPicture', (): void => {
     expect(picture.programAddresses).toEqual(['', '', '', ''])
     expect(picture.extended).toBe(false)
     expect(picture.alu1).toBe('0')
+  })
+
+  it('reports a missing SVG instead of rendering silently', (): void => {
+    vi.stubGlobal('document', { getElementById: (): null => null })
+
+    expect(() => new DetailedCpuPicture()).toThrow(
+      'CPU-Darstellung nicht gefunden: cpu-detailed'
+    )
   })
 
   it('formats flags and stores a complete display update', (): void => {
@@ -194,29 +196,29 @@ describe('DetailedCpuPicture', (): void => {
 })
 
 describe('SimpleCpuPicture', (): void => {
-  let canvas: FakeCanvas
-  let context: CanvasRenderingContext2D
+  let svg: FakeSvg
   let buttons: Record<string, FakeButton>
 
   beforeEach((): void => {
-    context = createContext()
-    canvas = new FakeCanvas(context)
+    svg = new FakeSvg()
     buttons = {
       cpuausführen: new FakeButton(),
       cpuschritt: new FakeButton(),
       cpumikro: new FakeButton()
     }
 
-    vi.stubGlobal('HTMLCanvasElement', FakeCanvas)
+    vi.spyOn(SimpleCpuPicture.prototype, 'draw').mockImplementation(() => {})
+    vi.stubGlobal('SVGSVGElement', FakeSvg)
     vi.stubGlobal('HTMLButtonElement', FakeButton)
     vi.stubGlobal('document', {
-      getElementById: vi.fn((id: string): FakeCanvas | FakeButton | null =>
-        id === 'cpubild' ? canvas : (buttons[id] ?? null)
+      getElementById: vi.fn((id: string): FakeSvg | FakeButton | null =>
+        id === 'cpu-simple' ? svg : (buttons[id] ?? null)
       )
     })
   })
 
   afterEach((): void => {
+    vi.restoreAllMocks()
     vi.unstubAllGlobals()
   })
 
@@ -297,5 +299,59 @@ describe('SimpleCpuPicture', (): void => {
     expect(buttons.cpuausführen.disabled).toBe(true)
     expect(buttons.cpuschritt.disabled).toBe(true)
     expect(buttons.cpumikro.disabled).toBe(true)
+  })
+
+  it('updates SVG text, clears missing values, and switches extended elements', (): void => {
+    vi.restoreAllMocks()
+    const picture = new SimpleCpuPicture()
+    const update = {
+      ac: '<42>',
+      sp: '65534',
+      eqflag: true,
+      ltflag: false,
+      ovflag: false,
+      crflag: true,
+      ir1: 'LOAD',
+      ir2: '20',
+      pc: '1',
+      programAddresses: ['0', '1'],
+      programMemory: ['LOAD', 'HALT'],
+      dataAddresses: ['20'],
+      dataMemory: ['42'],
+      stackAddresses: ['65534'],
+      stackMemory: ['7']
+    }
+    picture.setExtended(true)
+    picture.onDisplayUpdate(update)
+    const field = (name: string): FakeSvg =>
+      svg.querySelector(`text[data-field="${name}"]`)
+    expect(field('ac').textContent).toBe('<42>')
+    expect(field('equal').textContent).toBe('*')
+    expect(field('carry').textContent).toBe('*')
+    expect(field('stack-value-0').textContent).toBe('7')
+    expect(
+      svg.querySelector('[data-element="extended"]').attributes.get('display')
+    ).toBe('inline')
+    expect(
+      svg
+        .querySelector('[data-element="memory-frame"]')
+        .attributes.get('height')
+    ).toBe('170')
+
+    picture.onDisplayUpdate({
+      ...update,
+      ir1: undefined,
+      programMemory: [],
+      stackMemory: [],
+      eqflag: false
+    })
+    picture.setExtended(false)
+    expect(field('ir1').textContent).toBe('')
+    expect(field('program-value-0').textContent).toBe('')
+    expect(field('stack-value-0').textContent).toBe('')
+    expect(field('equal').textContent).toBe(' ')
+    expect(
+      svg.querySelector('[data-element="extended"]').attributes.get('display')
+    ).toBe('none')
   })
 })
