@@ -23,6 +23,10 @@ für den Erweiterungshost wird nach `.test-dist/` kompiliert.
 `pnpm run check` prüft auch die Tests auf Typfehler.
 Das VSIX wird über `vscode:prepublish` vor dem Paketieren gebaut.
 
+Die CPU-Webview bindet die SVG-Vorlagen `media/cpu-detailed.svg` und
+`media/cpu-simple.svg` inline ein. Register-, Speicher- und Buswerte werden als
+SVG-Textelemente aktualisiert; die Vorlagen werden im VSIX mitgeliefert.
+
 Das Paket ist über npm als Bibliothek und Kommandozeilenwerkzeug verfügbar:
 
 ```sh
