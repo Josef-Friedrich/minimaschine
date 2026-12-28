@@ -4,6 +4,8 @@ Webviews can also access VS Code theme colors using CSS variables. These
 variable names are prefixed with vscode and replace the . with -. For example
 editor.foreground becomes var(--vscode-editor-foreground):
 
+https://code.visualstudio.com/api/references/theme-color
+
 */
 body {
   color: var(--vscode-foreground);

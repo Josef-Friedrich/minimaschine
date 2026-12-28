@@ -3,7 +3,7 @@ import { createRequire } from 'node:module'
 import * as os from 'node:os'
 import * as path from 'node:path'
 
-import { chromium, type Browser, type Frame } from 'playwright-core'
+import { chromium, Locator, type Browser, type Frame } from 'playwright-core'
 import { afterEach, beforeAll, beforeEach, expect, it } from 'vitest'
 import * as vscode from 'vscode'
 
@@ -889,7 +889,8 @@ it('updates detailed SVG text and memory rows without stale values', async (): P
     )
 
   await send(update, true)
-  const text = (name: string) => detailed.locator(`text[data-field="${name}"]`)
+  const text = (name: string): Locator =>
+    detailed.locator(`text[data-field="${name}"]`)
   expect(await text('ac').textContent()).toBe('<42>')
   expect(await text('sr').textContent()).toBe('Z:* N:  V:* C: ')
   expect(await text('ir1').getAttribute('fill')).toBe(
