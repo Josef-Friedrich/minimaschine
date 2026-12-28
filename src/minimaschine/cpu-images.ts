@@ -302,7 +302,7 @@ export class DetailedCpuPicture extends CpuPicture {
         rect.setAttribute('width', '80')
         rect.setAttribute('height', '20')
         rect.setAttribute('fill', 'none')
-        rect.setAttribute('stroke', 'black')
+        rect.setAttribute('stroke', 'var(--vscode-editor-foreground, black)')
         const addressText = document.createElementNS(svgNamespace, 'text')
         addressText.setAttribute('data-field', `${kind}-address-${index}`)
         addressText.setAttribute('x', '435')
@@ -406,8 +406,8 @@ export class DetailedCpuPicture extends CpuPicture {
     this.field('ir1', this.ir1).setAttribute(
       'fill',
       this.ir1 !== undefined && !/^[0-9]/.test(this.ir1)
-        ? 'rgb(255, 127, 0)'
-        : 'black'
+        ? 'var(--vscode-charts-orange, rgb(255, 127, 0))'
+        : 'var(--vscode-editor-foreground, black)'
     )
     this.field('ir2', this.ir2)
     this.field('pc', this.pc)

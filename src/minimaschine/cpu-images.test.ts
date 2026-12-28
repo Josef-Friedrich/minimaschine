@@ -1,20 +1,90 @@
+import { readFileSync } from 'node:fs'
+import * as path from 'node:path'
+
 // oxlint-disable vitest/require-mock-type-parameters
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { DetailedCpuPicture, SimpleCpuPicture } from './cpu-images.js'
+
+class FakeSvgList extends Array<FakeSvg> {
+  item(index: number): FakeSvg | null {
+    return this[index] ?? null
+  }
+}
 
 class FakeSvg {
   style = { display: '' }
   textContent = ''
   attributes = new Map<string, string>()
   elements = new Map<string, FakeSvg>()
+  children = new FakeSvgList()
+  name = ''
+
+  get lastElementChild(): FakeSvg | null {
+    return this.children[this.children.length - 1] ?? null
+  }
+
+  append(...children: FakeSvg[]): void {
+    this.children.push(...children)
+  }
+
+  remove(): void {
+    // The parent only needs removal semantics for generated SVG memory rows.
+  }
+
+  removeAttribute(name: string): void {
+    this.attributes.delete(name)
+  }
+
+  getAttribute(name: string): string | null {
+    return this.attributes.get(name) ?? null
+  }
+
+  childrenOfType(name: string): FakeSvg[] {
+    return this.children.filter(
+      (child: FakeSvg): boolean => child.attributes.get('name') === name
+    )
+  }
+
+  item(index: number): FakeSvg | null {
+    return this.children[index] ?? null
+  }
+
+  private findChild(selector: string): FakeSvg | undefined {
+    for (const child of this.children) {
+      if (selector === child.name) {
+        return child
+      }
+      const dataField = /^\[data-field="([^"]+)"]$/.exec(selector)
+      if (dataField && child.attributes.get('data-field') === dataField[1]) {
+        return child
+      }
+      const dataRow = /^\[data-row="([^"]+)"]$/.exec(selector)
+      if (dataRow && child.attributes.get('data-row') === dataRow[1]) {
+        return child
+      }
+      const found = child.findChild(selector)
+      if (found) {
+        return found
+      }
+    }
+    return undefined
+  }
 
   querySelector(selector: string): FakeSvg {
     let element = this.elements.get(selector)
-    if (!element) {
-      element = new FakeSvg()
-      this.elements.set(selector, element)
+    if (element) {
+      return element
     }
+    const found = this.findChild(selector)
+    if (found) {
+      return found
+    }
+    if (/^\[data-row="[^"]+"]$/.test(selector)) {
+      return null as unknown as FakeSvg
+    }
+    element = new FakeSvg()
+    this.elements.set(selector, element)
     return element
   }
 
@@ -26,6 +96,27 @@ class FakeSvg {
 class FakeButton {
   disabled = false
 }
+
+describe('CPU SVG theme colors', (): void => {
+  it('uses VS Code theme variables in both CPU illustrations', (): void => {
+    for (const fileName of ['cpu-simple.svg', 'cpu-detailed.svg']) {
+      const svg = readFileSync(path.resolve('media', fileName), 'utf8')
+
+      expect(svg).toContain('--vscode-editor-background')
+      expect(svg).toContain('--vscode-editor-foreground')
+    }
+
+    const detailed = readFileSync(
+      path.resolve('media', 'cpu-detailed.svg'),
+      'utf8'
+    )
+    expect(detailed).toContain('--vscode-charts-red')
+    expect(detailed).toContain('--vscode-charts-green')
+    expect(detailed).toContain('--vscode-charts-blue')
+    expect(detailed).toContain('--vscode-charts-purple')
+    expect(detailed).toContain('--vscode-charts-orange')
+  })
+})
 
 describe('DetailedCpuPicture', (): void => {
   let svg: FakeSvg
@@ -63,6 +154,55 @@ describe('DetailedCpuPicture', (): void => {
     expect(picture.programAddresses).toEqual(['', '', '', ''])
     expect(picture.extended).toBe(false)
     expect(picture.alu1).toBe('0')
+  })
+
+  it('uses VS Code theme colors for dynamic SVG values and rows', (): void => {
+    vi.restoreAllMocks()
+    vi.stubGlobal('document', {
+      getElementById: vi.fn((id: string): FakeSvg | FakeButton | null =>
+        id === 'cpu-detailed' ? svg : (buttons[id] ?? null)
+      ),
+      createElementNS: vi.fn((_namespace: string, name: string): FakeSvg => {
+        const element = new FakeSvg()
+        element.name = name
+        return element
+      })
+    })
+    const picture = new DetailedCpuPicture()
+
+    picture.setData(
+      'DATA',
+      'ADDR',
+      'ALU1',
+      'ALU2',
+      'ALU3',
+      'AC',
+      'Z: ',
+      'LOAD',
+      '20',
+      '1',
+      '0',
+      ['0'],
+      ['LOAD'],
+      [],
+      [],
+      [],
+      [],
+      false,
+      'MICRO',
+      'CONTROL',
+      'ADD'
+    )
+
+    expect(
+      svg.querySelector('text[data-field="ir1"]').attributes.get('fill')
+    ).toBe('var(--vscode-charts-orange, rgb(255, 127, 0))')
+    const memoryRow = svg
+      .querySelector('[data-element="memory-rows"]')
+      .querySelector('[data-row="program-0"]')
+    expect(memoryRow.querySelector('rect').attributes.get('stroke')).toBe(
+      'var(--vscode-editor-foreground, black)'
+    )
   })
 
   it('reports a missing SVG instead of rendering silently', (): void => {

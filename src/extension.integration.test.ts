@@ -892,7 +892,9 @@ it('updates detailed SVG text and memory rows without stale values', async (): P
   const text = (name: string) => detailed.locator(`text[data-field="${name}"]`)
   expect(await text('ac').textContent()).toBe('<42>')
   expect(await text('sr').textContent()).toBe('Z:* N:  V:* C: ')
-  expect(await text('ir1').getAttribute('fill')).toBe('rgb(255, 127, 0)')
+  expect(await text('ir1').getAttribute('fill')).toBe(
+    'var(--vscode-charts-orange, rgb(255, 127, 0))'
+  )
   expect(await text('micro-step').textContent()).toBe('Mikroschritt: Test')
   expect(await text('stack-value-0').textContent()).toBe('7')
   expect(await text('data-value-0').getAttribute('y')).toBe('215')
@@ -915,7 +917,9 @@ it('updates detailed SVG text and memory rows without stale values', async (): P
     },
     false
   )
-  expect(await text('ir1').getAttribute('fill')).toBe('black')
+  expect(await text('ir1').getAttribute('fill')).toBe(
+    'var(--vscode-editor-foreground, black)'
+  )
   expect(await text('data-bus').textContent()).toBe('')
   expect(await text('micro-step').textContent()).toBe('')
   expect(await text('program-value-0').textContent()).toBe('NEW')
