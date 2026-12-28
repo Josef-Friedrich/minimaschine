@@ -1,48 +1,110 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="cpu-detailed" viewBox="0 0 600 400" width="600" height="400" role="img" aria-label="Detaillierte CPU-Darstellung">
-  <rect x="0.5" y="0.5" width="599" height="399" fill="rgb(243, 243, 243)" stroke="black"/>
+<svg xmlns="http://www.w3.org/2000/svg" id="cpu-detailed" viewBox="0 0 600 400" width="600"
+  height="400" role="img" aria-label="Detaillierte CPU-Darstellung">
+  <rect x="0.5" y="0.5" width="599" height="399" fill="rgb(243, 243, 243)" stroke="black" />
   <g font-family="sans-serif" font-size="10">
     <g fill="none" stroke="red" stroke-width="2">
-      <path d="M10 30H590 M190 30V109 M510 30V79"/>
+      <path d="M10 30H590 M190 30V109 M510 30V79" />
     </g>
-    <g fill="red"><text x="15" y="20">Datenbus</text><text data-field="data-bus" x="370" y="20"/></g>
+    <g fill="red">
+      <text x="15" y="20">Datenbus</text>
+      <text data-field="data-bus" x="370" y="20" />
+    </g>
     <g fill="none" stroke="black">
-      <rect x="10" y="110" width="380" height="180"/>
-      <rect x="20" y="140" width="80" height="20"/>
-      <rect x="220" y="140" width="80" height="20"/><rect x="300" y="140" width="80" height="20"/>
-      <rect x="220" y="200" width="80" height="20"/>
-      <path d="M40 170 L80 230 L120 230 L160 170 L120 170 L100 200 L80 170 Z"/>
-      <rect x="20" y="260" width="100" height="20"/>
-      <rect x="430" y="80" width="160" height="240"/>
+      <rect x="10" y="110" width="380" height="180" />
+      <rect x="20" y="140" width="80" height="20" />
+      <rect x="220" y="140" width="80" height="20" />
+      <rect x="300" y="140" width="80" height="20" />
+      <rect x="220" y="200" width="80" height="20" />
+      <path d="M40 170 L80 230 L120 230 L160 170 L120 170 L100 200 L80 170 Z" />
+      <rect x="20" y="260" width="100" height="20" />
+      <rect x="430" y="80" width="160" height="240" />
     </g>
     <g fill="black">
-      <text data-field="micro-step" x="200" y="75"/>
-      <text x="25" y="130">Akkumulator</text><text data-field="ac" x="25" y="155"/>
-      <text x="225" y="130">Befehlsregister</text><text data-field="ir1" x="225" y="155"/><text data-field="ir2" x="305" y="155"/>
-      <text x="225" y="190">Programmzähler</text><text data-field="pc" x="225" y="215"/>
-      <text x="25" y="250">Status</text><text data-field="sr" x="25" y="275" xml:space="preserve"/>
+      <text data-field="micro-step" x="200" y="75" />
+      <text x="25" y="130">Akkumulator</text>
+      <text data-field="ac" x="25" y="155" />
+      <text x="225" y="130">Befehlsregister</text>
+      <text data-field="ir1" x="225" y="155" />
+      <text data-field="ir2" x="305" y="155" />
+      <text x="225" y="190">Programmzähler</text>
+      <text data-field="pc" x="225" y="215" />
+      <text x="25" y="250">Status</text>
+      <text data-field="sr" x="25" y="275" xml:space="preserve" />
       <g data-element="extended" display="none">
-        <text x="225" y="250">Stackpointer</text><rect x="220" y="260" width="80" height="20" fill="none" stroke="black"/><text data-field="sp" x="225" y="275"/>
+        <text x="225" y="250">Stackpointer</text>
+        <rect x="220" y="260" width="80" height="20" fill="none" stroke="black" />
+        <text data-field="sp" x="225" y="275" />
       </g>
       <g data-element="memory-rows">
-        <g data-row="program-0"><rect x="500" y="85" width="80" height="20" fill="none" stroke="black"/><text data-field="program-address-0" x="435" y="100"/><text data-field="program-value-0" x="505" y="100"/></g>
-        <g data-row="program-1"><rect x="500" y="105" width="80" height="20" fill="none" stroke="black"/><text data-field="program-address-1" x="435" y="120"/><text data-field="program-value-1" x="505" y="120"/></g>
-        <g data-row="program-2"><rect x="500" y="125" width="80" height="20" fill="none" stroke="black"/><text data-field="program-address-2" x="435" y="140"/><text data-field="program-value-2" x="505" y="140"/></g>
-        <g data-row="program-3"><rect x="500" y="145" width="80" height="20" fill="none" stroke="black"/><text data-field="program-address-3" x="435" y="160"/><text data-field="program-value-3" x="505" y="160"/></g>
-        <g data-row="data-0"><rect x="500" y="275" width="80" height="20" fill="none" stroke="black"/><text data-field="data-address-0" x="435" y="290"/><text data-field="data-value-0" x="505" y="290"/></g>
-        <g data-row="data-1"><rect x="500" y="295" width="80" height="20" fill="none" stroke="black"/><text data-field="data-address-1" x="435" y="310"/><text data-field="data-value-1" x="505" y="310"/></g>
-        <g data-row="stack-0" display="none"><rect x="500" y="255" width="80" height="20" fill="none" stroke="black"/><text data-field="stack-address-0" x="435" y="270"/><text data-field="stack-value-0" x="505" y="270"/></g>
-        <g data-row="stack-1" display="none"><rect x="500" y="275" width="80" height="20" fill="none" stroke="black"/><text data-field="stack-address-1" x="435" y="290"/><text data-field="stack-value-1" x="505" y="290"/></g>
-        <g data-row="stack-2" display="none"><rect x="500" y="295" width="80" height="20" fill="none" stroke="black"/><text data-field="stack-address-2" x="435" y="310"/><text data-field="stack-value-2" x="505" y="310"/></g>
+        <g data-row="program-0">
+          <rect x="500" y="85" width="80" height="20" fill="none" stroke="black" />
+          <text data-field="program-address-0" x="435" y="100" />
+          <text data-field="program-value-0" x="505" y="100" />
+        </g>
+        <g data-row="program-1">
+          <rect x="500" y="105" width="80" height="20" fill="none" stroke="black" />
+          <text data-field="program-address-1" x="435" y="120" />
+          <text data-field="program-value-1" x="505" y="120" />
+        </g>
+        <g data-row="program-2">
+          <rect x="500" y="125" width="80" height="20" fill="none" stroke="black" />
+          <text data-field="program-address-2" x="435" y="140" />
+          <text data-field="program-value-2" x="505" y="140" />
+        </g>
+        <g data-row="program-3">
+          <rect x="500" y="145" width="80" height="20" fill="none" stroke="black" />
+          <text data-field="program-address-3" x="435" y="160" />
+          <text data-field="program-value-3" x="505" y="160" />
+        </g>
+        <g data-row="data-0">
+          <rect x="500" y="275" width="80" height="20" fill="none" stroke="black" />
+          <text data-field="data-address-0" x="435" y="290" />
+          <text data-field="data-value-0" x="505" y="290" />
+        </g>
+        <g data-row="data-1">
+          <rect x="500" y="295" width="80" height="20" fill="none" stroke="black" />
+          <text data-field="data-address-1" x="435" y="310" />
+          <text data-field="data-value-1" x="505" y="310" />
+        </g>
+        <g data-row="stack-0" display="none">
+          <rect x="500" y="255" width="80" height="20" fill="none" stroke="black" />
+          <text data-field="stack-address-0" x="435" y="270" />
+          <text data-field="stack-value-0" x="505" y="270" />
+        </g>
+        <g data-row="stack-1" display="none">
+          <rect x="500" y="275" width="80" height="20" fill="none" stroke="black" />
+          <text data-field="stack-address-1" x="435" y="290" />
+          <text data-field="stack-value-1" x="505" y="290" />
+        </g>
+        <g data-row="stack-2" display="none">
+          <rect x="500" y="295" width="80" height="20" fill="none" stroke="black" />
+          <text data-field="stack-address-2" x="435" y="310" />
+          <text data-field="stack-value-2" x="505" y="310" />
+        </g>
       </g>
-      <g data-element="memory-dots"><text x="510" y="220">. . .</text></g>
+      <g data-element="memory-dots">
+        <text x="510" y="220">. . .</text>
+      </g>
     </g>
     <g fill="magenta">
-      <text data-field="alu1" x="50" y="185"/><text data-field="alu2" x="120" y="185"/><text data-field="alu3" x="80" y="225"/>
+      <text data-field="alu1" x="50" y="185" />
+      <text data-field="alu2" x="120" y="185" />
+      <text data-field="alu3" x="80" y="225" />
     </g>
-    <text data-field="alu-op" x="95" y="180" fill="rgb(255, 127, 0)"/>
-    <g fill="none" stroke="rgb(0, 200, 0)" stroke-width="2"><path d="M10 370H590 M200 370V291 M520 370V321"/></g>
-    <g fill="rgb(0, 200, 0)"><text x="15" y="360">Steuerbus</text><text data-field="control-bus" x="370" y="360"/></g>
-    <g fill="none" stroke="blue" stroke-width="2"><path d="M10 340H590 M190 340V291 M510 340V321"/></g>
-    <g fill="blue"><text x="15" y="330">Adressbus</text><text data-field="address-bus" x="370" y="330"/></g>
+    <text data-field="alu-op" x="95" y="180" fill="rgb(255, 127, 0)" />
+    <g fill="none" stroke="rgb(0, 200, 0)" stroke-width="2">
+      <path d="M10 370H590 M200 370V291 M520 370V321" />
+    </g>
+    <g fill="rgb(0, 200, 0)">
+      <text x="15" y="360">Steuerbus</text>
+      <text data-field="control-bus" x="370" y="360" />
+    </g>
+    <g fill="none" stroke="blue" stroke-width="2">
+      <path d="M10 340H590 M190 340V291 M510 340V321" />
+    </g>
+    <g fill="blue">
+      <text x="15" y="330">Adressbus</text>
+      <text data-field="address-bus" x="370" y="330" />
+    </g>
   </g>
 </svg>
