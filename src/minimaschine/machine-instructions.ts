@@ -449,16 +449,16 @@ export const machineInstructions = {
     executeOnStep: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
-      let res: number
+      let result: number
       operand1 = cpu.accumulator.value
       operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-      res = operand1 + operand2
-      cpu.ovFlag = res > 32767 || res < -32768
+      result = operand1 + operand2
+      cpu.ovFlag = result > 32767 || result < -32768
       cpu.crFlag = cpu.toUnsigned(operand1) + cpu.toUnsigned(operand2) > 65535
-      cpu.accumulator.value = res
-      res = cpu.accumulator.value
-      cpu.ltFlag = res < 0
-      cpu.eqFlag = res == 0
+      cpu.accumulator.value = result
+      result = cpu.accumulator.value
+      cpu.ltFlag = result < 0
+      cpu.eqFlag = result == 0
     },
 
     /**
@@ -566,16 +566,16 @@ export const machineInstructions = {
     executeOnStep: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
-      let res: number
+      let result: number
       operand1 = cpu.accumulator.value
       operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-      res = operand1 - operand2
-      cpu.ovFlag = res > 32767 || res < -32768
+      result = operand1 - operand2
+      cpu.ovFlag = result > 32767 || result < -32768
       cpu.crFlag = cpu.toUnsigned(operand1) - cpu.toUnsigned(operand2) < 0
-      cpu.accumulator.value = res
-      res = cpu.accumulator.value
-      cpu.ltFlag = res < 0
-      cpu.eqFlag = res == 0
+      cpu.accumulator.value = result
+      result = cpu.accumulator.value
+      cpu.ltFlag = result < 0
+      cpu.eqFlag = result == 0
     },
 
     /**
@@ -683,16 +683,16 @@ export const machineInstructions = {
     executeOnStep: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
-      let res: number
+      let result: number
       operand1 = cpu.accumulator.value
       operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-      res = operand1 * operand2
-      cpu.ovFlag = res > 32767 || res < -32768
+      result = operand1 * operand2
+      cpu.ovFlag = result > 32767 || result < -32768
       cpu.crFlag = cpu.toUnsigned(operand1) * cpu.toUnsigned(operand2) > 65535
-      cpu.accumulator.value = res
-      res = cpu.accumulator.value
-      cpu.ltFlag = res < 0
-      cpu.eqFlag = res == 0
+      cpu.accumulator.value = result
+      result = cpu.accumulator.value
+      cpu.ltFlag = result < 0
+      cpu.eqFlag = result == 0
     },
 
     /**
@@ -800,23 +800,23 @@ export const machineInstructions = {
     executeOnStep: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
-      let res: number
+      let result: number
       operand1 = cpu.accumulator.value
       operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
       if (operand2 == 0) {
         cpu.reportError('Division durch 0')
-        res = operand1
+        result = operand1
         cpu.ovFlag = true
         cpu.crFlag = true
       } else {
-        res = Math.trunc(operand1 / operand2)
+        result = Math.trunc(operand1 / operand2)
         cpu.ovFlag = false
         cpu.crFlag = false
       }
-      cpu.accumulator.value = res
-      res = cpu.accumulator.value
-      cpu.ltFlag = res < 0
-      cpu.eqFlag = res == 0
+      cpu.accumulator.value = result
+      result = cpu.accumulator.value
+      cpu.ltFlag = result < 0
+      cpu.eqFlag = result == 0
     },
 
     /**
@@ -932,23 +932,23 @@ export const machineInstructions = {
     executeOnStep: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
-      let res: number
+      let result: number
       operand1 = cpu.accumulator.value
       operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
       if (operand2 == 0) {
         cpu.reportError('Division durch 0')
-        res = 0
+        result = 0
         cpu.ovFlag = true
         cpu.crFlag = true
       } else {
-        res = operand1 % operand2
+        result = operand1 % operand2
         cpu.ovFlag = false
         cpu.crFlag = false
       }
-      cpu.accumulator.value = res
-      res = cpu.accumulator.value
-      cpu.ltFlag = res < 0
-      cpu.eqFlag = res == 0
+      cpu.accumulator.value = result
+      result = cpu.accumulator.value
+      cpu.ltFlag = result < 0
+      cpu.eqFlag = result == 0
     },
 
     /**
@@ -1064,13 +1064,13 @@ export const machineInstructions = {
     executeOnStep: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
-      let res: number
+      let result: number
       operand1 = cpu.accumulator.value
       operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-      res = operand1 - operand2
-      cpu.ovFlag = res > 32767 || res < -32768
+      result = operand1 - operand2
+      cpu.ovFlag = result > 32767 || result < -32768
       cpu.crFlag = cpu.toUnsigned(operand1) - cpu.toUnsigned(operand2) < 0
-      cpu.ltFlag = (res & 0x8000) != 0
+      cpu.ltFlag = (result & 0x8000) != 0
       cpu.eqFlag = operand1 == operand2
     },
 
@@ -1177,25 +1177,25 @@ export const machineInstructions = {
     executeOnStep: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
-      let res: number
+      let result: number
       operand1 = cpu.toUnsigned(cpu.accumulator.value)
       operand2 = cpu.toUnsigned(
         cpu.getOperandValue(cpu.address, cpu.addressingMode)
       )
       if (operand2 == 0) {
         cpu.reportError('Division durch 0')
-        res = operand1
+        result = operand1
         cpu.ovFlag = true
         cpu.crFlag = true
       } else {
-        res = Math.trunc(operand1 / operand2)
+        result = Math.trunc(operand1 / operand2)
         cpu.ovFlag = false
         cpu.crFlag = false
       }
-      cpu.accumulator.value = res
-      res = cpu.accumulator.value
+      cpu.accumulator.value = result
+      result = cpu.accumulator.value
       cpu.ltFlag = false
-      cpu.eqFlag = res == 0
+      cpu.eqFlag = result == 0
     },
 
     /**
@@ -1311,25 +1311,25 @@ export const machineInstructions = {
     executeOnStep: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
-      let res: number
+      let result: number
       operand1 = cpu.toUnsigned(cpu.accumulator.value)
       operand2 = cpu.toUnsigned(
         cpu.getOperandValue(cpu.address, cpu.addressingMode)
       )
       if (operand2 == 0) {
         cpu.reportError('Division durch 0')
-        res = 0
+        result = 0
         cpu.ovFlag = true
         cpu.crFlag = true
       } else {
-        res = operand1 % operand2
+        result = operand1 % operand2
         cpu.ovFlag = false
         cpu.crFlag = false
       }
-      cpu.accumulator.value = res
-      res = cpu.accumulator.value
+      cpu.accumulator.value = result
+      result = cpu.accumulator.value
       cpu.ltFlag = false
-      cpu.eqFlag = res == 0
+      cpu.eqFlag = result == 0
     },
 
     /**
@@ -1444,16 +1444,16 @@ export const machineInstructions = {
     executeOnStep: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
-      let res: number
+      let result: number
       operand1 = cpu.accumulator.value
       operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-      res = Math.trunc((operand1 * operand2) / 65536)
+      result = Math.trunc((operand1 * operand2) / 65536)
       cpu.ovFlag = false
       cpu.crFlag = false
-      cpu.accumulator.value = res
-      res = cpu.accumulator.value
-      cpu.ltFlag = res < 0
-      cpu.eqFlag = res == 0
+      cpu.accumulator.value = result
+      result = cpu.accumulator.value
+      cpu.ltFlag = result < 0
+      cpu.eqFlag = result == 0
     },
 
     /**
@@ -1560,18 +1560,18 @@ export const machineInstructions = {
     executeOnStep: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
-      let res: number
+      let result: number
       operand1 = cpu.toUnsigned(cpu.accumulator.value)
       operand2 = cpu.toUnsigned(
         cpu.getOperandValue(cpu.address, cpu.addressingMode)
       )
-      res = Math.trunc((operand1 * operand2) / 65536)
+      result = Math.trunc((operand1 * operand2) / 65536)
       cpu.ovFlag = false
       cpu.crFlag = false
-      cpu.accumulator.value = res
-      res = cpu.accumulator.value
+      cpu.accumulator.value = result
+      result = cpu.accumulator.value
       cpu.ltFlag = false
-      cpu.eqFlag = res == 0
+      cpu.eqFlag = result == 0
     },
 
     /**
@@ -1673,16 +1673,16 @@ export const machineInstructions = {
      * @param cpu - Simple CPU with the decoded instruction state.
      */
     executeOnStep: (cpu: SimpleCpu): void => {
-      let res: number
+      let result: number
       cpu.accumulator.value = cpu.getOperandValue(
         cpu.address,
         cpu.addressingMode
       )
       cpu.ovFlag = false
       cpu.crFlag = false
-      res = cpu.accumulator.value
-      cpu.ltFlag = res < 0
-      cpu.eqFlag = res == 0
+      result = cpu.accumulator.value
+      cpu.ltFlag = result < 0
+      cpu.eqFlag = result == 0
     },
 
     /**
@@ -1804,13 +1804,13 @@ export const machineInstructions = {
      * @param cpu - Simple CPU with the decoded instruction state.
      */
     executeOnStep: (cpu: SimpleCpu): void => {
-      let res: number
+      let result: number
       cpu.accumulator.value = cpu.crFlag ? 1 : 0
       cpu.ovFlag = false
       cpu.crFlag = false
-      res = cpu.accumulator.value
+      result = cpu.accumulator.value
       cpu.ltFlag = false
-      cpu.eqFlag = res == 0
+      cpu.eqFlag = result == 0
     },
 
     /**
@@ -1928,14 +1928,14 @@ export const machineInstructions = {
      * @param cpu - Simple CPU with the decoded instruction state.
      */
     executeOnStep: (cpu: SimpleCpu): void => {
-      let res: number
+      let result: number
       cpu.accumulator.value = cpu.memory.getSignedWord(cpu.stackPointer.value)
       cpu.stackPointer.increment(1)
       cpu.ovFlag = false
       cpu.crFlag = false
-      res = cpu.accumulator.value
-      cpu.ltFlag = res < 0
-      cpu.eqFlag = res == 0
+      result = cpu.accumulator.value
+      cpu.ltFlag = result < 0
+      cpu.eqFlag = result == 0
     },
 
     /**
@@ -2705,16 +2705,16 @@ export const machineInstructions = {
     executeOnStep: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
-      let res: number
+      let result: number
       operand1 = cpu.accumulator.value
       operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-      res = operand1 & operand2
+      result = operand1 & operand2
       cpu.ovFlag = false
       cpu.crFlag = false
-      cpu.accumulator.value = res
-      res = cpu.accumulator.value
-      cpu.ltFlag = res < 0
-      cpu.eqFlag = res == 0
+      cpu.accumulator.value = result
+      result = cpu.accumulator.value
+      cpu.ltFlag = result < 0
+      cpu.eqFlag = result == 0
     },
 
     /**
@@ -2821,16 +2821,16 @@ export const machineInstructions = {
     executeOnStep: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
-      let res: number
+      let result: number
       operand1 = cpu.accumulator.value
       operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-      res = operand1 | operand2
+      result = operand1 | operand2
       cpu.ovFlag = false
       cpu.crFlag = false
-      cpu.accumulator.value = res
-      res = cpu.accumulator.value
-      cpu.ltFlag = res < 0
-      cpu.eqFlag = res == 0
+      cpu.accumulator.value = result
+      result = cpu.accumulator.value
+      cpu.ltFlag = result < 0
+      cpu.eqFlag = result == 0
     },
 
     /**
@@ -2937,16 +2937,16 @@ export const machineInstructions = {
     executeOnStep: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
-      let res: number
+      let result: number
       operand1 = cpu.accumulator.value
       operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-      res = operand1 ^ operand2
+      result = operand1 ^ operand2
       cpu.ovFlag = false
       cpu.crFlag = false
-      cpu.accumulator.value = res
-      res = cpu.accumulator.value
-      cpu.ltFlag = res < 0
-      cpu.eqFlag = res == 0
+      cpu.accumulator.value = result
+      result = cpu.accumulator.value
+      cpu.ltFlag = result < 0
+      cpu.eqFlag = result == 0
     },
 
     /**
@@ -3053,16 +3053,16 @@ export const machineInstructions = {
     executeOnStep: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
-      let res: number
+      let result: number
       operand1 = cpu.accumulator.value
       operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-      res = operand1 << operand2
+      result = operand1 << operand2
       cpu.ovFlag = false
       cpu.crFlag = ((cpu.toUnsigned(operand1) << operand2) & 0x10000) != 0
-      cpu.accumulator.value = res
-      res = cpu.accumulator.value
-      cpu.ltFlag = res < 0
-      cpu.eqFlag = res == 0
+      cpu.accumulator.value = result
+      result = cpu.accumulator.value
+      cpu.ltFlag = result < 0
+      cpu.eqFlag = result == 0
     },
 
     /**
@@ -3170,16 +3170,16 @@ export const machineInstructions = {
     executeOnStep: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
-      let res: number
+      let result: number
       operand1 = cpu.accumulator.value
       operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-      res = (operand1 & 0x000ffff) >> operand2
+      result = (operand1 & 0x000ffff) >> operand2
       cpu.ovFlag = false
       cpu.crFlag = false
-      cpu.accumulator.value = res
-      res = cpu.accumulator.value
-      cpu.ltFlag = res < 0
-      cpu.eqFlag = res == 0
+      cpu.accumulator.value = result
+      result = cpu.accumulator.value
+      cpu.ltFlag = result < 0
+      cpu.eqFlag = result == 0
     },
 
     /**
@@ -3286,16 +3286,16 @@ export const machineInstructions = {
     executeOnStep: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
-      let res: number
+      let result: number
       operand1 = cpu.accumulator.value
       operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-      res = operand1 >> operand2
+      result = operand1 >> operand2
       cpu.ovFlag = false
       cpu.crFlag = false
-      cpu.accumulator.value = res
-      res = cpu.accumulator.value
-      cpu.ltFlag = res < 0
-      cpu.eqFlag = res == 0
+      cpu.accumulator.value = result
+      result = cpu.accumulator.value
+      cpu.ltFlag = result < 0
+      cpu.eqFlag = result == 0
     },
 
     /**
@@ -3405,25 +3405,25 @@ export const machineInstructions = {
      */
     executeOnStep: (cpu: SimpleCpu): void => {
       let operand1: number
-      let res: number
+      let result: number
       operand1 = cpu.accumulator.value
-      res = ~operand1
+      result = ~operand1
       cpu.ovFlag = false
       cpu.crFlag = false
-      cpu.accumulator.value = res
-      res = cpu.accumulator.value
-      cpu.ltFlag = res < 0
-      cpu.eqFlag = res == 0
+      cpu.accumulator.value = result
+      result = cpu.accumulator.value
+      cpu.ltFlag = result < 0
+      cpu.eqFlag = result == 0
       // Preserve SimpleCpu's existing fallthrough from NOT to ADD.
       operand1 = cpu.accumulator.value
       const operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-      res = operand1 + operand2
-      cpu.ovFlag = res > 32767 || res < -32768
+      result = operand1 + operand2
+      cpu.ovFlag = result > 32767 || result < -32768
       cpu.crFlag = cpu.toUnsigned(operand1) + cpu.toUnsigned(operand2) > 65535
-      cpu.accumulator.value = res
-      res = cpu.accumulator.value
-      cpu.ltFlag = res < 0
-      cpu.eqFlag = res == 0
+      cpu.accumulator.value = result
+      result = cpu.accumulator.value
+      cpu.ltFlag = result < 0
+      cpu.eqFlag = result == 0
     },
 
     /**
