@@ -23,7 +23,7 @@ nav = [
   { "Verwendung" = "verwendung.md" },
   { "Minimaschine" = [
     { "Übersicht" = "uebersicht.md" },
-    { "Bedienung" = "bedienung.md" }
+    { "Bedienung der Visual Studio Code Extension" = "vsce.md" }
   ] },
   { "Sprachreferenz" = [
     { "Assembler" = "assembler.md" },

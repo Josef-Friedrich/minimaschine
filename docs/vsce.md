@@ -1,4 +1,4 @@
-# Verwendung
+# Bedienung der Visual Studio Code Extension
 
 Eine `.mia`-, `.mis`- oder `.pseudo`-Datei im Editor öffnen und einen Befehl
 über die Befehlspalette oder die Symbole in der Editor-Titelleiste ausführen.

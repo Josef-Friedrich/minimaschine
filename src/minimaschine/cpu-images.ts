@@ -23,9 +23,15 @@ function getButton(id: string): HTMLButtonElement {
  */
 abstract class CpuPicture {
   /**
-   * Accumulator value displayed in the CPU view.
+   * The accumulator value shows integers in both decimal and hexadecimal
+   * formats.
+   *
+   * In the detailed CPU view, this accumulator value is displayed in a boxed
+   * text field above and to the left of the ALU-V symbol. In the simple CPU
+   * view, it is displayed in the “Register” field in the third position, after
+   * the instruction register and before the stack pointer.
    */
-  ac = '0'
+  ac: string = '0'
 
   /**
    * First instruction-register value.
