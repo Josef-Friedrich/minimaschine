@@ -2,9 +2,10 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Minimaschine-Erweiterung starten",
+      "name": "Start Minimaschine Visual Studio Code Extension",
       "type": "extensionHost",
       "request": "launch",
+      "preLaunchTask": "npm: build",
       "args": [
         "--extensionDevelopmentPath=${workspaceFolder}",
         "${workspaceFolder}/examples"
