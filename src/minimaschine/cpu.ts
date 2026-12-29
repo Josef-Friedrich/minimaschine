@@ -1328,7 +1328,20 @@ export class DetailedCpu extends Cpu {
           machineInstructions.jsr.opcode
         ].some((opcode) => opcode === this.opcode))
     ) {
-      instruction.detailedStages[0](this)
+      instruction.executeOnFirstStage(this)
+      this.operand1 = this.accumulator.value
+      this.operand2 = this.getOperandValue(this.address, this.addressingMode)
+      if (instruction.executeOnSecondStage) {
+        this.microStepState = microSteps.executeSecond
+      } else {
+        this.microStepState = microSteps.complete
+      }
+      this.publishDisplayUpdate({
+        alu1: '' + this.operand1,
+        alu2: instruction.aluOp ? '' + this.operand2 : undefined,
+        aluOp: instruction.aluOp,
+        microStep: 'exec_1'
+      })
     } else {
       this.controlBusDisplay = ''
       this.microStepState = microSteps.complete
@@ -1346,7 +1359,16 @@ export class DetailedCpu extends Cpu {
    */
   executeSecondStage(): void {
     this.controlBusDisplay = ''
-    getMachineInstruction(this.opcode)?.detailedStages[1]?.(this)
+    const instruction = getMachineInstruction(this.opcode)
+    instruction?.executeOnSecondStage?.(this)
+    this.microStepState = microSteps.complete
+    this.publishDisplayUpdate({
+      alu1: '' + this.operand1,
+      alu2: instruction?.aluOp ? '' + this.operand2 : undefined,
+      alu3: instruction?.aluOp ? '' + this.accumulator.value : undefined,
+      aluOp: instruction?.aluOp,
+      microStep: 'exec_2'
+    })
   }
 
   /**
@@ -1404,7 +1426,8 @@ export class SimpleCpu extends Cpu {
     this.progamCounter.increment(1)
     const instruction = getMachineInstruction(this.opcode)
     if (instruction) {
-      instruction.executeOnStep(this)
+      instruction.executeOnFirstStage(this)
+      instruction.executeOnSecondStage?.(this)
     } else {
       this.reportError('Illegaler Befehlscode')
       this.opcode = illegalOpcode

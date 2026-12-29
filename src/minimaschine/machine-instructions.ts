@@ -5,15 +5,8 @@
  * behavior.
  */
 
-import { addressingModes, microSteps } from './cpu-execution-constants.js'
-import type { DetailedCpu, SimpleCpu } from './cpu.js'
-
-/**
- * Execute a single phase on the detailed CPU.
- *
- * @param cpu - Detailed CPU whose decoded instruction is being executed.
- */
-export type DetailedStage = (cpu: DetailedCpu) => void
+import { addressingModes } from './cpu-execution-constants.js'
+import type { SimpleCpu } from './cpu.js'
 
 /**
  * Execution behavior for one machine opcode, after fetch and validation.
@@ -42,21 +35,18 @@ export interface MachineInstruction {
   readonly aluOp?: string
 
   /**
-   * Execute the decoded instruction on the simple CPU.
+   * Execute the first stage of the decoded instruction.
    *
    * @param cpu - Simple CPU whose instruction state has already been decoded.
    */
-  readonly executeOnStep: (cpu: SimpleCpu) => void
+  readonly executeOnFirstStage: (cpu: SimpleCpu) => void
 
   /**
-   * Ordered execution phases for the detailed CPU.
+   * Execute the optional second stage of the decoded instruction.
    *
-   * Each phase updates the CPU's micro-step state and publishes its own display
-   * update. The first phase may prepare operands for a second phase.
+   * @param cpu - Simple CPU whose instruction state has already been decoded.
    */
-  readonly detailedStages:
-    | readonly [DetailedStage]
-    | readonly [DetailedStage, DetailedStage]
+  readonly executeOnSecondStage?: (cpu: SimpleCpu) => void
 }
 
 /**
@@ -80,25 +70,7 @@ export const machineInstructions = {
     /**
      * Complete an instruction without changing architectural state.
      */
-    executeOnStep: (): void => {},
-
-    /**
-     * Ordered detailed CPU execution phase for `NOOP`.
-     */
-    detailedStages: [
-      /**
-       * Complete the instruction and publish its display state.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          microStep: 'exec_1'
-        })
-      }
-    ]
+    executeOnFirstStage: (): void => {}
   },
 
   /**
@@ -120,30 +92,10 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       cpu.reset()
       cpu.memory.clear()
-    },
-
-    /**
-     * Ordered detailed CPU execution phase for `RESET`.
-     */
-    detailedStages: [
-      /**
-       * Reset the CPU, clear memory, and publish the resulting state.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.reset()
-        cpu.memory.clear()
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          microStep: 'exec_1'
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -165,69 +117,14 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       if (cpu.addressingMode == addressingModes.indirect) {
         cpu.address = cpu.memory.getUnsignedWord(cpu.address)
       }
       cpu.stackPointer.decrement(1)
       cpu.memory.setWord(cpu.stackPointer.value, cpu.progamCounter.value)
       cpu.progamCounter.value = cpu.address
-    },
-
-    /**
-     * Ordered detailed CPU execution phases for `JSR`.
-     */
-    detailedStages: [
-      /**
-       * Decrement the stack pointer and publish its transition.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.microStepState = microSteps.executeSecond
-        cpu.result =
-          cpu.stackPointer.value < 0
-            ? cpu.stackPointer.value + 65536
-            : cpu.stackPointer.value
-        cpu.publishDisplayUpdate({
-          alu1: '' + cpu.result,
-          alu2: '-1',
-          alu3: '' + (cpu.result - 1),
-          microStep: 'exec_1'
-        })
-        cpu.stackPointer.decrement(1)
-      },
-
-      /**
-       * Store the return address and jump to the decoded subroutine target.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.microStepState = microSteps.complete
-        cpu.controlBusDisplay = 'schreiben'
-        cpu.memory.setWord(cpu.stackPointer.value, cpu.progamCounter.value)
-        cpu.result =
-          cpu.progamCounter.value < 0
-            ? cpu.progamCounter.value + 65536
-            : cpu.progamCounter.value
-        cpu.progamCounter.value = cpu.address
-        cpu.publishDisplayUpdate({
-          dataValue: '' + cpu.result,
-          addressValue:
-            '' +
-            (cpu.stackPointer.value < 0
-              ? cpu.stackPointer.value + 65536
-              : cpu.stackPointer.value),
-          ...(cpu.progamCounter.value !== -1
-            ? { programWindowStartAddress: cpu.progamCounter.value }
-            : {}),
-          microStep: 'exec_2'
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -249,61 +146,10 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       cpu.progamCounter.value = cpu.memory.getSignedWord(cpu.stackPointer.value)
       cpu.stackPointer.increment(1)
-    },
-
-    /**
-     * Ordered detailed CPU execution phases for `RTS`.
-     */
-    detailedStages: [
-      /**
-       * Restore the program counter from the stack.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.controlBusDisplay = 'lesen'
-        cpu.microStepState = microSteps.executeSecond
-        cpu.result = cpu.memory.getSignedWord(cpu.stackPointer.value)
-        cpu.progamCounter.value = cpu.result
-        cpu.publishDisplayUpdate({
-          dataValue: '' + (cpu.result < 0 ? cpu.result + 65536 : cpu.result),
-          addressValue:
-            '' +
-            (cpu.stackPointer.value < 0
-              ? cpu.stackPointer.value + 65536
-              : cpu.stackPointer.value),
-          ...(cpu.progamCounter.value !== -1
-            ? { programWindowStartAddress: cpu.progamCounter.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-      },
-
-      /**
-       * Advance the stack pointer after restoring the return address.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.microStepState = microSteps.complete
-        cpu.result =
-          cpu.stackPointer.value < 0
-            ? cpu.stackPointer.value + 65536
-            : cpu.stackPointer.value
-        cpu.publishDisplayUpdate({
-          alu1: '' + cpu.result,
-          alu2: '1',
-          alu3: '' + (cpu.result + 1),
-          microStep: 'exec_2'
-        })
-        cpu.stackPointer.increment(1)
-      }
-    ]
+    }
   },
 
   /**
@@ -325,43 +171,9 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       cpu.stackPointer.decrement(cpu.address)
-    },
-
-    /**
-     * Ordered detailed CPU execution phase for `RSV`.
-     */
-    detailedStages: [
-      /**
-       * Reserve stack space by decrementing the stack pointer by the operand.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        let previousValue = 0
-        cpu.microStepState = microSteps.complete
-        previousValue =
-          cpu.stackPointer.value < 0
-            ? cpu.stackPointer.value + 65536
-            : cpu.stackPointer.value
-        cpu.stackPointer.decrement(cpu.address)
-        cpu.result =
-          cpu.stackPointer.value < 0
-            ? cpu.stackPointer.value + 65536
-            : cpu.stackPointer.value
-        cpu.publishDisplayUpdate({
-          alu1: '' + previousValue,
-          alu2: '' + cpu.address,
-          alu3: '' + cpu.result,
-          ...(cpu.stackPointer.value !== -1
-            ? { stackWindowStartAddress: cpu.stackPointer.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -383,43 +195,9 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       cpu.stackPointer.increment(cpu.address)
-    },
-
-    /**
-     * Ordered detailed CPU execution phase for `REL`.
-     */
-    detailedStages: [
-      /**
-       * Release stack space by incrementing the stack pointer by the operand.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        let previousValue = 0
-        cpu.microStepState = microSteps.complete
-        previousValue =
-          cpu.stackPointer.value < 0
-            ? cpu.stackPointer.value + 65536
-            : cpu.stackPointer.value
-        cpu.stackPointer.increment(cpu.address)
-        cpu.result =
-          cpu.stackPointer.value < 0
-            ? cpu.stackPointer.value + 65536
-            : cpu.stackPointer.value
-        cpu.publishDisplayUpdate({
-          alu1: '' + previousValue,
-          alu2: '' + cpu.address,
-          alu3: '' + cpu.result,
-          ...(cpu.stackPointer.value !== -1
-            ? { stackWindowStartAddress: cpu.stackPointer.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -446,12 +224,14 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
-      let operand1: number
-      let operand2: number
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
+      void cpu
+    },
+
+    executeOnSecondStage: (cpu: SimpleCpu): void => {
+      const operand1 = cpu.accumulator.value
+      const operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
       let result: number
-      operand1 = cpu.accumulator.value
-      operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
       result = operand1 + operand2
       cpu.ovFlag = result > 32767 || result < -32768
       cpu.crFlag = cpu.toUnsigned(operand1) + cpu.toUnsigned(operand2) > 65535
@@ -459,84 +239,7 @@ export const machineInstructions = {
       result = cpu.accumulator.value
       cpu.ltFlag = result < 0
       cpu.eqFlag = result == 0
-    },
-
-    /**
-     * Ordered detailed CPU execution phases for `ADD`.
-     */
-    detailedStages: [
-      /**
-       * Prepare the operands for `ADD` and publish the ALU inputs.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       *
-       * @throws {Error} If the current opcode is unknown or has no ALU
-       *   operation.
-       */
-      (cpu: DetailedCpu): void => {
-        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
-        if (!instruction) {
-          throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
-        }
-        if (instruction.aluOp === undefined) {
-          throw new Error(`No ALU operation for machine opcode: ${cpu.opcode}`)
-        }
-        cpu.controlBusDisplay = ''
-        cpu.operand1 = cpu.accumulator.value
-        cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-        cpu.microStepState = microSteps.executeSecond
-        if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate({
-            dataValue: '' + cpu.operand2,
-            addressValue:
-              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            ...(cpu.address !== -1
-              ? { dataWindowStartAddress: cpu.address }
-              : {}),
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        } else {
-          cpu.publishDisplayUpdate({
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        }
-      },
-
-      /**
-       * Add the operand to the accumulator and update the status flags.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.result = cpu.operand1 + cpu.operand2
-        cpu.ovFlag = cpu.result > 32767 || cpu.result < -32768
-        cpu.crFlag =
-          cpu.toUnsigned(cpu.operand1) + cpu.toUnsigned(cpu.operand2) > 65535
-        cpu.accumulator.value = cpu.result
-        cpu.result = cpu.accumulator.value
-        cpu.ltFlag = cpu.result < 0
-        cpu.eqFlag = cpu.result == 0
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          alu1: '' + cpu.operand1,
-          alu2: '' + cpu.operand2,
-          alu3: '' + cpu.result,
-          microStep: 'exec_2',
-          aluOp: machineInstructions.add.aluOp
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -563,7 +266,7 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
       let result: number
@@ -576,84 +279,7 @@ export const machineInstructions = {
       result = cpu.accumulator.value
       cpu.ltFlag = result < 0
       cpu.eqFlag = result == 0
-    },
-
-    /**
-     * Ordered detailed CPU execution phases for `SUB`.
-     */
-    detailedStages: [
-      /**
-       * Prepare the operands for `SUB` and publish the ALU inputs.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       *
-       * @throws {Error} If the current opcode is unknown or has no ALU
-       *   operation.
-       */
-      (cpu: DetailedCpu): void => {
-        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
-        if (!instruction) {
-          throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
-        }
-        if (instruction.aluOp === undefined) {
-          throw new Error(`No ALU operation for machine opcode: ${cpu.opcode}`)
-        }
-        cpu.controlBusDisplay = ''
-        cpu.operand1 = cpu.accumulator.value
-        cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-        cpu.microStepState = microSteps.executeSecond
-        if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate({
-            dataValue: '' + cpu.operand2,
-            addressValue:
-              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            ...(cpu.address !== -1
-              ? { dataWindowStartAddress: cpu.address }
-              : {}),
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        } else {
-          cpu.publishDisplayUpdate({
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        }
-      },
-
-      /**
-       * Subtract the operand from the accumulator and update the status flags.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.result = cpu.operand1 - cpu.operand2
-        cpu.ovFlag = cpu.result > 32767 || cpu.result < -32768
-        cpu.crFlag =
-          cpu.toUnsigned(cpu.operand1) - cpu.toUnsigned(cpu.operand2) < 0
-        cpu.accumulator.value = cpu.result
-        cpu.result = cpu.accumulator.value
-        cpu.ltFlag = cpu.result < 0
-        cpu.eqFlag = cpu.result == 0
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          alu1: '' + cpu.operand1,
-          alu2: '' + cpu.operand2,
-          alu3: '' + cpu.result,
-          microStep: 'exec_2',
-          aluOp: machineInstructions.sub.aluOp
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -680,7 +306,7 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
       let result: number
@@ -693,84 +319,7 @@ export const machineInstructions = {
       result = cpu.accumulator.value
       cpu.ltFlag = result < 0
       cpu.eqFlag = result == 0
-    },
-
-    /**
-     * Ordered detailed CPU execution phases for `MUL`.
-     */
-    detailedStages: [
-      /**
-       * Prepare the operands for `MUL` and publish the ALU inputs.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       *
-       * @throws {Error} If the current opcode is unknown or has no ALU
-       *   operation.
-       */
-      (cpu: DetailedCpu): void => {
-        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
-        if (!instruction) {
-          throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
-        }
-        if (instruction.aluOp === undefined) {
-          throw new Error(`No ALU operation for machine opcode: ${cpu.opcode}`)
-        }
-        cpu.controlBusDisplay = ''
-        cpu.operand1 = cpu.accumulator.value
-        cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-        cpu.microStepState = microSteps.executeSecond
-        if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate({
-            dataValue: '' + cpu.operand2,
-            addressValue:
-              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            ...(cpu.address !== -1
-              ? { dataWindowStartAddress: cpu.address }
-              : {}),
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        } else {
-          cpu.publishDisplayUpdate({
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        }
-      },
-
-      /**
-       * Multiply the accumulator by the operand and update the status flags.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.result = cpu.operand1 * cpu.operand2
-        cpu.ovFlag = cpu.result > 32767 || cpu.result < -32768
-        cpu.crFlag =
-          cpu.toUnsigned(cpu.operand1) * cpu.toUnsigned(cpu.operand2) > 65535
-        cpu.accumulator.value = cpu.result
-        cpu.result = cpu.accumulator.value
-        cpu.ltFlag = cpu.result < 0
-        cpu.eqFlag = cpu.result == 0
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          alu1: '' + cpu.operand1,
-          alu2: '' + cpu.operand2,
-          alu3: '' + cpu.result,
-          microStep: 'exec_2',
-          aluOp: machineInstructions.mul.aluOp
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -797,7 +346,7 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
       let result: number
@@ -817,91 +366,7 @@ export const machineInstructions = {
       result = cpu.accumulator.value
       cpu.ltFlag = result < 0
       cpu.eqFlag = result == 0
-    },
-
-    /**
-     * Ordered detailed CPU execution phases for `DIV`.
-     */
-    detailedStages: [
-      /**
-       * Prepare the operands for `DIV` and publish the ALU inputs.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       *
-       * @throws {Error} If the current opcode is unknown or has no ALU
-       *   operation.
-       */
-      (cpu: DetailedCpu): void => {
-        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
-        if (!instruction) {
-          throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
-        }
-        if (instruction.aluOp === undefined) {
-          throw new Error(`No ALU operation for machine opcode: ${cpu.opcode}`)
-        }
-        cpu.controlBusDisplay = ''
-        cpu.operand1 = cpu.accumulator.value
-        cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-        cpu.microStepState = microSteps.executeSecond
-        if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate({
-            dataValue: '' + cpu.operand2,
-            addressValue:
-              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            ...(cpu.address !== -1
-              ? { dataWindowStartAddress: cpu.address }
-              : {}),
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        } else {
-          cpu.publishDisplayUpdate({
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        }
-      },
-
-      /**
-       * Divide the accumulator by the signed operand and update the status
-       * flags.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        if (cpu.operand2 == 0) {
-          cpu.reportError('Division durch 0')
-          cpu.result = cpu.operand1
-          cpu.ovFlag = true
-          cpu.crFlag = true
-        } else {
-          cpu.result = Math.trunc(cpu.operand1 / cpu.operand2)
-          cpu.ovFlag = false
-          cpu.crFlag = false
-        }
-        cpu.accumulator.value = cpu.result
-        cpu.result = cpu.accumulator.value
-        cpu.ltFlag = cpu.result < 0
-        cpu.eqFlag = cpu.result == 0
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          alu1: '' + cpu.operand1,
-          alu2: '' + cpu.operand2,
-          alu3: '' + cpu.result,
-          microStep: 'exec_2',
-          aluOp: machineInstructions.div.aluOp
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -929,7 +394,7 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
       let result: number
@@ -949,91 +414,7 @@ export const machineInstructions = {
       result = cpu.accumulator.value
       cpu.ltFlag = result < 0
       cpu.eqFlag = result == 0
-    },
-
-    /**
-     * Ordered detailed CPU execution phases for `MOD`.
-     */
-    detailedStages: [
-      /**
-       * Prepare the operands for `MOD` and publish the ALU inputs.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       *
-       * @throws {Error} If the current opcode is unknown or has no ALU
-       *   operation.
-       */
-      (cpu: DetailedCpu): void => {
-        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
-        if (!instruction) {
-          throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
-        }
-        if (instruction.aluOp === undefined) {
-          throw new Error(`No ALU operation for machine opcode: ${cpu.opcode}`)
-        }
-        cpu.controlBusDisplay = ''
-        cpu.operand1 = cpu.accumulator.value
-        cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-        cpu.microStepState = microSteps.executeSecond
-        if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate({
-            dataValue: '' + cpu.operand2,
-            addressValue:
-              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            ...(cpu.address !== -1
-              ? { dataWindowStartAddress: cpu.address }
-              : {}),
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        } else {
-          cpu.publishDisplayUpdate({
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        }
-      },
-
-      /**
-       * Calculate the signed remainder and update the accumulator and status
-       * flags.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        if (cpu.operand2 == 0) {
-          cpu.reportError('Division durch 0')
-          cpu.result = cpu.operand1
-          cpu.ovFlag = true
-          cpu.crFlag = true
-        } else {
-          cpu.result = cpu.operand1 % cpu.operand2
-          cpu.ovFlag = false
-          cpu.crFlag = false
-        }
-        cpu.accumulator.value = cpu.result
-        cpu.result = cpu.accumulator.value
-        cpu.ltFlag = cpu.result < 0
-        cpu.eqFlag = cpu.result == 0
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          alu1: '' + cpu.operand1,
-          alu2: '' + cpu.operand2,
-          alu3: '' + cpu.result,
-          microStep: 'exec_2',
-          aluOp: machineInstructions.mod.aluOp
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -1061,7 +442,7 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
       let result: number
@@ -1072,82 +453,7 @@ export const machineInstructions = {
       cpu.crFlag = cpu.toUnsigned(operand1) - cpu.toUnsigned(operand2) < 0
       cpu.ltFlag = (result & 0x8000) != 0
       cpu.eqFlag = operand1 == operand2
-    },
-
-    /**
-     * Ordered detailed CPU execution phases for `CMP`.
-     */
-    detailedStages: [
-      /**
-       * Prepare the operands for `CMP` and publish the ALU inputs.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       *
-       * @throws {Error} If the current opcode is unknown or has no ALU
-       *   operation.
-       */
-      (cpu: DetailedCpu): void => {
-        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
-        if (!instruction) {
-          throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
-        }
-        if (instruction.aluOp === undefined) {
-          throw new Error(`No ALU operation for machine opcode: ${cpu.opcode}`)
-        }
-        cpu.controlBusDisplay = ''
-        cpu.operand1 = cpu.accumulator.value
-        cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-        cpu.microStepState = microSteps.executeSecond
-        if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate({
-            dataValue: '' + cpu.operand2,
-            addressValue:
-              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            ...(cpu.address !== -1
-              ? { dataWindowStartAddress: cpu.address }
-              : {}),
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        } else {
-          cpu.publishDisplayUpdate({
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        }
-      },
-
-      /**
-       * Compare the accumulator with the operand without changing the
-       * accumulator.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.result = cpu.operand1 - cpu.operand2
-        cpu.ovFlag = cpu.result > 32767 || cpu.result < -32768
-        cpu.crFlag =
-          cpu.toUnsigned(cpu.operand1) - cpu.toUnsigned(cpu.operand2) < 0
-        cpu.ltFlag = (cpu.result & 0x8000) != 0
-        cpu.eqFlag = cpu.operand1 == cpu.operand2
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          alu1: '' + cpu.operand1,
-          alu2: '' + cpu.operand2,
-          microStep: 'exec_2',
-          aluOp: machineInstructions.cmp.aluOp
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -1174,7 +480,7 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
       let result: number
@@ -1196,92 +502,7 @@ export const machineInstructions = {
       result = cpu.accumulator.value
       cpu.ltFlag = false
       cpu.eqFlag = result == 0
-    },
-
-    /**
-     * Ordered detailed CPU execution phases for `DIVU`.
-     */
-    detailedStages: [
-      /**
-       * Prepare the operands for `DIVU` and publish the ALU inputs.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       *
-       * @throws {Error} If the current opcode is unknown or has no ALU
-       *   operation.
-       */
-      (cpu: DetailedCpu): void => {
-        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
-        if (!instruction) {
-          throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
-        }
-        if (instruction.aluOp === undefined) {
-          throw new Error(`No ALU operation for machine opcode: ${cpu.opcode}`)
-        }
-        cpu.controlBusDisplay = ''
-        cpu.operand1 = cpu.accumulator.value
-        cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-        cpu.microStepState = microSteps.executeSecond
-        if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate({
-            dataValue: '' + cpu.operand2,
-            addressValue:
-              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            ...(cpu.address !== -1
-              ? { dataWindowStartAddress: cpu.address }
-              : {}),
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        } else {
-          cpu.publishDisplayUpdate({
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        }
-      },
-
-      /**
-       * Divide the accumulator by the operand as unsigned values.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        if (cpu.operand2 == 0) {
-          cpu.reportError('Division durch 0')
-          cpu.result = cpu.operand1
-          cpu.ovFlag = true
-          cpu.crFlag = true
-        } else {
-          cpu.result = Math.trunc(
-            cpu.toUnsigned(cpu.operand1) / cpu.toUnsigned(cpu.operand2)
-          )
-          cpu.ovFlag = false
-          cpu.crFlag = false
-        }
-        cpu.accumulator.value = cpu.result
-        cpu.ltFlag = false
-        cpu.eqFlag = cpu.result == 0
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          alu1: '' + cpu.toUnsigned(cpu.operand1),
-          alu2: '' + cpu.toUnsigned(cpu.operand2),
-          alu3: '' + cpu.result,
-          microStep: 'exec_2',
-          aluOp: machineInstructions.divu.aluOp
-        })
-        cpu.result = cpu.accumulator.value
-      }
-    ]
+    }
   },
 
   /**
@@ -1308,7 +529,7 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
       let result: number
@@ -1330,91 +551,7 @@ export const machineInstructions = {
       result = cpu.accumulator.value
       cpu.ltFlag = false
       cpu.eqFlag = result == 0
-    },
-
-    /**
-     * Ordered detailed CPU execution phases for `MODU`.
-     */
-    detailedStages: [
-      /**
-       * Prepare the operands for `MODU` and publish the ALU inputs.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       *
-       * @throws {Error} If the current opcode is unknown or has no ALU
-       *   operation.
-       */
-      (cpu: DetailedCpu): void => {
-        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
-        if (!instruction) {
-          throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
-        }
-        if (instruction.aluOp === undefined) {
-          throw new Error(`No ALU operation for machine opcode: ${cpu.opcode}`)
-        }
-        cpu.controlBusDisplay = ''
-        cpu.operand1 = cpu.accumulator.value
-        cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-        cpu.microStepState = microSteps.executeSecond
-        if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate({
-            dataValue: '' + cpu.operand2,
-            addressValue:
-              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            ...(cpu.address !== -1
-              ? { dataWindowStartAddress: cpu.address }
-              : {}),
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        } else {
-          cpu.publishDisplayUpdate({
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        }
-      },
-
-      /**
-       * Calculate the remainder of unsigned accumulator and operand values.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        if (cpu.operand2 == 0) {
-          cpu.reportError('Division durch 0')
-          cpu.result = cpu.operand1
-          cpu.ovFlag = true
-          cpu.crFlag = true
-        } else {
-          cpu.result =
-            cpu.toUnsigned(cpu.operand1) % cpu.toUnsigned(cpu.operand2)
-          cpu.ovFlag = false
-          cpu.crFlag = false
-        }
-        cpu.accumulator.value = cpu.result
-        cpu.ltFlag = cpu.result < 0
-        cpu.eqFlag = cpu.result == 0
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          alu1: '' + cpu.toUnsigned(cpu.operand1),
-          alu2: '' + cpu.toUnsigned(cpu.operand2),
-          alu3: '' + cpu.result,
-          microStep: 'exec_2',
-          aluOp: machineInstructions.modu.aluOp
-        })
-        cpu.result = cpu.accumulator.value
-      }
-    ]
+    }
   },
 
   /**
@@ -1441,7 +578,7 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
       let result: number
@@ -1454,83 +591,7 @@ export const machineInstructions = {
       result = cpu.accumulator.value
       cpu.ltFlag = result < 0
       cpu.eqFlag = result == 0
-    },
-
-    /**
-     * Ordered detailed CPU execution phases for `MULH`.
-     */
-    detailedStages: [
-      /**
-       * Prepare the operands for `MULH` and publish the ALU inputs.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       *
-       * @throws {Error} If the current opcode is unknown or has no ALU
-       *   operation.
-       */
-      (cpu: DetailedCpu): void => {
-        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
-        if (!instruction) {
-          throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
-        }
-        if (instruction.aluOp === undefined) {
-          throw new Error(`No ALU operation for machine opcode: ${cpu.opcode}`)
-        }
-        cpu.controlBusDisplay = ''
-        cpu.operand1 = cpu.accumulator.value
-        cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-        cpu.microStepState = microSteps.executeSecond
-        if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate({
-            dataValue: '' + cpu.operand2,
-            addressValue:
-              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            ...(cpu.address !== -1
-              ? { dataWindowStartAddress: cpu.address }
-              : {}),
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        } else {
-          cpu.publishDisplayUpdate({
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        }
-      },
-
-      /**
-       * Store the signed product divided by 65,536, truncated toward zero.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.result = Math.trunc((cpu.operand1 * cpu.operand2) / 65536)
-        cpu.ovFlag = false
-        cpu.crFlag = false
-        cpu.accumulator.value = cpu.result
-        cpu.result = cpu.accumulator.value
-        cpu.ltFlag = cpu.result < 0
-        cpu.eqFlag = cpu.result == 0
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          alu1: '' + cpu.operand1,
-          alu2: '' + cpu.operand2,
-          alu3: '' + cpu.result,
-          microStep: 'exec_2',
-          aluOp: machineInstructions.mulh.aluOp
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -1557,7 +618,7 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
       let result: number
@@ -1572,85 +633,7 @@ export const machineInstructions = {
       result = cpu.accumulator.value
       cpu.ltFlag = false
       cpu.eqFlag = result == 0
-    },
-
-    /**
-     * Ordered detailed CPU execution phases for `MULHU`.
-     */
-    detailedStages: [
-      /**
-       * Prepare the operands for `MULHU` and publish the ALU inputs.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       *
-       * @throws {Error} If the current opcode is unknown or has no ALU
-       *   operation.
-       */
-      (cpu: DetailedCpu): void => {
-        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
-        if (!instruction) {
-          throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
-        }
-        if (instruction.aluOp === undefined) {
-          throw new Error(`No ALU operation for machine opcode: ${cpu.opcode}`)
-        }
-        cpu.controlBusDisplay = ''
-        cpu.operand1 = cpu.accumulator.value
-        cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-        cpu.microStepState = microSteps.executeSecond
-        if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate({
-            dataValue: '' + cpu.operand2,
-            addressValue:
-              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            ...(cpu.address !== -1
-              ? { dataWindowStartAddress: cpu.address }
-              : {}),
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        } else {
-          cpu.publishDisplayUpdate({
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        }
-      },
-
-      /**
-       * Store the unsigned product divided by 65,536, truncated toward zero.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.result = Math.trunc(
-          (cpu.toUnsigned(cpu.operand1) * cpu.toUnsigned(cpu.operand2)) / 65536
-        )
-        cpu.ovFlag = false
-        cpu.crFlag = false
-        cpu.accumulator.value = cpu.result
-        cpu.ltFlag = false
-        cpu.eqFlag = cpu.result == 0
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          alu1: '' + cpu.toUnsigned(cpu.operand1),
-          alu2: '' + cpu.toUnsigned(cpu.operand2),
-          alu3: '' + cpu.result,
-          microStep: 'exec_2',
-          aluOp: machineInstructions.mulhu.aluOp
-        })
-        cpu.result = cpu.accumulator.value
-      }
-    ]
+    }
   },
 
   /**
@@ -1672,7 +655,7 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       let result: number
       cpu.accumulator.value = cpu.getOperandValue(
         cpu.address,
@@ -1683,46 +666,7 @@ export const machineInstructions = {
       result = cpu.accumulator.value
       cpu.ltFlag = result < 0
       cpu.eqFlag = result == 0
-    },
-
-    /**
-     * Ordered detailed CPU execution phase for `LOAD`.
-     */
-    detailedStages: [
-      /**
-       * Load the operand into the accumulator and update the status flags.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.accumulator.value = cpu.getOperandValue(
-          cpu.address,
-          cpu.addressingMode
-        )
-        cpu.ovFlag = false
-        cpu.crFlag = false
-        cpu.result = cpu.accumulator.value
-        cpu.ltFlag = cpu.result < 0
-        cpu.eqFlag = cpu.result == 0
-        cpu.microStepState = microSteps.complete
-        if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate({
-            dataValue: '' + cpu.result,
-            addressValue:
-              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            ...(cpu.address !== -1
-              ? { dataWindowStartAddress: cpu.address }
-              : {}),
-            microStep: 'exec_1'
-          })
-        } else {
-          cpu.publishDisplayUpdate({
-            microStep: 'exec_1'
-          })
-        }
-      }
-    ]
+    }
   },
 
   /**
@@ -1744,7 +688,7 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       if (cpu.addressingMode == addressingModes.indirect) {
         cpu.address = cpu.memory.getUnsignedWord(cpu.address)
       } else if (cpu.addressingMode == addressingModes.offset) {
@@ -1755,33 +699,7 @@ export const machineInstructions = {
         )
       }
       cpu.memory.setWord(cpu.address, cpu.accumulator.value)
-    },
-
-    /**
-     * Ordered detailed CPU execution phase for `STORE`.
-     */
-    detailedStages: [
-      /**
-       * Store the accumulator at the addressed memory location.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.controlBusDisplay = 'schreiben'
-        cpu.memory.setWord(cpu.address, cpu.accumulator.value)
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          dataValue: '' + cpu.accumulator.value,
-          addressValue:
-            '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-          ...(cpu.address !== -1
-            ? { dataWindowStartAddress: cpu.address }
-            : {}),
-          microStep: 'exec_1'
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -1803,7 +721,7 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       let result: number
       cpu.accumulator.value = cpu.crFlag ? 1 : 0
       cpu.ovFlag = false
@@ -1811,31 +729,7 @@ export const machineInstructions = {
       result = cpu.accumulator.value
       cpu.ltFlag = false
       cpu.eqFlag = result == 0
-    },
-
-    /**
-     * Ordered detailed CPU execution phase for `LOADC`.
-     */
-    detailedStages: [
-      /**
-       * Load the carry flag as zero or one into the accumulator.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.accumulator.value = cpu.crFlag ? 1 : 0
-        cpu.ovFlag = false
-        cpu.crFlag = false
-        cpu.result = cpu.accumulator.value
-        cpu.ltFlag = false
-        cpu.eqFlag = cpu.result == 0
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          microStep: 'exec_1'
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -1857,55 +751,10 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       cpu.stackPointer.decrement(1)
       cpu.memory.setWord(cpu.stackPointer.value, cpu.accumulator.value)
-    },
-
-    /**
-     * Ordered detailed CPU execution phases for `PUSH`.
-     */
-    detailedStages: [
-      /**
-       * Decrement the stack pointer and publish its transition.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.microStepState = microSteps.executeSecond
-        cpu.result =
-          cpu.stackPointer.value < 0
-            ? cpu.stackPointer.value + 65536
-            : cpu.stackPointer.value
-        cpu.publishDisplayUpdate({
-          alu1: '' + cpu.result,
-          alu2: '-1',
-          alu3: '' + (cpu.result - 1),
-          microStep: 'exec_1'
-        })
-        cpu.stackPointer.decrement(1)
-      },
-
-      /**
-       * Store the accumulator at the updated stack pointer.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.microStepState = microSteps.complete
-        cpu.controlBusDisplay = 'schreiben'
-        cpu.result = cpu.stackPointer.value
-        cpu.publishDisplayUpdate({
-          dataValue: '' + cpu.accumulator.value,
-          addressValue: '' + (cpu.result < 0 ? 65536 + cpu.result : cpu.result),
-          ...(cpu.result !== -1 ? { stackWindowStartAddress: cpu.result } : {}),
-          microStep: 'exec_2'
-        })
-        cpu.memory.setWord(cpu.result, cpu.accumulator.value)
-      }
-    ]
+    }
   },
 
   /**
@@ -1927,7 +776,7 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       let result: number
       cpu.accumulator.value = cpu.memory.getSignedWord(cpu.stackPointer.value)
       cpu.stackPointer.increment(1)
@@ -1936,61 +785,7 @@ export const machineInstructions = {
       result = cpu.accumulator.value
       cpu.ltFlag = result < 0
       cpu.eqFlag = result == 0
-    },
-
-    /**
-     * Ordered detailed CPU execution phases for `POP`.
-     */
-    detailedStages: [
-      /**
-       * Load the accumulator from the stack and update the status flags.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.microStepState = microSteps.executeSecond
-        cpu.accumulator.value = cpu.memory.getSignedWord(cpu.stackPointer.value)
-        cpu.ovFlag = false
-        cpu.crFlag = false
-        cpu.result = cpu.accumulator.value
-        cpu.ltFlag = cpu.result < 0
-        cpu.eqFlag = cpu.result == 0
-        cpu.result =
-          cpu.stackPointer.value < 0
-            ? cpu.stackPointer.value + 65536
-            : cpu.stackPointer.value
-        cpu.publishDisplayUpdate({
-          dataValue: '' + cpu.accumulator.value,
-          addressValue: '' + cpu.result,
-          ...(cpu.stackPointer.value !== -1
-            ? { stackWindowStartAddress: cpu.stackPointer.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-      },
-
-      /**
-       * Advance the stack pointer after loading the accumulator.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.microStepState = microSteps.complete
-        cpu.result =
-          cpu.stackPointer.value < 0
-            ? cpu.stackPointer.value + 65536
-            : cpu.stackPointer.value
-        cpu.publishDisplayUpdate({
-          alu1: '' + cpu.result,
-          alu2: '1',
-          alu3: '' + (cpu.result + 1),
-          microStep: 'exec_2'
-        })
-        cpu.stackPointer.increment(1)
-      }
-    ]
+    }
   },
 
   /**
@@ -2012,38 +807,14 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       if (!cpu.eqFlag && cpu.ltFlag == cpu.ovFlag) {
         if (cpu.addressingMode == addressingModes.indirect) {
           cpu.address = cpu.memory.getUnsignedWord(cpu.address)
         }
         cpu.progamCounter.value = cpu.address
       }
-    },
-
-    /**
-     * Ordered detailed CPU execution phase for `JGT`.
-     */
-    detailedStages: [
-      /**
-       * Jump when the signed comparison is greater than zero.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        if (!cpu.eqFlag && cpu.ltFlag == cpu.ovFlag) {
-          cpu.progamCounter.value = cpu.address
-        }
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          ...(cpu.progamCounter.value !== -1
-            ? { programWindowStartAddress: cpu.progamCounter.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -2065,38 +836,14 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       if (cpu.ltFlag == cpu.ovFlag) {
         if (cpu.addressingMode == addressingModes.indirect) {
           cpu.address = cpu.memory.getUnsignedWord(cpu.address)
         }
         cpu.progamCounter.value = cpu.address
       }
-    },
-
-    /**
-     * Ordered detailed CPU execution phase for `JGE`.
-     */
-    detailedStages: [
-      /**
-       * Jump when the signed comparison is greater than or equal to zero.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        if (cpu.ltFlag == cpu.ovFlag) {
-          cpu.progamCounter.value = cpu.address
-        }
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          ...(cpu.progamCounter.value !== -1
-            ? { programWindowStartAddress: cpu.progamCounter.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -2118,38 +865,14 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       if (cpu.ltFlag != cpu.ovFlag) {
         if (cpu.addressingMode == addressingModes.indirect) {
           cpu.address = cpu.memory.getUnsignedWord(cpu.address)
         }
         cpu.progamCounter.value = cpu.address
       }
-    },
-
-    /**
-     * Ordered detailed CPU execution phase for `JLT`.
-     */
-    detailedStages: [
-      /**
-       * Jump when the signed comparison is less than zero.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        if (cpu.ltFlag != cpu.ovFlag) {
-          cpu.progamCounter.value = cpu.address
-        }
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          ...(cpu.progamCounter.value !== -1
-            ? { programWindowStartAddress: cpu.progamCounter.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -2171,38 +894,14 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       if (cpu.ltFlag != cpu.ovFlag || cpu.eqFlag) {
         if (cpu.addressingMode == addressingModes.indirect) {
           cpu.address = cpu.memory.getUnsignedWord(cpu.address)
         }
         cpu.progamCounter.value = cpu.address
       }
-    },
-
-    /**
-     * Ordered detailed CPU execution phase for `JLE`.
-     */
-    detailedStages: [
-      /**
-       * Jump when the signed comparison is less than or equal to zero.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        if (cpu.ltFlag != cpu.ovFlag || cpu.eqFlag) {
-          cpu.progamCounter.value = cpu.address
-        }
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          ...(cpu.progamCounter.value !== -1
-            ? { programWindowStartAddress: cpu.progamCounter.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -2224,38 +923,14 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       if (cpu.eqFlag) {
         if (cpu.addressingMode == addressingModes.indirect) {
           cpu.address = cpu.memory.getUnsignedWord(cpu.address)
         }
         cpu.progamCounter.value = cpu.address
       }
-    },
-
-    /**
-     * Ordered detailed CPU execution phase for `JEQ`.
-     */
-    detailedStages: [
-      /**
-       * Jump when the equality flag is set.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        if (cpu.eqFlag) {
-          cpu.progamCounter.value = cpu.address
-        }
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          ...(cpu.progamCounter.value !== -1
-            ? { programWindowStartAddress: cpu.progamCounter.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -2277,38 +952,14 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       if (!cpu.eqFlag) {
         if (cpu.addressingMode == addressingModes.indirect) {
           cpu.address = cpu.memory.getUnsignedWord(cpu.address)
         }
         cpu.progamCounter.value = cpu.address
       }
-    },
-
-    /**
-     * Ordered detailed CPU execution phase for `JNE`.
-     */
-    detailedStages: [
-      /**
-       * Jump when the equality flag is clear.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        if (!cpu.eqFlag) {
-          cpu.progamCounter.value = cpu.address
-        }
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          ...(cpu.progamCounter.value !== -1
-            ? { programWindowStartAddress: cpu.progamCounter.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -2330,34 +981,12 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       if (cpu.addressingMode == addressingModes.indirect) {
         cpu.address = cpu.memory.getUnsignedWord(cpu.address)
       }
       cpu.progamCounter.value = cpu.address
-    },
-
-    /**
-     * Ordered detailed CPU execution phase for `JMP`.
-     */
-    detailedStages: [
-      /**
-       * Jump unconditionally to the addressed target.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.progamCounter.value = cpu.address
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          ...(cpu.progamCounter.value !== -1
-            ? { programWindowStartAddress: cpu.progamCounter.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -2379,38 +1008,14 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       if (cpu.ovFlag) {
         if (cpu.addressingMode == addressingModes.indirect) {
           cpu.address = cpu.memory.getUnsignedWord(cpu.address)
         }
         cpu.progamCounter.value = cpu.address
       }
-    },
-
-    /**
-     * Ordered detailed CPU execution phase for `JOV`.
-     */
-    detailedStages: [
-      /**
-       * Jump when the overflow flag is set.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        if (cpu.ovFlag) {
-          cpu.progamCounter.value = cpu.address
-        }
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          ...(cpu.progamCounter.value !== -1
-            ? { programWindowStartAddress: cpu.progamCounter.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -2432,38 +1037,14 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       if (cpu.crFlag) {
         if (cpu.addressingMode == addressingModes.indirect) {
           cpu.address = cpu.memory.getUnsignedWord(cpu.address)
         }
         cpu.progamCounter.value = cpu.address
       }
-    },
-
-    /**
-     * Ordered detailed CPU execution phase for `JOC`.
-     */
-    detailedStages: [
-      /**
-       * Jump when the carry flag is set.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        if (cpu.crFlag) {
-          cpu.progamCounter.value = cpu.address
-        }
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          ...(cpu.progamCounter.value !== -1
-            ? { programWindowStartAddress: cpu.progamCounter.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -2485,38 +1066,14 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       if (!cpu.eqFlag && !cpu.crFlag) {
         if (cpu.addressingMode == addressingModes.indirect) {
           cpu.address = cpu.memory.getUnsignedWord(cpu.address)
         }
         cpu.progamCounter.value = cpu.address
       }
-    },
-
-    /**
-     * Ordered detailed CPU execution phase for `JHI`.
-     */
-    detailedStages: [
-      /**
-       * Jump when both the equality and carry flags are clear.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        if (!cpu.eqFlag && !cpu.crFlag) {
-          cpu.progamCounter.value = cpu.address
-        }
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          ...(cpu.progamCounter.value !== -1
-            ? { programWindowStartAddress: cpu.progamCounter.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -2538,38 +1095,14 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       if (!cpu.crFlag) {
         if (cpu.addressingMode == addressingModes.indirect) {
           cpu.address = cpu.memory.getUnsignedWord(cpu.address)
         }
         cpu.progamCounter.value = cpu.address
       }
-    },
-
-    /**
-     * Ordered detailed CPU execution phase for `JHS`.
-     */
-    detailedStages: [
-      /**
-       * Jump when the carry flag is clear.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        if (!cpu.crFlag) {
-          cpu.progamCounter.value = cpu.address
-        }
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          ...(cpu.progamCounter.value !== -1
-            ? { programWindowStartAddress: cpu.progamCounter.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -2591,38 +1124,14 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       if (cpu.crFlag) {
         if (cpu.addressingMode == addressingModes.indirect) {
           cpu.address = cpu.memory.getUnsignedWord(cpu.address)
         }
         cpu.progamCounter.value = cpu.address
       }
-    },
-
-    /**
-     * Ordered detailed CPU execution phase for `JLO`.
-     */
-    detailedStages: [
-      /**
-       * Jump when the carry flag is set.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        if (cpu.crFlag) {
-          cpu.progamCounter.value = cpu.address
-        }
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          ...(cpu.progamCounter.value !== -1
-            ? { programWindowStartAddress: cpu.progamCounter.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -2644,38 +1153,14 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       if (cpu.crFlag || cpu.eqFlag) {
         if (cpu.addressingMode == addressingModes.indirect) {
           cpu.address = cpu.memory.getUnsignedWord(cpu.address)
         }
         cpu.progamCounter.value = cpu.address
       }
-    },
-
-    /**
-     * Ordered detailed CPU execution phase for `JLS`.
-     */
-    detailedStages: [
-      /**
-       * Jump when the carry or equality flag is set.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        if (cpu.crFlag || cpu.eqFlag) {
-          cpu.progamCounter.value = cpu.address
-        }
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          ...(cpu.progamCounter.value !== -1
-            ? { programWindowStartAddress: cpu.progamCounter.value }
-            : {}),
-          microStep: 'exec_1'
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -2702,7 +1187,7 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
       let result: number
@@ -2715,83 +1200,7 @@ export const machineInstructions = {
       result = cpu.accumulator.value
       cpu.ltFlag = result < 0
       cpu.eqFlag = result == 0
-    },
-
-    /**
-     * Ordered detailed CPU execution phases for `AND`.
-     */
-    detailedStages: [
-      /**
-       * Prepare the operands for `AND` and publish the ALU inputs.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       *
-       * @throws {Error} If the current opcode is unknown or has no ALU
-       *   operation.
-       */
-      (cpu: DetailedCpu): void => {
-        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
-        if (!instruction) {
-          throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
-        }
-        if (instruction.aluOp === undefined) {
-          throw new Error(`No ALU operation for machine opcode: ${cpu.opcode}`)
-        }
-        cpu.controlBusDisplay = ''
-        cpu.operand1 = cpu.accumulator.value
-        cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-        cpu.microStepState = microSteps.executeSecond
-        if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate({
-            dataValue: '' + cpu.operand2,
-            addressValue:
-              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            ...(cpu.address !== -1
-              ? { dataWindowStartAddress: cpu.address }
-              : {}),
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        } else {
-          cpu.publishDisplayUpdate({
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        }
-      },
-
-      /**
-       * Apply bitwise AND to the accumulator and operand.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.result = cpu.operand1 & cpu.operand2
-        cpu.ovFlag = false
-        cpu.crFlag = false
-        cpu.accumulator.value = cpu.result
-        cpu.result = cpu.accumulator.value
-        cpu.ltFlag = cpu.result < 0
-        cpu.eqFlag = cpu.result == 0
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          alu1: '' + cpu.operand1,
-          alu2: '' + cpu.operand2,
-          alu3: '' + cpu.result,
-          microStep: 'exec_2',
-          aluOp: machineInstructions.and.aluOp
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -2818,7 +1227,7 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
       let result: number
@@ -2831,83 +1240,7 @@ export const machineInstructions = {
       result = cpu.accumulator.value
       cpu.ltFlag = result < 0
       cpu.eqFlag = result == 0
-    },
-
-    /**
-     * Ordered detailed CPU execution phases for `OR`.
-     */
-    detailedStages: [
-      /**
-       * Prepare the operands for `OR` and publish the ALU inputs.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       *
-       * @throws {Error} If the current opcode is unknown or has no ALU
-       *   operation.
-       */
-      (cpu: DetailedCpu): void => {
-        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
-        if (!instruction) {
-          throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
-        }
-        if (instruction.aluOp === undefined) {
-          throw new Error(`No ALU operation for machine opcode: ${cpu.opcode}`)
-        }
-        cpu.controlBusDisplay = ''
-        cpu.operand1 = cpu.accumulator.value
-        cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-        cpu.microStepState = microSteps.executeSecond
-        if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate({
-            dataValue: '' + cpu.operand2,
-            addressValue:
-              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            ...(cpu.address !== -1
-              ? { dataWindowStartAddress: cpu.address }
-              : {}),
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        } else {
-          cpu.publishDisplayUpdate({
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        }
-      },
-
-      /**
-       * Apply bitwise OR to the accumulator and operand.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.result = cpu.operand1 | cpu.operand2
-        cpu.ovFlag = false
-        cpu.crFlag = false
-        cpu.accumulator.value = cpu.result
-        cpu.result = cpu.accumulator.value
-        cpu.ltFlag = cpu.result < 0
-        cpu.eqFlag = cpu.result == 0
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          alu1: '' + cpu.operand1,
-          alu2: '' + cpu.operand2,
-          alu3: '' + cpu.result,
-          microStep: 'exec_2',
-          aluOp: machineInstructions.or.aluOp
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -2934,7 +1267,7 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
       let result: number
@@ -2947,83 +1280,7 @@ export const machineInstructions = {
       result = cpu.accumulator.value
       cpu.ltFlag = result < 0
       cpu.eqFlag = result == 0
-    },
-
-    /**
-     * Ordered detailed CPU execution phases for `XOR`.
-     */
-    detailedStages: [
-      /**
-       * Prepare the operands for `XOR` and publish the ALU inputs.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       *
-       * @throws {Error} If the current opcode is unknown or has no ALU
-       *   operation.
-       */
-      (cpu: DetailedCpu): void => {
-        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
-        if (!instruction) {
-          throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
-        }
-        if (instruction.aluOp === undefined) {
-          throw new Error(`No ALU operation for machine opcode: ${cpu.opcode}`)
-        }
-        cpu.controlBusDisplay = ''
-        cpu.operand1 = cpu.accumulator.value
-        cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-        cpu.microStepState = microSteps.executeSecond
-        if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate({
-            dataValue: '' + cpu.operand2,
-            addressValue:
-              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            ...(cpu.address !== -1
-              ? { dataWindowStartAddress: cpu.address }
-              : {}),
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        } else {
-          cpu.publishDisplayUpdate({
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        }
-      },
-
-      /**
-       * Apply bitwise XOR to the accumulator and operand.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.result = cpu.operand1 ^ cpu.operand2
-        cpu.ovFlag = false
-        cpu.crFlag = false
-        cpu.accumulator.value = cpu.result
-        cpu.result = cpu.accumulator.value
-        cpu.ltFlag = cpu.result < 0
-        cpu.eqFlag = cpu.result == 0
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          alu1: '' + cpu.operand1,
-          alu2: '' + cpu.operand2,
-          alu3: '' + cpu.result,
-          microStep: 'exec_2',
-          aluOp: machineInstructions.xor.aluOp
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -3050,7 +1307,7 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
       let result: number
@@ -3063,84 +1320,7 @@ export const machineInstructions = {
       result = cpu.accumulator.value
       cpu.ltFlag = result < 0
       cpu.eqFlag = result == 0
-    },
-
-    /**
-     * Ordered detailed CPU execution phases for `SHL`.
-     */
-    detailedStages: [
-      /**
-       * Prepare the operands for `SHL` and publish the ALU inputs.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       *
-       * @throws {Error} If the current opcode is unknown or has no ALU
-       *   operation.
-       */
-      (cpu: DetailedCpu): void => {
-        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
-        if (!instruction) {
-          throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
-        }
-        if (instruction.aluOp === undefined) {
-          throw new Error(`No ALU operation for machine opcode: ${cpu.opcode}`)
-        }
-        cpu.controlBusDisplay = ''
-        cpu.operand1 = cpu.accumulator.value
-        cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-        cpu.microStepState = microSteps.executeSecond
-        if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate({
-            dataValue: '' + cpu.operand2,
-            addressValue:
-              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            ...(cpu.address !== -1
-              ? { dataWindowStartAddress: cpu.address }
-              : {}),
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        } else {
-          cpu.publishDisplayUpdate({
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        }
-      },
-
-      /**
-       * Shift the accumulator left by the operand value.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.result = cpu.operand1 << cpu.operand2
-        cpu.ovFlag = false
-        cpu.crFlag =
-          ((cpu.toUnsigned(cpu.operand1) << cpu.operand2) & 0x10000) != 0
-        cpu.accumulator.value = cpu.result
-        cpu.result = cpu.accumulator.value
-        cpu.ltFlag = cpu.result < 0
-        cpu.eqFlag = cpu.result == 0
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          alu1: '' + cpu.operand1,
-          alu2: '' + cpu.operand2,
-          alu3: '' + cpu.result,
-          microStep: 'exec_2',
-          aluOp: machineInstructions.shl.aluOp
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -3167,7 +1347,7 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
       let result: number
@@ -3180,83 +1360,7 @@ export const machineInstructions = {
       result = cpu.accumulator.value
       cpu.ltFlag = result < 0
       cpu.eqFlag = result == 0
-    },
-
-    /**
-     * Ordered detailed CPU execution phases for `SHR`.
-     */
-    detailedStages: [
-      /**
-       * Prepare the operands for `SHR` and publish the ALU inputs.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       *
-       * @throws {Error} If the current opcode is unknown or has no ALU
-       *   operation.
-       */
-      (cpu: DetailedCpu): void => {
-        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
-        if (!instruction) {
-          throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
-        }
-        if (instruction.aluOp === undefined) {
-          throw new Error(`No ALU operation for machine opcode: ${cpu.opcode}`)
-        }
-        cpu.controlBusDisplay = ''
-        cpu.operand1 = cpu.accumulator.value
-        cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-        cpu.microStepState = microSteps.executeSecond
-        if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate({
-            dataValue: '' + cpu.operand2,
-            addressValue:
-              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            ...(cpu.address !== -1
-              ? { dataWindowStartAddress: cpu.address }
-              : {}),
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        } else {
-          cpu.publishDisplayUpdate({
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        }
-      },
-
-      /**
-       * Shift the accumulator right with zero fill by the operand value.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.result = (cpu.operand1 & 0x000ffff) >> cpu.operand2
-        cpu.ovFlag = false
-        cpu.crFlag = false
-        cpu.accumulator.value = cpu.result
-        cpu.result = cpu.accumulator.value
-        cpu.ltFlag = cpu.result < 0
-        cpu.eqFlag = cpu.result == 0
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          alu1: '' + cpu.operand1,
-          alu2: '' + cpu.operand2,
-          alu3: '' + cpu.result,
-          microStep: 'exec_2',
-          aluOp: machineInstructions.shr.aluOp
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -3283,7 +1387,7 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       let operand1: number
       let operand2: number
       let result: number
@@ -3296,83 +1400,7 @@ export const machineInstructions = {
       result = cpu.accumulator.value
       cpu.ltFlag = result < 0
       cpu.eqFlag = result == 0
-    },
-
-    /**
-     * Ordered detailed CPU execution phases for `SHRA`.
-     */
-    detailedStages: [
-      /**
-       * Prepare the operands for `SHRA` and publish the ALU inputs.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       *
-       * @throws {Error} If the current opcode is unknown or has no ALU
-       *   operation.
-       */
-      (cpu: DetailedCpu): void => {
-        const instruction = machineInstructionsByOpcode.get(cpu.opcode)
-        if (!instruction) {
-          throw new Error(`Unknown machine opcode: ${cpu.opcode}`)
-        }
-        if (instruction.aluOp === undefined) {
-          throw new Error(`No ALU operation for machine opcode: ${cpu.opcode}`)
-        }
-        cpu.controlBusDisplay = ''
-        cpu.operand1 = cpu.accumulator.value
-        cpu.operand2 = cpu.getOperandValue(cpu.address, cpu.addressingMode)
-        cpu.microStepState = microSteps.executeSecond
-        if (cpu.addressingMode == addressingModes.absolute) {
-          cpu.publishDisplayUpdate({
-            dataValue: '' + cpu.operand2,
-            addressValue:
-              '' + (cpu.address < 0 ? 65536 + cpu.address : cpu.address),
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            ...(cpu.address !== -1
-              ? { dataWindowStartAddress: cpu.address }
-              : {}),
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        } else {
-          cpu.publishDisplayUpdate({
-            alu1: '' + cpu.operand1,
-            alu2: '' + cpu.operand2,
-            microStep: 'exec_1',
-            ...(instruction.aluOp !== undefined && instruction.aluOp !== ''
-              ? { aluOp: instruction.aluOp }
-              : {})
-          })
-        }
-      },
-
-      /**
-       * Shift the accumulator right with sign extension by the operand value.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.result = cpu.operand1 >> cpu.operand2
-        cpu.ovFlag = false
-        cpu.crFlag = false
-        cpu.accumulator.value = cpu.result
-        cpu.result = cpu.accumulator.value
-        cpu.ltFlag = cpu.result < 0
-        cpu.eqFlag = cpu.result == 0
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          alu1: '' + cpu.operand1,
-          alu2: '' + cpu.operand2,
-          alu3: '' + cpu.result,
-          microStep: 'exec_2',
-          aluOp: machineInstructions.shra.aluOp
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -3403,7 +1431,7 @@ export const machineInstructions = {
      *
      * @param cpu - Simple CPU with the decoded instruction state.
      */
-    executeOnStep: (cpu: SimpleCpu): void => {
+    executeOnFirstStage: (cpu: SimpleCpu): void => {
       let operand1: number
       let result: number
       operand1 = cpu.accumulator.value
@@ -3424,50 +1452,7 @@ export const machineInstructions = {
       result = cpu.accumulator.value
       cpu.ltFlag = result < 0
       cpu.eqFlag = result == 0
-    },
-
-    /**
-     * Ordered detailed CPU execution phases for `NOT`.
-     */
-    detailedStages: [
-      /**
-       * Capture the accumulator value for the bitwise inversion.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.operand1 = cpu.accumulator.value
-        cpu.microStepState = microSteps.executeSecond
-        cpu.publishDisplayUpdate({
-          alu1: '' + cpu.operand1,
-          microStep: 'exec_1'
-        })
-      },
-
-      /**
-       * Invert the captured accumulator value and update the status flags.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.result = ~cpu.operand1
-        cpu.ovFlag = false
-        cpu.crFlag = false
-        cpu.accumulator.value = cpu.result
-        cpu.result = cpu.accumulator.value
-        cpu.ltFlag = cpu.result < 0
-        cpu.eqFlag = cpu.result == 0
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          alu1: '' + cpu.operand1,
-          alu3: '' + cpu.result,
-          microStep: 'exec_2',
-          aluOp: machineInstructions.not.aluOp
-        })
-      }
-    ]
+    }
   },
 
   /**
@@ -3487,25 +1472,7 @@ export const machineInstructions = {
     /**
      * Complete the instruction so the CPU can stop execution.
      */
-    executeOnStep: (): void => {},
-
-    /**
-     * Ordered detailed CPU execution phase for `HALT`.
-     */
-    detailedStages: [
-      /**
-       * Complete the instruction and publish its display state.
-       *
-       * @param cpu - Detailed CPU with the decoded instruction state.
-       */
-      (cpu: DetailedCpu): void => {
-        cpu.controlBusDisplay = ''
-        cpu.microStepState = microSteps.complete
-        cpu.publishDisplayUpdate({
-          microStep: 'exec_1'
-        })
-      }
-    ]
+    executeOnFirstStage: (): void => {}
   }
 } as const satisfies Record<string, MachineInstruction>
 

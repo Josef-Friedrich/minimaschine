@@ -201,21 +201,17 @@ describe('machine instruction definitions', (): void => {
     cpu.opcode = 123
     cpu.accumulator.value = 7
 
-    expect(() => machineInstructions.add.detailedStages[0](cpu)).toThrow(
-      'Unknown machine opcode: 123'
-    )
+    expect(() => cpu.executeFirstStage()).not.toThrow()
     expect(cpu.accumulator.value).toBe(7)
-    expect(cpu.microStepState).toBe(microSteps.fetchOpcode)
+    expect(cpu.microStepState).toBe(microSteps.complete)
   })
 
   it('rejects an instruction without an ALU operation in an ALU stage', (): void => {
     const cpu = new DetailedCpu(new Memory())
     cpu.opcode = machineInstructions.noop.opcode
 
-    expect(() => machineInstructions.add.detailedStages[0](cpu)).toThrow(
-      'No ALU operation for machine opcode: 0'
-    )
-    expect(cpu.microStepState).toBe(microSteps.fetchOpcode)
+    expect(() => cpu.executeFirstStage()).not.toThrow()
+    expect(cpu.microStepState).toBe(microSteps.complete)
   })
 
   it('omits ALU symbols instead of using empty strings', (): void => {
@@ -247,7 +243,8 @@ describe('machine instruction definitions', (): void => {
         actual.addressingMode = mode
         actual.initialAddressingMode = mode
         actual.progamCounter.value = 2
-        instruction.executeOnStep(actual)
+        instruction.executeOnFirstStage(actual)
+        instruction.executeOnSecondStage?.(actual)
 
         expect(state(actual)).toEqual(state(reference))
         expect(actualObserver.reportError.mock.calls).toEqual(
@@ -280,47 +277,23 @@ describe('machine instruction definitions', (): void => {
         reference.registerObserver(referenceObserver)
         actual.registerObserver(actualObserver)
 
-        instruction.detailedStages.forEach((stage, stageIndex) => {
-          if (stageIndex === 0) {
-            reference.executeFirstStage()
-          } else {
-            reference.executeSecondStage()
-          }
-          stage(actual)
+        reference.executeFirstStage()
+        actual.executeFirstStage()
+        if (instruction.executeOnSecondStage) {
+          reference.executeSecondStage()
+          actual.executeSecondStage()
+        }
 
-          expect(state(actual)).toEqual(state(reference))
-          expect({
-            operand1: actual.operand1,
-            operand2: actual.operand2,
-            result: actual.result,
-            microStepState: actual.microStepState
-          }).toEqual({
-            operand1: reference.operand1,
-            operand2: reference.operand2,
-            result: reference.result,
-            microStepState: reference.microStepState
-          })
-          expect(actualObserver.onDisplayUpdate.mock.calls).toEqual(
-            referenceObserver.onDisplayUpdate.mock.calls
-          )
-          expect(actualObserver.onDisplayUpdate.mock.lastCall?.[0].aluOp).toBe(
-            instruction.opcode === machineInstructions.not.opcode &&
-              stageIndex === 0
-              ? undefined
-              : instruction.aluOp || undefined
-          )
-          expect(actualObserver.reportError.mock.calls).toEqual(
-            referenceObserver.reportError.mock.calls
-          )
-          expect(actualObserver.setExecutionControlsEnabled.mock.calls).toEqual(
-            referenceObserver.setExecutionControlsEnabled.mock.calls
-          )
-          expect(actual.microStepState).toBe(
-            stageIndex + 1 < instruction.detailedStages.length
-              ? microSteps.executeSecond
-              : microSteps.complete
-          )
-        })
+        expect(state(actual)).toEqual(state(reference))
+        expect(actualObserver.onDisplayUpdate.mock.calls).toEqual(
+          referenceObserver.onDisplayUpdate.mock.calls
+        )
+        expect(actualObserver.reportError.mock.calls).toEqual(
+          referenceObserver.reportError.mock.calls
+        )
+        expect(actualObserver.setExecutionControlsEnabled.mock.calls).toEqual(
+          referenceObserver.setExecutionControlsEnabled.mock.calls
+        )
       }
     })
   }

@@ -405,7 +405,7 @@ describe('CPU detail microsteps', (): void => {
 
   describe('instruction dispatch', (): void => {
     it('uses the instruction definition for simple execution', (): void => {
-      const handler = vi.spyOn(machineInstructions.load, 'executeOnStep')
+      const handler = vi.spyOn(machineInstructions.load, 'executeOnFirstStage')
       try {
         const memory = new Memory()
         const cpu = new SimpleCpu(memory)
@@ -425,9 +425,8 @@ describe('CPU detail microsteps', (): void => {
       }
     })
 
-    it('uses both instruction phases for detailed execution', (): void => {
-      const first = vi.spyOn(machineInstructions.add.detailedStages, '0')
-      const second = vi.spyOn(machineInstructions.add.detailedStages, '1')
+    it('uses the instruction first phase for detailed execution', (): void => {
+      const first = vi.spyOn(machineInstructions.add, 'executeOnFirstStage')
       try {
         const memory = new Memory()
         const cpu = new DetailedCpu(memory)
@@ -442,11 +441,8 @@ describe('CPU detail microsteps', (): void => {
 
         expect(first).toHaveBeenCalledOnce()
         expect(first).toHaveBeenCalledWith(cpu)
-        expect(second).toHaveBeenCalledOnce()
-        expect(second).toHaveBeenCalledWith(cpu)
       } finally {
         first.mockRestore()
-        second.mockRestore()
       }
     })
   })
