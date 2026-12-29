@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"
+  role="img" aria-labelledby="title description">
+  <title id="title">Minimaschine</title>
+  <desc id="description">Ein stilisierter Prozessor mit V-förmigem Rechenwerk und dem Schriftzug Minimaschine.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#252526" />
+      <stop offset="1" stop-color="#181818" />
+    </linearGradient>
+    <linearGradient id="alu" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#4fc1ff" />
+      <stop offset="1" stop-color="#007acc" />
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="76" fill="url(#background)" />
+  <path d="M66 128h84m212 0h84M66 196h84m212 0h84M66 264h84m212 0h84"
+    fill="none" stroke="#6e6e6e" stroke-width="8" stroke-linecap="round" />
+  <path d="M186 64v54m70-54v54m70-54v54M186 300v24m70-24v24m70-24v24"
+    fill="none" stroke="#6e6e6e" stroke-width="8" stroke-linecap="round" />
+  <rect x="142" y="106" width="228" height="204" rx="30" fill="#1f1f1f" stroke="#858585" stroke-width="5" />
+
+  <path d="M174 146h54l28 39 28-39h54l-63 116h-38z" fill="url(#alu)" />
+  <path d="M198 162h21m74 0h21" stroke="#d4d4d4" stroke-width="5" stroke-linecap="round" opacity=".8" />
+  <path d="M256 262v26" fill="none" stroke="#569cd6" stroke-width="6" stroke-linecap="round" />
+  <circle cx="256" cy="287" r="6" fill="#4fc1ff" />
+
+  <path d="M90 350h332" stroke="#494949" stroke-width="2" />
+  <text x="256" y="405" fill="#cccccc" font-family="Arial, Helvetica, sans-serif"
+    font-size="41" font-weight="700" letter-spacing="-1.4" text-anchor="middle">Minimaschine</text>
+  <path d="M202 438h28" stroke="#ce9178" stroke-width="5" stroke-linecap="round" />
+  <path d="M242 438h28" stroke="#569cd6" stroke-width="5" stroke-linecap="round" />
+  <path d="M282 438h28" stroke="#4ec9b0" stroke-width="5" stroke-linecap="round" />
+</svg>

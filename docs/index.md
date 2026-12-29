@@ -1,5 +1,7 @@
 # Minimaschine für Visual Studio Code
 
+<img src="images/logo.svg" alt="Minimaschine-Logo" width="160">
+
 Die Erweiterung führt die Minimaschine lokal in VS Code aus. Assembler-,
 Minisprache- und Pseudocodequellen werden in `.mia`-, `.mis-` beziehungsweise
 `.pseudo`-Dateien bearbeitet.
