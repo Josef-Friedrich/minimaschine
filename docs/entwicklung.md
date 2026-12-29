@@ -108,24 +108,25 @@ Nach dem Auschecken des Projekts:
 ```sh
 pnpm install --frozen-lockfile
 uv sync --locked
-just docs
+just doc_zensical_build
 ```
 
-`just docs` erzeugt die Website mit Zensical in `site/` und integriert die
-TypeDoc-API-Dokumentation unter `site/type-doc/`. Die Markdown-Quellen liegen in
-`docs/`; die Zensical-Abhängigkeit ist in `uv.lock` festgelegt.
+`just doc_zensical_build` erzeugt die Website mit Zensical in `site/` und
+integriert die TypeDoc-API-Dokumentation unter `site/type-doc/`. Mit `just docs`
+lässt sich der Zensical-Entwicklungsserver starten. Die Markdown-Quellen liegen
+in `docs/`; die Zensical-Abhängigkeit ist in `uv.lock` festgelegt.
 
 `pnpm run doc` erzeugt separat mit TypeDoc eine HTML-Dokumentation der
-TypeScript-Produktionsquellen in `type-doc/`. `just doc` öffnet sie anschließend
-über `xdg-open` im Browser und benötigt dafür `just` sowie eine grafische
-Umgebung. Testdateien sind ausgeschlossen. Die Dokumentation enthält auch
+TypeScript-Produktionsquellen in `type-doc/`. `just doc_typedoc` öffnet sie
+anschließend über `xdg-open` im Browser und benötigt dafür `just` sowie eine
+grafische Umgebung. Testdateien sind ausgeschlossen. Die Dokumentation enthält auch
 private und interne Mitglieder dokumentierter Exporte; nicht exportierte
 Deklarationen werden erfasst, soweit dokumentierte Typen auf sie verweisen.
 EBNF- und Minisprache-Codebeispiele erscheinen dort ohne Syntaxhervorhebung.
 Das generierte TypeDoc-Verzeichnis wird bei jedem Aufruf bereinigt. Weder
 `type-doc/` noch `site/` werden ins VSIX aufgenommen.
 
-Der GitHub-Actions-Workflow für die Dokumentation baut dieselbe Website bei
-Änderungen auf `main` und kann auch manuell gestartet werden. Zur
-Veröffentlichung muss in den Repository-Einstellungen unter **Pages** als
+Der GitHub-Actions-Workflow baut die Website bei jedem Push auf einen Branch
+und kann auch manuell gestartet werden. Nur Builds auf `main` werden
+veröffentlicht. Dazu muss in den Repository-Einstellungen unter **Pages** als
 Quelle **GitHub Actions** ausgewählt sein.
