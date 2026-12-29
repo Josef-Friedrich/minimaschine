@@ -218,7 +218,7 @@ export class Machine {
     if (clear) {
       this.memory.clear()
     }
-    this.cpu.setExtendedMode(this.extended)
+    this.cpu.extendedMode = this.extended
     new Parser(
       new Scanner(sourceText),
       this.memory,
@@ -297,7 +297,7 @@ export class Machine {
     if (source != null) {
       this.assemble(source)
     }
-    this.cpu.setExtendedMode(this.extended)
+    this.cpu.extendedMode = this.extended
     this.cpu.run()
   }
 

@@ -62,15 +62,15 @@ describe('Common CPU functions', (): void => {
     memory.setWord(0, -1)
     cpu.registerObserver(observer)
 
-    cpu.setHexadecimalDisplay(true)
+    cpu.hexadecimalDisplay = true
     expect(observer.onDisplayUpdate.mock.lastCall?.[0].programMemory).toEqual([
       'ffff',
       '0000',
       '0000',
       '0000'
     ])
-    cpu.setHexadecimalDisplay(false)
-    cpu.setUnsignedDisplay(true)
+    cpu.hexadecimalDisplay = false
+    cpu.unsignedDisplay = true
     expect(observer.onDisplayUpdate.mock.lastCall?.[0].programMemory).toEqual([
       '65535',
       '0',
@@ -100,7 +100,7 @@ describe('Common CPU functions', (): void => {
     }
     cpu.registerObserver(observer)
 
-    cpu.setHexadecimalDisplay(true)
+    cpu.hexadecimalDisplay = true
     let update = observer.onDisplayUpdate.mock.lastCall?.[0]
     expect(update).toBeDefined()
     for (const key of [
@@ -122,8 +122,8 @@ describe('Common CPU functions', (): void => {
         .filter((value): value is string => typeof value === 'string')
     ).not.toContain('')
 
-    cpu.setHexadecimalDisplay(false)
-    cpu.setUnsignedDisplay(true)
+    cpu.hexadecimalDisplay = false
+    cpu.unsignedDisplay = true
     update = observer.onDisplayUpdate.mock.lastCall?.[0]
     expect(update).toBeDefined()
     expect(update).not.toHaveProperty('dataValue')
@@ -288,7 +288,7 @@ describe.each(cpuImplementations)('%s', (name, CpuType): void => {
   it('executes extended stack calls and returns', (): void => {
     const memory = new Memory()
     const cpu = new CpuType(memory)
-    cpu.setExtendedMode(true)
+    cpu.extendedMode = true
     cpu.stackPointer.value = 100
     cpu.accumulator.value = 42
     writeInstruction(

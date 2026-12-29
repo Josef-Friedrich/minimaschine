@@ -279,7 +279,7 @@ function handle(message: WorkerRequest): WorkerResult {
         throw new Error('Ungültiger erweiterter Modus')
       }
       extended = message.value
-      cpu.setExtendedMode(extended)
+      cpu.extendedMode = extended
       break
     case 'format':
       if (
@@ -291,8 +291,8 @@ function handle(message: WorkerRequest): WorkerResult {
       }
       format = message.value
       for (const item of [detail, simple]) {
-        item.setUnsignedDisplay(format === 1)
-        item.setHexadecimalDisplay(format === 2)
+        item.unsignedDisplay = format === 1
+        item.hexadecimalDisplay = format === 2
       }
       cpu.refreshDisplay()
       break

@@ -317,12 +317,12 @@ export abstract class Cpu {
   /**
    * Whether displayed numeric values use hexadecimal notation.
    */
-  declare hexadecimalDisplay: boolean
+  private _hexadecimalDisplay: boolean
 
   /**
    * Whether displayed numeric values use unsigned decimal notation.
    */
-  declare unsignedDisplay: boolean
+  private _unsignedDisplay: boolean
 
   /**
    * Whether at least one display snapshot has been emitted.
@@ -332,7 +332,7 @@ export abstract class Cpu {
   /**
    * Whether instructions from the extended instruction set are enabled.
    */
-  declare extendedMode: boolean
+  declare public extendedMode: boolean
 
   /**
    * Current control-bus activity label displayed to observers.
@@ -412,8 +412,8 @@ export abstract class Cpu {
     this.stackPointer.value = -2
     this.observers = []
     this.executionTimeLimit = 1
-    this.hexadecimalDisplay = false
-    this.unsignedDisplay = false
+    this._hexadecimalDisplay = false
+    this._unsignedDisplay = false
     this.hasDisplaySnapshot = false
     this.extendedMode = false
     this.controlBusDisplay = ''
@@ -441,6 +441,13 @@ export abstract class Cpu {
   }
 
   /**
+   * Whether displayed numeric values use hexadecimal notation.
+   */
+  get hexadecimalDisplay(): boolean {
+    return this._hexadecimalDisplay
+  }
+
+  /**
    * Selects hexadecimal display and refreshes the current display state.
    *
    * @param enabled - Whether hexadecimal notation should be used.
@@ -448,9 +455,16 @@ export abstract class Cpu {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L123|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L85|Original Javascript source code}
    */
-  setHexadecimalDisplay(enabled: boolean): void {
-    this.hexadecimalDisplay = enabled
+  set hexadecimalDisplay(enabled: boolean) {
+    this._hexadecimalDisplay = enabled
     this.refreshDisplay()
+  }
+
+  /**
+   * Whether displayed numeric values use unsigned decimal notation.
+   */
+  get unsignedDisplay(): boolean {
+    return this._unsignedDisplay
   }
 
   /**
@@ -461,21 +475,9 @@ export abstract class Cpu {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L128|Original Java source code}
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L90|Original Javascript source code}
    */
-  setUnsignedDisplay(enabled: boolean): void {
-    this.unsignedDisplay = enabled
+  set unsignedDisplay(enabled: boolean) {
+    this._unsignedDisplay = enabled
     this.refreshDisplay()
-  }
-
-  /**
-   * Enables or disables the extended instruction set.
-   *
-   * @param extendedMode - Whether extended instructions should be enabled.
-   *
-   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/Cpu.java#L133|Original Java source code}
-   * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L95|Original Javascript source code}
-   */
-  setExtendedMode(extendedMode: boolean): void {
-    this.extendedMode = extendedMode
   }
 
   /**
@@ -1028,8 +1030,8 @@ export abstract class Cpu {
       targetCpu.stackWindowStartAddress = this.stackWindowStartAddress
       targetCpu.extendedMode = this.extendedMode
       targetCpu.controlBusDisplay = this.controlBusDisplay
-      targetCpu.unsignedDisplay = this.unsignedDisplay
-      targetCpu.hexadecimalDisplay = this.hexadecimalDisplay
+      targetCpu._unsignedDisplay = this._unsignedDisplay
+      targetCpu._hexadecimalDisplay = this._hexadecimalDisplay
     }
   }
 
