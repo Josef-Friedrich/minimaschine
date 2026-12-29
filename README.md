@@ -20,11 +20,13 @@ Um das Original möglichst genau nachzubilden, befinden sich im Projekt der
 Java-Version](https://github.com/Josef-Friedrich/minimaschine/tree/main/orig/java),
 eine [ältere Java-Version
 ](https://github.com/Josef-Friedrich/minimaschine/tree/main/orig/java-older)
-sowie der originale Javascript Code der von Albert Wiedemann erstellten
-Webversion.
+sowie der [originale Javascript
+Code](https://github.com/Josef-Friedrich/minimaschine/tree/main/orig/web) der
+von Albert Wiedemann erstellten
+[Webversion](https://schule.awiedemann.de/Minimaschine/Minimaschine.html).
 
-Eine sehr [schöne Webversion](https://eingoldfish.github.io/minimaschine/) hat
-[eingoldfish](https://github.com/eingoldfish) mit Hilfe der KI
+Eine sehr [schöne Webversion](https://eingoldfish.github.io/minimaschine/) der
+Minimaschine hat [eingoldfish](https://github.com/eingoldfish) mit Hilfe der KI
 [Claude](https://claude.com) erstellt.
 [Hier](https://github.com/eingoldfish/minimaschine) kommt [CodeMirror
 6](https://codemirror.net/) als Editor zum Einsatz.
