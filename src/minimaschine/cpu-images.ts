@@ -26,50 +26,62 @@ abstract class CpuPicture {
    * Accumulator value displayed in the CPU view.
    */
   ac = '0'
+
   /**
    * First instruction-register value.
    */
   ir1: string | undefined = '0'
+
   /**
    * Second instruction-register value.
    */
   ir2 = '0'
+
   /**
    * Program-counter value.
    */
   pc = '0'
+
   /**
    * Stack-pointer value.
    */
   sp = '0'
+
   /**
    * Whether extended CPU memory and registers are displayed.
    */
   extended = false
+
   /**
    * Program-memory addresses shown in the CPU view.
    */
   programAddresses = ['', '', '', '']
+
   /**
    * Program-memory values shown in the CPU view.
    */
   programMemory = ['', '', '', '']
+
   /**
    * Data-memory addresses shown in the CPU view.
    */
   dataAddresses = ['', '']
+
   /**
    * Data-memory values shown in the CPU view.
    */
   dataMemory = ['', '']
+
   /**
    * Stack-memory addresses shown in the CPU view.
    */
   stackAddresses = ['', '', '']
+
   /**
    * Stack-memory values shown in the CPU view.
    */
   stackMemory = ['', '', '']
+
   protected svg: SVGSVGElement
 
   constructor(id: string) {
@@ -152,37 +164,60 @@ abstract class CpuPicture {
  */
 export class DetailedCpuPicture extends CpuPicture {
   /**
-   * Value shown on the data bus.
+   * The value of the memory cell displayed on the data bus.
+   *
+   * The data bus is shown as a red line in the top third of the image,
+   * connecting the memory to the processor.
+   *
+   * In the `fetch_operator` microstep, the value of the memory cell containing
+   * the operator opcode are retrieved. In the `fetch_operand` microstep, the
+   * value of the operand is fetched.
    */
-  dataValue: string | undefined
+  dataBus?: string
+
   /**
-   * Value shown on the address bus.
+   * The value shown on the address bus.
+   *
+   * The address bus, shown as a blue line in the lower third of the image,
+   * connects the memory to the processor, as do all buses. The green-colored
+   * control bus lies below the address bus.
    */
-  addressValue: string | undefined
+  addressBus?: string
+
   /**
-   * Value shown on the control bus.
+   * The value shown on the control bus.
+   *
+   * As is the case with all buses, the control bus (shown as a green line in
+   * the lower third of the image) connects the memory to the processor. The
+   * blue address bus is located above the control bus.
    */
-  controlValue: string | undefined
+  controlBus?: string
+
   /**
    * First ALU operand displayed in the detailed view.
    */
-  alu1: string | undefined = '0'
+  alu1?: string = '0'
+
   /**
    * Second ALU operand displayed in the detailed view.
    */
-  alu2: string | undefined = '0'
+  alu2?: string = '0'
+
   /**
    * Third ALU operand or result displayed in the detailed view.
    */
-  alu3: string | undefined = '0'
+  alu3?: string = '0'
+
   /**
    * Status-register text displayed in the detailed view.
    */
   sr = 'Z:  N:  V:  C:'
+
   /**
    * Name of the current micro-step.
    */
   microStep: string | undefined
+
   /**
    * Symbol for the current ALU operation.
    */
@@ -254,8 +289,8 @@ export class DetailedCpuPicture extends CpuPicture {
     controlBusDisplay: string | undefined,
     aluOp: string | undefined
   ): void {
-    this.dataValue = dataValue
-    this.addressValue = addressValue
+    this.dataBus = dataValue
+    this.addressBus = addressValue
     this.alu1 = alu1
     this.alu2 = alu2
     this.alu3 = alu3
@@ -273,7 +308,7 @@ export class DetailedCpuPicture extends CpuPicture {
     this.stackMemory = stackMemory
     this.extended = extended
     this.microStep = microStep
-    this.controlValue = controlBusDisplay
+    this.controlBus = controlBusDisplay
     this.aluOp = aluOp
     this.draw()
   }
@@ -393,9 +428,9 @@ export class DetailedCpuPicture extends CpuPicture {
    * Updates the detailed SVG and its associated memory windows.
    */
   draw(): void {
-    this.field('data-bus', this.dataValue)
-    this.field('address-bus', this.addressValue)
-    this.field('control-bus', this.controlValue)
+    this.field('data-bus', this.dataBus)
+    this.field('address-bus', this.addressBus)
+    this.field('control-bus', this.controlBus)
     this.field(
       'micro-step',
       this.microStep === undefined

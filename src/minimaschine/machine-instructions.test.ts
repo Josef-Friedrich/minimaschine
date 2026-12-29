@@ -218,7 +218,7 @@ describe('machine instruction definitions', (): void => {
     expect(machineInstructions.noop).not.toHaveProperty('aluOp')
     expect(
       Object.values<MachineInstruction>(machineInstructions).every(
-        ({ aluOp }) => aluOp !== ''
+        ({ aluOpSymbol: aluOp }) => aluOp !== ''
       )
     ).toBe(true)
   })

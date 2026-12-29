@@ -30,9 +30,12 @@ export interface MachineInstruction {
   readonly opcode: number
 
   /**
-   * ALU operation symbol, when the instruction has one.
+   * An ALU operation symbol, such as the plus (`+`) sign in the ADD
+   * instruction—provided the instruction includes one.
+   *
+   * This symbol is positioned at the top center of the `V`.
    */
-  readonly aluOp?: string
+  readonly aluOpSymbol?: string
 
   /**
    * Execute the first stage of the decoded instruction.
@@ -217,7 +220,7 @@ export const machineInstructions = {
     /**
      * ALU operation symbol displayed for this instruction.
      */
-    aluOp: '+',
+    aluOpSymbol: '+',
 
     /**
      * Add the operand to the accumulator and update the status flags.
@@ -259,7 +262,7 @@ export const machineInstructions = {
     /**
      * ALU operation symbol displayed for this instruction.
      */
-    aluOp: '-',
+    aluOpSymbol: '-',
 
     /**
      * Subtract the operand from the accumulator and update the status flags.
@@ -299,7 +302,7 @@ export const machineInstructions = {
     /**
      * ALU operation symbol displayed for this instruction.
      */
-    aluOp: '*',
+    aluOpSymbol: '*',
 
     /**
      * Multiply the accumulator by the operand and update the status flags.
@@ -339,7 +342,7 @@ export const machineInstructions = {
     /**
      * ALU operation symbol displayed for this instruction.
      */
-    aluOp: '/',
+    aluOpSymbol: '/',
 
     /**
      * Divide the accumulator by the signed operand and update the status flags.
@@ -386,7 +389,7 @@ export const machineInstructions = {
     /**
      * ALU operation symbol displayed for this instruction.
      */
-    aluOp: '%',
+    aluOpSymbol: '%',
 
     /**
      * Calculate the signed remainder and update the accumulator and status
@@ -434,7 +437,7 @@ export const machineInstructions = {
     /**
      * ALU operation symbol displayed for this instruction.
      */
-    aluOp: '-',
+    aluOpSymbol: '-',
 
     /**
      * Compare the accumulator with the operand without changing the
@@ -473,7 +476,7 @@ export const machineInstructions = {
     /**
      * ALU operation symbol displayed for this instruction.
      */
-    aluOp: '/',
+    aluOpSymbol: '/',
 
     /**
      * Divide the accumulator by the operand as unsigned values.
@@ -522,7 +525,7 @@ export const machineInstructions = {
     /**
      * ALU operation symbol displayed for this instruction.
      */
-    aluOp: '%',
+    aluOpSymbol: '%',
 
     /**
      * Calculate the remainder of unsigned accumulator and operand values.
@@ -571,7 +574,7 @@ export const machineInstructions = {
     /**
      * ALU operation symbol displayed for this instruction.
      */
-    aluOp: '*',
+    aluOpSymbol: '*',
 
     /**
      * Store the signed product divided by 65,536, truncated toward zero.
@@ -611,7 +614,7 @@ export const machineInstructions = {
     /**
      * ALU operation symbol displayed for this instruction.
      */
-    aluOp: '*',
+    aluOpSymbol: '*',
 
     /**
      * Store the unsigned product divided by 65,536, truncated toward zero.
@@ -1180,7 +1183,7 @@ export const machineInstructions = {
     /**
      * ALU operation symbol displayed for this instruction.
      */
-    aluOp: '&',
+    aluOpSymbol: '&',
 
     /**
      * Apply bitwise AND to the accumulator and operand.
@@ -1220,7 +1223,7 @@ export const machineInstructions = {
     /**
      * ALU operation symbol displayed for this instruction.
      */
-    aluOp: '|',
+    aluOpSymbol: '|',
 
     /**
      * Apply bitwise OR to the accumulator and operand.
@@ -1260,7 +1263,7 @@ export const machineInstructions = {
     /**
      * ALU operation symbol displayed for this instruction.
      */
-    aluOp: '^',
+    aluOpSymbol: '^',
 
     /**
      * Apply bitwise XOR to the accumulator and operand.
@@ -1300,7 +1303,7 @@ export const machineInstructions = {
     /**
      * ALU operation symbol displayed for this instruction.
      */
-    aluOp: '<<',
+    aluOpSymbol: '<<',
 
     /**
      * Shift the accumulator left by the operand value.
@@ -1340,7 +1343,7 @@ export const machineInstructions = {
     /**
      * ALU operation symbol displayed for this instruction.
      */
-    aluOp: '>>',
+    aluOpSymbol: '>>',
 
     /**
      * Shift the accumulator right with zero fill by the operand value.
@@ -1380,7 +1383,7 @@ export const machineInstructions = {
     /**
      * ALU operation symbol displayed for this instruction.
      */
-    aluOp: '>>',
+    aluOpSymbol: '>>',
 
     /**
      * Shift the accumulator right with sign extension by the operand value.
@@ -1422,7 +1425,7 @@ export const machineInstructions = {
     /**
      * ALU operation symbol displayed for this instruction.
      */
-    aluOp: '~',
+    aluOpSymbol: '~',
 
     /**
      * Invert the accumulator bits and update the status flags.

@@ -249,8 +249,8 @@ describe('DetailedCpuPicture', (): void => {
       aluOp: 'ADD'
     })
 
-    expect(picture.dataValue).toBe('DATA')
-    expect(picture.addressValue).toBe('ADDR')
+    expect(picture.dataBus).toBe('DATA')
+    expect(picture.addressBus).toBe('ADDR')
     expect(picture.ac).toBe('AC')
     expect(picture.sp).toBe('SP')
     expect(picture.sr).toBe('Z:* N:  V:* C: ')
@@ -264,7 +264,7 @@ describe('DetailedCpuPicture', (): void => {
     expect(picture.stackAddresses).toBe(stackAddresses)
     expect(picture.stackMemory).toBe(stackMemory)
     expect(picture.microStep).toBe('MICRO')
-    expect(picture.controlValue).toBe('CONTROL')
+    expect(picture.controlBus).toBe('CONTROL')
     expect(picture.aluOp).toBe('ADD')
     expect(redraw).toHaveBeenCalledOnce()
   })
@@ -290,14 +290,14 @@ describe('DetailedCpuPicture', (): void => {
       stackMemory: []
     })
 
-    expect(picture.dataValue).toBeUndefined()
-    expect(picture.addressValue).toBeUndefined()
+    expect(picture.dataBus).toBeUndefined()
+    expect(picture.addressBus).toBeUndefined()
     expect(picture.alu1).toBeUndefined()
     expect(picture.alu2).toBeUndefined()
     expect(picture.alu3).toBeUndefined()
     expect(picture.ir1).toBeUndefined()
     expect(picture.microStep).toBeUndefined()
-    expect(picture.controlValue).toBeUndefined()
+    expect(picture.controlBus).toBeUndefined()
     expect(picture.aluOp).toBeUndefined()
     expect(redraw).toHaveBeenCalledOnce()
   })

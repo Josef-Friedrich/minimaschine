@@ -1340,8 +1340,8 @@ export class DetailedCpu extends Cpu {
       }
       this.publishDisplayUpdate({
         alu1: '' + this.operand1,
-        alu2: instruction.aluOp ? '' + this.operand2 : undefined,
-        aluOp: instruction.aluOp,
+        alu2: instruction.aluOpSymbol ? '' + this.operand2 : undefined,
+        aluOp: instruction.aluOpSymbol,
         microStep: 'exec_1'
       })
     } else {
@@ -1366,9 +1366,9 @@ export class DetailedCpu extends Cpu {
     this.microStepState = microSteps.complete
     this.publishDisplayUpdate({
       alu1: '' + this.operand1,
-      alu2: instruction?.aluOp ? '' + this.operand2 : undefined,
-      alu3: instruction?.aluOp ? '' + this.accumulator.value : undefined,
-      aluOp: instruction?.aluOp,
+      alu2: instruction?.aluOpSymbol ? '' + this.operand2 : undefined,
+      alu3: instruction?.aluOpSymbol ? '' + this.accumulator.value : undefined,
+      aluOp: instruction?.aluOpSymbol,
       microStep: 'exec_2'
     })
   }
