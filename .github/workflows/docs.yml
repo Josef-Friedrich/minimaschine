@@ -3,14 +3,14 @@ name: Publish documentation
 on:
   push:
     branches:
-      - main
+      - '**'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: docs-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -29,12 +29,14 @@ jobs:
       - uses: extractions/setup-just@v3
       - run: pnpm install --frozen-lockfile
       - run: uv sync --locked
-      - run: just docs
+      - run: just doc_zensical_build
       - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/main'
         with:
           path: site
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:
