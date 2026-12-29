@@ -1,7 +1,9 @@
-<img src="docs/images/logo.svg" alt="Minimaschine-Logo" width="160">
-
 [![version](https://vsmarketplacebadges.dev/version-short/JosefFriedrich.minimaschine.svg)](https://marketplace.visualstudio.com/items?itemName=JosefFriedrich.minimaschine)
 [![npm](https://img.shields.io/npm/v/minimaschine.svg)](https://npmjs.com/package/minimaschine)
+
+<p align="center">
+  <img src="media/logo.png" alt="Minimaschine-Logo" width="256">
+</p>
 
 Dies ist eine Reimplementierung der
 [Minimaschine](https://schule.awiedemann.de/minimaschine.html) von [Albert
