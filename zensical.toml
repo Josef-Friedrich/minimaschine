@@ -5,22 +5,10 @@ site_description = "Dokumentation der Minimaschine für Visual Studio Code"
 repo_url = "https://github.com/Josef-Friedrich/minimaschine"
 docs_dir = "docs"
 site_dir = "site"
-# Exclude output left by older versions of the TypeDoc configuration.
-exclude_docs = """
-/assets/
-/classes/
-/functions/
-/interfaces/
-/modules/
-/types/
-/variables/
-/hierarchy.html
-/index.html
-/modules.html
-"""
+
 nav = [
   { "Startseite" = "index.md" },
-  { "Verwendung" = "verwendung.md" },
+  { "Verwendung" = "bedienung.md" },
   { "Minimaschine" = [
     { "Übersicht" = "uebersicht.md" },
     { "Bedienung der Visual Studio Code Extension" = "vsce.md" }

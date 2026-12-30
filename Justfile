@@ -24,13 +24,14 @@ doc_typedoc: doc_typedoc_build
 
 [private]
 doc_zensical_build: doc_typedoc_build
-    uv run --locked zensical build --clean
+    uv run --locked zensical build --clean --strict
     rm -rf site/type-doc
     mkdir -p site/type-doc
     cp -R type-doc/. site/type-doc/
 
 doc_zensical_serve:
-    uv run --locked zensical serve
+    # --strict is currently unsupported
+    uv run --locked zensical serve --strict
 
 doc: doc_zensical_serve
 

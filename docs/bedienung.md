@@ -94,11 +94,11 @@ Adressen dargestellt. Unter dem Adressbus ist der Steuerbus symbolisiert. Hier
 wird im Mikroschrittmodus die Datenflussrichtung (Schreiben / Lesen) angezeigt.
 
 Ausgeführt werden Programme mithilfe der drei Knöpfe am unteren Rand des
-Fensters.\
+Fensters.<br>
 Mit „Ausführen” wird die Programmausführung gestartet; die Ausführung endet bei
-Erreichen des Befehls HOLD oder eines illegalen Befehlscodes.\
+Erreichen des Befehls HOLD oder eines illegalen Befehlscodes.<br>
 Mit „Einzelschritt” wird genau ein Befehl ausgeführt; dieser Modus dient
-insbesondere zum Demonstrieren der Befehle oder zum Testen von Programmen.\
+insbesondere zum Demonstrieren der Befehle oder zum Testen von Programmen.<br>
 Mit „Mikroschritt” lassen sich die einzelnen Phasen eines Befehls (Holen –
 Dekodieren – Ausführen) mit ihrer Wirkung auf Register und Busse genau
 betrachten.
@@ -121,10 +121,10 @@ Menüpunkt „Erweitert” können die Erweiterungen an- und ausgeschaltet werde
 
 Dieses Fenster ist eine vereinfachte Darstellung der CPU, die nur noch die
 Registerinhalte und den relevanten Teil des Speichers zeigt. Der Knopf
-„Mikroschritt” ist daher in dieser Darstellung nicht angeboten.\
+„Mikroschritt” ist daher in dieser Darstellung nicht angeboten.<br>
 Alle Funktionen, Knöpfe und Menüs entsprechen ansonsten genau der Beschreibung
 des detaillierten CPU-Fensters (siehe
-[2.4](https://schule.awiedemann.de/manualmini/bedienung.html#lab4)).\
+[2.4](https://schule.awiedemann.de/manualmini/bedienung.html#lab4)).<br>
 Im erweiterten Modus wird zusätzlich das Stackpointerregister angezeigt; der
 Speicherauszug ist noch um den aktuellen Stackbereich ergänzt.
 
