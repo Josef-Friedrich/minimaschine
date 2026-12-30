@@ -1,7 +1,6 @@
 {
   "name": "minimaschine",
   "displayName": "Minimaschine",
-  "icon": "media/logo.png",
   "version": "0.3.0",
   "description": "Minimaschine in Visual Studio Code",
   "categories": [
@@ -202,6 +201,7 @@
     "onLanguage:minimaschine-minilanguage",
     "onLanguage:minimaschine-pseudocode"
   ],
+  "icon": "media/logo.png",
   "engines": {
     "vscode": "^1.101.0"
   },
