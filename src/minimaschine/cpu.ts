@@ -68,90 +68,112 @@ export interface CpuDisplayUpdate {
    * Formatted value on the data bus, when active.
    */
   dataValue?: string
+
   /**
    * Formatted value on the address bus, when active.
    */
   addressValue?: string
+
   /**
    * First formatted ALU input, when available.
    */
   alu1?: string
+
   /**
    * Second formatted ALU input, when available.
    */
   alu2?: string
+
   /**
    * Formatted ALU result, when available.
    */
   alu3?: string
+
   /**
    * Formatted accumulator value.
    */
   ac: string
+
   /**
    * Formatted stack pointer value.
    */
   sp: string
+
   /**
    * Whether the equality flag is set.
    */
   eqflag: boolean
+
   /**
    * Whether the less-than flag is set.
    */
   ltflag: boolean
+
   /**
    * Whether the overflow flag is set.
    */
   ovflag: boolean
+
   /**
    * Whether the carry flag is set.
    */
   crflag: boolean
+
   /**
    * Instruction mnemonic or encoded instruction value, if available.
    */
   ir1?: string
+
   /**
    * Formatted address or operand portion of the instruction.
    */
   ir2: string
+
   /**
    * Formatted program counter value.
    */
   pc: string
+
   /**
    * Addresses displayed in the program-memory view.
    */
   programAddresses: string[]
+
   /**
    * Values displayed in the program-memory view.
    */
   programMemory: string[]
+
   /**
    * Addresses displayed in the data-memory view.
    */
   dataAddresses: string[]
+
   /**
    * Values displayed in the data-memory view.
    */
   dataMemory: string[]
+
   /**
    * Addresses displayed in the stack-memory view.
    */
   stackAddresses: string[]
+
   /**
    * Values displayed in the stack-memory view.
    */
   stackMemory: string[]
+
   /**
    * Name of the current micro-step, when available.
    */
   microStep?: string
+
   /**
    * Current control-bus activity label, when available.
    */
   controlBusDisplay?: string
+
   /**
    * Symbol for the current ALU operation, when available.
    */
@@ -178,14 +200,17 @@ export interface CpuDisplayUpdateOptions extends Pick<
    * Whether to show the instruction mnemonic instead of its encoded value.
    */
   showMnemonic?: boolean
+
   /**
    * New program-memory window start address.
    */
   programWindowStartAddress?: number
+
   /**
    * New data-memory window start address.
    */
   dataWindowStartAddress?: number
+
   /**
    * New stack-memory window start address.
    */

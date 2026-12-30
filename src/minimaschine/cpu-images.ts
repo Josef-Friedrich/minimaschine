@@ -473,14 +473,17 @@ export class SimpleCpuPicture extends CpuPicture {
    * Equal-status flag marker.
    */
   equalFlagMarker = ' '
+
   /**
    * Less-than status flag marker.
    */
   lessThanFlagMarker = ' '
+
   /**
    * Overflow-status flag marker.
    */
   overflowFlagMarker = ' '
+
   /**
    * Carry-status flag marker.
    */
