@@ -80,7 +80,7 @@ Die Teile im Einzelnen von links nach rechts:
 
 In der erweiterten Version kommen von links nach rechts dazu:
 
-| Stackpointer   | Das Stackpointerregister(Kellerspeicherregister) der Maschine                                                             |
+| Stackpointer   | Das Stackpointerregister (Kellerspeicherregister) der Maschine                                                            |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | Speicher oben  | Der Speicherinhalt um den Wert des Programmzählers; so sind der aktuelle und der folgende Befehl uninterpretiert sichtbar |
 | Speicher mitte | Der Speicherinhalt um den Wert des letzten Adressteils                                                                    |

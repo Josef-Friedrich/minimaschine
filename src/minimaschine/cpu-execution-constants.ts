@@ -108,12 +108,57 @@ export const addressingModes = {
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/java/src/main/java/MODEL/MikroSchritte.java#L3|Original Java source code}
  * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L632|Original Javascript source code}
  */
-export const microSteps: Record<string, number> = {
+export const microSteps = {
+  /**
+   * Displayed as `complete`
+   */
   complete: 0,
+
+  /**
+   * Displayed as `fetch_operator`
+   */
   fetchOpcode: 1,
+
+  /**
+   * Displayed as `fetch_operand`
+   */
   fetchOperand: 2,
+
+  /**
+   * Displayed as `fetch_indir`
+   */
   fetchIndirect: 3,
+
+  /**
+   * Displayed as `decode`
+   */
   decode: 4,
+
+  /**
+   * Displayed as `exec_1`
+   */
   executeFirst: 5,
+
+  /**
+   * Displayed as `exec_2`
+   */
   executeSecond: 6
-}
+} as const
+
+/**
+ * Names a micro-operation state of the detailed CPU implementation.
+ */
+export type MicroStep = keyof typeof microSteps
+
+/**
+ * Numeric code of a micro-operation state.
+ *
+ * - 0: `complete`
+ * - 1: `fetch_operator`
+ * - 2: `fetch_operand`
+ * - 3: `fetch_indir`
+ * - 4: `decode`
+ * - 5: `exec_1`
+ * - 6: `exec_2`
+ */
+export type MicroStepCode = (typeof microSteps)[keyof typeof microSteps]

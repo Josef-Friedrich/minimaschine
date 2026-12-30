@@ -283,9 +283,20 @@ export class Machine {
 
   /**
    * Execute one complete CPU instruction.
+   *
+   * @see {@link DetailedCpu#step}
    */
   public step(): void {
     this.cpu.step()
+  }
+
+  /**
+   * Executes the next stage of instruction fetch, decode, or execution.
+   *
+   * @see {@link DetailedCpu#executeMicroStep}
+   */
+  public microStep(): void {
+    this.cpu.executeMicroStep()
   }
 
   /**

@@ -8,7 +8,7 @@
  */
 
 import { addressingModes, getMnemonic } from './assembly-instructions.js'
-import { microSteps } from './cpu-execution-constants.js'
+import { MicroStepCode, microSteps } from './cpu-execution-constants.js'
 import {
   getMachineInstruction,
   illegalOpcode,
@@ -171,6 +171,10 @@ export interface CpuDisplayUpdate {
 
   /**
    * Current control-bus activity label, when available.
+   *
+   * For example `lesen` or `schreiben`.
+   *
+   * The corresponding original German identifier is named `steuerbusAnzeige`.
    */
   controlBusDisplay?: string
 
@@ -226,183 +230,257 @@ export interface CpuDisplayUpdateOptions extends Pick<
 export abstract class Cpu {
   /**
    * The less-than, negative or `N` flag.
+   *
+   * The corresponding original German identifier is named `ltflag`.
    */
   declare ltFlag: boolean
 
   /**
    * The equality, zero or `Z` flag.
+   *
+   * The corresponding original German identifier is named `eqflag`.
    */
   declare eqFlag: boolean
 
   /**
    * The overflow or `V` flag.
+   *
+   * The corresponding original German identifier is named `ovflag`.
    */
   declare ovFlag: boolean
 
   /**
    * The carry or `C` flag.
+   *
+   * The corresponding original German identifier is named `crflag`.
    */
   declare crFlag: boolean
 
   /**
    * Opcode of the current instruction.
+   *
+   * The corresponding original German identifier is named `befehlscode`.
    */
   declare opcode: number
 
   /**
    * Addressing mode of the current instruction operand.
+   *
+   * The corresponding original German identifier is named `adressmodus`.
    */
   declare addressingMode: number
 
   /**
    * Addressing mode captured when the current instruction was fetched.
+   *
+   * The corresponding original German identifier is named ``.
    */
   declare initialAddressingMode: number
 
   /**
    * Current effective operand address or immediate value.
+   *
+   * The corresponding original German identifier is named ``.
    */
   declare address: number
 
   /**
    * Starting address of the last program-memory display window.
+   *
+   * The corresponding original German identifier is named `progAdrAlt`.
    */
   declare programWindowStartAddress: number
 
   /**
    * Starting address of the last data-memory display window.
+   *
+   * The corresponding original German identifier is named `dataAdrAlt`.
    */
   declare dataWindowStartAddress: number
 
   /**
    * Starting address of the last stack-memory display window.
+   *
+   * The corresponding original German identifier is named `stackAdrAlt`.
    */
   declare stackWindowStartAddress: number
 
   /**
    * Addresses currently shown in the program-memory display window.
+   *
+   * The corresponding original German identifier is named `progadr`.
    */
   declare programAddresses: string[]
 
   /**
    * Values currently shown in the program-memory display window.
+   *
+   * The corresponding original German identifier is named `progmem`.
    */
   declare programMemory: string[]
 
   /**
    * Addresses currently shown in the data-memory display window.
+   *
+   * The corresponding original German identifier is named `dataadr`.
    */
   declare dataAddresses: string[]
 
   /**
    * Values currently shown in the data-memory display window.
+   *
+   * The corresponding original German identifier is named `datamem`.
    */
   declare dataMemory: string[]
 
   /**
    * Addresses currently shown in the stack-memory display window.
+   *
+   * The corresponding original German identifier is named `stackadr`.
    */
   declare stackAddresses: string[]
 
   /**
    * Values currently shown in the stack-memory display window.
+   *
+   * The corresponding original German identifier is named `stackmem`.
    */
   declare stackMemory: string[]
 
   /**
    * Memory accessed by this CPU.
+   *
+   * The corresponding original German identifier is named `speicher`.
    */
   declare memory: Memory
 
   /**
    * Program counter register.
+   *
+   * The corresponding original German identifier is named `pc`.
    */
   declare progamCounter: Register
 
   /**
    * Accumulator register.
+   *
+   * The corresponding original German identifier is named `a`.
    */
   declare accumulator: Register
 
   /**
    * Stack pointer register.
+   *
+   * The corresponding original German identifier is named `sp`.
    */
   declare stackPointer: Register
 
   /**
    * Observers notified of CPU display and control-state changes.
+   *
+   * The corresponding original German identifier is named `beobachter`.
    */
   declare observers: CpuObserver[]
 
   /**
    * Maximum duration for continuous execution, in seconds.
+   *
+   * The corresponding original German identifier is named `schranke`.
    */
   declare public executionTimeLimit: number
 
   /**
    * Whether displayed numeric values use hexadecimal notation.
+   *
+   * The corresponding original German identifier is named `hexaAnzeige`.
    */
   private _hexadecimalDisplay: boolean
 
   /**
    * Whether displayed numeric values use unsigned decimal notation.
+   *
+   * The corresponding original German identifier is named `unsignedAnzeige`.
    */
   private _unsignedDisplay: boolean
 
   /**
    * Whether at least one display snapshot has been emitted.
+   *
+   * The corresponding original German identifier is named `letzterDa`.
    */
   declare hasDisplaySnapshot: boolean
 
   /**
    * Whether instructions from the extended instruction set are enabled.
+   *
+   * The corresponding original German identifier is named `erweitert`.
    */
   declare public extendedMode: boolean
 
   /**
    * Current control-bus activity label displayed to observers.
+   *
+   * For example `lesen` or `schreiben`.
+   *
+   * The corresponding original German identifier is named `steuerbusAnzeige`.
    */
   declare controlBusDisplay: string
 
   /**
    * Data-bus value from the most recent display update.
+   *
+   * The corresponding original German identifier is named `datenWert_letzter`.
    */
-  declare lastDataBusValue: string | undefined
+  declare lastDataBusValue?: string
 
   /**
    * Address-bus value from the most recently emitted display update.
+   *
+   * The corresponding original German identifier is named `adressWert_letzter`.
    */
-  declare lastAddressBusValue: string | undefined
+  declare lastAddressBusValue?: string
 
   /**
    * First ALU display value from the most recent update.
+   *
+   * The corresponding original German identifier is named `alu1_letzter`.
    */
-  declare lastAluInput1: string | undefined
+  declare lastAluInput1?: string
 
   /**
    * Second ALU display value from the most recent update.
+   *
+   * The corresponding original German identifier is named `alu2_letzter`.
    */
-  declare lastAluInput2: string | undefined
+  declare lastAluInput2?: string
 
   /**
    * ALU result display value from the most recent update.
+   *
+   * The corresponding original German identifier is named `alu3_letzter`.
    */
-  declare lastAluResult: string | undefined
+  declare lastAluResult?: string
 
   /**
    * Micro-step label from the most recent display update.
+   *
+   * The corresponding original German identifier is named `mikro_letzter`.
    */
-  declare lastMicroStep: string | undefined
+  declare lastMicroStep?: string
 
   /**
    * Whether the last display update requested mnemonic instruction output.
+   *
+   * The corresponding original German identifier is named `opMnemo_letzter`.
    */
   declare lastDisplayUsesMnemonic: boolean
 
   /**
    * ALU operation label from the most recent update.
+   *
+   * The corresponding original German identifier is named `aluOp_Letzter`.
    */
-  declare lastAluOperation: string | undefined
+  declare lastAluOperation?: string
 
   /**
    * Creates a CPU attached to memory and initializes its architectural state.
@@ -1119,8 +1197,16 @@ export class DetailedCpu extends Cpu {
 
   /**
    * Current stage in the detailed CPU's micro-operation state machine.
+   *
+   * - 0: `complete`
+   * - 1: `fetch_operator`
+   * - 2: `fetch_operand`
+   * - 3: `fetch_indir`
+   * - 4: `decode`
+   * - 5: `exec_1`
+   * - 6: `exec_2`
    */
-  declare microStepState: number
+  declare microStepState: MicroStepCode
 
   /**
    * Program counter value captured before the current memory fetch.

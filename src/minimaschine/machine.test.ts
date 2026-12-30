@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test } from 'vitest'
 import { machineInstructions } from './machine-instructions.js'
 import { Machine } from './machine.js'
 
-describe('class: MiniMaschine', (): void => {
+describe('class: Machine', (): void => {
   let machine: Machine
 
   beforeEach((): void => {
@@ -198,6 +198,166 @@ describe('class: MiniMaschine', (): void => {
 
     expect(machine.accumulator).toBe(0)
     expect(machine.N).toBe(false)
+  })
+
+  test('microStep', () => {
+    machine.assemble('loadi 23\naddi 19\nstore 100\nhalt')
+
+    const cpu = machine.cpu
+
+    // loadi 23
+    // fetch_operator
+    expect(cpu.microStepState).toBe(1)
+    expect(cpu.controlBusDisplay).toBe('')
+    expect(cpu.lastAddressBusValue).toBeUndefined()
+
+    expect(cpu.programAddresses).toEqual(['0', '1', '2', '3'])
+    expect(cpu.programMemory).toEqual(['532', '23', '522', '19'])
+    expect(cpu.dataAddresses).toEqual(['0', '1'])
+    expect(cpu.dataMemory).toEqual(['532', '23'])
+
+    machine.microStep() // fetch_operand
+    expect(cpu.microStepState).toBe(2)
+    expect(cpu.programAddresses).toEqual(['0', '1', '2', '3'])
+    expect(cpu.programMemory).toEqual(['532', '23', '522', '19'])
+    expect(cpu.dataAddresses).toEqual(['0', '1'])
+    expect(cpu.dataMemory).toEqual(['532', '23'])
+
+    machine.microStep() // decode
+    expect(cpu.microStepState).toBe(4)
+    expect(cpu.programAddresses).toEqual(['0', '1', '2', '3'])
+    expect(cpu.programMemory).toEqual(['532', '23', '522', '19'])
+    expect(cpu.dataAddresses).toEqual(['0', '1'])
+    expect(cpu.dataMemory).toEqual(['532', '23'])
+
+    machine.microStep() // exec_1
+    expect(cpu.microStepState).toBe(5)
+    expect(cpu.programAddresses).toEqual(['0', '1', '2', '3'])
+    expect(cpu.programMemory).toEqual(['532', '23', '522', '19'])
+    expect(cpu.dataAddresses).toEqual(['0', '1'])
+    expect(cpu.dataMemory).toEqual(['532', '23'])
+
+    machine.microStep() // complete
+    expect(cpu.microStepState).toBe(0)
+    expect(cpu.programAddresses).toEqual(['0', '1', '2', '3'])
+    expect(cpu.programMemory).toEqual(['532', '23', '522', '19'])
+    expect(cpu.dataAddresses).toEqual(['0', '1'])
+    expect(cpu.dataMemory).toEqual(['532', '23'])
+
+    // addi 19
+    machine.microStep() // fetch_operator
+    expect(cpu.microStepState).toBe(1)
+    expect(cpu.programAddresses).toEqual(['2', '3', '4', '5'])
+    expect(cpu.programMemory).toEqual(['522', '19', '277', '100'])
+    expect(cpu.dataAddresses).toEqual(['0', '1'])
+    expect(cpu.dataMemory).toEqual(['532', '23'])
+
+    machine.microStep() // fetch_operand
+    expect(cpu.microStepState).toBe(2)
+    expect(cpu.programAddresses).toEqual(['2', '3', '4', '5'])
+    expect(cpu.programMemory).toEqual(['522', '19', '277', '100'])
+    expect(cpu.dataAddresses).toEqual(['0', '1'])
+    expect(cpu.dataMemory).toEqual(['532', '23'])
+
+    machine.microStep() // decode
+    expect(cpu.microStepState).toBe(4)
+    expect(cpu.programAddresses).toEqual(['2', '3', '4', '5'])
+    expect(cpu.programMemory).toEqual(['522', '19', '277', '100'])
+    expect(cpu.dataAddresses).toEqual(['0', '1'])
+    expect(cpu.dataMemory).toEqual(['532', '23'])
+
+    machine.microStep() // exec_1
+    expect(cpu.microStepState).toBe(5)
+    expect(cpu.programAddresses).toEqual(['2', '3', '4', '5'])
+    expect(cpu.programMemory).toEqual(['522', '19', '277', '100'])
+    expect(cpu.dataAddresses).toEqual(['0', '1'])
+    expect(cpu.dataMemory).toEqual(['532', '23'])
+
+    machine.microStep() // exec_2
+    expect(cpu.microStepState).toBe(6)
+    expect(cpu.programAddresses).toEqual(['2', '3', '4', '5'])
+    expect(cpu.programMemory).toEqual(['522', '19', '277', '100'])
+    expect(cpu.dataAddresses).toEqual(['0', '1'])
+    expect(cpu.dataMemory).toEqual(['532', '23'])
+
+    machine.microStep() // complete
+    expect(cpu.microStepState).toBe(0)
+    expect(cpu.programAddresses).toEqual(['2', '3', '4', '5'])
+    expect(cpu.programMemory).toEqual(['522', '19', '277', '100'])
+    expect(cpu.dataAddresses).toEqual(['0', '1'])
+    expect(cpu.dataMemory).toEqual(['532', '23'])
+
+    // store 100
+    machine.microStep() // fetch_operator
+    expect(cpu.microStepState).toBe(1)
+    expect(cpu.programAddresses).toEqual(['4', '5', '6', '7'])
+    expect(cpu.programMemory).toEqual(['277', '100', '99', '0'])
+    expect(cpu.dataAddresses).toEqual(['0', '1'])
+    expect(cpu.dataMemory).toEqual(['532', '23'])
+
+    machine.microStep() // fetch_operand
+    expect(cpu.microStepState).toBe(2)
+    expect(cpu.programAddresses).toEqual(['4', '5', '6', '7'])
+    expect(cpu.programMemory).toEqual(['277', '100', '99', '0'])
+    expect(cpu.dataAddresses).toEqual(['0', '1'])
+    expect(cpu.dataMemory).toEqual(['532', '23'])
+
+    machine.microStep() // decode
+    expect(cpu.microStepState).toBe(4)
+    expect(cpu.programAddresses).toEqual(['4', '5', '6', '7'])
+    expect(cpu.programMemory).toEqual(['277', '100', '99', '0'])
+    expect(cpu.dataAddresses).toEqual(['0', '1'])
+    expect(cpu.dataMemory).toEqual(['532', '23'])
+
+    machine.microStep() // exec_1
+    expect(cpu.microStepState).toBe(5)
+    expect(cpu.programAddresses).toEqual(['4', '5', '6', '7'])
+    expect(cpu.programMemory).toEqual(['277', '100', '99', '0'])
+    expect(cpu.dataAddresses).toEqual(['0', '1']) // 100, 101
+    expect(cpu.dataMemory).toEqual(['532', '23']) // 42, 0
+
+    machine.microStep() // complete
+    expect(cpu.microStepState).toBe(0)
+    expect(cpu.programAddresses).toEqual(['4', '5', '6', '7'])
+    expect(cpu.programMemory).toEqual(['277', '100', '99', '0'])
+    expect(cpu.dataAddresses).toEqual(['0', '1'])
+    expect(cpu.dataMemory).toEqual(['532', '23'])
+
+    // halt
+    machine.microStep() // fetch_operator
+    expect(cpu.microStepState).toBe(1)
+    expect(cpu.programAddresses).toEqual(['6', '7', '8', '9'])
+    expect(cpu.programMemory).toEqual(['99', '0', '0', '0'])
+    expect(cpu.dataAddresses).toEqual(['0', '1'])
+    expect(cpu.dataMemory).toEqual(['532', '23'])
+
+    machine.microStep() // fetch_operand
+    expect(cpu.microStepState).toBe(2)
+    expect(cpu.programAddresses).toEqual(['6', '7', '8', '9'])
+    expect(cpu.programMemory).toEqual(['99', '0', '0', '0'])
+    expect(cpu.dataAddresses).toEqual(['0', '1'])
+    expect(cpu.dataMemory).toEqual(['532', '23'])
+
+    machine.microStep() // decode
+    expect(cpu.microStepState).toBe(4)
+    expect(cpu.programAddresses).toEqual(['6', '7', '8', '9'])
+    expect(cpu.programMemory).toEqual(['99', '0', '0', '0'])
+    expect(cpu.dataAddresses).toEqual(['0', '1'])
+    expect(cpu.dataMemory).toEqual(['532', '23'])
+
+    machine.microStep() // exec_1
+    expect(cpu.microStepState).toBe(5)
+    expect(cpu.programAddresses).toEqual(['6', '7', '8', '9'])
+    expect(cpu.programMemory).toEqual(['99', '0', '0', '0'])
+    expect(cpu.dataAddresses).toEqual(['0', '1'])
+    expect(cpu.dataMemory).toEqual(['532', '23'])
+
+    machine.microStep() // complete
+    expect(cpu.microStepState).toBe(0)
+    expect(cpu.programAddresses).toEqual(['6', '7', '8', '9'])
+    expect(cpu.programMemory).toEqual(['99', '0', '0', '0'])
+    expect(cpu.dataAddresses).toEqual(['0', '1'])
+    expect(cpu.dataMemory).toEqual(['532', '23'])
   })
 })
 
