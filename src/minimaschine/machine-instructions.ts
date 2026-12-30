@@ -125,8 +125,8 @@ export const machineInstructions = {
         cpu.address = cpu.memory.getUnsignedWord(cpu.address)
       }
       cpu.stackPointer.decrement(1)
-      cpu.memory.setWord(cpu.stackPointer.value, cpu.progamCounter.value)
-      cpu.progamCounter.value = cpu.address
+      cpu.memory.setWord(cpu.stackPointer.value, cpu.programCounter.value)
+      cpu.programCounter.value = cpu.address
     }
   },
 
@@ -150,7 +150,9 @@ export const machineInstructions = {
      * @param cpu - Simple CPU with the decoded instruction state.
      */
     executeOnFirstStage: (cpu: SimpleCpu): void => {
-      cpu.progamCounter.value = cpu.memory.getSignedWord(cpu.stackPointer.value)
+      cpu.programCounter.value = cpu.memory.getSignedWord(
+        cpu.stackPointer.value
+      )
       cpu.stackPointer.increment(1)
     }
   },
@@ -815,7 +817,7 @@ export const machineInstructions = {
         if (cpu.addressingMode == addressingModes.indirect) {
           cpu.address = cpu.memory.getUnsignedWord(cpu.address)
         }
-        cpu.progamCounter.value = cpu.address
+        cpu.programCounter.value = cpu.address
       }
     }
   },
@@ -844,7 +846,7 @@ export const machineInstructions = {
         if (cpu.addressingMode == addressingModes.indirect) {
           cpu.address = cpu.memory.getUnsignedWord(cpu.address)
         }
-        cpu.progamCounter.value = cpu.address
+        cpu.programCounter.value = cpu.address
       }
     }
   },
@@ -873,7 +875,7 @@ export const machineInstructions = {
         if (cpu.addressingMode == addressingModes.indirect) {
           cpu.address = cpu.memory.getUnsignedWord(cpu.address)
         }
-        cpu.progamCounter.value = cpu.address
+        cpu.programCounter.value = cpu.address
       }
     }
   },
@@ -902,7 +904,7 @@ export const machineInstructions = {
         if (cpu.addressingMode == addressingModes.indirect) {
           cpu.address = cpu.memory.getUnsignedWord(cpu.address)
         }
-        cpu.progamCounter.value = cpu.address
+        cpu.programCounter.value = cpu.address
       }
     }
   },
@@ -931,7 +933,7 @@ export const machineInstructions = {
         if (cpu.addressingMode == addressingModes.indirect) {
           cpu.address = cpu.memory.getUnsignedWord(cpu.address)
         }
-        cpu.progamCounter.value = cpu.address
+        cpu.programCounter.value = cpu.address
       }
     }
   },
@@ -960,7 +962,7 @@ export const machineInstructions = {
         if (cpu.addressingMode == addressingModes.indirect) {
           cpu.address = cpu.memory.getUnsignedWord(cpu.address)
         }
-        cpu.progamCounter.value = cpu.address
+        cpu.programCounter.value = cpu.address
       }
     }
   },
@@ -988,7 +990,7 @@ export const machineInstructions = {
       if (cpu.addressingMode == addressingModes.indirect) {
         cpu.address = cpu.memory.getUnsignedWord(cpu.address)
       }
-      cpu.progamCounter.value = cpu.address
+      cpu.programCounter.value = cpu.address
     }
   },
 
@@ -1016,7 +1018,7 @@ export const machineInstructions = {
         if (cpu.addressingMode == addressingModes.indirect) {
           cpu.address = cpu.memory.getUnsignedWord(cpu.address)
         }
-        cpu.progamCounter.value = cpu.address
+        cpu.programCounter.value = cpu.address
       }
     }
   },
@@ -1045,7 +1047,7 @@ export const machineInstructions = {
         if (cpu.addressingMode == addressingModes.indirect) {
           cpu.address = cpu.memory.getUnsignedWord(cpu.address)
         }
-        cpu.progamCounter.value = cpu.address
+        cpu.programCounter.value = cpu.address
       }
     }
   },
@@ -1074,7 +1076,7 @@ export const machineInstructions = {
         if (cpu.addressingMode == addressingModes.indirect) {
           cpu.address = cpu.memory.getUnsignedWord(cpu.address)
         }
-        cpu.progamCounter.value = cpu.address
+        cpu.programCounter.value = cpu.address
       }
     }
   },
@@ -1103,7 +1105,7 @@ export const machineInstructions = {
         if (cpu.addressingMode == addressingModes.indirect) {
           cpu.address = cpu.memory.getUnsignedWord(cpu.address)
         }
-        cpu.progamCounter.value = cpu.address
+        cpu.programCounter.value = cpu.address
       }
     }
   },
@@ -1132,7 +1134,7 @@ export const machineInstructions = {
         if (cpu.addressingMode == addressingModes.indirect) {
           cpu.address = cpu.memory.getUnsignedWord(cpu.address)
         }
-        cpu.progamCounter.value = cpu.address
+        cpu.programCounter.value = cpu.address
       }
     }
   },
@@ -1161,7 +1163,7 @@ export const machineInstructions = {
         if (cpu.addressingMode == addressingModes.indirect) {
           cpu.address = cpu.memory.getUnsignedWord(cpu.address)
         }
-        cpu.progamCounter.value = cpu.address
+        cpu.programCounter.value = cpu.address
       }
     }
   },

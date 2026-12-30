@@ -62,10 +62,10 @@ export class Machine {
    *
    * @returns The program counter value.
    *
-   * @see {@link DetailedCpu#progamCounter}
+   * @see {@link DetailedCpu#programCounter}
    */
   public get progamCounter(): number {
-    return this.cpu.progamCounter.value
+    return this.cpu.programCounter.value
   }
 
   /**

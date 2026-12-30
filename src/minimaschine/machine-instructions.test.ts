@@ -108,7 +108,7 @@ function state(cpu: Cpu): object {
     addressingMode: cpu.addressingMode,
     initialAddressingMode: cpu.initialAddressingMode,
     accumulator: cpu.accumulator.value,
-    programCounter: cpu.progamCounter.value,
+    programCounter: cpu.programCounter.value,
     stackPointer: cpu.stackPointer.value,
     eq: cpu.eqFlag,
     lt: cpu.ltFlag,
@@ -242,7 +242,7 @@ describe('machine instruction definitions', (): void => {
         actual.address = address
         actual.addressingMode = mode
         actual.initialAddressingMode = mode
-        actual.progamCounter.value = 2
+        actual.programCounter.value = 2
         instruction.executeOnFirstStage(actual)
         instruction.executeOnSecondStage?.(actual)
 
@@ -269,7 +269,7 @@ describe('machine instruction definitions', (): void => {
           cpu.address = address
           cpu.addressingMode = mode
           cpu.initialAddressingMode = mode
-          cpu.progamCounter.value = 2
+          cpu.programCounter.value = 2
           cpu.microStepState = microSteps.executeFirst
         }
         const referenceObserver = observer()

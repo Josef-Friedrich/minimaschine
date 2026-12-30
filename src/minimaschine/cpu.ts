@@ -359,7 +359,7 @@ export abstract class Cpu {
    *
    * The corresponding original German identifier is named `pc`.
    */
-  declare progamCounter: Register
+  declare programCounter: Register
 
   /**
    * Accumulator register.
@@ -509,7 +509,7 @@ export abstract class Cpu {
     this.stackAddresses = ['', '', '']
     this.stackMemory = ['', '', '']
     this.memory = memory
-    this.progamCounter = new Register()
+    this.programCounter = new Register()
     this.accumulator = new Register()
     this.stackPointer = new Register()
     this.stackPointer.value = -2
@@ -667,7 +667,7 @@ export abstract class Cpu {
     let accumulatorValue = '' + this.accumulator.value
     let addressPart = '' + this.address
     let instructionCode = '' + (this.opcode + this.addressingMode * 256)
-    let programCounterValue = '' + this.progamCounter.value
+    let programCounterValue = '' + this.programCounter.value
     if (this.hexadecimalDisplay) {
       if (dataValue !== undefined) {
         dataValue = this.formatHexadecimal(dataValue)
@@ -1073,7 +1073,7 @@ export abstract class Cpu {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L488|Original Javascript source code}
    */
   reset(): void {
-    this.progamCounter.value = 0
+    this.programCounter.value = 0
     this.accumulator.value = 0
     this.stackPointer.value = -2
     this.ltFlag = false
@@ -1117,7 +1117,7 @@ export abstract class Cpu {
    */
   copyStateTo(targetCpu: Cpu): void {
     if (this != targetCpu) {
-      targetCpu.progamCounter.value = this.progamCounter.value
+      targetCpu.programCounter.value = this.programCounter.value
       targetCpu.accumulator.value = this.accumulator.value
       targetCpu.stackPointer.value = this.stackPointer.value
       targetCpu.ltFlag = this.ltFlag
@@ -1259,8 +1259,8 @@ export class DetailedCpu extends Cpu {
       this.executeMicroStep()
     } while (this.microStepState != microSteps.fetchOpcode)
     this.publishDisplayUpdate({
-      ...(this.progamCounter.value !== -1
-        ? { programWindowStartAddress: this.progamCounter.value }
+      ...(this.programCounter.value !== -1
+        ? { programWindowStartAddress: this.programCounter.value }
         : {}),
       ...(this.stackPointer.value !== -1
         ? { stackWindowStartAddress: this.stackPointer.value }
@@ -1280,8 +1280,8 @@ export class DetailedCpu extends Cpu {
         this.microStepState = microSteps.fetchOpcode
         this.controlBusDisplay = ''
         this.publishDisplayUpdate({
-          ...(this.progamCounter.value !== -1
-            ? { programWindowStartAddress: this.progamCounter.value }
+          ...(this.programCounter.value !== -1
+            ? { programWindowStartAddress: this.programCounter.value }
             : {}),
           ...(this.stackPointer.value !== -1
             ? { stackWindowStartAddress: this.stackPointer.value }
@@ -1299,11 +1299,11 @@ export class DetailedCpu extends Cpu {
         break
       case microSteps.fetchOpcode:
         this.controlBusDisplay = 'lesen'
-        this.previousProgramCounter = this.progamCounter.value
+        this.previousProgramCounter = this.programCounter.value
         this.instructionWord = this.memory.getUnsignedWord(
           this.previousProgramCounter
         )
-        this.progamCounter.increment(1)
+        this.programCounter.increment(1)
         this.addressingMode = Math.trunc(this.instructionWord / 256)
         this.opcode = this.instructionWord % 256
         this.initialAddressingMode = this.addressingMode
@@ -1327,9 +1327,9 @@ export class DetailedCpu extends Cpu {
         break
       case microSteps.fetchOperand:
         this.controlBusDisplay = 'lesen'
-        this.previousProgramCounter = this.progamCounter.value
+        this.previousProgramCounter = this.programCounter.value
         this.address = this.memory.getSignedWord(this.previousProgramCounter)
-        this.progamCounter.increment(1)
+        this.programCounter.increment(1)
         if (
           this.addressingMode == addressingModes.offset ||
           this.addressingMode == addressingModes.offsetIndirect
@@ -1529,14 +1529,14 @@ export class SimpleCpu extends Cpu {
    * @see {@link https://github.com/Josef-Friedrich/minimaschine/blob/main/orig/web/inc/CPUs.js#L1899|Original Javascript source code}
    */
   step(): void {
-    this.opcode = this.memory.getUnsignedWord(this.progamCounter.value)
-    this.progamCounter.increment(1)
+    this.opcode = this.memory.getUnsignedWord(this.programCounter.value)
+    this.programCounter.increment(1)
     this.addressingMode = Math.trunc(this.opcode / 256)
     this.opcode = this.opcode % 256
     this.initialAddressingMode = this.addressingMode
-    this.address = this.memory.getSignedWord(this.progamCounter.value)
+    this.address = this.memory.getSignedWord(this.programCounter.value)
     this.validateOpcode()
-    this.progamCounter.increment(1)
+    this.programCounter.increment(1)
     const instruction = getMachineInstruction(this.opcode)
     if (instruction) {
       instruction.executeOnFirstStage(this)
@@ -1546,8 +1546,8 @@ export class SimpleCpu extends Cpu {
       this.opcode = illegalOpcode
     }
     this.publishDisplayUpdate({
-      ...(this.progamCounter.value - 2 !== -1
-        ? { programWindowStartAddress: this.progamCounter.value - 2 }
+      ...(this.programCounter.value - 2 !== -1
+        ? { programWindowStartAddress: this.programCounter.value - 2 }
         : {}),
       ...((this.addressingMode == addressingModes.absolute
         ? this.address

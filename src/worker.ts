@@ -265,8 +265,8 @@ function handle(message: WorkerRequest): WorkerResult {
         detailed = message.value
         cpu.setExecutionTimeLimit(seconds)
         cpu.publishDisplayUpdate({
-          ...(cpu.progamCounter.value !== -1
-            ? { programWindowStartAddress: cpu.progamCounter.value }
+          ...(cpu.programCounter.value !== -1
+            ? { programWindowStartAddress: cpu.programCounter.value }
             : {}),
           ...(cpu.stackPointer.value !== -1
             ? { stackWindowStartAddress: cpu.stackPointer.value }

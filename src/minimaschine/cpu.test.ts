@@ -79,12 +79,12 @@ describe('Common CPU functions', (): void => {
     ])
 
     cpu.accumulator.value = 12
-    cpu.progamCounter.value = 7
+    cpu.programCounter.value = 7
     cpu.eqFlag = true
     cpu.reset()
 
     expect(cpu.accumulator.value).toBe(0)
-    expect(cpu.progamCounter.value).toBe(0)
+    expect(cpu.programCounter.value).toBe(0)
     expect(cpu.stackPointer.value).toBe(-2)
     expect(cpu.eqFlag).toBe(false)
     expect(memory.getSignedWord(0)).toBe(-1)
@@ -178,15 +178,15 @@ describe.each(cpuImplementations)('%s', (name, CpuType): void => {
 
     cpu.step()
     expect(cpu.accumulator.value).toBe(7)
-    expect(cpu.progamCounter.value).toBe(2)
+    expect(cpu.programCounter.value).toBe(2)
 
     cpu.step()
     expect(cpu.accumulator.value).toBe(12)
-    expect(cpu.progamCounter.value).toBe(4)
+    expect(cpu.programCounter.value).toBe(4)
 
     cpu.step()
     expect(memory.getSignedWord(20)).toBe(12)
-    expect(cpu.progamCounter.value).toBe(6)
+    expect(cpu.programCounter.value).toBe(6)
   })
 
   it('sets overflow and comparison flags for addition and comparison', (): void => {
@@ -230,7 +230,7 @@ describe.each(cpuImplementations)('%s', (name, CpuType): void => {
 
     cpu.step()
 
-    expect(cpu.progamCounter.value).toBe(8)
+    expect(cpu.programCounter.value).toBe(8)
   })
 
   it.each([
@@ -303,7 +303,7 @@ describe.each(cpuImplementations)('%s', (name, CpuType): void => {
     writeInstruction(memory, 14, machineInstructions.rts.opcode)
 
     cpu.step()
-    expect(cpu.progamCounter.value).toBe(10)
+    expect(cpu.programCounter.value).toBe(10)
     expect(memory.getSignedWord(99)).toBe(2)
     cpu.step()
     expect(memory.getSignedWord(98)).toBe(42)
@@ -311,7 +311,7 @@ describe.each(cpuImplementations)('%s', (name, CpuType): void => {
     cpu.step()
     expect(cpu.accumulator.value).toBe(42)
     cpu.step()
-    expect(cpu.progamCounter.value).toBe(2)
+    expect(cpu.programCounter.value).toBe(2)
     expect(cpu.stackPointer.value).toBe(100)
   })
 
@@ -347,7 +347,7 @@ describe('CPU detail microsteps', (): void => {
 
     cpu.executeMicroStep()
     expect(cpu.microStepState).toBe(microSteps.fetchOperand)
-    expect(cpu.progamCounter.value).toBe(1)
+    expect(cpu.programCounter.value).toBe(1)
 
     cpu.executeMicroStep()
     expect(cpu.microStepState).toBe(microSteps.decode)
