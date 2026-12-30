@@ -162,3 +162,21 @@ export type MicroStep = keyof typeof microSteps
  * - 6: `exec_2`
  */
 export type MicroStepCode = (typeof microSteps)[keyof typeof microSteps]
+
+export const microStepsNg = {
+  complete: 0,
+
+  fetch_operator: 1,
+
+  fetch_operand: 2,
+
+  fetch_indir: 3,
+
+  decode: 4,
+
+  exec_1: 5,
+
+  exec_2: 6
+} as const
+
+export type MicroStepNg = keyof typeof microStepsNg

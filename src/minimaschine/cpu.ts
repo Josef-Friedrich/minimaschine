@@ -8,7 +8,11 @@
  */
 
 import { addressingModes, getMnemonic } from './assembly-instructions.js'
-import { MicroStepCode, microSteps } from './cpu-execution-constants.js'
+import {
+  MicroStepCode,
+  MicroStepNg,
+  microSteps
+} from './cpu-execution-constants.js'
 import {
   getMachineInstruction,
   illegalOpcode,
@@ -18,6 +22,60 @@ import type { Memory, MemoryObserver } from './memory.js'
 import { Register } from './register.js'
 
 export { microSteps } from './cpu-execution-constants.js'
+
+interface MemoryCell {
+  /**
+   * 0 - 65535
+   */
+  address: number
+  value: number
+}
+
+/**
+ * The corresponding German word ist `Speicherauszüge`.
+ */
+class MemoryPreview {
+  cpu: Cpu
+
+  constructor(cpu: Cpu) {
+    this.cpu = cpu
+  }
+
+  /**
+   * Der Speicherinhalt der nächsten vier Speicherzellen einschließlich des
+   * Werts des Programmzählers; so sind der aktuelle und der folgende Befehl
+   * uninterpretiert sichtbar
+   *
+   * Der Programmzähler wird im Mikroschritt `fetch_operator` um eins
+   * hochgezählt und im `fetch_operand` nochmals um eins. Erst im Mikroschritt
+   * `complete` erscheint der neue Programmzähler
+   *
+   * Während des Mikroschritte bleibt dieser Auszug beim Programmzähler zu
+   * Beginn.
+   */
+  get programCounter(): MemoryCell[] {
+    return []
+  }
+
+  /**
+   * Der Speicherinhalt um den Wert des letzten Adressteils.
+   *
+   * Wird beispielsweise der Befehl `LOAD 100` assembliert, so werden ab dem
+   * Mikroschritt `exec_1` die Speicherzellen 100 und 101 angezeigt.
+   */
+  get operandAddress(): MemoryCell[] {
+    return []
+  }
+
+  /**
+   * Der Speicherinhalt über dem Wert des Stackpointers.
+   *
+   * Es werden drei Speicherzelleninhalten angezeigt.
+   */
+  get stackPointer(): MemoryCell[] {
+    return []
+  }
+}
 
 /**
  * Receives machine display updates and control-state notifications.
@@ -1234,6 +1292,34 @@ export class DetailedCpu extends Cpu {
     this.microStepState = microSteps.fetchOpcode
     this.previousProgramCounter = 0
     this.instructionWord = 0
+  }
+
+  get microStepNg(): MicroStepNg {
+    switch (this.microStepState) {
+      case 0:
+        return 'complete'
+
+      case 1:
+        return 'fetch_operator'
+
+      case 2:
+        return 'fetch_operand'
+
+      case 3:
+        return 'fetch_indir'
+
+      case 4:
+        return 'decode'
+
+      case 5:
+        return 'exec_1'
+
+      case 6:
+        return 'exec_2'
+
+      default:
+        throw new Error('Unknown microStepState')
+    }
   }
 
   /**
