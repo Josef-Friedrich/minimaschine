@@ -37,7 +37,6 @@
     "vscode:prepublish": "pnpm run build",
     "vsce_package": "vsce package --no-dependencies",
     "vsce_publish": "vsce publish --no-dependencies",
-    "doc": "typedoc",
     "test": "pnpm run build:test && vitest run",
     "test:unit": "pnpm run build:test && vitest run --project unit",
     "test:integration": "pnpm run build:test && vitest run --project integration",
@@ -58,9 +57,7 @@
     "oxlint": "^1.100.0",
     "playwright-core": "^1.66.1",
     "shx": "^0.4.0",
-    "typedoc": "^0.28.20",
-    "typedoc-plugin-missing-exports": "^4.1.4",
-    "typescript": "^6.0.3",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2",
     "vitest-plugin-vscode": "^1.0.0"
   },

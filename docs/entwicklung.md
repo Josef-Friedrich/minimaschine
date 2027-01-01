@@ -132,8 +132,12 @@ integriert die TypeDoc-API-Dokumentation unter `site/type-doc/`. Mit `just docs`
 lässt sich der Zensical-Entwicklungsserver starten. Die Markdown-Quellen liegen
 in `docs/`; die Zensical-Abhängigkeit ist in `uv.lock` festgelegt.
 
-`pnpm run doc` erzeugt separat mit TypeDoc eine HTML-Dokumentation der
-TypeScript-Produktionsquellen in `type-doc/`. `just doc_typedoc` öffnet sie
+`pnpm run doc` erzeugt separat mit TypeDoc eine gemeinsame HTML-Dokumentation
+der TypeScript-Produktionsquellen aller Workspace-Pakete in `type-doc/`.
+TypeDoc und sein Plugin werden mit TypeScript 6 über `pnpm dlx` aufgerufen,
+da TypeDoc derzeit noch kein TypeScript 7 unterstützt. Der erste Aufruf
+benötigt Zugriff auf die Paketregistrierung.
+`just doc_typedoc` öffnet sie
 anschließend über `xdg-open` im Browser und benötigt dafür `just` sowie eine
 grafische Umgebung. Testdateien sind ausgeschlossen. Die Dokumentation enthält auch
 private und interne Mitglieder dokumentierter Exporte; nicht exportierte

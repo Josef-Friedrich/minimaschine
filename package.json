@@ -4,7 +4,7 @@
   "scripts": {
     "build": "pnpm -r run build",
     "check": "pnpm -r run check",
-    "doc": "pnpm --dir packages/vsce run doc",
+    "doc": "pnpm dlx --package typedoc@0.28.20 --package typedoc-plugin-missing-exports@4.1.4 --package typescript@6.0.3 typedoc --options typedoc.json",
     "format": "oxfmt --write .",
     "lint": "pnpm --dir packages/vsce exec oxlint --fix ./src && pnpm run format",
     "test": "node --test scripts/validate-release.test.mjs && pnpm --dir packages/core run test:unit && pnpm --dir packages/vsce run test",

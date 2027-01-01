@@ -1,0 +1,20 @@
+{
+  "entryPoints": ["packages/*"],
+  "entryPointStrategy": "packages",
+  "plugin": ["typedoc-plugin-missing-exports"],
+  "packageOptions": {
+    "exclude": ["**/*.test.ts", "**/*.integration-host.ts"],
+    "excludeExternals": true,
+    "excludePrivate": false,
+    "excludePrivateClassFields": false,
+    "excludeInternal": false
+  },
+  "ignoredHighlightLanguages": ["ebnf", "minisprache"],
+  "visibilityFilters": {
+    "private": true,
+    "protected": true,
+    "inherited": true,
+    "external": false
+  },
+  "out": "type-doc"
+}

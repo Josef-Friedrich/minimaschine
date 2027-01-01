@@ -1,6 +1,4 @@
 /**
- * @module
- *
  * Pseudocode is often perceived as an informal description of algorithmic
  * structures without precise definitions of its structural elements. However,
  * pseudocode is a precisely defined language, as it is in the Cornelsen
@@ -23,6 +21,8 @@
  * of a program.
  *
  * https://schule.awiedemann.de/manualmini/pseudocode.html
+ *
+ * @module
  */
 
 /*
