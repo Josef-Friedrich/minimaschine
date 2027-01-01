@@ -1,0 +1,101 @@
+<html>
+<head>
+<title>Minimaschine</title>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+</head>
+<body>
+<h1 align=center>1. Übersicht über die Minimaschine</h1>
+<p>Die Minimaschine wurde speziell für den Einsatz als CPU-Simulator im Rahmen des bayerischen Informatiklehrplans 
+des G8, Jahrgangsstufe 12 entwickelt. In Version 3.0 wurde sie gemäß den zusätzlichen Anforderngen ergänzt, die der
+LehrplanPlus für die 12. bzw. 13 Jahrgangsstufe stellt.</p>
+<p>Kern ist ein typischer Prozessor einer Registermaschine, der im
+Einzelschrittmodus (jeder Befehl wird separat ausgeführt), Mikroschrittmodus (die typischen
+Teile des Befehlszyklus werden separat ausgeführt) und Abarbeitungsmodus (die Befehle werden
+so lange ausgeführt, bis der Befehl HALT bzw. HOLD oder ein illegaler Befehl erreicht wurde) arbeiten kann.</p>
+<p>Die Maschine adressiert einen Speicher von 64K 16-Bit-Worten, ist also eine typische 16-Bit-Maschine.
+Jeder Befehl besteht aus zwei Worten. Im ersten Wort sind Opcode und Adressierungsart gespeichert, im zweiten
+Wort die Adresse, die bei Befehlen ohne Adressteil mit dem Wert 0 belegt wird. Dadurch kann
+jeder Befehl vollständig geladen werden, ohne ihn dekodieren zu müssen. Sprungbefehle nutzen zur
+Steuerung das Flag-Register, das von allen den Akkumulator verändernden Operationen sowie von den
+Befehlen CMP und CMPI gesetzt wird. Da die Sprungbefehle absolute Adressen über den ganzen Adressbereich
+haben, muss nicht zwischen kurzen und weiten Sprüngen unterschieden werden.</p>
+<p>Um die Arbeit mit komplexeren Programmen zu erleichtern, steht ein symbolischer Assembler zur Verfügung.
+Die Befehle werden grundsätzlich als Symbol eingegeben, die Adressteile können entweder absolut
+oder symbolisch (als Marken) eingegeben werden.</p>
+<p>Um für die Kompetentzerwartung „setzen einfache Algorithmen in Assemblersprache um und testen diese Programme
+mithilfe einer Registermaschinensimulation” (INF12.LB4 EN; INF13.LB2 GN)
+auch zeigen zu können, dass die vollautomatische Umsetzung von Hochsprachen selbst für diesen einfachen Prozessor 
+möglich ist, ist die Minimaschine um einen Compiler für Pseudocode ergänzt, so dass
+automatische Übersetzungen für alle algorithmischen Grundkonzepte einschließlich ganzzahliger und
+logischer Terme verfügbar sind.</p>
+<p>Historisch existiert auch eine einfache Hochsprache mit Compiler für die Minimaschine, die alle
+grundlegenden algorithmischen Grundkonzepte und ganzzahlige Terme enthält.</p>
+<p>Mit zuschaltbaren Erweiterungen, bei denen der Prozessor um ein Stackpointer-Register, zusätzliche Befehle
+und komplexere Adressierungsarten ergänzt wird, kann diese Maschine auch für Wahlkurse oder W-Seminare eingesetzt
+werden, die sich mit der automatischen Übersetzung von Hochsprachen befassen.</p>
+<p><br>Versionsübersicht</p>
+<table border=0>
+	<tr><td valign=top>V4.0.1</td><td> </td><td>Fehler in der Webversion korrigiert (Assembler konvertiert hexadezimale Zahlen falsch).</td></tr>
+	<tr><td valign=top>V4.0</td><td> </td><td>Grundlegende Ergänzungen
+		<ul>
+		<li>Die Minimaschine ist nun auch als Webversion verfügbat.</li>
+		<li>Ein Compiler für Pseudocode wurde als umfassende Hochsprache ergänzt und löst die bisherige Minisprache ab.</li>
+		</ul>
+		</td></tr>
+	<tr><td valign=top>V3.2</td><td> </td><td>Kleine Ergänzungen und Fehlerkorrekturen
+		<ul>
+		<li>Für den Haltebefehl der CPU ist jetzt neben der Schreibweise HOLD auch die Notation HALT möglich. </li>
+		<li>In Markennamen können zusätzlich die Umlaute und das "ß" verwendet werden.</li>
+		<li>Eine Inkonsistenz beim erweiterten Modus wurde beseitigt.</li>
+		<li>Eine Fehler bei der indirekten Adressierung bei Sprungbefehlen wurde behoben.</li>
+		</ul>
+		</td></tr>
+	<tr><td valign=top>V3.1</td><td> </td><td>Kleine Fehlerkorrekturen und Erweiterungen
+		<ul>
+		<li>Beim Ablagebefehl WORD sind jetzt auch Marken erlaubt. </li>
+		<li>Bei decodierten Befehlen wird die Adressierungsart angezeigt.</li>
+		</ul>
+		</td></tr>
+<tr><td valign=top>V3.0.1</td><td> </td><td>Kleine Fehlerkorrekturen
+	<ul>
+	<li>Die Art der Speicheranzeige wird beim Umschalten zwischen einfacher und detaillierter Darstellung übernommen.</li>
+    <li>Die Umstellung der Art der Speicheranzeige wird in der CPU-Darstellung sofort übernommen.</li>
+	</ul>
+	</td></tr>
+<tr><td valign=top>V3.0</td><td> </td><td>Ergänzungen für LehrplanPlus:
+	<ul>
+	<li>Anzeige und Auswertung des Überlaufflags für vorzeichenlose Arithmetik,</li>
+    <li>Anzeige des Steuerbusses.</li>
+    <li>Darstellung der Speicher- und CPU-Datenanzeige auch als vorzeichenlose Dezimalzahlen möglich.</li>
+    <li>Arithmetikbefehle für vorzeichenlose Dezimalzahlen ergänzt.</li>
+    <li>Sprungbefehle für vorzeichenlose Dezimalzahlen ergänzt.</li>
+    <li>Anpassung an neuere Java-Runtime-Versionen (Java 13+).</li>
+	</ul>
+	</td></tr>
+<tr><td valign=top>V2.2</td><td> </td><td>Anpassung an neuere Java-Runtime (Java 11+).</td></tr>
+<tr><td valign=top>V2.1</td><td> </td><td>Interne Verbesserungen.</td></tr>
+<tr><td valign=top>V2.0</td><td> </td><td>Zuschaltbare Erweiterungen für:
+	<ul>
+	<li>Stackpointerregister,</li>
+    <li>Befehle zum Unterprogrammaufruf,</li>
+    <li>Befehle zum Zugriff auf den Stackpointer,</li>
+    <li>Erweiterte Adressierungsarten zum Zugriff auf den Stack.</li>
+	</ul>
+	Fehler bei der indirekten Adressierung wurden korrigiert.<br>
+	Im Detailmodus wird der aktuelle Mikroschritt angezeigt.</td></tr>
+<tr><td valign=top>V1.10</td><td> </td><td>Neue Wrapper für Windows und macOS.</td></tr>
+<tr><td valign=top>V1.9</td><td> </td><td>Speicherinhalt kann auch als Befehle dargestellt werden.<br>Hexadezimale Speicherdarstellung wird auch in der CPU-Anzeige gespiegelt.</td></tr>
+<tr><td valign=top>V1.8</td><td> </td><td>Zeit für Programmabbruch einstellbar.<br>Fehler in Zeilennummernanzeige korrigiert.</td></tr>
+<tr><td valign=top>V1.7</td><td> </td><td>Zeilennummernanzeige im Editor.<br>Editorfont wählbar.</td></tr>
+<tr><td valign=top>V1.6</td><td> </td><td>Indirekte Adressierung mit "(&lt;Adresse&gt;)".<br>Zeitbegrenzung des Programmablaufs zur Erkennung von Endloswiederholungen.</td></tr>
+<tr><td valign=top>V1.5</td><td> </td><td>Konstanten können hexadezimal notiert werden.<br>Updatefehler bei Speicheranzeige behoben.</td></tr>
+<tr><td valign=top>V1.4</td><td> </td><td>Alle Fenster habe für die Präsentation am Beamer eine großformatige Dartellung.</td></tr>
+<tr><td valign=top>V1.3</td><td> </td><td>Die Maschinenbefehle können auch in Kleinbuchstaben geschrieben werden.</td></tr>
+<tr><td valign=top>V1.2</td><td> </td><td>Der Speicher kann hexadezimal dargestellt werden.<br>Bitmanipulationsbefehle wurden ergänzt.</td></tr>
+<tr><td valign=top>V1.1</td><td> </td><td>Der Speicher kann im Speicherfenster editiert werden.<br>Diverse kleinere Korrekturen.</td></tr>
+<tr><td valign=top>V1.0.3</td><td> </td><td>Die Version wird im Fenster „über die Minimaschine” angezeigt.</td></tr>
+<tr><td valign=top>V1.0.2</td><td> </td><td>Diverse Fehler bei „CPU zurücksetzen” werden behoben.</td></tr>
+<tr><td valign=top>V1.0.1</td><td> </td><td>Öffnen und Speichern von Dateien wird verbessert.</td></tr>
+</table>
+</body>
+</html>
