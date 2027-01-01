@@ -3,17 +3,21 @@ default: test format lint
 install:
     pnpm install
 
+# Format the workspace.
 format:
-    pnpm run format
+  pnpm format
 
+
+# Build and test all workspace packages.
 test:
-    pnpm run test
+  pnpm test
 
 test_unit:
     pnpm run test:unit
 
+# Build all workspace packages.
 build:
-    pnpm run build
+  pnpm build
 
 [private]
 doc_typedoc_build:
@@ -49,11 +53,20 @@ pnpm_package:
 pnpm_publish:
     pnpm --dir packages/core publish --access public
 
+# Lint the workspace.
 lint:
-    pnpm run lint
+  pnpm lint
 
 webversion:
     xdg-open ./orig/web/index.html
 
 link: build
     pnpm --dir packages/vsce link
+
+# Update workspace dependencies to their latest versions using pnpm.
+update-dependencies:
+  pnpm --recursive --include-workspace-root update --latest
+
+# Select dependency updates interactively using pnpm.
+update-dependencies-interactive:
+  pnpm --recursive --include-workspace-root update --latest --interactive
