@@ -1,0 +1,2593 @@
+/* =====================================================================
+   Minimaschine Web – styles
+   All sizes in rem (relative to the root font size).
+   All colours are CSS variables (light/dark mode).
+   ===================================================================== */
+
+/* ---------- Colour tokens (light) ----------
+   Palette "Dusty Teal": #E0EFED (page background), #BFDBD8 (lines, soft
+   highlights), #9AC2BE (hover), #749B96 (buttons, selected and active parts).
+   Text on #749B96 is dark: white would only reach a contrast of 3:1.
+   Status, syntax and bus colours keep their meaning (red = error …). */
+:root {
+  color-scheme: light;
+  --bg: #e0efed;
+  --surface: #ffffff;
+  --surface-2: #e0efed;
+  --border: #bfdbd8;
+  --text: #1c2b29;
+  --text-muted: #4a635f;
+  --accent: #749b96;
+  --accent-text: #0f2422;
+  --accent-soft: #bfdbd8;
+  --accent-hover: #9ac2be;
+  /* darker teal for focus rings, lines and accent text: #749b96 is too light for that (2.6:1) */
+  --accent-strong: #46736d;
+  /* stronger lines (panel frames, keys) and the faint grid on the page */
+  --border-strong: #9ac2be;
+  --grid-line: #d4e8e5;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+  --success: #1a7f37;
+  --success-soft: #e6f4ea;
+  --warning: #9a6700;
+  --warning-soft: #fff4d6;
+  --selection: #bfdbd8;
+  --active-line: #f1f8f7;
+  --exec-bg: #fff1b8;
+  --exec-border: #e0b400;
+  --pc-bg: #fff1b8;
+  --written-bg: #ffd9cc;
+  --written-border: #e8590c;
+  --lamp-on: #e8590c;
+  --syn-keyword: #1f5fd1;
+  --syn-comment: #5c6670;
+  --syn-number: #7442d0;
+  --syn-label: #096b51;
+  --syn-operator: #9a3412;
+  --bus-data: #c21f2a;
+  --bus-address: #1f5fd1;
+  --bus-control: #17732f;
+  --token-bg: #1b1f24;
+  --token-text: #ffffff;
+  --alu-value: #b0189f;
+  --radius: 0;
+  --gap: 1rem;
+  --font-ui: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --mem-row-h: 2.6rem; /* must match ROW_REM in memoryView.ts */
+  font-size: 16px;
+}
+
+/* ---------- Dark: the same teal hues on a dark teal-grey background ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #111a19;
+    --surface: #182322;
+    --surface-2: #1f2d2b;
+    --border: #344a47;
+    --text: #e0efed;
+    --text-muted: #9db5b2;
+    --accent: #9ac2be;
+    --accent-text: #0f2422;
+    --accent-soft: #2a403d;
+    --accent-hover: #bfdbd8;
+    --accent-strong: #9ac2be;
+    --border-strong: #4b6863;
+    --grid-line: #16211f;
+    --danger: #ff7b72;
+    --danger-soft: #3b1715;
+    --success: #56d364;
+    --success-soft: #12301a;
+    --warning: #e3b341;
+    --warning-soft: #3a2e0c;
+    --selection: #36524e;
+    --active-line: #1c2927;
+    --exec-bg: #4a3d0a;
+    --exec-border: #c9a227;
+    --pc-bg: #4a3d0a;
+    --written-bg: #4d2414;
+    --written-border: #ff8a50;
+    --lamp-on: #ff8a50;
+    --syn-keyword: #79b0ff;
+    --syn-comment: #a3acb5;
+    --syn-number: #d2a8ff;
+    --syn-label: #5ad6a8;
+    --syn-operator: #ffa657;
+    --bus-data: #ff7b72;
+    --bus-address: #79b0ff;
+    --bus-control: #56d364;
+    --token-bg: #f0f3f6;
+    --token-text: #0b0e12;
+    --alu-value: #e05cf0;
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #111a19;
+  --surface: #182322;
+  --surface-2: #1f2d2b;
+  --border: #344a47;
+  --text: #e0efed;
+  --text-muted: #9db5b2;
+  --accent: #9ac2be;
+  --accent-text: #0f2422;
+  --accent-soft: #2a403d;
+  --accent-hover: #bfdbd8;
+  --accent-strong: #9ac2be;
+  --border-strong: #4b6863;
+  --grid-line: #16211f;
+  --danger: #ff7b72;
+  --danger-soft: #3b1715;
+  --success: #56d364;
+  --success-soft: #12301a;
+  --warning: #e3b341;
+  --warning-soft: #3a2e0c;
+  --selection: #36524e;
+  --active-line: #1c2927;
+  --exec-bg: #4a3d0a;
+  --exec-border: #c9a227;
+  --pc-bg: #4a3d0a;
+  --written-bg: #4d2414;
+  --written-border: #ff8a50;
+  --lamp-on: #ff8a50;
+  --syn-keyword: #79b0ff;
+  --syn-comment: #a3acb5;
+  --syn-number: #d2a8ff;
+  --syn-label: #5ad6a8;
+  --syn-operator: #ffa657;
+  --bus-data: #ff7b72;
+  --bus-address: #79b0ff;
+  --bus-control: #56d364;
+  --token-bg: #f0f3f6;
+  --token-text: #0b0e12;
+  --alu-value: #e05cf0;
+}
+
+/* Hidden text field used as a fallback for copying to the clipboard */
+.copy-buffer {
+  position: fixed;
+  top: 0;
+  left: -9999px;
+  opacity: 0;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+h1 {
+  font-size: 1.35rem;
+  margin: 0;
+}
+
+h2 {
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+kbd {
+  font-family: var(--font-mono);
+  font-size: 0.7em;
+  color: var(--text-muted);
+  margin-left: 0.4em;
+}
+
+/* ---------- Buttons & inputs ---------- */
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+button:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+button.primary kbd {
+  color: inherit;
+  opacity: 0.8;
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+button.is-running {
+  background: var(--warning);
+  border-color: var(--warning);
+}
+
+button.subtle {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+button.small {
+  padding: 0.2rem 0.6rem;
+  font-size: 0.9rem;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+select,
+input[type='number'],
+.goto-input {
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.limit-input {
+  width: 3rem;
+}
+
+/* speed and time limit: clearly two separate settings */
+.run-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.75rem;
+}
+
+.goto-input {
+  width: 7rem;
+}
+
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.field,
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.check.disabled {
+  opacity: 0.5;
+}
+
+/* ---------- Header ---------- */
+.app-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem var(--gap);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.view-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 1rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.5rem;
+}
+
+/* ---------- Status line ---------- */
+.status {
+  margin: var(--gap) var(--gap) 0;
+  padding: 0.55rem 0.9rem;
+  border-radius: var(--radius);
+  border-left: 4px solid var(--accent-strong);
+  background: var(--accent-soft);
+}
+
+.status-success {
+  border-color: var(--success);
+  background: var(--success-soft);
+}
+
+.status-warning {
+  border-color: var(--warning);
+  background: var(--warning-soft);
+}
+
+.status-error {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+/* ---------- Main grid: editor left, machine right, memory below ---------- */
+.app-main {
+  display: grid;
+  /* --split (set by the app) = width of the program panel; the bar in between can be dragged */
+  grid-template-columns: minmax(0, calc(var(--split, 50%) - 0.5rem)) 1rem minmax(0, 1fr);
+  grid-template-areas:
+    'editor split machine'
+    'memory memory memory';
+  gap: var(--gap) 0;
+  padding: var(--gap);
+}
+
+.splitter {
+  grid-area: split;
+  position: relative;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+/* the visible grip line */
+.splitter::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 3rem;
+  transform: translate(-50%, -50%);
+  border-radius: 2px;
+  background: var(--border);
+}
+
+.splitter:hover::after,
+.splitter:focus-visible::after,
+.splitter.dragging::after {
+  height: 100%;
+  background: var(--accent);
+}
+
+.head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ---------- Maximized panel (wide screens): the header stays, the panel fills the rest ---------- */
+:root.max-editor #app,
+:root.max-machine #app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh; /* fallback for browsers without dvh */
+  height: 100dvh; /* dvh: the visible height on phones, without the browser's address bar */
+}
+
+:root.max-editor .app-main,
+:root.max-machine .app-main {
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+:root.max-editor .app-main {
+  grid-template-areas: 'editor';
+}
+
+:root.max-machine .app-main {
+  grid-template-areas: 'machine';
+}
+
+:root.max-editor .panel-machine,
+:root.max-editor .panel-memory,
+:root.max-machine .panel-editor,
+:root.max-machine .panel-memory,
+:root.max-editor .splitter,
+:root.max-machine .splitter {
+  display: none;
+}
+
+:root.max-editor .panel-editor,
+:root.max-machine .panel-machine {
+  min-height: 0;
+  overflow: auto;
+}
+
+/* editor: more lines and columns, same font size */
+:root.max-editor .editor-host {
+  flex: 1;
+  height: auto;
+  min-height: 10rem;
+}
+
+/* machine: the diagram grows with the panel */
+:root.max-machine .tab-pane:not([hidden]) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+:root.max-machine .diagram {
+  flex: 1;
+  min-height: 12rem;
+  height: 100%;
+}
+
+:root.max-machine .explanation {
+  flex: none;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.9rem var(--gap);
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.panel-editor {
+  grid-area: editor;
+}
+.panel-machine {
+  grid-area: machine;
+}
+.panel-memory {
+  grid-area: memory;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 900px) {
+  .app-main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'editor'
+      'machine'
+      'memory';
+    gap: var(--gap);
+  }
+
+  .splitter {
+    display: none;
+  }
+
+  /* One below the other: a fixed, comfortable height */
+  .editor-host {
+    flex: none;
+    height: 26rem;
+    min-height: 0;
+  }
+}
+
+/* ---------- Phones: the maximized editor covers the whole screen ---------- */
+@media (max-width: 600px) {
+  /* the enlarge button sits next to the heading, the assemble buttons get their own row */
+  .panel-editor .head-actions {
+    display: contents;
+  }
+
+  .panel-editor .panel-head > h2 {
+    flex: 1;
+  }
+
+  .panel-editor .max-btn {
+    order: 1;
+    min-height: calc(1.75rem + 2px);
+  }
+
+  .panel-editor .head-actions > .btn-group {
+    order: 2;
+    flex-basis: 100%;
+  }
+
+  /* the machine is easy to scroll to on a phone; only the editor gets a full-screen mode */
+  .panel-machine .max-btn {
+    display: none;
+  }
+
+  :root.max-editor body {
+    overflow: hidden;
+  }
+
+  :root.max-editor .panel-editor {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    border: none;
+    border-radius: 0;
+    padding: 0.4rem;
+    gap: 0.4rem;
+  }
+
+  /* only the input field and the button to make it small again */
+  :root.max-editor .panel-editor > :not(.panel-head, .editor-host),
+  :root.max-editor .panel-editor .panel-head > h2,
+  :root.max-editor .panel-editor .head-actions > :not(.max-btn) {
+    display: none;
+  }
+
+  :root.max-editor .panel-editor .panel-head {
+    justify-content: flex-end;
+  }
+}
+
+/* ---------- Editor ---------- */
+.editor-host {
+  /* Side by side: the editor takes the height of the machine panel (at least 18rem),
+     so neither panel has empty space at the bottom. */
+  flex: 1 1 0;
+  min-height: 18rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.cm-exec-line {
+  background: var(--exec-bg) !important;
+  box-shadow: inset 4px 0 0 var(--exec-border);
+}
+
+.cm-exec-error {
+  background: var(--danger-soft) !important;
+  box-shadow: inset 4px 0 0 var(--danger);
+}
+
+.cm-breakpoint-dot {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+.cm-help {
+  /* The tooltip lives in <body>, so it may be wider than the editor. */
+  max-width: min(30rem, calc(100vw - 2rem));
+  padding: 0.5rem 0.7rem;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.cm-help p {
+  margin: 0.3rem 0;
+}
+
+.cm-help .cm-help-flags {
+  color: var(--text-muted);
+}
+
+.cm-help code {
+  display: block;
+  font-family: var(--font-mono);
+  color: var(--syn-keyword);
+}
+
+.error-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.error-item {
+  width: 100%;
+  text-align: left;
+  white-space: normal;
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.error-item:hover:not(:disabled) {
+  background: var(--danger-soft);
+  filter: brightness(0.97);
+}
+
+.error-hint {
+  color: var(--text-muted);
+}
+
+/* ---------- Machine ---------- */
+.machine {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.7rem;
+}
+
+.reg {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+
+.reg-label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  cursor: help;
+}
+
+.reg-value {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 1.6rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.reg-ir .reg-value {
+  font-size: 1.3rem;
+}
+
+.reg-note,
+.reg-detail {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.reg-detail .mono {
+  letter-spacing: 0.04em;
+}
+
+.flags {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.3rem;
+}
+
+.flag {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 2.4rem;
+  padding: 0.2rem 0.3rem;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  cursor: help;
+}
+
+.flag-name {
+  font-weight: 700;
+}
+
+.flag-value {
+  font-size: 0.85rem;
+}
+
+.flag.on {
+  border-color: var(--lamp-on);
+  background: var(--lamp-on);
+  color: #fff;
+}
+
+.machine-state {
+  grid-column: 1 / -1;
+  color: var(--text-muted);
+}
+
+.machine-state.halted strong {
+  color: var(--warning);
+}
+
+/* ---------- Memory ---------- */
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.segmented label {
+  position: relative;
+}
+
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segmented span {
+  display: block;
+  padding: 0.3rem 0.7rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.segmented input:checked + span {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.segmented input:focus-visible + span {
+  outline: 3px solid var(--text);
+  outline-offset: -3px;
+}
+
+.mem-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.mem-table {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.mem-row {
+  display: grid;
+  grid-template-columns: 5rem repeat(10, minmax(4.6rem, 1fr));
+  height: var(--mem-row-h);
+  min-width: 52rem;
+}
+
+.mem-header {
+  height: 1.8rem;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.mem-header span {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 0.5rem;
+}
+
+.mem-viewport {
+  height: calc(var(--mem-row-h) * 12);
+  overflow-y: auto;
+  min-width: 52rem;
+}
+
+.mem-spacer {
+  position: relative;
+}
+
+.mem-rows {
+  position: absolute;
+  inset: 0 0 auto 0;
+}
+
+.mem-addr {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 0.6rem;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.mem-cell {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0 0.45rem 0.3rem;
+  border: none;
+  border-right: 1px solid var(--surface-2);
+  border-bottom: 1px solid var(--surface-2);
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  overflow: hidden;
+}
+
+.mem-cell:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.mem-cell.is-pc {
+  background: var(--pc-bg);
+}
+
+.mem-cell.is-written {
+  background: var(--written-bg);
+  box-shadow: inset 0 0 0 2px var(--written-border);
+}
+
+.mem-label {
+  position: absolute;
+  top: 0.15rem;
+  left: 0.35rem;
+  right: 0.35rem;
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  color: var(--syn-label);
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mem-cell.is-editing {
+  align-items: center;
+  padding: 0.2rem;
+}
+
+.mem-input {
+  width: 100%;
+  padding: 0.15rem 0.3rem;
+  border: 2px solid var(--accent-strong);
+  border-radius: 4px;
+  background: var(--surface);
+  font-family: var(--font-mono);
+  text-align: right;
+}
+
+.mem-input.invalid {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mem-cell,
+  .flag {
+    transition: background-color 0.15s;
+  }
+}
+
+/* Buttons that only show an icon */
+.icon {
+  width: 1.05em;
+  height: 1.05em;
+  vertical-align: -0.15em;
+}
+
+/* Icon buttons take the height of the text buttons next to them */
+button.icon-btn {
+  align-self: stretch;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.5rem;
+}
+
+/* In the memory tools the row also holds taller input fields: match the small buttons instead */
+.mem-tools button.icon-btn {
+  align-self: center;
+  height: calc(1.75rem + 2px);
+}
+
+/* ---------- Light/dark switch (knob left + dark track = dark mode) ---------- */
+button.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.25rem;
+  border: none;
+  background: transparent;
+}
+
+.switch-track {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 3rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  background: #e8eeed;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: background-color 0.2s;
+}
+
+.switch-knob {
+  position: absolute;
+  top: 0.2rem;
+  left: 1.6rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  background: #2b3634;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  transition: left 0.2s, background-color 0.2s;
+}
+
+.theme-switch[aria-checked='true'] .switch-track {
+  background: #1c2524;
+  box-shadow: inset 0 0 0 1px #3b4b49;
+}
+
+.theme-switch[aria-checked='true'] .switch-knob {
+  left: 0.2rem;
+  background: #f4f7f6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch-track,
+  .switch-knob {
+    transition: none;
+  }
+}
+
+/* ---------- Drop-down menus (see menu.ts) ---------- */
+.menu {
+  position: relative;
+  display: inline-block;
+}
+
+.menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.menu.open > .menu-toggle {
+  background: var(--surface-2);
+}
+
+.menu-caret {
+  font-size: 0.75em;
+}
+
+.menu-pop {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  z-index: 40;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.25rem;
+  min-width: 12rem;
+  padding: 0.4rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+
+.menu.open > .menu-pop {
+  display: flex;
+}
+
+.menu-left {
+  left: 0;
+}
+
+.menu-right {
+  right: 0;
+}
+
+.menu.open > .menu-pop > button {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border-color: transparent;
+  background: transparent;
+  text-align: left;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.95rem;
+}
+
+.menu.open > .menu-pop > button:hover {
+  background: var(--surface-2);
+}
+
+.menu.open > .menu-pop > .check {
+  padding: 0.3rem 0.6rem;
+}
+
+.menu-info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.3rem 0.4rem 0.3rem 0.6rem;
+}
+
+.menu-info-row > .check {
+  flex: 1;
+}
+
+button.info-btn {
+  flex: none;
+  width: 1.3rem;
+  height: 1.3rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font: italic 600 0.75rem/1 Georgia, 'Times New Roman', serif;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+button.info-btn:hover,
+button.info-btn[aria-expanded='true'] {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.menu-info-text {
+  width: 16rem;
+  max-width: calc(100vw - 4rem);
+  box-sizing: border-box;
+  margin: 0 0.6rem 0.35rem;
+  padding: 0.4rem 0.55rem;
+  border-left: 3px solid var(--border);
+  background: var(--surface-2);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+  white-space: normal;
+}
+
+.menu-info-text[hidden] {
+  display: none;
+}
+
+.menu.open > .menu-pop .segmented {
+  flex-direction: column;
+  border: none;
+}
+
+.menu-heading {
+  margin-top: 0.3rem;
+  padding: 0.3rem 0.6rem 0.1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.flag-icon {
+  width: 1.6em;
+  height: 1.05em;
+  vertical-align: middle;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+button.lang-btn {
+  padding: 0.25rem 0.4rem;
+  line-height: 1;
+}
+
+/* Flag and fullscreen button: as tall as the light/dark switch next to them */
+button.lang-btn,
+button.fullscreen-btn {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.6rem;
+  padding: 0 0.3rem;
+}
+
+/* The visible flag and arrows: a bit smaller than the switch */
+button.lang-btn .flag-icon {
+  width: auto;
+  height: 1.4rem;
+}
+
+button.fullscreen-btn .icon {
+  width: 1.4rem;
+  height: 1.4rem;
+  stroke-width: 1.5;
+}
+
+/* Phones: narrow gutters in the editor, so more of the code fits */
+@media (max-width: 600px) {
+  .cm-editor .cm-gutters {
+    font-size: 0.7em;
+  }
+
+  .cm-editor .cm-lineNumbers .cm-gutterElement {
+    min-width: 1.6em !important;
+    padding: 0 2px 0 1px !important;
+  }
+
+  .cm-editor .cm-breakpoint-gutter .cm-gutterElement {
+    width: 0.9em !important;
+  }
+
+  .cm-editor .cm-gutter-lint {
+    width: 0.9em;
+  }
+
+  .cm-editor .cm-gutter-lint .cm-gutterElement {
+    padding: 0;
+  }
+}
+
+/* Phones/tablets without keyboard: hide shortcut hints */
+@media (max-width: 600px), (pointer: coarse) {
+  kbd {
+    display: none;
+  }
+}
+
+/* ---------- Machine panel: tabs ---------- */
+.tabs {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.tab {
+  border: none;
+  border-radius: 0;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.9rem;
+}
+
+.tab[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+button.is-busy {
+  box-shadow: inset 0 0 0 2px var(--accent-strong);
+}
+
+/* ---------- Diagram (SVG) ---------- */
+.diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font-ui);
+}
+
+.d-frame {
+  fill: var(--surface-2);
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+
+.d-caption {
+  font-size: 14px;
+  fill: var(--text-muted);
+  font-style: italic;
+}
+
+.d-wires polyline {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 2;
+}
+
+.d-bus {
+  stroke-width: 5;
+  opacity: 0.45;
+  stroke-linecap: round;
+}
+
+.d-bus.thin {
+  stroke-width: 2.5;
+}
+
+.d-bus.active {
+  opacity: 1;
+  stroke-width: 7;
+}
+
+.bus-data {
+  stroke: var(--bus-data);
+}
+.bus-address {
+  stroke: var(--bus-address);
+}
+.bus-control {
+  stroke: var(--bus-control);
+}
+
+.d-bus-label {
+  font-size: 15px;
+  font-weight: 600;
+  fill: var(--text);
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+}
+
+.d-part {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 2;
+}
+
+.d-part.active {
+  stroke: var(--exec-border);
+  stroke-width: 3.5;
+  fill: var(--exec-bg);
+}
+
+.d-label {
+  font-size: 14px;
+  fill: var(--text-muted);
+}
+
+.d-value {
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 600;
+  fill: var(--text);
+}
+
+.d-value.small {
+  font-size: 20px;
+}
+
+.d-small {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  fill: var(--text);
+}
+
+.d-small.muted {
+  font-family: var(--font-ui);
+  fill: var(--text-muted);
+}
+
+.d-alu-op {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 700;
+  fill: var(--accent-strong);
+}
+
+.d-alu-op.long {
+  font-size: 14px;
+}
+
+/* operands at the arms of the ALU and its result */
+.d-alu-in,
+.d-alu-out {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  fill: var(--alu-value);
+}
+
+.d-alu-out {
+  font-size: 17px;
+}
+
+.d-divider {
+  stroke: var(--border);
+}
+
+.d-flag rect {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+
+.d-flag text {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--text-muted);
+}
+
+.d-flag.on rect {
+  fill: var(--lamp-on);
+  stroke: var(--lamp-on);
+}
+
+.d-flag.on text {
+  fill: #fff;
+}
+
+.d-mem-row rect {
+  fill: var(--surface-2);
+  stroke: none;
+}
+
+.d-mem-row.is-pc rect {
+  fill: var(--pc-bg);
+}
+
+.d-mem-row.accessed rect {
+  stroke: var(--exec-border);
+  stroke-width: 3;
+}
+
+.d-mem-addr,
+.d-mem-label {
+  font-size: 14px;
+  fill: var(--text-muted);
+}
+
+.d-mem-label {
+  font-size: 9px;
+  fill: var(--syn-label);
+}
+
+.d-mem-value {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  text-anchor: end;
+  fill: var(--text);
+}
+
+.d-token rect {
+  fill: var(--token-bg);
+}
+
+.d-token text {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--token-text);
+}
+
+/* ---------- Explanation under the diagram ---------- */
+.explanation {
+  margin-top: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+  background: var(--surface-2);
+  min-height: 6.5rem;
+}
+
+.explanation p {
+  margin: 0.3rem 0 0;
+}
+
+.explanation .muted,
+.muted {
+  color: var(--text-muted);
+}
+
+.phases {
+  display: flex;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: phase;
+}
+
+.phases li {
+  flex: 1;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.phases li.current {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* Parts of the extended mode are only shown when it is switched on */
+.diagram .extended-only {
+  display: none;
+}
+
+.diagram.show-extended .extended-only {
+  display: inline;
+}
+
+.d-mem-row.is-sp rect,
+.mem-cell.is-sp {
+  box-shadow: inset 0 -3px 0 var(--syn-number);
+}
+
+.d-mem-row.is-sp rect {
+  stroke: var(--syn-number);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+/* ---------- File bar above the editor ---------- */
+.file-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.file-bar select {
+  font-size: 0.9rem;
+  max-width: 11rem;
+}
+
+.file-name {
+  margin-left: auto;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 14rem;
+}
+
+/* ---------- Wide screens: "phone menus" are not drop-downs, their items stay in the row ---------- */
+@media (min-width: 601px) {
+  .menu.phone-menu,
+  .menu.phone-menu > .menu-pop {
+    display: contents;
+  }
+
+  .menu.phone-menu > .menu-toggle,
+  .phone-only {
+    display: none !important;
+  }
+}
+
+/* ---------- Phones: compact header, toolbar and panel heads ---------- */
+@media (max-width: 600px) {
+  .wide-only {
+    display: none !important;
+  }
+
+  /* title, options and flag in one row */
+  .title-row {
+    flex-wrap: nowrap;
+  }
+
+  .view-settings {
+    flex-wrap: nowrap;
+    gap: 0.2rem;
+  }
+
+  .app-header {
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem;
+  }
+
+  .toolbar {
+    gap: 0.5rem;
+  }
+
+  /* run buttons in two rows: 3 + 2 */
+  .toolbar > .btn-group {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.35rem;
+    width: 100%;
+  }
+
+  .toolbar > .btn-group > button {
+    grid-column: span 2;
+    padding: 0.45rem 0.15rem;
+    font-size: 0.85rem;
+    letter-spacing: -0.01em;
+  }
+
+  .toolbar > .btn-group > button:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+
+  /* speed and time limit in one row */
+  .run-settings {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    font-size: 0.9rem;
+  }
+
+  .run-settings .field {
+    gap: 0.3rem;
+    min-width: 0;
+  }
+
+  .run-settings select {
+    max-width: 8.5rem;
+  }
+
+  .run-settings .limit-input {
+    width: 2.6rem;
+  }
+
+  /* "Assemble" and "… and keep memory" in one row */
+  .panel-editor .head-actions > .btn-group {
+    flex-wrap: nowrap;
+  }
+
+  .panel-editor .head-actions > .btn-group > button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0.45rem 0.4rem;
+    font-size: 0.9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* memory: heading and format menu in one row, tools in one row */
+  .panel-memory .panel-head {
+    flex-wrap: nowrap;
+  }
+
+  .mem-tools {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+
+  .mem-tools .goto-input {
+    width: 5.5rem;
+  }
+
+  .menu.phone-menu.open > .menu-pop > button {
+    justify-content: flex-start;
+  }
+}
+
+/* =====================================================================
+   Look: "technical data sheet"
+   Square corners, real lines instead of floating cards, keys that can be
+   pressed, LED-like flags, numbered panels and a faint grid on the page.
+   Layout and colours stay as above; this section only changes the look.
+   ===================================================================== */
+
+body {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 1.5rem 1.5rem;
+  -webkit-font-smoothing: antialiased;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--accent-strong);
+}
+
+/* ---------- Title ---------- */
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* a small "chip" in front of the name */
+h1::before {
+  content: '';
+  width: 1.1rem;
+  height: 1.1rem;
+  background:
+    linear-gradient(var(--surface), var(--surface)) center / 0.4rem 0.4rem no-repeat,
+    var(--accent-strong);
+  box-shadow:
+    0 -0.25rem 0 -0.15rem var(--accent-strong),
+    0 0.25rem 0 -0.15rem var(--accent-strong);
+}
+
+.app-header {
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.toolbar {
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--border);
+}
+
+/* ---------- Keys ---------- */
+button {
+  border-color: var(--border-strong);
+  border-radius: 0;
+  box-shadow: 0 2px 0 var(--border-strong);
+  font-weight: 500;
+}
+
+button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+button.primary {
+  border-color: var(--accent-strong);
+  box-shadow: 0 2px 0 var(--accent-strong);
+}
+
+button.primary:hover:not(:disabled) {
+  border-color: var(--accent-strong);
+}
+
+button:disabled {
+  box-shadow: none;
+  border-style: dashed;
+}
+
+/* Things that are buttons in HTML but not "keys" */
+button.subtle,
+button.theme-switch,
+button.tab,
+.mem-cell,
+.error-item,
+.menu.open > .menu-pop > button {
+  box-shadow: none;
+}
+
+button.subtle:active,
+button.tab:active,
+.mem-cell:active,
+.menu-pop > button:active {
+  transform: none;
+}
+
+button.subtle:hover:not(:disabled) {
+  background: transparent;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-strong);
+  text-underline-offset: 0.3em;
+}
+
+/* Shortcut hints look like a label printed on the key */
+kbd {
+  margin-left: 0.55em;
+  padding-left: 0.55em;
+  border-left: 1px solid currentColor;
+  font-size: 0.68em;
+  letter-spacing: 0.02em;
+  opacity: 0.75;
+}
+
+select,
+input[type='number'],
+.goto-input,
+.mem-input {
+  border-radius: 0;
+  border-color: var(--border-strong);
+}
+
+/* ---------- Status line: like a line in a log ---------- */
+.status {
+  border-radius: 0;
+  border: 1px solid var(--border-strong);
+  border-left-width: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+
+.status::before {
+  content: '>';
+  margin-right: 0.6rem;
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.status-success::before { content: '✓'; color: var(--success); }
+.status-warning::before { content: '!'; color: var(--warning); }
+.status-error::before { content: '×'; color: var(--danger); }
+
+/* ---------- Panels: framed sheets with a numbered head strip ---------- */
+.app-main {
+  counter-reset: panel;
+}
+
+.panel {
+  border-color: var(--border-strong);
+  border-radius: 0;
+}
+
+.panel-head {
+  margin: -0.9rem calc(-1 * var(--gap)) 0.1rem;
+  padding: 0.45rem var(--gap);
+  min-height: 3rem;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.panel h2 {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.panel h2::before {
+  counter-increment: panel;
+  content: counter(panel, decimal-leading-zero);
+  margin-right: 0.7em;
+  padding: 0.1em 0.35em;
+  background: var(--accent-strong);
+  color: var(--surface);
+}
+
+.hint {
+  font-size: 0.8rem;
+}
+
+.editor-host,
+.mem-table {
+  border-color: var(--border-strong);
+  border-radius: 0;
+}
+
+.splitter::after {
+  width: 2px;
+  border-radius: 0;
+  background: var(--border-strong);
+}
+
+/* ---------- Tabs: a line under the chosen one ---------- */
+.tabs {
+  border: none;
+  border-radius: 0;
+  gap: 0.2rem;
+}
+
+.tab {
+  background: transparent;
+  border-bottom: 2px solid transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tab:hover:not(:disabled) {
+  background: transparent;
+  color: var(--text);
+}
+
+.tab[aria-selected='true'] {
+  background: transparent;
+  color: var(--text);
+  border-bottom-color: var(--accent-strong);
+  font-weight: 600;
+}
+
+/* ---------- Segmented choice ---------- */
+.segmented {
+  border-color: var(--border-strong);
+  border-radius: 0;
+}
+
+.segmented label + label span {
+  border-left: 1px solid var(--border-strong);
+}
+
+.segmented span {
+  font-size: 0.85rem;
+}
+
+/* ---------- Registers: modules with a printed label ---------- */
+/* 1px gaps + a 1px shadow around each module = one shared line between them,
+   and an empty grid cell simply stays empty */
+.machine {
+  gap: 1px;
+  padding: 1px;
+}
+
+.reg,
+.machine-state {
+  box-shadow: 0 0 0 1px var(--border-strong);
+}
+
+.machine-state {
+  padding: 0.5rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.reg {
+  border: none;
+  border-radius: 0;
+  background: var(--surface);
+}
+
+.reg-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.reg-value {
+  font-weight: 500;
+  font-size: 1.9rem;
+  letter-spacing: 0.02em;
+}
+
+/* Flags: little lamps */
+.flag {
+  position: relative;
+  border-width: 1px;
+  border-color: var(--border-strong);
+  border-radius: 0;
+  padding: 0.55rem 0.3rem 0.2rem;
+}
+
+.flag::before {
+  content: '';
+  position: absolute;
+  top: 0.25rem;
+  left: 50%;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-left: -0.2rem;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+
+.flag.on {
+  color: #fff;
+  box-shadow: 0 0 0.6rem var(--lamp-on);
+}
+
+.flag.on::before {
+  background: #fff;
+}
+
+/* ---------- Explanation and phases ---------- */
+.explanation {
+  border-radius: 0;
+  border-left: 3px solid var(--accent-strong);
+}
+
+.phases {
+  gap: 2px;
+}
+
+/* the phases as arrows: fetch → decode → execute */
+.phases li {
+  border: none;
+  border-radius: 0;
+  padding: 0.25rem 0.9rem;
+  background: var(--accent-soft);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  clip-path: polygon(0 0, calc(100% - 0.55rem) 0, 100% 50%, calc(100% - 0.55rem) 100%, 0 100%, 0.55rem 50%);
+}
+
+.phases li:first-child {
+  clip-path: polygon(0 0, calc(100% - 0.55rem) 0, 100% 50%, calc(100% - 0.55rem) 100%, 0 100%);
+}
+
+.phases li.current {
+  background: var(--accent-strong);
+  color: var(--surface);
+}
+
+/* ---------- Diagram ---------- */
+.d-frame {
+  stroke: var(--border-strong);
+  stroke-dasharray: 6 4;
+}
+
+.d-part {
+  stroke: var(--border-strong);
+}
+
+.d-caption {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ---------- Memory ---------- */
+.mem-header {
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+  border-bottom-color: var(--border-strong);
+}
+
+.mem-addr {
+  border-right: 1px solid var(--border-strong);
+}
+
+/* ---------- Drop-down menus: a sheet with a hard shadow ---------- */
+.menu-pop {
+  top: calc(100% + 6px);
+  border-color: var(--border-strong);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 var(--border-strong);
+}
+
+.menu.open > .menu-pop > button:hover {
+  background: var(--accent-soft);
+}
+
+.menu-heading {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ---------- Light/dark switch: square ---------- */
+.switch-track,
+.switch-knob {
+  border-radius: 0;
+}
+
+.flag-icon {
+  border-radius: 0;
+}
+
+/* ---------- Footer: one quiet line under the memory ---------- */
+.app-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.5rem;
+  margin: 0 var(--gap) var(--gap);
+  padding: 0.6rem 0 0;
+  border-top: 1px dashed var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.app-footer a {
+  color: var(--accent-strong);
+  text-underline-offset: 0.2em;
+}
+
+.app-footer a:hover {
+  color: var(--text);
+}
+
+:root.max-editor .app-footer,
+:root.max-machine .app-footer {
+  display: none;
+}
+
+/* ---------- Maximized editor on phones: no head strip offset ---------- */
+@media (max-width: 600px) {
+  :root.max-editor .panel-editor .panel-head {
+    margin: 0;
+    padding: 0;
+    min-height: 0;
+    background: none;
+    border: none;
+  }
+}
+
+/* =====================================================================
+   Guide (#anleitung): a page of its own; the machine is hidden meanwhile
+   ===================================================================== */
+:root.guide-open .app-header,
+:root.guide-open .status,
+:root.guide-open .app-main {
+  display: none;
+}
+
+/* Entry in the options menu, separated from the switches */
+.menu.open > .menu-pop > button.menu-guide {
+  margin-top: 0.25rem;
+  padding-top: 0.55rem;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.menu.open > .menu-pop > button.menu-guide {
+  align-items: center;
+}
+
+.menu-guide .icon {
+  width: 1.1em;
+  height: 1.1em;
+  color: var(--accent-strong);
+}
+
+.guide {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 0 var(--gap) 2rem;
+}
+
+.guide-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0 calc(-1 * var(--gap));
+  padding: 0.6rem var(--gap);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.guide-header h1 {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.2rem;
+}
+
+.guide-header h1:focus {
+  outline: none;
+}
+
+.guide-back {
+  flex: none;
+}
+
+.guide-layout {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+  padding-top: 1.25rem;
+}
+
+/* ----- table of contents ----- */
+.guide-toc {
+  position: sticky;
+  top: 4.5rem;
+  max-height: calc(100vh - 5.5rem);
+  overflow-y: auto;
+  padding: 0.75rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+}
+
+.guide-toc h2 {
+  margin-bottom: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.guide-toc ol {
+  margin: 0;
+  padding-left: 1.6rem;
+  font-size: 0.92rem;
+}
+
+.guide-toc li {
+  padding: 0.12rem 0;
+}
+
+.guide-toc li::marker {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  color: var(--text-muted);
+}
+
+.guide-toc a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.guide-toc a:hover,
+.guide-toc a[aria-current] {
+  color: var(--accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* ----- sections ----- */
+.guide-content {
+  min-width: 0;
+}
+
+.guide-section {
+  margin-bottom: 1.5rem;
+  padding: 0.9rem var(--gap) 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  scroll-margin-top: 4.5rem;
+}
+
+.guide-section > h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  margin: -0.9rem calc(-1 * var(--gap)) 0.75rem;
+  padding: 0.55rem var(--gap);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.guide-num {
+  padding: 0.1em 0.35em;
+  background: var(--accent-strong);
+  color: var(--surface);
+}
+
+.guide-body {
+  max-width: 52rem;
+  line-height: 1.6;
+}
+
+.guide-body h3 {
+  margin: 1.4rem 0 0.4rem;
+  font-size: 1.02rem;
+}
+
+.guide-body h3:first-child {
+  margin-top: 0.25rem;
+}
+
+.guide-body h4 {
+  margin: 1.2rem 0 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-strong);
+}
+
+.guide-body p,
+.guide-body ul,
+.guide-body ol,
+.guide-body dl {
+  margin: 0.5rem 0;
+}
+
+.guide-body li {
+  margin: 0.2rem 0;
+}
+
+.guide-body a {
+  color: var(--accent-strong);
+  text-underline-offset: 0.2em;
+}
+
+.guide-body code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  padding: 0 0.2em;
+  background: var(--surface-2);
+}
+
+.guide-body kbd {
+  margin: 0;
+  padding: 0.05em 0.4em;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  font-size: 0.82em;
+  opacity: 1;
+  color: var(--text);
+  background: var(--surface);
+  white-space: nowrap;
+}
+
+.guide-body .g-muted {
+  color: var(--text-muted);
+  font-size: 0.92em;
+}
+
+.guide-body .g-note {
+  margin: 0.9rem 0;
+  padding: 0.25rem 0.9rem;
+  background: var(--surface-2);
+  border-left: 4px solid var(--accent-strong);
+}
+
+.guide-body .g-dl dt {
+  margin-top: 0.6rem;
+  font-weight: 600;
+}
+
+.guide-body .g-dl dd {
+  margin: 0.1rem 0 0 1.2rem;
+}
+
+.guide-body .g-steps > li {
+  margin: 0.4rem 0;
+}
+
+.guide-body pre.g-code {
+  margin: 0.75rem 0;
+  padding: 0.75rem 0.9rem;
+  overflow-x: auto;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--accent-strong);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  tab-size: 8;
+}
+
+.guide-body pre.g-ebnf {
+  font-size: 0.8rem;
+}
+
+/* ----- tables ----- */
+.guide-body .g-scroll {
+  margin: 0.75rem 0;
+  overflow-x: auto;
+}
+
+.guide-body .g-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.guide-body .g-table th,
+.guide-body .g-table td {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.guide-body .g-table thead th {
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.guide-body .g-table tbody th {
+  font-weight: 600;
+}
+
+.guide-body .g-instr td:nth-child(2) {
+  min-width: 8rem;
+}
+
+.guide-body .g-instr td:nth-child(3) {
+  min-width: 12rem;
+}
+
+.guide-body .g-instr td:nth-child(4) {
+  min-width: 9rem;
+  color: var(--text-muted);
+}
+
+.guide-body .g-mono {
+  font-family: var(--font-mono);
+}
+
+.guide-body sup {
+  font-family: var(--font-mono);
+  font-size: 0.7em;
+  color: var(--accent-strong);
+}
+
+@media (max-width: 900px) {
+  .guide-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .guide-toc {
+    position: static;
+    max-height: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .guide-header {
+    gap: 0.5rem;
+  }
+
+  .guide-header h1 {
+    font-size: 1rem;
+  }
+
+  .guide-back {
+    padding: 0.4rem 0.6rem;
+  }
+
+  .guide-section {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  .guide-section > h2 {
+    margin-left: -0.75rem;
+    margin-right: -0.75rem;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  .guide-body .g-table {
+    font-size: 0.82rem;
+  }
+
+  .guide-body .g-table th,
+  .guide-body .g-table td {
+    padding: 0.3rem 0.4rem;
+  }
+}
+
+@media print {
+  .guide-header,
+  .guide-toc,
+  .app-footer {
+    display: none;
+  }
+
+  .guide-layout {
+    display: block;
+  }
+}
+
+/* ---------- Start animation (see splash.ts) ---------- */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.splash-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-family: var(--font-mono);
+  font-size: clamp(1.4rem, 6.5vw, 4.2rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--text);
+  perspective: 600px;
+}
+
+.splash-chip {
+  --chip: 1.6em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: none;
+}
+
+.splash-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--chip);
+  height: var(--chip);
+  background: var(--accent-strong);
+}
+
+.splash-core {
+  width: 36%;
+  height: 36%;
+  background: var(--surface);
+}
+
+.splash-pin {
+  width: 73%;
+  height: calc(var(--chip) * 0.09);
+  background: var(--accent-strong);
+}
+
+.splash-name {
+  display: flex;
+  white-space: nowrap;
+}
+
+.splash-letter {
+  display: inline-block;
+  transform-origin: left center;
+}
+
+/* the small chip in the header stays hidden until the big one has landed there */
+.splash-running h1::before {
+  visibility: hidden;
+}
+
+/* ---------- Examples pop-up (see openExamples in app.ts) ---------- */
+.examples-dialog {
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 3rem);
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+  overflow: auto;
+}
+
+.examples-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: examples-in 0.18s ease-out;
+}
+
+.examples-dialog::backdrop {
+  background: rgba(15, 36, 34, 0.35);
+  backdrop-filter: blur(2px);
+}
+
+@keyframes examples-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .examples-dialog[open] {
+    animation: none;
+  }
+}
+
+.examples-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.examples-head h2 {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.examples-hint {
+  margin: 0.35rem 0 0.8rem;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.examples-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  /* room for the focus ring and the scroll bar */
+  padding: 2px 0.3rem 2px 2px;
+  list-style: none;
+  /* the list scrolls, the heading stays */
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: min(26rem, calc(100vh - 10rem));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+/* soft edge where more examples are hidden above/below (classes set in app.ts) */
+.examples-list.more-below {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
+}
+
+.examples-list.more-above {
+  mask-image: linear-gradient(to top, #000 calc(100% - 2.5rem), transparent);
+}
+
+.examples-list.more-above.more-below {
+  mask-image: linear-gradient(to bottom, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+}
+
+button.example-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  white-space: normal;
+  background: var(--surface);
+}
+
+button.example-card:hover,
+button.example-card:focus-visible {
+  background: var(--accent-soft);
+}
+
+.example-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.example-badge {
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--border-strong);
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.example-desc {
+  font-size: 0.82rem;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--text-muted);
+}

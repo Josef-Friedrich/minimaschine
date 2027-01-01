@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Minimaschine Web icon: the chip shown in front of the title (see "h1::before" in styles.css) -->
+  <g fill="#46736d">
+    <rect x="112" y="22" width="288" height="36"/>
+    <rect x="112" y="454" width="288" height="36"/>
+    <rect x="58" y="58" width="396" height="396"/>
+  </g>
+  <rect x="184" y="184" width="144" height="144" fill="#ffffff"/>
+</svg>
