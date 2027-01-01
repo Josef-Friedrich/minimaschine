@@ -4,5 +4,10 @@ packages:
 allowBuilds:
   '@vscode/vsce-sign': true
 
+update:
+  # Keep the types aligned with the minimum supported VS Code version.
+  ignoreDeps:
+    - '@types/vscode'
+
 overrides:
   '@vscode/vsce>minimatch': '^11.0.13'
