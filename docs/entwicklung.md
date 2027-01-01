@@ -2,14 +2,16 @@
 
 Ein vorhandenes VSIX-Paket über **Erweiterungen: Aus VSIX installieren**
 installieren. Zum lokalen Ausprobieren das Projekt in VS Code öffnen und mit F5
-den Erweiterungsentwicklungs-Host starten. Ein VSIX lässt sich bei installiertem
-Node.js mit `pnpm dlx @vscode/vsce package` erstellen.
-Die enthaltenen Dateien werden für VSIX über `.vscodeignore` und für npm über
-`.npmignore` festgelegt.
+den Erweiterungsentwicklungs-Host starten. Das Repository ist ein pnpm-Workspace:
+Die Extension liegt in `packages/vsce`, das neue Paket in `packages/core`.
+Nach `pnpm install --frozen-lockfile` erstellt `pnpm run vsce_package` im
+Repository-Root ein VSIX.
+Die enthaltenen Dateien werden für VSIX über `packages/vsce/.vscodeignore`
+festgelegt.
 
 Die Erweiterung benötigt VS Code ab Version 1.101. `pnpm run build` kompiliert
 die TypeScript-Quellen außer den Testdateien und Testhelfern als ES-Module nach
-`dist/` und bereinigt dieses Verzeichnis zuvor. `pnpm test` führt alle Tests mit
+`packages/vsce/dist/` und bereinigt dieses Verzeichnis zuvor. `pnpm test` führt alle Tests mit
 Vitest aus; `pnpm run test:unit` und `pnpm run test:integration` führen die
 jeweiligen Testgruppen separat aus. Die Integrationstests verwenden
 `vitest-plugin-vscode`, starten einen VS-Code-Erweiterungs-Host und benötigen
@@ -18,16 +20,17 @@ isoliertes VS-Code-Profil und öffnen während des Testlaufs eine lokale
 Chromium-Debugging-Schnittstelle, auf die auch andere lokale Benutzer zugreifen
 können. Sie sollten daher nicht auf nicht vertrauenswürdigen gemeinsam genutzten
 Systemen ausgeführt werden.
-Die Testquellen liegen neben dem getesteten Code in `src/`; der Einstiegspunkt
-für den Erweiterungshost wird nach `.test-dist/` kompiliert.
+Die Testquellen liegen neben dem getesteten Code in `packages/vsce/src/`; der Einstiegspunkt
+für den Erweiterungshost wird nach `packages/vsce/.test-dist/` kompiliert.
 `pnpm run check` prüft auch die Tests auf Typfehler.
 Das VSIX wird über `vscode:prepublish` vor dem Paketieren gebaut.
 
-Die CPU-Webview bindet die SVG-Vorlagen `media/cpu-detailed.svg` und
-`media/cpu-simple.svg` inline ein. Register-, Speicher- und Buswerte werden als
+Die CPU-Webview bindet die SVG-Vorlagen `packages/vsce/media/cpu-detailed.svg` und
+`packages/vsce/media/cpu-simple.svg` inline ein. Register-, Speicher- und Buswerte werden als
 SVG-Textelemente aktualisiert; die Vorlagen werden im VSIX mitgeliefert.
 
-Das Paket ist über npm als Bibliothek und Kommandozeilenwerkzeug verfügbar:
+Das bisher veröffentlichte npm-Paket `minimaschine` ist weiterhin als Bibliothek
+und Kommandozeilenwerkzeug verfügbar, wird aber nicht mehr veröffentlicht:
 
 ```sh
 npm install minimaschine
@@ -62,7 +65,7 @@ if (errors.hasErrors()) {
 }
 ```
 
-`pnpm pack` baut das Paket lokal zum Prüfen automatisch. `machine-instructions`
+`machine-instructions`
 gibt das Objekt der Maschinenbefehle aus. Mit `--markdown` (oder `-m`) wird es
 als Markdown-Tabelle, mit `--json` (oder `-j`) als JSON ausgegeben. Die Optionen
 können nicht kombiniert werden; `minimaschine --help` zeigt die verfügbare
@@ -72,9 +75,22 @@ In der Paket-API ersetzt `machineInstructions` das bisherige `instructions`:
 Der Opcode steht beispielsweise unter `machineInstructions.load.opcode`.
 Der Wert für einen ungültigen Opcode ist als `illegalOpcode` exportiert.
 
-Ein passender Release-Tag `vX.Y.Z` veröffentlicht das Paket über GitHub Actions
-auch auf npm. Dafür muss auf npmjs.com unter **Trusted Publisher** dieses
-Repository und der Workflow `publish.yml` eingetragen sein.
+## Pakete und Releases
+
+Das Paket `@minimaschine/core` ist ein unabhängiger ESM-Platzhalter und enthält
+noch keine der oben beschriebenen Maschinenfunktionen. `pnpm --dir packages/core
+pack` baut und paketiert es lokal. Die Pakete besitzen unabhängige Versionen.
+
+Ein Tag `vsce-vX.Y.Z` veröffentlicht ausschließlich die Extension im VS Code
+Marketplace; `core-vX.Y.Z` veröffentlicht ausschließlich `@minimaschine/core`
+auf npm. Der jeweilige Tag muss mit der Version des zugehörigen Paketmanifests
+übereinstimmen. Für npm muss unter **Trusted Publisher** das Repository und
+der Workflow `publish.yml` für `@minimaschine/core` konfiguriert und die
+direkte Veröffentlichung erlaubt sein; für
+den Marketplace sind die entsprechenden Veröffentlichungsrechte erforderlich.
+Ein Release-Tag `vX.Y.Z` löst keine Veröffentlichung mehr aus.
+
+## CLI-Befehle
 
 `assembly-instructions` gibt die Assemblerbefehle gruppiert als Markdown-Tabellen
 aus. Mit `--json` (oder `-j`) erfolgt die Ausgabe als Array von Gruppen mit
@@ -96,7 +112,7 @@ ungleich null zurück. Die Zeitgrenze umfasst auch die Trace-Ausgabe und wird
 nach jedem Maschinenbefehl geprüft.
 
 Für die lokale Entwicklung lässt sich die Kommandozeile mit `pnpm run build` und
-anschließend `pnpm link` einbinden. Nach Änderungen an den Quellen muss
+anschließend `pnpm --dir packages/vsce link` einbinden. Nach Änderungen an den Quellen muss
 `pnpm run build` erneut ausgeführt werden.
 
 ## Dokumentation bauen

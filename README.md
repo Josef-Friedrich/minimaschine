@@ -2,7 +2,7 @@
 [![npm](https://img.shields.io/npm/v/minimaschine.svg)](https://npmjs.com/package/minimaschine)
 
 <p align="center">
-  <img src="media/logo.png" alt="Minimaschine-Logo" width="256">
+  <img src="packages/vsce/media/logo.png" alt="Minimaschine-Logo" width="256">
 </p>
 
 Dies ist eine Reimplementierung der
@@ -17,7 +17,13 @@ Hilfe des KI-Agenten [Copilot](https://copilot.com/) erstellt.
 Das Projekt befindet sich momentan im Aufbau. Es gibt bereits eine [Visual
 Studio Code
 Extension](https://marketplace.visualstudio.com/items?itemName=JosefFriedrich.minimaschine)
-und ein [npm-Paket](https://www.npmjs.com/package/minimaschine).
+und das bisherige [npm-Paket](https://www.npmjs.com/package/minimaschine).
+Dieses wird nicht weiter veröffentlicht. Das neue Paket `@minimaschine/core`
+ist zunächst ein Platzhalter und enthält noch keine Maschinenfunktionen.
+
+Das Repository ist ein pnpm-Workspace: Die Extension einschließlich ihrer
+bisherigen CLI und Bibliothek liegt in `packages/vsce`, der Platzhalter in
+`packages/core`.
 
 Um das Original möglichst genau nachzubilden, befinden sich im Projekt der
 [decompilierte und lauffähige Source-Code der aktuellen

@@ -44,10 +44,10 @@ vsce_publish:
     pnpm run vsce_publish
 
 pnpm_package:
-    pnpm run pnpm_package
+    pnpm --dir packages/core pack
 
 pnpm_publish:
-    pnpm run pnpm_publish
+    pnpm --dir packages/core publish --access public
 
 lint:
     pnpm run lint
@@ -56,4 +56,4 @@ webversion:
     xdg-open ./orig/web/index.html
 
 link: build
-    pnpm link
+    pnpm --dir packages/vsce link

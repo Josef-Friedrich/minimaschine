@@ -48,7 +48,7 @@ Use this skill when asked to add or complete JSDoc comments for TypeScript decla
    - There should be an empty line before every block comment.
 
 5. **Use the attached example as a model**
-   - Match the style demonstrated by `src/minimaschine/error-manager.ts`:
+   - Match the style demonstrated by `packages/vsce/src/minimaschine/error-manager.ts`:
 
      ```ts
      /**

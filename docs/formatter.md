@@ -5,7 +5,7 @@ Die Parser-Grundlage und mögliche Ansätze für Editorfunktionen sind unter
 
 Example
 
-<!-- After /home/jf/repos/vsce/minimaschine/examples/wiedemann/fakultaet.mia -->
+<!-- After packages/vsce/examples/wiedemann/fakultaet.mia -->
 
 ```
             LOADI 6

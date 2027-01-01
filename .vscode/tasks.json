@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build: minimaschine extension",
+      "type": "process",
+      "command": "pnpm",
+      "args": ["--dir", "packages/vsce", "run", "build"],
+      "problemMatcher": []
+    }
+  ]
+}

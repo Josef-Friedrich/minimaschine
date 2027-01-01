@@ -3,7 +3,8 @@ name: Publish to Visual Studio Marketplace and to npmjs.com
 on:
   push:
     tags:
-      - 'v*'
+      - 'vsce-v*'
+      - 'core-v*'
 
 permissions:
   contents: read
@@ -11,6 +12,7 @@ permissions:
 
 jobs:
   publish-vsce:
+    if: startsWith(github.ref, 'refs/tags/vsce-v')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -22,24 +24,15 @@ jobs:
           node-version: 26
           cache: pnpm
       - name: Validate release version
-        run: |
-          node <<'NODE'
-          const tag = process.env.GITHUB_REF_NAME;
-          const version = require('./package.json').version;
-          if (!/^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(tag)) {
-            throw new Error(`Invalid release tag: ${tag}. Expected vX.Y.Z.`);
-          }
-          if (tag !== `v${version}`) {
-            throw new Error(`Tag ${tag} does not match package.json version ${version}.`);
-          }
-          NODE
+        run: node scripts/validate-release.mjs vsce
       - run: pnpm install --frozen-lockfile
       - name: Build VSIX
-        run: pnpm exec vsce package --no-dependencies --out "$RUNNER_TEMP/extension.vsix"
+        run: pnpm --dir packages/vsce exec vsce package --no-dependencies --out "$RUNNER_TEMP/extension.vsix"
       - name: Publish VSIX
-        run: pnpm exec vsce publish --oidc --packagePath "$RUNNER_TEMP/extension.vsix"
+        run: pnpm --dir packages/vsce exec vsce publish --oidc --packagePath "$RUNNER_TEMP/extension.vsix"
 
   publish-npm:
+    if: startsWith(github.ref, 'refs/tags/core-v')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -52,17 +45,7 @@ jobs:
           cache: pnpm
           registry-url: https://registry.npmjs.org
       - name: Validate release version
-        run: |
-          node <<'NODE'
-          const tag = process.env.GITHUB_REF_NAME;
-          const version = require('./package.json').version;
-          if (!/^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(tag)) {
-            throw new Error(`Invalid release tag: ${tag}. Expected vX.Y.Z.`);
-          }
-          if (tag !== `v${version}`) {
-            throw new Error(`Tag ${tag} does not match package.json version ${version}.`);
-          }
-          NODE
+        run: node scripts/validate-release.mjs core
       - run: pnpm install --frozen-lockfile
       - name: Publish to npm
-        run: pnpm publish --provenance --access public
+        run: pnpm --dir packages/core publish --provenance --access public --no-git-checks

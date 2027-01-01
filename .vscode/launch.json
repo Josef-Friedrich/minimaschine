@@ -5,10 +5,10 @@
       "name": "Start Minimaschine Visual Studio Code Extension",
       "type": "extensionHost",
       "request": "launch",
-      "preLaunchTask": "npm: build",
+      "preLaunchTask": "build: minimaschine extension",
       "args": [
-        "--extensionDevelopmentPath=${workspaceFolder}",
-        "${workspaceFolder}/examples"
+        "--extensionDevelopmentPath=${workspaceFolder}/packages/vsce",
+        "${workspaceFolder}/packages/vsce/examples"
       ]
     }
   ]

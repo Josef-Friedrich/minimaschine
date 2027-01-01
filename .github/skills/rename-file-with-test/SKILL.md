@@ -39,9 +39,9 @@ Use this skill when asked to rename a TypeScript source file together with its c
 4. **Validate**
    - Search again for the old source and test paths/specifiers. Review each remaining match and confirm it is not a stale reference.
    - Review the diff (including rename detection) to confirm the source and test contents are unchanged apart from necessary path-reference edits.
-   - Run the focused test for the renamed test file and the narrowest applicable type-check/build. Follow repository instructions; for this project, unit tests can be run with `pnpm run test:unit -- <test-path>` and the type-check/build with `pnpm run check`.
+   - Run the focused test for the renamed test file and the narrowest applicable type-check/build. Follow repository instructions; for extension tests, use `pnpm --dir packages/vsce run test:unit -- <package-relative-test-path>` and run the type-check/build with `pnpm run check`.
    - Report the old and new paths, references updated, and validation commands/results. Surface any failed checks rather than implying the rename succeeded.
 
 ## Example
 
-Renaming `src/minimaschine/old-name.ts` and `src/minimaschine/old-name.test.ts` to `new-name.ts` and `new-name.test.ts` also requires updating the test's source import and any imports elsewhere that resolve to `old-name`. Keep the exported API and test assertions unchanged.
+Renaming `packages/vsce/src/minimaschine/old-name.ts` and `packages/vsce/src/minimaschine/old-name.test.ts` to `new-name.ts` and `new-name.test.ts` also requires updating the test's source import and any imports elsewhere that resolve to `old-name`. Keep the exported API and test assertions unchanged.
