@@ -7,8 +7,8 @@
     "doc": "pnpm --dir packages/vsce run doc",
     "format": "oxfmt --write .",
     "lint": "pnpm --dir packages/vsce exec oxlint --fix ./src && pnpm run format",
-    "test": "node --test scripts/validate-release.test.mjs && pnpm --dir packages/vsce run test",
-    "test:unit": "node --test scripts/validate-release.test.mjs && pnpm --dir packages/vsce run test:unit",
+    "test": "node --test scripts/validate-release.test.mjs && pnpm --dir packages/core run test:unit && pnpm --dir packages/vsce run test",
+    "test:unit": "node --test scripts/validate-release.test.mjs && pnpm --dir packages/core run test:unit && pnpm --dir packages/vsce run test:unit",
     "test:integration": "pnpm --dir packages/vsce run test:integration",
     "vsce_package": "pnpm --dir packages/vsce run vsce_package",
     "vsce_publish": "pnpm --dir packages/vsce run vsce_publish"

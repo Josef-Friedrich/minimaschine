@@ -1,4 +1,3 @@
-/**
- * Placeholder until the Minimaschine core is implemented.
- */
-export const placeholder = 'Minimaschine core'
+import * as pseudo from './languages/pseudo/index.js'
+
+export const languages = { pseudo }
