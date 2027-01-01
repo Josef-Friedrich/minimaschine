@@ -1,0 +1,104 @@
+(* The scanner skips spaces, horizontal tabs and carriage returns between
+   tokens. It uses maximal munch for identifiers, numbers and operators;
+   whitespace cannot be inserted within a token. Keywords are case-sensitive.
+   A comment produces a line token, including when it ends at end of input. *)
+
+program =
+    "programm", identifier, line,
+    { variable declaration | method declaration | line },
+    block, "endeprogramm", { line }, end of input ;
+
+variable declaration =
+    ( "attribut" | "var" ), identifier list, ":", type, line ;
+(* The parser accepts missing and trailing commas in identifier lists. *)
+identifier list =
+    identifier, { [ "," ], identifier }, [ "," ] ;
+
+(* The current parser requires at least one statement in a method body:
+   it does not consume "endemethode" when the body is empty. *)
+method declaration =
+    "methode", identifier, "(", [ parameter list ], ")",
+    [ "->", type ], line,
+    { variable declaration | line },
+    statement, block, "endemethode" ;
+(* A trailing comma is also accepted in parameter lists. *)
+parameter list =
+    parameter, { ",", parameter }, [ "," ] ;
+parameter =
+    identifier, ":", type ;
+type =
+    identifier | "FELD", "<", identifier, ">", "[", number, "]" ;
+
+block = { statement | line } ;
+statement =
+    ( assignment | conditional statement | multiple choice statement
+    | return statement | procedure call | while statement | until statement
+    | count statement | for all statement ), line ;
+assignment =
+    identifier, [ "[", expression, "]" ], "=", expression ;
+procedure call =
+    identifier, "(", [ expression, { ",", expression } ], ")" ;
+return statement = "return", [ expression ] ;
+
+expression = and expression, { "oder", and expression } ;
+and expression = comparison expression, { "und", comparison expression } ;
+comparison expression =
+    additive expression, [ comparison operator, additive expression ] ;
+comparison operator = "==" | "!=" | "<>" | "<" | ">" | "<=" | ">=" ;
+additive expression =
+    multiplicative expression, { ( "+" | "-" ), multiplicative expression } ;
+multiplicative expression =
+    factor, { ( "*" | "/" | "%" ), factor } ;
+factor =
+    ( "+" | "-" | "nicht" ), factor
+    | procedure call
+    | identifier, [ "[", expression, "]" ]
+    | number
+    | "(", expression, ")" ;
+
+conditional statement =
+    "falls", expression, "dann", line, block,
+    { "sonstfalls", expression, "dann", line, block },
+    [ "sonst", line, block ], "endefalls" ;
+multiple choice statement =
+    "unterscheide", expression, line,
+    { "fall", number, { ",", number }, ":", line, block },
+    [ "sonst", ":", line, block ], "endeunterscheide" ;
+while statement =
+    "wiederhole", "solange", expression, line, block, "endewiederhole" ;
+until statement =
+    "wiederhole", block, "bis", expression ;
+count statement =
+    "zähle", identifier, "von", expression, "bis", expression,
+    [ "schritt", [ "+" | "-" ], number ],
+    line, block, "endezähle" ;
+for all statement =
+    "für", ( "alle" | "jedes" ), identifier, "in", expression,
+    line, block, "endefür" ;
+
+identifier = ( letter, { identifier continuation } ) - keyword ;
+identifier continuation =
+    ? a UTF-16 code unit c for which ECMAScript c.toUpperCase() is lexicographically between A and Z inclusive, or equals Ä, Ö or Ü, or c is ß, an underscore, or an ASCII digit ? ;
+letter =
+    "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M" |
+    "N" | "O" | "P" | "Q" | "R" | "S" | "T" | "U" | "V" | "W" | "X" | "Y" | "Z" |
+    "Ä" | "Ö" | "Ü" |
+    "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j" | "k" | "l" | "m" |
+    "n" | "o" | "p" | "q" | "r" | "s" | "t" | "u" | "v" | "w" | "x" | "y" | "z" |
+    "ä" | "ö" | "ü" | "ß" ;
+keyword =
+    "programm" | "endeprogramm" | "attribut" | "var" | "FELD"
+    | "methode" | "endemethode" | "return"
+    | "falls" | "dann" | "sonstfalls" | "sonst" | "endefalls"
+    | "wiederhole" | "solange" | "endewiederhole" | "bis"
+    | "zähle" | "von" | "schritt" | "endezähle"
+    | "für" | "alle" | "jedes" | "in" | "endefür"
+    | "unterscheide" | "fall" | "endeunterscheide"
+    | "und" | "oder" | "nicht" ;
+number = digit, { digit } ;
+digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
+line = line feed | comment ;
+comment = "//", { ? any UTF-16 code unit except line feed ? },
+    ( line feed | end of input ) ;
+line feed = ? the line feed character U+000A ? ;
+end of input = ? end of input, without consuming a character ? ;
