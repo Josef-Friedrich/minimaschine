@@ -60,6 +60,10 @@ lint:
 webversion:
     xdg-open ./orig/web/index.html
 
+# Update the eingoldfish repository subtree from its main branch.
+update-eingoldfish:
+    git subtree pull --prefix=clones/eingoldfish https://github.com/eingoldfish/minimaschine main -m "Update eingoldfish minimaschine subtree"
+
 link: build
     pnpm --dir packages/vsce link
 
