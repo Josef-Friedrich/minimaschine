@@ -14,7 +14,7 @@
     "vsce_publish": "pnpm --dir packages/vsce run vsce_publish"
   },
   "devDependencies": {
-    "oxfmt": "^0.82.0"
+    "oxfmt": "^0.85.0"
   },
   "packageManager": "pnpm@12.31.0"
 }
