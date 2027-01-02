@@ -1,11 +1,9 @@
 import { readFileSync } from 'node:fs'
 
+import { ErrorManager, Memory, Parser, Scanner } from '@minimaschine/core'
 import { describe, expect, it } from 'vitest'
 
-import { parseAssembly } from './assembly-ng.js'
-import { Parser, Scanner } from './assembly.js'
-import { ErrorManager } from './error-manager.js'
-import { Memory } from './memory.js'
+import { parseAssembly } from './parser.js'
 
 describe('parseAssembly', (): void => {
   it('retains all source text and UTF-16 ranges, including trivia and invalid input', (): void => {
@@ -135,7 +133,7 @@ describe('parseAssembly', (): void => {
     'parses the valid assembler example %s',
     (file): void => {
       const source = readFileSync(
-        new URL(`../../../examples/wiedemann/${file}`, import.meta.url),
+        new URL(`../../../../../examples/wiedemann/${file}`, import.meta.url),
         'utf8'
       )
       const result = parseAssembly(source)

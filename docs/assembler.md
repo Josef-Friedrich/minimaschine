@@ -118,7 +118,7 @@ Stack-Adressierung unterstützt er nicht jede Kombination aus symbolischer
 Adresse und Adressierungsart, die die EBNF nahelegt.
 
 Für zukünftige Editorfunktionen gibt es zusätzlich den internen Parser
-`packages/core/src/assembly-ng.ts`. Er erhält den ursprünglichen Quelltext und
+`packages/core-ng/src/languages/mia/parser.ts`. Er erhält den ursprünglichen Quelltext und
 meldet Syntaxfehler, assembliert aber nicht und prüft weder Befehle noch Marken
 oder den Maschinenmodus. Er erkennt die einfache und erweiterte Syntax gemeinsam;
 die vollständige Zulässigkeitsprüfung bleibt dem bestehenden Assembler

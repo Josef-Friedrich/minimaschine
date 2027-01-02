@@ -83,7 +83,9 @@ Der Wert für einen ungültigen Opcode ist als `illegalOpcode` exportiert.
 ## Pakete und Releases
 
 Das Paket `@minimaschine/core-ng` ist ein unabhängiger ESM-Platzhalter und enthält
-noch keine der oben beschriebenen Maschinenfunktionen. `pnpm --dir packages/core-ng
+noch keine der oben beschriebenen Maschinenfunktionen, intern aber bereits einen
+Assembler-Parser für künftige Editorfunktionen. Dessen Tests vergleichen mit
+`@minimaschine/core`, das nur als Entwicklungsabhängigkeit eingebunden ist. `pnpm --dir packages/core-ng
 pack` baut und paketiert es lokal. Die Pakete besitzen unabhängige Versionen.
 
 Ein Tag `vsce-vX.Y.Z` veröffentlicht ausschließlich die Extension im VS Code

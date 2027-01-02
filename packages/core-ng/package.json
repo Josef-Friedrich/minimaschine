@@ -25,12 +25,15 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "build:core": "pnpm --filter @minimaschine/core run build",
     "check": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run",
-    "test:unit": "vitest run",
+    "test": "pnpm run build:core && vitest run",
+    "test:unit": "pnpm run build:core && vitest run",
     "prepack": "pnpm run build"
   },
   "devDependencies": {
+    "@minimaschine/core": "workspace:*",
+    "@types/node": "^26.6.12",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }
