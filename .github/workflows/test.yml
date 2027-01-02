@@ -25,4 +25,4 @@ jobs:
       - run: xvfb-run -a pnpm test
       - run: pnpm run check
       - run: pnpm --dir packages/vsce exec vsce package --no-dependencies --out "$RUNNER_TEMP/extension.vsix"
-      - run: pnpm --dir packages/core pack --pack-destination "$RUNNER_TEMP"
+      - run: pnpm --dir packages/core-ng pack --pack-destination "$RUNNER_TEMP"

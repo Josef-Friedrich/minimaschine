@@ -5,19 +5,18 @@ install:
 
 # Format the workspace.
 format:
-  pnpm format
-
+    pnpm format
 
 # Build and test all workspace packages.
 test:
-  pnpm test
+    pnpm test
 
 test_unit:
     pnpm run test:unit
 
 # Build all workspace packages.
 build:
-  pnpm build
+    pnpm build
 
 [private]
 doc_typedoc_build:
@@ -48,14 +47,14 @@ vsce_publish:
     pnpm run vsce_publish
 
 pnpm_package:
-    pnpm --dir packages/core pack
+    pnpm --dir packages/core-ng pack
 
 pnpm_publish:
-    pnpm --dir packages/core publish --access public
+    pnpm --dir packages/core-ng publish --access public
 
 # Lint the workspace.
 lint:
-  pnpm lint
+    pnpm lint
 
 webversion:
     xdg-open ./orig/web/index.html
@@ -69,8 +68,8 @@ link: build
 
 # Update workspace dependencies to their latest versions using pnpm.
 update-dependencies:
-  pnpm --recursive --include-workspace-root update --latest
+    pnpm --recursive --include-workspace-root update --latest
 
 # Select dependency updates interactively using pnpm.
 update-dependencies-interactive:
-  pnpm --recursive --include-workspace-root update --latest --interactive
+    pnpm --recursive --include-workspace-root update --latest --interactive

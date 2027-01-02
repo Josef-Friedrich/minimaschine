@@ -1,29 +1,38 @@
 /**
- * Example programs shipped with the app (own wording; the algorithms are
- * the usual school examples), in German and English. Both versions of each
- * example are executed in tests/examples.test.ts.
+ * Example programs shipped with the app (own wording; the algorithms are the
+ * usual school examples), in German and English. Both versions of each example
+ * are executed in tests/examples.test.ts.
  */
-import type { Language } from '../core';
-import { MORE_EXAMPLES, MORE_EXAMPLES_EN } from './moreExamples';
+import type { Language } from '../core'
+import { MORE_EXAMPLES, MORE_EXAMPLES_EN } from './moreExamples'
 
 export interface Example {
-  id: string;
-  title: string;
-  /** One sentence for the menu. */
-  description: string;
-  /** Needs the extended mode (stack). */
-  extended: boolean;
-  source: string;
-  /** Expected result for the tests: value (signed) at a label after HALT. */
-  check: { label: string; expected: number };
+  id: string
+  title: string
+  /**
+   * One sentence for the menu.
+   */
+  description: string
+  /**
+   * Needs the extended mode (stack).
+   */
+  extended: boolean
+  source: string
+  /**
+   * Expected result for the tests: value (signed) at a label after HALT.
+   */
+  check: { label: string; expected: number }
 }
 
-/** German examples (see moreExamples.ts for further ones). */
+/**
+ * German examples (see moreExamples.ts for further ones).
+ */
 const BASE_EXAMPLES: readonly Example[] = [
   {
     id: 'multiplikation',
     title: 'Multiplikation',
-    description: 'Produkt durch wiederholtes Addieren (Beispiel aus dem Manual, eigene Kommentare)',
+    description:
+      'Produkt durch wiederholtes Addieren (Beispiel aus dem Manual, eigene Kommentare)',
     extended: false,
     check: { label: 'Produkt', expected: 20 },
     source: `# Multiplikation durch wiederholtes Addieren:
@@ -47,7 +56,7 @@ Fertig:
 Faktor1: WORD 5
 Faktor2: WORD 4
 Produkt: WORD 0
-`,
+`
   },
   {
     id: 'summe',
@@ -75,12 +84,13 @@ Fertig:
 # Daten
 n:      WORD 10
 Summe:  WORD 0
-`,
+`
   },
   {
     id: 'maximum',
     title: 'Maximum einer Liste',
-    description: 'Größtes Element suchen – mit indirekter Adressierung über einen Zeiger',
+    description:
+      'Größtes Element suchen – mit indirekter Adressierung über einen Zeiger',
     extended: false,
     check: { label: 'Max', expected: 12 },
     source: `# Maximum einer Liste
@@ -116,12 +126,13 @@ Liste:  WORD 7
         WORD 5
         WORD 9
         WORD 4
-`,
+`
   },
   {
     id: 'fakultaet',
     title: 'Fakultät n!',
-    description: 'n! = 1 · 2 · … · n – ab 8! reichen 16 Bit nicht mehr (V-Flag beobachten)',
+    description:
+      'n! = 1 · 2 · … · n – ab 8! reichen 16 Bit nicht mehr (V-Flag beobachten)',
     extended: false,
     check: { label: 'Ergebnis', expected: 720 },
     source: `# Fakultät: Ergebnis = n! = n · (n-1) · … · 1
@@ -145,12 +156,13 @@ Fertig:
 # Daten
 n:        WORD 6
 Ergebnis: WORD 0
-`,
+`
   },
   {
     id: 'ggt',
     title: 'Größter gemeinsamer Teiler',
-    description: 'Euklidischer Algorithmus mit Subtraktion – Verzweigung mit CMP',
+    description:
+      'Euklidischer Algorithmus mit Subtraktion – Verzweigung mit CMP',
     extended: false,
     check: { label: 'ggT', expected: 12 },
     source: `# Größter gemeinsamer Teiler (Euklid, mit Subtraktion)
@@ -177,12 +189,13 @@ Fertig:
 a:   WORD 84
 b:   WORD 36
 ggT: WORD 0
-`,
+`
   },
   {
     id: 'unterprogramm',
     title: 'Unterprogramm',
-    description: 'Quadrat in einem Unterprogramm: Parameter über den Stack, JSR und RTS',
+    description:
+      'Quadrat in einem Unterprogramm: Parameter über den Stack, JSR und RTS',
     extended: true,
     check: { label: 'Ergebnis', expected: 49 },
     source: `# Unterprogramm mit Parameter auf dem Stack
@@ -204,16 +217,19 @@ Quadrat:
 
 # Daten
 Ergebnis: WORD 0
-`,
-  },
-];
+`
+  }
+]
 
-/** English examples (same ids, algorithms and results as the German ones). */
+/**
+ * English examples (same ids, algorithms and results as the German ones).
+ */
 const BASE_EXAMPLES_EN: readonly Example[] = [
   {
     id: 'multiplikation',
     title: 'Multiplication',
-    description: 'Product by repeated addition (example from the manual, own comments)',
+    description:
+      'Product by repeated addition (example from the manual, own comments)',
     extended: false,
     check: { label: 'product', expected: 20 },
     source: `# Multiplication by repeated addition:
@@ -237,7 +253,7 @@ done:
 factor1: WORD 5
 factor2: WORD 4
 product: WORD 0
-`,
+`
   },
   {
     id: 'summe',
@@ -265,12 +281,13 @@ done:
 # Data
 n:      WORD 10
 sum:    WORD 0
-`,
+`
   },
   {
     id: 'maximum',
     title: 'Maximum of a list',
-    description: 'Find the largest element – with indirect addressing through a pointer',
+    description:
+      'Find the largest element – with indirect addressing through a pointer',
     extended: false,
     check: { label: 'max', expected: 12 },
     source: `# Maximum of a list
@@ -306,12 +323,13 @@ list:    WORD 7
          WORD 5
          WORD 9
          WORD 4
-`,
+`
   },
   {
     id: 'fakultaet',
     title: 'Factorial n!',
-    description: 'n! = 1 · 2 · … · n – from 8! on, 16 bits are not enough (watch the V flag)',
+    description:
+      'n! = 1 · 2 · … · n – from 8! on, 16 bits are not enough (watch the V flag)',
     extended: false,
     check: { label: 'result', expected: 720 },
     source: `# Factorial: result = n! = n · (n-1) · … · 1
@@ -335,7 +353,7 @@ done:
 # Data
 n:        WORD 6
 result:   WORD 0
-`,
+`
   },
   {
     id: 'ggt',
@@ -367,7 +385,7 @@ done:
 a:   WORD 84
 b:   WORD 36
 gcd: WORD 0
-`,
+`
   },
   {
     id: 'unterprogramm',
@@ -394,65 +412,105 @@ square:
 
 # Data
 result: WORD 0
-`,
-  },
-];
+`
+  }
+]
 
-/** Order in the examples pop-up: from the basics to the special features. */
+/**
+ * Order in the examples pop-up: from the basics to the special features.
+ */
 const EXAMPLE_ORDER = [
   // basics
-  'erste-schritte', 'adressierung', 'verzweigung', 'division',
+  'erste-schritte',
+  'adressierung',
+  'verzweigung',
+  'division',
   // loops
-  'multiplikation', 'summe', 'fakultaet', 'ggt', 'quersumme', 'primzahl',
+  'multiplikation',
+  'summe',
+  'fakultaet',
+  'ggt',
+  'quersumme',
+  'primzahl',
   // lists in memory
-  'maximum', 'fibonacci', 'sortieren',
+  'maximum',
+  'fibonacci',
+  'sortieren',
   // flags and bits
-  'flags', 'bits',
+  'flags',
+  'bits',
   // stack (extended mode)
-  'stack', 'unterprogramm', 'rekursion',
-];
+  'stack',
+  'unterprogramm',
+  'rekursion'
+]
 
 function ordered(examples: readonly Example[]): readonly Example[] {
   const rank = (e: Example): number => {
-    const i = EXAMPLE_ORDER.indexOf(e.id);
-    return i < 0 ? EXAMPLE_ORDER.length : i;
-  };
-  return [...examples].sort((a, b) => rank(a) - rank(b));
-}
-
-/** All German examples, in the order of the pop-up. */
-export const EXAMPLES: readonly Example[] = ordered([...BASE_EXAMPLES, ...MORE_EXAMPLES]);
-/** All English examples, in the order of the pop-up. */
-export const EXAMPLES_EN: readonly Example[] = ordered([...BASE_EXAMPLES_EN, ...MORE_EXAMPLES_EN]);
-
-const BY_LANGUAGE: Record<Language, readonly Example[]> = { de: EXAMPLES, en: EXAMPLES_EN };
-
-/** Examples in the given language. */
-export function getExamples(lang: Language): readonly Example[] {
-  return BY_LANGUAGE[lang];
-}
-
-/** True if the text is one of the examples (in any language), unchanged. */
-export function isExampleSource(text: string): boolean {
-  return EXAMPLES.some((e) => e.source === text) || EXAMPLES_EN.some((e) => e.source === text);
+    const i = EXAMPLE_ORDER.indexOf(e.id)
+    return i < 0 ? EXAMPLE_ORDER.length : i
+  }
+  return [...examples].sort((a, b) => rank(a) - rank(b))
 }
 
 /**
- * If `text` is one of the examples unchanged in the other language,
- * returns the same example in `lang`; otherwise null.
+ * All German examples, in the order of the pop-up.
+ */
+export const EXAMPLES: readonly Example[] = ordered([
+  ...BASE_EXAMPLES,
+  ...MORE_EXAMPLES
+])
+/**
+ * All English examples, in the order of the pop-up.
+ */
+export const EXAMPLES_EN: readonly Example[] = ordered([
+  ...BASE_EXAMPLES_EN,
+  ...MORE_EXAMPLES_EN
+])
+
+const BY_LANGUAGE: Record<Language, readonly Example[]> = {
+  de: EXAMPLES,
+  en: EXAMPLES_EN
+}
+
+/**
+ * Examples in the given language.
+ */
+export function getExamples(lang: Language): readonly Example[] {
+  return BY_LANGUAGE[lang]
+}
+
+/**
+ * True if the text is one of the examples (in any language), unchanged.
+ */
+export function isExampleSource(text: string): boolean {
+  return (
+    EXAMPLES.some((e) => e.source === text) ||
+    EXAMPLES_EN.some((e) => e.source === text)
+  )
+}
+
+/**
+ * If `text` is one of the examples unchanged in the other language, returns the
+ * same example in `lang`; otherwise null.
  */
 export function translateExample(text: string, lang: Language): string | null {
-  const other = lang === 'de' ? EXAMPLES_EN : EXAMPLES;
-  const found = other.find((e) => e.source === text);
-  if (!found) return null;
-  return getExamples(lang).find((e) => e.id === found.id)?.source ?? null;
+  const other = lang === 'de' ? EXAMPLES_EN : EXAMPLES
+  const found = other.find((e) => e.source === text)
+  if (!found) return null
+  return getExamples(lang).find((e) => e.id === found.id)?.source ?? null
 }
 
-/** Program shown on the very first start. */
+/**
+ * Program shown on the very first start.
+ */
 export function defaultProgram(lang: Language): string {
-  const examples = getExamples(lang);
-  return (examples.find((e) => e.id === 'multiplikation') ?? examples[0]!).source;
+  const examples = getExamples(lang)
+  return (examples.find((e) => e.id === 'multiplikation') ?? examples[0]!)
+    .source
 }
 
-/** German default program (kept for tests). */
-export const DEFAULT_PROGRAM = defaultProgram('de');
+/**
+ * German default program (kept for tests).
+ */
+export const DEFAULT_PROGRAM = defaultProgram('de')

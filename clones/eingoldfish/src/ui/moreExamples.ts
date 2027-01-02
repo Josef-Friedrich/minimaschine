@@ -1,16 +1,20 @@
 /**
  * Further example programs: basics (first steps, addressing, branches) and
  * special features (flags, bit operations, stack, recursion), in German and
- * English. They are merged with the ones in examples.ts (see EXAMPLE_ORDER there).
+ * English. They are merged with the ones in examples.ts (see EXAMPLE_ORDER
+ * there).
  */
-import type { Example } from './examples';
+import type { Example } from './examples'
 
-/** German examples. */
+/**
+ * German examples.
+ */
 export const MORE_EXAMPLES: readonly Example[] = [
   {
     id: 'erste-schritte',
     title: 'Erste Schritte',
-    description: 'Laden, rechnen, speichern: der Akku als Zwischenspeicher für jede Rechnung',
+    description:
+      'Laden, rechnen, speichern: der Akku als Zwischenspeicher für jede Rechnung',
     extended: false,
     check: { label: 'Ergebnis', expected: 13 },
     source: `# Erste Schritte: Ergebnis = (a + b) · 2 - 1
@@ -29,12 +33,13 @@ export const MORE_EXAMPLES: readonly Example[] = [
 a:        WORD 3
 b:        WORD 4
 Ergebnis: WORD 0
-`,
+`
   },
   {
     id: 'adressierung',
     title: 'Adressierungsarten',
-    description: 'Unmittelbar, direkt und indirekt: drei Wege, an einen Wert zu kommen',
+    description:
+      'Unmittelbar, direkt und indirekt: drei Wege, an einen Wert zu kommen',
     extended: false,
     check: { label: 'Ergebnis', expected: 35 },
     source: `# Adressierungsarten: Woher kommt der Wert für den Befehl?
@@ -58,12 +63,13 @@ Wert:     WORD 10
 Zeiger:   WORD 0
 Ziel:     WORD 20
 Ergebnis: WORD 0
-`,
+`
   },
   {
     id: 'verzweigung',
     title: 'Verzweigung: Betrag',
-    description: 'Wenn x negativ ist, Vorzeichen umdrehen – ein bedingter Sprung überspringt Befehle',
+    description:
+      'Wenn x negativ ist, Vorzeichen umdrehen – ein bedingter Sprung überspringt Befehle',
     extended: false,
     check: { label: 'Betrag', expected: 17 },
     source: `# Betrag einer Zahl: |x|
@@ -83,12 +89,13 @@ Fertig:
 # Daten
 x:      WORD -17
 Betrag: WORD 0
-`,
+`
   },
   {
     id: 'division',
     title: 'Division mit Rest',
-    description: 'Minuten in Stunden und Minuten umrechnen – DIV liefert den Quotienten, MOD den Rest',
+    description:
+      'Minuten in Stunden und Minuten umrechnen – DIV liefert den Quotienten, MOD den Rest',
     extended: false,
     check: { label: 'Minuten', expected: 15 },
     source: `# Division mit Rest: 135 Minuten = 2 Stunden und 15 Minuten
@@ -107,12 +114,13 @@ Betrag: WORD 0
 Gesamt:  WORD 135
 Stunden: WORD 0
 Minuten: WORD 0
-`,
+`
   },
   {
     id: 'quersumme',
     title: 'Quersumme',
-    description: 'Ziffern einzeln abtrennen: MODI 10 liefert die letzte Ziffer, DIVI 10 streicht sie',
+    description:
+      'Ziffern einzeln abtrennen: MODI 10 liefert die letzte Ziffer, DIVI 10 streicht sie',
     extended: false,
     check: { label: 'Summe', expected: 10 },
     source: `# Quersumme: 1234 → 1 + 2 + 3 + 4 = 10
@@ -137,12 +145,13 @@ Fertig:
 # Daten
 n:     WORD 1234
 Summe: WORD 0
-`,
+`
   },
   {
     id: 'primzahl',
     title: 'Primzahltest',
-    description: 'Teiler ausprobieren, bis Teiler² > n – mit zwei verschiedenen Ausgängen',
+    description:
+      'Teiler ausprobieren, bis Teiler² > n – mit zwei verschiedenen Ausgängen',
     extended: false,
     check: { label: 'Prim', expected: 1 },
     source: `# Ist n eine Primzahl? Ergebnis: Prim = 1 (ja) oder 0 (nein), für n >= 2
@@ -177,12 +186,13 @@ KeinePrim:
 n:      WORD 97
 Teiler: WORD 0
 Prim:   WORD 0
-`,
+`
   },
   {
     id: 'fibonacci',
     title: 'Fibonacci-Folge',
-    description: 'Eine Liste in den Speicher schreiben – STORE (Zeiger) schreibt dorthin, wohin der Zeiger zeigt',
+    description:
+      'Eine Liste in den Speicher schreiben – STORE (Zeiger) schreibt dorthin, wohin der Zeiger zeigt',
     extended: false,
     check: { label: 'Letzte', expected: 34 },
     source: `# Fibonacci-Folge: 0, 1, 1, 2, 3, 5, 8, …  (jede Zahl ist die Summe der zwei davor)
@@ -227,12 +237,13 @@ Folge:  WORD 0             # 10 Zellen für die Folge
         WORD 0
         WORD 0
 Letzte: WORD 0
-`,
+`
   },
   {
     id: 'sortieren',
     title: 'Sortieren (Bubblesort)',
-    description: 'Nachbarn vergleichen und tauschen, bis nichts mehr getauscht wird – mit zwei Zeigern',
+    description:
+      'Nachbarn vergleichen und tauschen, bis nichts mehr getauscht wird – mit zwei Zeigern',
     extended: false,
     check: { label: 'Liste', expected: -2 },
     source: `# Bubblesort: Liste aufsteigend sortieren
@@ -289,12 +300,13 @@ Liste:     WORD 5
            WORD 7
            WORD 0
            WORD 3
-`,
+`
   },
   {
     id: 'flags',
     title: 'Überlauf: V- und C-Flag',
-    description: 'Wenn 16 Bit nicht reichen: Überlauf mit Vorzeichen (V) und ohne Vorzeichen (C)',
+    description:
+      'Wenn 16 Bit nicht reichen: Überlauf mit Vorzeichen (V) und ohne Vorzeichen (C)',
     extended: false,
     check: { label: 'FlagC', expected: 1 },
     source: `# Überlauf: Eine Speicherzelle hat 16 Bit.
@@ -324,12 +336,13 @@ Teil2:
 # Daten
 FlagV: WORD 0
 FlagC: WORD 0
-`,
+`
   },
   {
     id: 'bits',
     title: 'Bits zählen',
-    description: 'Wie viele Einsen hat eine Zahl im Binärsystem? Mit ANDI 1 und Schieben (SHRI)',
+    description:
+      'Wie viele Einsen hat eine Zahl im Binärsystem? Mit ANDI 1 und Schieben (SHRI)',
     extended: false,
     check: { label: 'Einsen', expected: 6 },
     source: `# Bits zählen: Wie viele Einsen hat n im Binärsystem?
@@ -357,12 +370,13 @@ Fertig:
 # Daten
 n:      WORD 183
 Einsen: WORD 0
-`,
+`
   },
   {
     id: 'stack',
     title: 'Stack: Reihenfolge umdrehen',
-    description: 'PUSH legt oben auf den Stapel, POP nimmt von oben – was zuletzt kam, geht zuerst',
+    description:
+      'PUSH legt oben auf den Stapel, POP nimmt von oben – was zuletzt kam, geht zuerst',
     extended: true,
     check: { label: 'Erster', expected: 3 },
     source: `# Stack: drei Zahlen in umgekehrter Reihenfolge zurückschreiben
@@ -391,12 +405,13 @@ Einsen: WORD 0
 Erster:  WORD 1
 Zweiter: WORD 2
 Dritter: WORD 3
-`,
+`
   },
   {
     id: 'rekursion',
     title: 'Rekursive Fakultät',
-    description: 'Ein Unterprogramm ruft sich selbst auf – Platz auf dem Stack mit RSV reservieren und mit REL freigeben',
+    description:
+      'Ein Unterprogramm ruft sich selbst auf – Platz auf dem Stack mit RSV reservieren und mit REL freigeben',
     extended: true,
     check: { label: 'Ergebnis', expected: 120 },
     source: `# Rekursive Fakultät: Fak(k) = k · Fak(k - 1), Fak(1) = 1
@@ -435,16 +450,19 @@ Rekursion:
 # Daten
 n:        WORD 5
 Ergebnis: WORD 0
-`,
-  },
-];
+`
+  }
+]
 
-/** English examples (same ids, algorithms and results as the German ones). */
+/**
+ * English examples (same ids, algorithms and results as the German ones).
+ */
 export const MORE_EXAMPLES_EN: readonly Example[] = [
   {
     id: 'erste-schritte',
     title: 'First steps',
-    description: 'Load, calculate, store: the accumulator holds the value for every calculation',
+    description:
+      'Load, calculate, store: the accumulator holds the value for every calculation',
     extended: false,
     check: { label: 'result', expected: 13 },
     source: `# First steps: result = (a + b) · 2 - 1
@@ -463,7 +481,7 @@ export const MORE_EXAMPLES_EN: readonly Example[] = [
 a:      WORD 3
 b:      WORD 4
 result: WORD 0
-`,
+`
   },
   {
     id: 'adressierung',
@@ -492,12 +510,13 @@ value:   WORD 10
 pointer: WORD 0
 target:  WORD 20
 result:  WORD 0
-`,
+`
   },
   {
     id: 'verzweigung',
     title: 'Branch: absolute value',
-    description: 'If x is negative, flip its sign – a conditional jump skips instructions',
+    description:
+      'If x is negative, flip its sign – a conditional jump skips instructions',
     extended: false,
     check: { label: 'absolute', expected: 17 },
     source: `# Absolute value of a number: |x|
@@ -517,12 +536,13 @@ done:
 # Data
 x:        WORD -17
 absolute: WORD 0
-`,
+`
   },
   {
     id: 'division',
     title: 'Division with remainder',
-    description: 'Convert minutes to hours and minutes – DIV gives the quotient, MOD the remainder',
+    description:
+      'Convert minutes to hours and minutes – DIV gives the quotient, MOD the remainder',
     extended: false,
     check: { label: 'minutes', expected: 15 },
     source: `# Division with remainder: 135 minutes = 2 hours and 15 minutes
@@ -541,12 +561,13 @@ absolute: WORD 0
 total:   WORD 135
 hours:   WORD 0
 minutes: WORD 0
-`,
+`
   },
   {
     id: 'quersumme',
     title: 'Digit sum',
-    description: 'Split off the digits one by one: MODI 10 gives the last digit, DIVI 10 removes it',
+    description:
+      'Split off the digits one by one: MODI 10 gives the last digit, DIVI 10 removes it',
     extended: false,
     check: { label: 'sum', expected: 10 },
     source: `# Digit sum: 1234 → 1 + 2 + 3 + 4 = 10
@@ -571,7 +592,7 @@ done:
 # Data
 n:   WORD 1234
 sum: WORD 0
-`,
+`
   },
   {
     id: 'primzahl',
@@ -611,12 +632,13 @@ notPrime:
 n:       WORD 97
 divisor: WORD 0
 prime:   WORD 0
-`,
+`
   },
   {
     id: 'fibonacci',
     title: 'Fibonacci sequence',
-    description: 'Write a list into memory – STORE (pointer) writes to where the pointer points',
+    description:
+      'Write a list into memory – STORE (pointer) writes to where the pointer points',
     extended: false,
     check: { label: 'last', expected: 34 },
     source: `# Fibonacci sequence: 0, 1, 1, 2, 3, 5, 8, …  (each number is the sum of the two before)
@@ -661,12 +683,13 @@ sequence: WORD 0           # 10 cells for the sequence
           WORD 0
           WORD 0
 last:     WORD 0
-`,
+`
   },
   {
     id: 'sortieren',
     title: 'Sorting (bubble sort)',
-    description: 'Compare and swap neighbours until nothing is swapped any more – with two pointers',
+    description:
+      'Compare and swap neighbours until nothing is swapped any more – with two pointers',
     extended: false,
     check: { label: 'list', expected: -2 },
     source: `# Bubble sort: sort a list in ascending order
@@ -723,12 +746,13 @@ list:    WORD 5
          WORD 7
          WORD 0
          WORD 3
-`,
+`
   },
   {
     id: 'flags',
     title: 'Overflow: V and C flag',
-    description: 'When 16 bits are not enough: overflow with sign (V) and without sign (C)',
+    description:
+      'When 16 bits are not enough: overflow with sign (V) and without sign (C)',
     extended: false,
     check: { label: 'flagC', expected: 1 },
     source: `# Overflow: a memory cell has 16 bits.
@@ -758,12 +782,13 @@ part2:
 # Data
 flagV: WORD 0
 flagC: WORD 0
-`,
+`
   },
   {
     id: 'bits',
     title: 'Counting bits',
-    description: 'How many ones does a number have in binary? With ANDI 1 and shifting (SHRI)',
+    description:
+      'How many ones does a number have in binary? With ANDI 1 and shifting (SHRI)',
     extended: false,
     check: { label: 'ones', expected: 6 },
     source: `# Counting bits: how many ones does n have in binary?
@@ -791,12 +816,13 @@ done:
 # Data
 n:    WORD 183
 ones: WORD 0
-`,
+`
   },
   {
     id: 'stack',
     title: 'Stack: reversing the order',
-    description: 'PUSH puts on top of the stack, POP takes from the top – last in, first out',
+    description:
+      'PUSH puts on top of the stack, POP takes from the top – last in, first out',
     extended: true,
     check: { label: 'first', expected: 3 },
     source: `# Stack: write three numbers back in reverse order
@@ -825,12 +851,13 @@ ones: WORD 0
 first:  WORD 1
 second: WORD 2
 third:  WORD 3
-`,
+`
   },
   {
     id: 'rekursion',
     title: 'Recursive factorial',
-    description: 'A subroutine calls itself – reserve space on the stack with RSV and release it with REL',
+    description:
+      'A subroutine calls itself – reserve space on the stack with RSV and release it with REL',
     extended: true,
     check: { label: 'result', expected: 120 },
     source: `# Recursive factorial: fac(k) = k · fac(k - 1), fac(1) = 1
@@ -869,6 +896,6 @@ recurse:
 # Data
 n:      WORD 5
 result: WORD 0
-`,
-  },
-];
+`
+  }
+]

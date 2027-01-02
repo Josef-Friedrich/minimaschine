@@ -1,9 +1,9 @@
 /**
- * German guide. Based on the user manual of the Minimaschine 4.0 (A. Wiedemann),
- * checked against this web app and extended (see docs/kompatibilitaet.md and
- * docs/abgleich-java.md for the measured details).
+ * German guide. Based on the user manual of the Minimaschine 4.0 (A.
+ * Wiedemann), checked against this web app and extended (see
+ * docs/kompatibilitaet.md and docs/abgleich-java.md for the measured details).
  */
-import type { GuideGenerated, GuideSection } from './content';
+import type { GuideGenerated, GuideSection } from './content'
 
 export function sectionsDe(g: GuideGenerated): GuideSection[] {
   return [
@@ -36,7 +36,7 @@ was nur hier gibt (z. B. „Schritt zurück“, Haltepunkte, Link teilen). Die B
 Befehlsdefinitionen der App erzeugt und stimmt deshalb immer.</p>
 <p class="g-muted">Nicht enthalten: Das Original kann außerdem <em>Pseudocode</em> und die ältere <em>Minisprache</em>
 automatisch in Assembler übersetzen. Diesen Compiler gibt es in der Web-App (noch) nicht – hier wird ausschließlich in
-Assembler programmiert.</p>`,
+Assembler programmiert.</p>`
     },
     {
       id: 'schnellstart',
@@ -73,7 +73,7 @@ Fertig:
 n:      WORD 5
 Summe:  WORD 0</pre>
 <p>Nach dem Ausführen steht in der Speicherzelle <code>Summe</code> der Wert 15. Tipp: Stelle den Speicher auf
-„dem PC folgen“ und klicke ein paar Mal auf <em>Schritt ▶</em>, um zu sehen, wie die Schleife arbeitet.</p>`,
+„dem PC folgen“ und klicke ein paar Mal auf <em>Schritt ▶</em>, um zu sehen, wie die Schleife arbeitet.</p>`
     },
     {
       id: 'aufbau',
@@ -138,7 +138,7 @@ weiten Sprüngen.</p>
   <li><strong>Dekodieren:</strong> Das Steuerwerk erkennt Befehl und Adressierungsart.</li>
   <li><strong>Ausführen:</strong> je nach Befehl – Adresse nachschlagen (indirekt), Operand aus dem Speicher holen,
     im Rechenwerk rechnen, in den Speicher schreiben oder den PC für einen Sprung neu setzen.</li>
-</ol>`,
+</ol>`
     },
     {
       id: 'oberflaeche',
@@ -225,7 +225,7 @@ verständlichen Worten (z. B. warum die Maschine angehalten hat).</p>
     Tabellenkalkulation), ein benutzter Stack kommt als eigener Block dazu.</li>
 </ul>
 <p>Auf großen Bildschirmen lässt sich die Breite von Programm und Maschine an der Trennlinie ziehen;
-ein Doppelklick stellt wieder halb und halb ein.</p>`,
+ein Doppelklick stellt wieder halb und halb ein.</p>`
     },
     {
       id: 'ausfuehren',
@@ -282,7 +282,7 @@ wieder zurückgehen.</p>
 </table></div>
 <p>Wird das Programm nach dem Assemblieren geändert, weist die Statuszeile darauf hin: Ausgeführt wird immer das,
 was im Speicher steht – also die zuletzt assemblierte Fassung. Man kann übrigens auch ganz ohne Assemblieren
-Befehle von Hand in den Speicher schreiben und ausführen.</p>`,
+Befehle von Hand in den Speicher schreiben und ausführen.</p>`
     },
     {
       id: 'assembler',
@@ -408,7 +408,7 @@ HexZahl    = "0" ( "x" | "X" ) Hexziffer { Hexziffer } .
 Kommentar  = "#" { beliebiges Zeichen außer Zeilenende } .</pre>
 <p class="g-muted">Operation ist einer der Befehlsnamen aus der Befehlsübersicht (auch die <code>…I</code>-Kurzformen,
 die Zweitnamen und <code>WORD</code>). Bei den Kurzformen folgt die Zahl ohne <code>$</code>: <code>ADDI 5</code>.
-Vor der Zahl bei <code>(SP)</code> darf ein Minus stehen.</p>`,
+Vor der Zahl bei <code>(SP)</code> darf ein Minus stehen.</p>`
     },
     {
       id: 'befehle',
@@ -420,7 +420,7 @@ Vor der Zahl bei <code>(SP)</code> darf ein Minus stehen.</p>`,
 (nur im erweiterten Modus, mit <sup>E</sup> markiert). Der Opcode ist das Low-Byte von Wort 1 – in der Detailansicht sieht man ihn im Befehlsregister.
 Diese Tabellen werden direkt aus den Befehlsdefinitionen der App erzeugt; dieselben Texte erscheinen auch als
 Hilfe im Editor.</p>
-${g.instructionTables}`,
+${g.instructionTables}`
     },
     {
       id: 'flags',
@@ -484,7 +484,7 @@ Mit <code>JMPV</code>/<code>JOV</code> und <code>JMPC</code>/<code>JOC</code> ka
     <code>MULH</code> das Produkt mit Vorzeichen geteilt durch 65536, Richtung 0 gerundet.</li>
   <li>Schiebebefehle: Die Schiebeweite wird modulo 32 genommen; ab 16 Stellen ist das Ergebnis also meist 0
     (bzw. −1 bei <code>SHRA</code> mit negativer Zahl).</li>
-</ul>`,
+</ul>`
     },
     {
       id: 'erweitert',
@@ -526,7 +526,7 @@ verdoppeln:
 zahl:     WORD 21
 ergebnis: WORD 0</pre>
 <p>Ein weiteres Beispiel steht unter <em>Datei → Beispiel laden → Unterprogramm</em> (es schaltet den erweiterten
-Modus automatisch ein).</p>`,
+Modus automatisch ein).</p>`
     },
     {
       id: 'dateien',
@@ -548,7 +548,7 @@ Modus automatisch ein).</p>`,
     „zum Startbildschirm hinzufügen“ bzw. als App installieren.</li>
   <li><strong>Link zu dieser Anleitung:</strong> Die Anleitung hat eine eigene Adresse (<code>…#anleitung</code>), jeder
     Abschnitt auch (z. B. <code>#anleitung/befehle</code>) – praktisch für Arbeitsblätter.</li>
-</ul>`,
+</ul>`
     },
     {
       id: 'tasten',
@@ -571,7 +571,7 @@ Modus automatisch ein).</p>`,
   </tbody>
 </table></div>
 <p class="g-muted">Auf dem Mac muss man für die F-Tasten meist zusätzlich <kbd>fn</kbd> drücken. Die Tastenkürzel
-stehen auch auf den Knöpfen und in ihren Tooltips.</p>`,
+stehen auch auf den Knöpfen und in ihren Tooltips.</p>`
     },
     {
       id: 'tipps',
@@ -596,7 +596,7 @@ stehen auch auf den Knöpfen und in ihren Tooltips.</p>`,
   <dt>Fehler eingrenzen</dt>
   <dd>Einen Haltepunkt vor die verdächtige Stelle setzen, <em>Ausführen</em>, dann mit <em>Schritt</em> weiter – und
   bei Bedarf mit <em>Schritt zurück</em> noch einmal ansehen.</dd>
-</dl>`,
+</dl>`
     },
     {
       id: 'original',
@@ -631,7 +631,7 @@ aller Befehle wurden mit dem Original abgeglichen. Unterschiede gibt es vor alle
     SP-Adressierung, kein eigener Abschlussschritt).</li>
 </ul>
 <p class="g-muted">Diese Web-App ist ein inoffizielles Projekt und kein Produkt von A. Wiedemann. Sie wurde größtenteils
-mit Hilfe einer KI programmiert und mit vielen Tests gegen das Original geprüft – im Zweifel gilt das Original.</p>`,
-    },
-  ];
+mit Hilfe einer KI programmiert und mit vielen Tests gegen das Original geprüft – im Zweifel gilt das Original.</p>`
+    }
+  ]
 }

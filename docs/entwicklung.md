@@ -3,7 +3,7 @@
 Ein vorhandenes VSIX-Paket über **Erweiterungen: Aus VSIX installieren**
 installieren. Zum lokalen Ausprobieren das Projekt in VS Code öffnen und mit F5
 den Erweiterungsentwicklungs-Host starten. Das Repository ist ein pnpm-Workspace:
-Die Extension liegt in `packages/vsce`, das neue Paket in `packages/core`.
+Die Extension liegt in `packages/vsce`, das neue Paket in `packages/core-ng`.
 Nach `pnpm install --frozen-lockfile` erstellt `pnpm run vsce_package` im
 Repository-Root ein VSIX.
 Die enthaltenen Dateien werden für VSIX über `packages/vsce/.vscodeignore`
@@ -78,11 +78,11 @@ Der Wert für einen ungültigen Opcode ist als `illegalOpcode` exportiert.
 ## Pakete und Releases
 
 Das Paket `@minimaschine/core-ng` ist ein unabhängiger ESM-Platzhalter und enthält
-noch keine der oben beschriebenen Maschinenfunktionen. `pnpm --dir packages/core
+noch keine der oben beschriebenen Maschinenfunktionen. `pnpm --dir packages/core-ng
 pack` baut und paketiert es lokal. Die Pakete besitzen unabhängige Versionen.
 
 Ein Tag `vsce-vX.Y.Z` veröffentlicht ausschließlich die Extension im VS Code
-Marketplace; `core-vX.Y.Z` veröffentlicht ausschließlich `@minimaschine/core-ng`
+Marketplace; `core-ng-vX.Y.Z` veröffentlicht ausschließlich `@minimaschine/core-ng`
 auf npm. Der jeweilige Tag muss mit der Version des zugehörigen Paketmanifests
 übereinstimmen. Für npm muss unter **Trusted Publisher** das Repository und
 der Workflow `publish.yml` für `@minimaschine/core-ng` konfiguriert und die

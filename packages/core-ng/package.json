@@ -6,7 +6,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Josef-Friedrich/minimaschine.git",
-    "directory": "packages/core"
+    "directory": "packages/core-ng"
   },
   "files": [
     "dist"

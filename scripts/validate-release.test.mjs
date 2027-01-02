@@ -16,7 +16,7 @@ function validate(target, tag) {
 }
 
 describe('release tag validation', () => {
-  for (const target of ['vsce', 'core']) {
+  for (const target of ['vsce', 'core-ng']) {
     const { version } = JSON.parse(
       readFileSync(
         new URL(`../packages/${target}/package.json`, import.meta.url)
@@ -30,7 +30,7 @@ describe('release tag validation', () => {
         `${target}-v01.0.0`,
         `${target}-v999999.0.0`,
         `v${version}`,
-        `${target === 'core' ? 'vsce' : 'core'}-v${version}`
+        `${target === 'vsce' ? 'core-ng' : 'vsce'}-v${version}`
       ]) {
         assert.notEqual(validate(target, tag).status, 0, tag)
       }

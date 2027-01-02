@@ -2,7 +2,10 @@ import { readFileSync } from 'node:fs'
 
 const packages = {
   vsce: { prefix: 'vsce-v', manifest: '../packages/vsce/package.json' },
-  core: { prefix: 'core-v', manifest: '../packages/core/package.json' }
+  'core-ng': {
+    prefix: 'core-ng-v',
+    manifest: '../packages/core-ng/package.json'
+  }
 }
 
 const target = process.argv[2]

@@ -23,7 +23,7 @@ ist zunächst ein Platzhalter und enthält noch keine Maschinenfunktionen.
 
 Das Repository ist ein pnpm-Workspace: Die Extension einschließlich ihrer
 bisherigen CLI und Bibliothek liegt in `packages/vsce`, der Platzhalter in
-`packages/core`.
+`packages/core-ng`.
 
 Um das Original möglichst genau nachzubilden, befinden sich im Projekt der
 [decompilierte und lauffähige Source-Code der aktuellen

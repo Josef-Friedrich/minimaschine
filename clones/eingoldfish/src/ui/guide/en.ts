@@ -1,7 +1,7 @@
 /**
  * English guide – the same sections and examples as de.ts.
  */
-import type { GuideGenerated, GuideSection } from './content';
+import type { GuideGenerated, GuideSection } from './content'
 
 export function sectionsEn(g: GuideGenerated): GuideSection[] {
   return [
@@ -32,7 +32,7 @@ translate them into machine code and run them instruction by instruction – or 
 exists here (e.g. “Step back”, breakpoints, sharing links). The instruction reference is generated directly from the
 app’s instruction definitions, so it is always correct.</p>
 <p class="g-muted">Not included: the original can also translate <em>pseudocode</em> and the older <em>Minisprache</em>
-into assembly automatically. The web app does not have this compiler (yet) – here you program in assembly only.</p>`,
+into assembly automatically. The web app does not have this compiler (yet) – here you program in assembly only.</p>`
     },
     {
       id: 'schnellstart',
@@ -69,7 +69,7 @@ done:
 n:      WORD 5
 sum:    WORD 0</pre>
 <p>After running it, the memory cell <code>sum</code> contains 15. Tip: switch on “follow the PC” in the memory view and click
-<em>Step ▶</em> a few times to see how the loop works.</p>`,
+<em>Step ▶</em> a few times to see how the loop works.</p>`
     },
     {
       id: 'aufbau',
@@ -133,7 +133,7 @@ The opcodes are in the <a href="#guide/befehle">instruction reference</a>; the c
   <li><strong>Decode:</strong> the control unit recognises the instruction and the addressing mode.</li>
   <li><strong>Execute:</strong> depending on the instruction – look up the address (indirect), fetch the operand from
     memory, calculate in the ALU, write to memory or set the PC for a jump.</li>
-</ol>`,
+</ol>`
     },
     {
       id: 'oberflaeche',
@@ -217,7 +217,7 @@ the machine stopped).</p>
     a used stack is added as a separate block.</li>
 </ul>
 <p>On large screens you can drag the divider to change the width of program and machine; a double click makes them
-equal again.</p>`,
+equal again.</p>`
     },
     {
       id: 'ausfuehren',
@@ -272,7 +272,7 @@ After changing a memory cell by hand, you can only go back again after the next 
 </table></div>
 <p>If the program is changed after assembling, the status line points it out: the machine always executes what is in
 memory – i.e. the version assembled last. By the way, you can also write instructions into memory by hand and run them
-without assembling at all.</p>`,
+without assembling at all.</p>`
     },
     {
       id: 'assembler',
@@ -397,7 +397,7 @@ HexNumber   = "0" ( "x" | "X" ) HexDigit { HexDigit } .
 Comment     = "#" { any character except end of line } .</pre>
 <p class="g-muted">Operation is one of the instruction names from the instruction reference (including the <code>…I</code>
 short forms, the second names and <code>WORD</code>). With the short forms the number follows without <code>$</code>:
-<code>ADDI 5</code>. The number before <code>(SP)</code> may have a minus sign.</p>`,
+<code>ADDI 5</code>. The number before <code>(SP)</code> may have a minus sign.</p>`
     },
     {
       id: 'befehle',
@@ -409,7 +409,7 @@ short forms, the second names and <code>WORD</code>). With the short forms the n
 pointer (extended mode only, marked <sup>E</sup>). The opcode is
 the low byte of word 1 – with “Details” switched on you see it in the instruction register. These tables are generated
 directly from the app’s instruction definitions; the same texts appear as help in the editor.</p>
-${g.instructionTables}`,
+${g.instructionTables}`
     },
     {
       id: 'flags',
@@ -471,7 +471,7 @@ this is −1 + 1 = 0, so no V). <code>JMPV</code>/<code>JOV</code> and <code>JMP
     <code>MULH</code> the signed product divided by 65536, rounded towards 0.</li>
   <li>Shifts: the shift distance is taken modulo 32; from 16 places on the result is therefore usually 0
     (or −1 for <code>SHRA</code> with a negative number).</li>
-</ul>`,
+</ul>`
     },
     {
       id: 'erweitert',
@@ -512,7 +512,7 @@ double:
 
 number: WORD 21
 result: WORD 0</pre>
-<p>Another example is under <em>File → Load an example → Subroutine</em> (it switches on extended mode automatically).</p>`,
+<p>Another example is under <em>File → Load an example → Subroutine</em> (it switches on extended mode automatically).</p>`
     },
     {
       id: 'dateien',
@@ -533,7 +533,7 @@ result: WORD 0</pre>
     screen” or install it as an app in your browser.</li>
   <li><strong>Link to this guide:</strong> the guide has its own address (<code>…#guide</code>), and so does every
     section (e.g. <code>#guide/befehle</code>) – handy for worksheets.</li>
-</ul>`,
+</ul>`
     },
     {
       id: 'tasten',
@@ -556,7 +556,7 @@ result: WORD 0</pre>
   </tbody>
 </table></div>
 <p class="g-muted">On a Mac you usually have to hold <kbd>fn</kbd> for the F keys. The shortcuts are also shown on the
-buttons and in their tooltips.</p>`,
+buttons and in their tooltips.</p>`
     },
     {
       id: 'tipps',
@@ -581,7 +581,7 @@ buttons and in their tooltips.</p>`,
   <dt>Finding a bug</dt>
   <dd>Set a breakpoint before the suspicious place, <em>Run</em>, then continue with <em>Step</em> – and use
   <em>Step back</em> to look at it again if needed.</dd>
-</dl>`,
+</dl>`
     },
     {
       id: 'original',
@@ -616,7 +616,7 @@ instructions have been checked against the original. The differences are mainly 
     addressing, no separate final step).</li>
 </ul>
 <p class="g-muted">This web app is an unofficial project and not a product of A. Wiedemann. It was largely programmed
-with the help of an AI and checked against the original with many tests – if in doubt, the original is right.</p>`,
-    },
-  ];
+with the help of an AI and checked against the original with many tests – if in doubt, the original is right.</p>`
+    }
+  ]
 }
