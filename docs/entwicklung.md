@@ -77,15 +77,15 @@ Der Wert für einen ungültigen Opcode ist als `illegalOpcode` exportiert.
 
 ## Pakete und Releases
 
-Das Paket `@minimaschine/core` ist ein unabhängiger ESM-Platzhalter und enthält
+Das Paket `@minimaschine/core-ng` ist ein unabhängiger ESM-Platzhalter und enthält
 noch keine der oben beschriebenen Maschinenfunktionen. `pnpm --dir packages/core
 pack` baut und paketiert es lokal. Die Pakete besitzen unabhängige Versionen.
 
 Ein Tag `vsce-vX.Y.Z` veröffentlicht ausschließlich die Extension im VS Code
-Marketplace; `core-vX.Y.Z` veröffentlicht ausschließlich `@minimaschine/core`
+Marketplace; `core-vX.Y.Z` veröffentlicht ausschließlich `@minimaschine/core-ng`
 auf npm. Der jeweilige Tag muss mit der Version des zugehörigen Paketmanifests
 übereinstimmen. Für npm muss unter **Trusted Publisher** das Repository und
-der Workflow `publish.yml` für `@minimaschine/core` konfiguriert und die
+der Workflow `publish.yml` für `@minimaschine/core-ng` konfiguriert und die
 direkte Veröffentlichung erlaubt sein; für
 den Marketplace sind die entsprechenden Veröffentlichungsrechte erforderlich.
 Ein Release-Tag `vX.Y.Z` löst keine Veröffentlichung mehr aus.

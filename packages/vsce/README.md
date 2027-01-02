@@ -18,7 +18,7 @@ Das Projekt befindet sich momentan im Aufbau. Es gibt bereits eine [Visual
 Studio Code
 Extension](https://marketplace.visualstudio.com/items?itemName=JosefFriedrich.minimaschine)
 und das bisherige [npm-Paket](https://www.npmjs.com/package/minimaschine).
-Dieses wird nicht weiter veröffentlicht. Das neue Paket `@minimaschine/core`
+Dieses wird nicht weiter veröffentlicht. Das neue Paket `@minimaschine/core-ng`
 ist zunächst ein Platzhalter und enthält noch keine Maschinenfunktionen.
 
 Um das Original möglichst genau nachzubilden, befinden sich im Projekt der
