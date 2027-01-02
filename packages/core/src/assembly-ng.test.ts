@@ -135,7 +135,7 @@ describe('parseAssembly', (): void => {
     'parses the valid assembler example %s',
     (file): void => {
       const source = readFileSync(
-        new URL(`../../examples/wiedemann/${file}`, import.meta.url),
+        new URL(`../../../examples/wiedemann/${file}`, import.meta.url),
         'utf8'
       )
       const result = parseAssembly(source)

@@ -7,25 +7,22 @@
 
 import { parentPort } from 'node:worker_threads'
 
-import { getMnemonic } from './minimaschine/assembly-instructions.js'
-import { Parser, Scanner } from './minimaschine/assembly.js'
 import {
   Cpu,
   DetailedCpu,
-  SimpleCpu,
-  microSteps,
-  type CpuDisplayUpdate
-} from './minimaschine/cpu.js'
-import { ErrorManager } from './minimaschine/error-manager.js'
-import { sharedMemory } from './minimaschine/memory.js'
-import {
-  SimpleParser as SimpleMiniLanguageParser,
-  ExtendedParser as ExtendedMiniLanguageParser
-} from './minimaschine/minilanguage.js'
-import {
+  ErrorManager,
+  ExtendedParser as ExtendedMiniLanguageParser,
+  ExtendedPseudocodeParser,
+  Parser,
   PseudocodeParser,
-  ExtendedPseudocodeParser
-} from './minimaschine/pseudocode.js'
+  Scanner,
+  SimpleCpu,
+  SimpleParser as SimpleMiniLanguageParser,
+  getMnemonic,
+  microSteps,
+  sharedMemory,
+  type CpuDisplayUpdate
+} from '@minimaschine/core'
 
 /**
  * Discriminated requests accepted by the machine worker.

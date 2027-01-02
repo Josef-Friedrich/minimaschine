@@ -4,19 +4,16 @@ import { readFileSync, realpathSync } from 'node:fs'
 import { extname, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { Command } from 'commander'
-import { markdownTable } from 'markdown-table'
-
 import {
   type OperandType,
   documentedAssemblyInstructions,
-  instructionGroups
-} from './minimaschine/assembly-instructions.js'
-import {
   illegalOpcode,
+  instructionGroups,
+  Machine,
   machineInstructions
-} from './minimaschine/machine-instructions.js'
-import { Machine } from './minimaschine/machine.js'
+} from '@minimaschine/core'
+import { Command } from 'commander'
+import { markdownTable } from 'markdown-table'
 
 const instructionOpcodes = {
   ...Object.fromEntries(

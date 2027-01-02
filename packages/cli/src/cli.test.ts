@@ -5,17 +5,15 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { format } from 'node:util'
 
+import {
+  documentedAssemblyInstructions,
+  illegalOpcode,
+  instructionGroups,
+  machineInstructions
+} from '@minimaschine/core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { operandName } from './cli.js'
-import {
-  documentedAssemblyInstructions,
-  instructionGroups
-} from './minimaschine/assembly-instructions.js'
-import {
-  illegalOpcode,
-  machineInstructions
-} from './minimaschine/machine-instructions.js'
 
 const instructions = {
   ...Object.fromEntries(

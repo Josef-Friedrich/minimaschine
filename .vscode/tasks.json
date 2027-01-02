@@ -5,7 +5,7 @@
       "label": "build: minimaschine extension",
       "type": "process",
       "command": "pnpm",
-      "args": ["--dir", "packages/vsce", "run", "build"],
+      "args": ["--filter", "minimaschine...", "run", "build"],
       "problemMatcher": []
     }
   ]

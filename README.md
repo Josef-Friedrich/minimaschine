@@ -21,8 +21,9 @@ und das bisherige [npm-Paket](https://www.npmjs.com/package/minimaschine).
 Dieses wird nicht weiter veröffentlicht. Das neue Paket `@minimaschine/core-ng`
 ist zunächst ein Platzhalter und enthält noch keine Maschinenfunktionen.
 
-Das Repository ist ein pnpm-Workspace: Die Extension einschließlich ihrer
-bisherigen CLI und Bibliothek liegt in `packages/vsce`, der Platzhalter in
+Das Repository ist ein pnpm-Workspace: Die Extension liegt in
+`packages/vsce`, die Kernbibliothek in `packages/core`, das
+Kommandozeilenwerkzeug in `packages/cli` und der Platzhalter in
 `packages/core-ng`.
 
 Um das Original möglichst genau nachzubilden, befinden sich im Projekt der

@@ -4,17 +4,18 @@
   "scripts": {
     "build": "pnpm -r run build",
     "check": "pnpm -r run check",
-    "doc": "pnpm dlx --package typedoc@0.28.20 --package typedoc-plugin-missing-exports@4.1.4 --package typescript@6.0.3 typedoc --options typedoc.json",
+    "doc": "pnpm --filter @minimaschine/core run build && pnpm dlx --package typedoc@0.28.20 --package typedoc-plugin-missing-exports@4.1.4 --package typescript@6.0.3 typedoc --options typedoc.json",
     "format": "oxfmt --write .",
-    "lint": "pnpm --dir packages/vsce exec oxlint --fix ./src && pnpm run format",
-    "test": "node --test scripts/validate-release.test.mjs && pnpm --dir packages/core-ng run test:unit && pnpm --dir packages/vsce run test",
-    "test:unit": "node --test scripts/validate-release.test.mjs && pnpm --dir packages/core-ng run test:unit && pnpm --dir packages/vsce run test:unit",
+    "lint": "oxlint --fix packages/core/src packages/cli/src packages/vsce/src && pnpm run format",
+    "test": "node --test scripts/validate-release.test.mjs && pnpm --dir packages/core-ng run test:unit && pnpm --dir packages/core run test:unit && pnpm --dir packages/cli run test:unit && pnpm --dir packages/vsce run test",
+    "test:unit": "node --test scripts/validate-release.test.mjs && pnpm --dir packages/core-ng run test:unit && pnpm --dir packages/core run test:unit && pnpm --dir packages/cli run test:unit && pnpm --dir packages/vsce run test:unit",
     "test:integration": "pnpm --dir packages/vsce run test:integration",
     "vsce_package": "pnpm --dir packages/vsce run vsce_package",
     "vsce_publish": "pnpm --dir packages/vsce run vsce_publish"
   },
   "devDependencies": {
-    "oxfmt": "^0.85.0"
+    "oxfmt": "^0.85.0",
+    "oxlint": "^1.100.0"
   },
   "packageManager": "pnpm@12.31.0"
 }

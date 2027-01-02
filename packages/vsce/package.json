@@ -18,23 +18,13 @@
     "url": "git+https://github.com/Josef-Friedrich/minimaschine.git"
   },
   "publisher": "JosefFriedrich",
-  "bin": {
-    "minimaschine": "dist/cli.js"
-  },
   "type": "module",
   "main": "./dist/extension.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    }
-  },
   "scripts": {
-    "build": "shx rm -rf dist && tsc -p tsconfig.host.json && tsc -p tsconfig.browser.json && shx chmod +x dist/cli.js",
-    "build:test": "pnpm run build && tsc -p tsconfig.test.json",
-    "prepack": "pnpm run build",
-    "vscode:prepublish": "pnpm run build",
+    "build": "shx rm -rf dist && tsc -p tsconfig.host.json && tsc -p tsconfig.browser.json && rolldown -c rolldown.config.ts",
+    "build:core": "pnpm --filter @minimaschine/core run build",
+    "build:test": "pnpm run build:core && pnpm run build && tsc -p tsconfig.test.json",
+    "vscode:prepublish": "pnpm run build:core && pnpm run build",
     "vsce_package": "vsce package --no-dependencies",
     "vsce_publish": "vsce publish --no-dependencies",
     "test": "pnpm run build:test && vitest run",
@@ -45,8 +35,7 @@
     "lint": "oxlint --fix ./src && pnpm run format"
   },
   "dependencies": {
-    "commander": "^15.1.0",
-    "markdown-table": "^3.1.0"
+    "@minimaschine/core": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
@@ -56,6 +45,7 @@
     "oxfmt": "^0.85.0",
     "oxlint": "^1.100.0",
     "playwright-core": "^1.66.1",
+    "rolldown": "^1.6.0",
     "shx": "^0.4.0",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2",

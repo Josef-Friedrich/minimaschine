@@ -8,7 +8,7 @@
       "preLaunchTask": "build: minimaschine extension",
       "args": [
         "--extensionDevelopmentPath=${workspaceFolder}/packages/vsce",
-        "${workspaceFolder}/packages/vsce/examples"
+        "${workspaceFolder}/examples"
       ]
     }
   ]

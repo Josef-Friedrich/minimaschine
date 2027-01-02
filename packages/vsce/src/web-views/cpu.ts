@@ -8,7 +8,7 @@
 import {
   DetailedCpuPicture,
   SimpleCpuPicture
-} from '../minimaschine/cpu-images.js'
+} from '@minimaschine/core/cpu-images'
 
 /**
  * Declares the VS Code webview API exposed by the extension host.

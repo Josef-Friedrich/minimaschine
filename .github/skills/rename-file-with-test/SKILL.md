@@ -44,4 +44,4 @@ Use this skill when asked to rename a TypeScript source file together with its c
 
 ## Example
 
-Renaming `packages/vsce/src/minimaschine/old-name.ts` and `packages/vsce/src/minimaschine/old-name.test.ts` to `new-name.ts` and `new-name.test.ts` also requires updating the test's source import and any imports elsewhere that resolve to `old-name`. Keep the exported API and test assertions unchanged.
+Renaming `packages/core/src/old-name.ts` and `packages/core/src/old-name.test.ts` to `new-name.ts` and `new-name.test.ts` also requires updating the test's source import and any imports elsewhere that resolve to `old-name`. Keep the exported API and test assertions unchanged.

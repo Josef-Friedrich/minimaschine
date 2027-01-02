@@ -1,8 +1,7 @@
 import { Worker } from 'node:worker_threads'
 
+import type { CpuDisplayUpdate } from '@minimaschine/core'
 import { afterEach, describe, expect, it } from 'vitest'
-
-import type { CpuDisplayUpdate } from './minimaschine/cpu.js'
 
 type WorkerRequest =
   | { type: 'state' }

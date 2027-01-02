@@ -64,7 +64,7 @@ update-eingoldfish:
     git subtree pull --prefix=clones/eingoldfish https://github.com/eingoldfish/minimaschine main -m "Update eingoldfish minimaschine subtree"
 
 link: build
-    pnpm --dir packages/vsce link
+    pnpm --dir packages/cli link
 
 # Update workspace dependencies to their latest versions using pnpm.
 update-dependencies:

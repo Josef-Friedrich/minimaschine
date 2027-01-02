@@ -1,0 +1,41 @@
+{
+  "name": "@minimaschine/cli",
+  "version": "0.1.0",
+  "description": "Kommandozeilenwerkzeug der Minimaschine",
+  "license": "GPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Josef-Friedrich/minimaschine.git",
+    "directory": "packages/cli"
+  },
+  "bin": {
+    "minimaschine": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "shx rm -rf dist && tsc -p tsconfig.json && shx chmod +x dist/cli.js",
+    "build:core": "pnpm --filter @minimaschine/core run build",
+    "build:test": "pnpm run build:core && pnpm run build",
+    "check": "pnpm run build && tsc -p tsconfig.test.json",
+    "test": "pnpm run build:test && vitest run",
+    "test:unit": "pnpm run build:test && vitest run",
+    "prepack": "pnpm run build:test"
+  },
+  "dependencies": {
+    "@minimaschine/core": "workspace:*",
+    "commander": "^15.1.0",
+    "markdown-table": "^3.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "shx": "^0.4.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

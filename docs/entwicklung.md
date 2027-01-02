@@ -3,15 +3,19 @@
 Ein vorhandenes VSIX-Paket über **Erweiterungen: Aus VSIX installieren**
 installieren. Zum lokalen Ausprobieren das Projekt in VS Code öffnen und mit F5
 den Erweiterungsentwicklungs-Host starten. Das Repository ist ein pnpm-Workspace:
-Die Extension liegt in `packages/vsce`, das neue Paket in `packages/core-ng`.
+Die Extension liegt in `packages/vsce`, die Kernbibliothek `@minimaschine/core` in
+`packages/core`, das Kommandozeilenwerkzeug `@minimaschine/cli` in `packages/cli`
+und der Platzhalter `@minimaschine/core-ng` in `packages/core-ng`.
 Nach `pnpm install --frozen-lockfile` erstellt `pnpm run vsce_package` im
 Repository-Root ein VSIX.
 Die enthaltenen Dateien werden für VSIX über `packages/vsce/.vscodeignore`
 festgelegt.
 
-Die Erweiterung benötigt VS Code ab Version 1.101. `pnpm run build` kompiliert
-die TypeScript-Quellen außer den Testdateien und Testhelfern als ES-Module nach
-`packages/vsce/dist/` und bereinigt dieses Verzeichnis zuvor. `pnpm test` führt alle Tests mit
+Die Erweiterung benötigt VS Code ab Version 1.101. `pnpm run build` baut
+alle Pakete in ihr jeweiliges `dist/`-Verzeichnis und bereinigt dieses in `core`,
+`cli` und `vsce` zuvor. Die Extension wird nach der Typprüfung mit Rolldown
+einschließlich `@minimaschine/core` gebündelt, da das VSIX keine `node_modules`
+enthält. `pnpm test` führt alle Tests mit
 Vitest aus; `pnpm run test:unit` und `pnpm run test:integration` führen die
 jeweiligen Testgruppen separat aus. Die Integrationstests verwenden
 `vitest-plugin-vscode`, starten einen VS-Code-Erweiterungs-Host und benötigen
@@ -20,8 +24,8 @@ isoliertes VS-Code-Profil und öffnen während des Testlaufs eine lokale
 Chromium-Debugging-Schnittstelle, auf die auch andere lokale Benutzer zugreifen
 können. Sie sollten daher nicht auf nicht vertrauenswürdigen gemeinsam genutzten
 Systemen ausgeführt werden.
-Die Testquellen liegen neben dem getesteten Code in `packages/vsce/src/`; der Einstiegspunkt
-für den Erweiterungshost wird nach `packages/vsce/.test-dist/` kompiliert.
+Die Testquellen liegen neben dem getesteten Code im `src/`-Verzeichnis des
+jeweiligen Pakets.
 `pnpm run check` prüft auch die Tests auf Typfehler.
 Das VSIX wird über `vscode:prepublish` vor dem Paketieren gebaut.
 
@@ -51,7 +55,8 @@ minimaschine run programm.pseudo --extended
 ```
 
 Als Bibliothek lassen sich die Parser, die Maschine und ihre Datenstrukturen
-direkt aus JavaScript oder TypeScript verwenden:
+direkt aus JavaScript oder TypeScript verwenden (im Workspace über
+`@minimaschine/core`):
 
 ```js
 import { ErrorManager, Memory, Parser, Scanner } from 'minimaschine'
@@ -112,7 +117,7 @@ ungleich null zurück. Die Zeitgrenze umfasst auch die Trace-Ausgabe und wird
 nach jedem Maschinenbefehl geprüft.
 
 Für die lokale Entwicklung lässt sich die Kommandozeile mit `pnpm run build` und
-anschließend `pnpm --dir packages/vsce link` einbinden. Nach Änderungen an den Quellen muss
+anschließend `pnpm --dir packages/cli link` einbinden. Nach Änderungen an den Quellen muss
 `pnpm run build` erneut ausgeführt werden.
 
 ## Dokumentation bauen

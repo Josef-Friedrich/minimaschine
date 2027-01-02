@@ -5,6 +5,7 @@
     "moduleResolution": "NodeNext",
     "outDir": "dist",
     "rootDir": "src",
+    "noEmit": true,
     "strict": true,
     "lib": ["ES2022", "DOM"],
     "types": []

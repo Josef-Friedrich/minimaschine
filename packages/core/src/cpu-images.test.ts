@@ -100,14 +100,14 @@ class FakeButton {
 describe('CPU SVG theme colors', (): void => {
   it('uses VS Code theme variables in both CPU illustrations', (): void => {
     for (const fileName of ['cpu-simple.svg', 'cpu-detailed.svg']) {
-      const svg = readFileSync(path.resolve('media', fileName), 'utf8')
+      const svg = readFileSync(path.resolve('../vsce/media', fileName), 'utf8')
 
       expect(svg).toContain('--vscode-editor-background')
       expect(svg).toContain('--vscode-editor-foreground')
     }
 
     const detailed = readFileSync(
-      path.resolve('media', 'cpu-detailed.svg'),
+      path.resolve('../vsce/media', 'cpu-detailed.svg'),
       'utf8'
     )
     expect(detailed).toContain('--vscode-charts-red')

@@ -10,9 +10,8 @@ import { readFileSync } from 'node:fs'
 import * as path from 'node:path'
 import { Worker } from 'node:worker_threads'
 
+import type { CpuDisplayUpdate } from '@minimaschine/core'
 import * as vscode from 'vscode'
-
-import type { CpuDisplayUpdate } from './minimaschine/cpu.js'
 
 /**
  * Kind of the machine webview panel managed by the extension.
@@ -240,8 +239,7 @@ export function activate(context: vscode.ExtensionContext): void {
         localResourceRoots: [
           vscode.Uri.joinPath(context.extensionUri, 'media'),
           vscode.Uri.joinPath(context.extensionUri, 'src', 'web-views'),
-          vscode.Uri.joinPath(context.extensionUri, 'dist', 'web-views'),
-          vscode.Uri.joinPath(context.extensionUri, 'dist', 'minimaschine')
+          vscode.Uri.joinPath(context.extensionUri, 'dist', 'web-views')
         ]
       }
     )

@@ -4,7 +4,7 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "outDir": "dist",
-    "declaration": true,
+    "noEmit": true,
     "rootDir": "src",
     "strict": true,
     "esModuleInterop": true,
@@ -12,10 +12,5 @@
     "types": ["node", "vscode"]
   },
   "include": ["src/**/*.ts"],
-  "exclude": [
-    "src/minimaschine/CpuBilder.ts",
-    "**/*.test.ts",
-    "**/*.tests.ts",
-    "**/*.integration-host.ts"
-  ]
+  "exclude": ["**/*.test.ts", "**/*.tests.ts", "**/*.integration-host.ts"]
 }

@@ -11,11 +11,11 @@ Use this skill when asked to add unit tests for a TypeScript source file.
 
 1. **Inspect the target and its context**
    - Read the complete source file, its public types and exports, any existing tests, and directly relevant callers or documentation.
-   - Follow repository instructions and nearby test conventions. Extension tests are colocated under `packages/vsce/src/` and use Vitest.
-   - Use `packages/vsce/src/minimaschine/register.ts` and `packages/vsce/src/minimaschine/register.test.ts` as a concrete example of source-to-test mapping and test style.
+   - Follow repository instructions and nearby test conventions. Tests are colocated under `packages/*/src/` and use Vitest.
+   - Use `packages/core/src/register.ts` and `packages/core/src/register.test.ts` as a concrete example of source-to-test mapping and test style.
 
 2. **Choose the test file**
-   - Place the test beside its source and name it `<source-name>.test.ts`. For example, tests for `packages/vsce/src/minimaschine/register.ts` belong in `packages/vsce/src/minimaschine/register.test.ts`.
+   - Place the test beside its source and name it `<source-name>.test.ts`. For example, tests for `packages/core/src/register.ts` belong in `packages/core/src/register.test.ts`.
    - Extend an existing test file rather than replacing it. Create the file only if it does not exist.
 
 3. **Derive focused cases**
@@ -31,6 +31,6 @@ Use this skill when asked to add unit tests for a TypeScript source file.
    - For example, a small test for `Register` can assert its initial value and signed 16-bit boundary behavior; the existing `register.test.ts` demonstrates broader wrapping, increment, decrement, and table-driven cases.
 
 5. **Validate and report**
-   - Run the focused unit test with `pnpm --dir packages/vsce run test:unit -- <package-relative-test-path>`, for example `pnpm --dir packages/vsce run test:unit -- src/minimaschine/register.test.ts`.
+   - Run the focused unit test with `pnpm --dir packages/<package> run test:unit -- <package-relative-test-path>`, for example `pnpm --dir packages/core run test:unit -- src/register.test.ts`.
    - Fix failures caused by the new tests or their assumptions. Do not change production behavior merely to make a test pass unless the task also requests a behavior change.
    - Summarize the test file created or extended, behaviors covered, and validation result.
